@@ -1,0 +1,59 @@
+---
+description: "What the referral check does, its intended purpose, the quick start, the folder map and the links to the main docs."
+tags: [readme, root]
+timestamp: 2026-12-08T15:21:16Z
+---
+
+# acme-reference-check
+
+**Bottom line:** this tool reads a draft GP referral and the patient record, and lists the elements that the referral does not have. Each finding shows its evidence. All data in this repo is synthetic.
+
+## What the tool does
+
+- It reads a synthetic FHIR R4 bundle: the draft referral and the record.
+- Rules in code decide which elements the receiving unit needs.
+- A model finds text in the referral and gives an exact quote. Code checks each quote.
+- The output is a list of the missing elements, each with its evidence.
+- The GP decides. The check never stops the GP from sending the referral.
+
+## Intended purpose
+
+> Checks a draft referral against the receiving unit's documented referral requirements and lists missing elements. It does not suggest diagnoses, tests, urgency or treatment.
+
+The tool does not suggest a diagnosis, a test, an urgency or a treatment. QA/RA (quality and regulatory affairs) must confirm the intended purpose and the MDR status before a release to customers.
+
+## Data
+
+All data is synthetic. The repo has no real patient data. Do not add real patient data.
+
+## Quick start
+
+You need `uv`, `gitleaks` and `make`. Run the commands from the repo root.
+
+```bash
+make setup
+make check
+```
+
+`make check` runs the code lints, the structure lint, the STE lint, the type check, the offline tests, the PII scan and the secret scan. It also runs the spec linter, the frontmatter check and the regulation checks. The lints come from the `agentic-dev-kit` at tag `v0.3.0`. Run `make help` for the other targets.
+
+## Files
+
+| Path | What it holds |
+|---|---|
+| `src/` | The code: one top-level package per feature, each with its tests. [src/AGENTS.md](src/AGENTS.md) has the map |
+| `data/` | The synthetic FHIR bundles |
+| `eval/` | The labelled cases, the thresholds and the results of the real-model runs |
+| `spec/` | The requirements, the compiled spec, the decisions, the regulations and the models |
+| `docs/` | The design, the test plan, the decision records, the presentation, the records of the build and the stage prompts |
+| `scripts/` | The tools that check the docs and the folder structure, and the time tools |
+
+## Links
+
+- [AGENTS.md](AGENTS.md): the hard rules for each agent and each person.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how a change flows, the PR body and the merge rule.
+- [CHANGELOG.md](CHANGELOG.md): the changes of each release.
+- [TODO.md](TODO.md): the open items of the project.
+- [docs/architecture.md](docs/architecture.md) and [docs/system-design.md](docs/system-design.md): the design.
+- [docs/test-plan.md](docs/test-plan.md): where each test lives and what it proves.
+- [spec/02-compiled-spec.md](spec/02-compiled-spec.md): the requirements with their IDs.

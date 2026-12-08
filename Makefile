@@ -1,0 +1,101 @@
+.DEFAULT_GOAL := help
+SHELL := /bin/bash
+UV := uv run
+APP ?= .
+REG ?= all
+BASE ?= HEAD
+COV_MIN ?= 85
+SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY
+
+.PHONY: help setup fmt lint type test test-fast check \
+        lint-code lint-tests lint-style pii-scan secrets docs slice-check mutation \
+        route regcheck verify eval label-check ai-inventory \
+        worklog-start worklog-add worklog-status worklog
+
+help: ## List targets
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
+
+setup: ## Install the locked tools and the kit with uv
+	uv sync --frozen
+
+fmt: ## Format and safe lint fixes
+	$(UV) ruff format .
+	$(UV) ruff check --fix .
+
+lint: ## ruff check and format check
+	$(UV) ruff check .
+	$(UV) ruff format --check .
+
+type: ## mypy strict
+	$(UV) mypy
+
+test: ## Offline tests with a coverage gate; no sockets, no model keys
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q
+
+test-fast: ## Offline tests, stop at the first failure, no coverage
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q
+
+check: lint lint-code lint-tests lint-style type test pii-scan secrets docs ## The one gate before every commit and in CI
+	@$(MAKE) --no-print-directory regcheck REG=all
+
+lint-code: ## Kit lint: no comments in Python code; no comment line other than the shebang in a tracked shell file
+	$(UV) python -m devkit_lints.lint_code
+	@files="$$(git ls-files '*.sh')"; test -z "$$files" || awk 'FNR == 1 && /^#!/ { next } /^[[:space:]]*#/ { print FILENAME ":" FNR ": comment line in shell code"; found = 1 } END { exit found }' $$files
+
+lint-tests: ## Kit lint: test determinism and requirement ids
+	$(UV) python -m devkit_lints.lint_tests
+
+lint-style: ## Kit lint: Simplified Technical English on every Markdown file
+	$(UV) python -m devkit_lints.lint_style
+
+pii-scan: ## Kit scan: PII-shaped strings outside synthetic data (counts only)
+	$(UV) python -m devkit_privacy.scan
+
+secrets: ## gitleaks over the working tree
+	@command -v gitleaks >/dev/null || { echo "secrets: gitleaks not installed"; exit 1; }
+	gitleaks dir . --no-banner --redact
+
+docs: ## Spec linter on the requirement, spec and decision files
+	$(UV) python scripts/spec_lint.py --ids spec/01-requirements.md
+	$(UV) python scripts/spec_lint.py --ids spec/02-compiled-spec.md
+	$(UV) python scripts/spec_lint.py --decisions spec/02-decisions.md
+
+slice-check: ## Kit slice check: make slice-check BASE=origin/main REPORT=1
+	$(UV) python -m devkit_lints.slice_check --base $(BASE) $(if $(REPORT),--report,)
+
+mutation: ## Kit mutation score of the app (slow, not in check)
+	$(UV) python -m devkit_lints.mutation --app $(APP)
+
+route: ## Kit router: pick the regulation documents
+	$(UV) python -m devkit_regcheck route --app $(APP)
+
+regcheck: ## Kit regulation checks: make regcheck REG=all STRICT=1. At stage scaffold a FAIL is reported, not gated
+	@stage=$$(awk '/^stage:/ {print $$2}' spec/regulations.yaml); \
+	$(UV) python -m devkit_regcheck --reg $(REG) --app $(APP) $(if $(STRICT),--strict,); rc=$$?; \
+	if [ $$rc -eq 1 ] && [ "$$stage" = scaffold ]; then \
+	  echo "regcheck: stage scaffold in spec/regulations.yaml; FAIL rows are open work, not a gate"; exit 0; fi; \
+	exit $$rc
+
+verify: ## Kit acceptance trace: requirement to test to status. STRICT=1 fails on an unapproved Must
+	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
+
+eval: ## Kit eval, opt-in, uses tokens: make eval TASK=<mod:fn> CHAIN=<n> MODELS=models.yaml
+	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) $(if $(CHAIN),--chain $(CHAIN),--model $(MODEL)) --models $(or $(MODELS),models.yaml)
+
+label-check: ## Kit label check of eval/cases.yaml
+	$(UV) python -m devkit_evals.labels check --app $(APP)
+
+ai-inventory: ## Kit AI inventory: make ai-inventory WRITE=1
+	$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)
+
+worklog-start: ## Start the work-log clock (start of the timed build)
+	$(UV) devkit-worklog start
+
+worklog-add: ## Add one work-log row: make worklog-add ARGS="--ref R-M1 --task ... --tool ... --asked ... --got ... --why ... --decision kept"
+	$(UV) devkit-worklog add --app $(APP) $(ARGS)
+
+worklog-status: ## Work-log status of the app
+	$(UV) devkit-worklog status --app $(APP)
+
+worklog: ## Render the AI work log of the app
+	$(UV) devkit-worklog render --app $(APP)

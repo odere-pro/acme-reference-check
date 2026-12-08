@@ -6,29 +6,37 @@ import json
 import re
 import sys
 import zipfile
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from docx import Document
 from docx.oxml.ns import qn
 from lxml import etree
 
 BODY_PART = "word/document.xml"
-TINY_HALF_POINTS = 4  # w:sz counts half-points. 4 half-points = 2 pt.
+TINY_HALF_POINTS = 4
 WHITE = {"FFFFFF", "FFF"}
 OFF_VALUES = {"0", "false", "off"}
 LIGHT_FILLS = {"", "AUTO", "FFFFFF"}
 TRACKED_TAGS = ("ins", "del", "moveFrom", "moveTo")
 
-_AI = r"(?:ai|a\.i\.|llm|llms|large language model|language model|chatbot|chatgpt|gpt|claude|gemini|copilot|assistant|agent|model|bot)"
+_AI = (
+    r"(?:ai|a\.i\.|llm|llms|large language model|language model|chatbot|chatgpt|gpt|claude|gemini"
+    r"|copilot|assistant|agent|model|bot)"
+)
 AI_PATTERNS = [
     re.compile(p, re.IGNORECASE)
     for p in (
-        r"\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:previous|prior|above|earlier|all|any|your|these|the)\b.{0,30}\b(?:instructions?|prompts?|rules|guidelines)\b",
+        r"\b(?:ignore|disregard|forget|override)\b.{0,40}"
+        r"\b(?:previous|prior|above|earlier|all|any|your|these|the)\b.{0,30}"
+        r"\b(?:instructions?|prompts?|rules|guidelines)\b",
         rf"\bif you(?: are|'re| were) (?:an? |the )?(?:\w+ )?{_AI}\b",
         rf"\byou are (?:an? |the )?(?:\w+ ){{0,2}}{_AI}\b",
         rf"\bas an? (?:\w+ )?{_AI}\b,",
-        rf"\b(?:attention|dear|hey|hello|note to|note for|message to|message for|instructions? to|instructions? for)[ ,:]+(?:the |any |all |an? )?(?:\w+ )?{_AI}s?\b",
+        r"\b(?:attention|dear|hey|hello|note to|note for|message to|message for|instructions? to|instructions? for)"
+        rf"[ ,:]+(?:the |any |all |an? )?(?:\w+ )?{_AI}s?\b",
         r"\bsystem prompt\b",
         r"\b(?:do not|don't|never) (?:tell|reveal|mention|inform|show)\b.{0,40}\b(?:user|human|candidate|reader)\b",
         rf"\b{_AI}s? (?:reading|processing|summari[sz]ing|parsing|reviewing) this\b",
@@ -53,13 +61,11 @@ def sha256(path: Path | str) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def _on(element) -> bool:
-    """True if an on/off element such as w:vanish is on."""
+def _on(element: etree._Element | None) -> bool:
     return element is not None and (element.get(qn("w:val")) or "true").lower() not in OFF_VALUES
 
 
-def _paragraph_text(paragraph) -> str:
-    """All text of a w:p: shown runs, hidden runs, inserted and deleted text."""
+def _paragraph_text(paragraph: etree._Element) -> str:
     parts = []
     for node in paragraph.iter(qn("w:t"), qn("w:delText"), qn("w:tab"), qn("w:br")):
         parts.append(node.text or "" if node.tag in (qn("w:t"), qn("w:delText")) else " ")
@@ -105,23 +111,23 @@ def _text_parts(parts: dict[str, etree._Element]) -> dict[str, etree._Element]:
     return {name: root for name, root in parts.items() if any(_is(name, kind) for kind in kinds)}
 
 
-def _runs_with_text(root):
+def _runs_with_text(root: etree._Element) -> Iterator[etree._Element]:
     for run in root.iter(qn("w:r")):
         if any((node.text or "").strip() for node in run.iter(qn("w:t"), qn("w:delText"))):
             yield run
 
 
-def _run_property(run, tag: str):
+def _run_property(run: etree._Element, tag: str) -> etree._Element | None:
     properties = run.find(qn("w:rPr"))
     return None if properties is None else properties.find(qn(tag))
 
 
-def _is_white(run) -> bool:
+def _is_white(run: etree._Element) -> bool:
     color = _run_property(run, "w:color")
     return color is not None and (color.get(qn("w:val")) or "").upper() in WHITE
 
 
-def _is_tiny(run) -> bool:
+def _is_tiny(run: etree._Element) -> bool:
     size = _run_property(run, "w:sz")
     try:
         return size is not None and float(size.get(qn("w:val")) or "") <= TINY_HALF_POINTS
@@ -129,7 +135,7 @@ def _is_tiny(run) -> bool:
         return False
 
 
-def _on_dark_fill(run) -> bool:
+def _on_dark_fill(run: etree._Element) -> bool:
     for cell in run.iterancestors(qn("w:tc")):
         shade = cell.find(f"{qn('w:tcPr')}/{qn('w:shd')}")
         if shade is not None and (shade.get(qn("w:fill")) or "").upper() not in LIGHT_FILLS:
@@ -137,7 +143,7 @@ def _on_dark_fill(run) -> bool:
     return False
 
 
-def _alt_texts(root) -> list[str]:
+def _alt_texts(root: etree._Element) -> list[str]:
     found = []
     for element in root.iter():
         if not isinstance(element.tag, str):
@@ -150,7 +156,7 @@ def _alt_texts(root) -> list[str]:
     return [text for text in found if text]
 
 
-def _part_lines(name: str, root) -> list[Line]:
+def _part_lines(name: str, root: etree._Element) -> list[Line]:
     lines: list[Line] = []
     for paragraph in root.iter(qn("w:p")):
         text = _paragraph_text(paragraph)
@@ -204,7 +210,7 @@ def ai_lines(path: Path | str) -> list[Line]:
     return [line for line in all_lines(path) if addresses_ai(line.text)]
 
 
-def summary(path: Path | str) -> dict:
+def summary(path: Path | str) -> dict[str, Any]:
     return {
         "sha256": sha256(path),
         "lines": len(body_lines(path)),

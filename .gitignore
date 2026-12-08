@@ -1,5 +1,14 @@
+.env
+.env.*
+inputs/
+out/
+*.docx
 .venv/
 __pycache__/
 .pytest_cache/
-*.docx
-.env
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+.uv-cache/
+.claude/worktrees/

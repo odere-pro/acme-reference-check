@@ -8,7 +8,7 @@ intended_purpose: >-
   Checks a draft referral against the receiving unit's documented referral requirements
   and lists missing elements. It does not suggest diagnoses, tests, urgency or treatment.
 medical_purpose: false
-stage: build
+stage: scaffold
 # Rules that need code from one Must: SKIP until a test carries that Must's id.
 built_by: {EHDS-01: R-M1, AIA-01: R-M8, PDL-01: R-M10, AIA-04: R-M10}
 patient_data: by-design

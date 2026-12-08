@@ -34,8 +34,8 @@ The two apps of the pack are the referral check (29 of 30) and the ticket radar 
 
 **Choice: the referral check.** `[Design]`
 
-- The pack rule decides by the timed rehearsal, not by the scores. On 2026-12-02 both apps fitted the 3-hour plan with 15 min or more of buffer: the referral check had about 23 min left, the ticket radar about 32 min. When both apps fit, the rule gives the referral check.
-- One clear user at one clear moment: the GP, just before the GP sends the referral.
+- The pack rule decides by the timed rehearsal, not by the scores. On 2026-12-02 both apps fitted the 3-hour plan with 15 min or more of buffer. The referral check had about 23 min left, the ticket radar about 32 min. When both apps fit, the rule gives the referral check.
+- One clear user at one clear moment: the GP, immediately before the GP sends the referral.
 - A real problem: about 1 of 5 referrals comes back because information is missing (`B-M14`).
 - It uses the FHIR API of the EHR and the AI Gateway (`B-M24`, `B-M25`).
 - The eval is fair: each element is right or wrong, and a person can label it.

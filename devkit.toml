@@ -1,0 +1,19 @@
+[project]
+apps = ["."]
+
+[lints]
+ste_level = 1
+ste_glossary = ["AGENTS", "AI", "API", "CDS", "CI", "CL", "CLI", "DOCX", "EHDS", "EU", "PM", "EHR", "FAIL", "FHIR", "GDPR", "GP", "HL7", "ID", "IDs", "JSON", "MDR", "NFR", "OK", "PASS", "PDL", "PII", "PR", "QA", "RA", "README", "SHA", "STE", "TODO", "UTC", "WARN", "YAML"]
+skip = [".venv", ".uv-cache", "out", "worktrees"]
+
+[slice]
+lines = 300
+ids = 1
+
+[regcheck]
+requirements = "spec/02-compiled-spec.md"
+
+[worklog]
+requirements = "spec/02-compiled-spec.md"
+log = "docs/history/work-log.jsonl"
+out = "docs/history/ai-work-log.md"

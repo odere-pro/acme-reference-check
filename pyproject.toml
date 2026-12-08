@@ -1,25 +1,73 @@
 [project]
 name = "acme-reference-check"
-version = "0.0.1"
+version = "0.1.0"
 description = "Lists what a GP referral misses, with evidence. Synthetic data only. Command: refgap."
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.13"
 dependencies = [
+    "pydantic-ai-slim[openai]==2.77.0",
+    "pydantic-evals==2.77.0",
+    "fhir.resources==8.4.0",
+    "opentelemetry-sdk==1.45.3",
     "python-docx>=1.1",
     "pyyaml>=6.0",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.0",
+    "agentic-dev-kit @ git+https://github.com/odere-pro/agentic-dev-kit@v0.3.0",
+    "ruff>=0.17",
+    "mypy>=2.0",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "pytest-socket>=0.8",
+    "types-PyYAML>=6.0",
+    "lxml-stubs>=0.5",
 ]
 
 [tool.uv]
 package = false
 
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001", "TID252"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["scripts"]
+explicit_package_bases = true
+mypy_path = ["src", "scripts", "eval"]
+
+[[tool.mypy.overrides]]
+module = ["devkit_evals.*", "devkit_lints.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["scripts"]
 addopts = "--strict-markers -p no:cacheprovider --import-mode=importlib"
-pythonpath = ["scripts"]
+pythonpath = ["src", "scripts", "eval"]
 markers = [
     "req(id): the requirement id this test verifies",
+    "model: calls a real model; opt-in only",
 ]
+
+[tool.coverage.run]
+source = ["src", "scripts", "eval"]
+branch = true
+omit = ["*/test_*.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
