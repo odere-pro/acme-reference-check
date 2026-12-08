@@ -142,5 +142,8 @@ def test_missing_or_broken_file_gives_a_code(tmp_path: Path) -> None:
 def test_the_code_names_no_model() -> None:
     data = _models_data()
     names = set(data["models"]) | {entry["id"] for entry in data["models"].values()}
-    sources = [p.read_text(encoding="utf-8") for p in (ROOT / "src" / "refgap").rglob("*.py")]
+    src = ROOT / "src"
+    files = [p for p in src.rglob("*.py") if "tests" not in p.relative_to(src).parts]
+    assert files
+    sources = [p.read_text(encoding="utf-8") for p in files]
     assert not [name for name in names if any(name in source for source in sources)]

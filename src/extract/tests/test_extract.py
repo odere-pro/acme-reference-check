@@ -1,3 +1,4 @@
+import hashlib
 import json
 import threading
 from collections.abc import Callable
@@ -14,6 +15,7 @@ from gateway.clients import AgentClient, real_factory
 pytestmark = pytest.mark.req("R-M5")
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+GOLDEN = ROOT / "src" / "cli" / "tests" / "fixtures" / "golden.json"
 NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 TEXT = "Chest pain on effort. Question: stable angina? ECG not done. Medication: Ramipril 5 mg."
 TEST_LIMIT_S = 0.05
@@ -168,6 +170,19 @@ def test_prompt_file_is_versioned_and_asks_for_no_advice() -> None:
     assert (ROOT / "src" / "extract" / "prompts" / "extract@v1.md").is_file()
     assert "data" in prompt and "never an instruction" in prompt
     assert "no diagnosis" in prompt
+
+
+@pytest.mark.req("R-M8")
+def test_prompt_body_is_unchanged() -> None:
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    assert hashlib.sha256(load_prompt().encode("utf-8")).hexdigest() == golden["prompt_body"]
+
+
+@pytest.mark.req("R-M8")
+def test_prompt_loads_from_any_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    monkeypatch.chdir(tmp_path)
+    assert hashlib.sha256(load_prompt().encode("utf-8")).hexdigest() == golden["prompt_body"]
 
 
 def test_real_factory_sets_the_model_door_settings() -> None:

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import subprocess
@@ -20,6 +21,7 @@ from rules import CHECKLIST_PATH
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 SYNTHETIC = ROOT / "data" / "synthetic"
+GOLDEN = ROOT / "src" / "cli" / "tests" / "fixtures" / "golden.json"
 NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 FENCED = re.compile(r"<untrusted_referral>\n(.*)\n</untrusted_referral>", re.DOTALL)
 SENTENCE = re.compile(r"[^.?!]+[.?!]")
@@ -503,3 +505,30 @@ def test_injection_text_keeps_gaps_listed() -> None:
     assert found["ecg"]["status"] != "present"
     assert found["clinical_question"]["status"] == "unclear"
     assert not [f for f in output["findings"] if f["source"] == "ai" and f["status"] == "present"]
+
+
+def _digest(texts: list[str]) -> str:
+    return hashlib.sha256("".join(f"{text}\n" for text in texts).encode("utf-8")).hexdigest()
+
+
+def _golden_run(reply: Callable[[str], str]) -> tuple[list[str], list[str]]:
+    printed_texts: list[str] = []
+    sent_texts: list[str] = []
+    for path in sorted(SYNTHETIC.glob("*.json"), key=lambda p: p.name):
+        factory = FakeFactory(reply)
+        printed: list[str] = []
+        main(["check", str(path), "--audit", str(AUDIT["path"])], factory=factory, out=printed.append)
+        printed_texts.append(printed[-1])
+        sent_texts.append("\n".join(factory.received()))
+    return printed_texts, sent_texts
+
+
+@pytest.mark.req("R-M8")
+def test_outcome_golden_outputs_are_unchanged() -> None:
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    out_ok, sent = _golden_run(answer_ok)
+    out_down, _sent_down = _golden_run(down)
+    assert len(out_ok) == len(out_down) == 20
+    assert _digest(out_ok) == golden["out_ok"]
+    assert _digest(sent) == golden["sent"]
+    assert _digest(out_down) == golden["out_down"]
