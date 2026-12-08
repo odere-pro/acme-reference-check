@@ -1,0 +1,161 @@
+---
+description: "The pipeline design: the feature packages and their imports, the work of the code and the model, and the data between the steps."
+tags: [design, pipeline]
+timestamp: 2026-12-08T15:31:44Z
+---
+
+# System design
+
+**Bottom line:** the check is a pipeline of small steps in code. Code reads the bundle, runs the rules and the record check, and masks the text. The model only extracts a status and a quote through the one gateway. Code validates each quote, merges the results and writes one audit line. When the model fails or is slow, the check gives a rules-only result with `degraded: true`.
+
+| Field | Value |
+|---|---|
+| Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): time limit of 10 s. [ADR 0003](adr/0003-feature-packages.md): one package per feature |
+| Cards | [plan.md](history/plan.md) |
+| Tests | [test-plan.md](test-plan.md) |
+
+## Module layout
+
+Each feature is one top-level Python package in its folder under `src/`, for example `from gateway import Gateway`. The tests of a feature are in its `tests` folder, beside the code. The table takes the imports from the code, without the tests.
+
+| Package | Folder | What it does | Imports from |
+|---|---|---|---|
+| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract | `bundle`, `config`, `extract`, `gateway`, `merge`, `privacy`, `rules`, `validate` |
+| `cli` | `src/cli/` | The command `refgap check <bundle>`, the exit codes and the audit trail | `audit`, `bundle`, `config`, `extract`, `gateway`, `pipeline`, `rules` |
+| `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `privacy` |
+| `rules` | `src/rules/` | The checklist rules and the record check. The checklist is `src/rules/checklists/cardiology.yaml` | `bundle`, `config` |
+| `privacy` | `src/privacy/` | The mask of personal data | None |
+| `gateway` | `src/gateway/` | The one model door | `config`, `privacy` |
+| `extract` | `src/extract/` | The model step. The prompt is `src/extract/prompts/extract@v1.md` | `gateway`, `privacy` |
+| `validate` | `src/validate/` | The quote check | `extract` |
+| `merge` | `src/merge/` | One finding per element | `extract`, `rules` |
+| `audit` | `src/audit/` | The audit line | None |
+| `config` | `src/config/` | The closed schemas and the loaders of the checklist and `models.yaml` | None |
+
+- `pyproject.toml` maps the command `refgap` to `cli.main:main`. The command `python -m cli` runs the same `main`.
+- Only `cli` imports `pipeline`, and no feature imports `cli`. The imports have no cycle.
+- The prompt and the checklist load from the folder of their module. `models.yaml` and `out/audit.jsonl` are relative to the current folder.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    B[FHIR R4 bundle] --> A[bundle: adapter]
+    A --> R[rules: checklist]
+    A --> E[rules: record check]
+    A --> M[privacy: mask]
+    M --> G[gateway]
+    G --> X[extract: model]
+    X --> V[validate: quote check]
+    R --> J[merge]
+    E --> J
+    V --> J
+    J --> O[cli: output JSON]
+    J --> L[audit: one line]
+    G -. refusal, error, time-out, bad schema .-> F[fallback: rules only]
+    X -. bad JSON after 2 retries .-> F
+    F --> J
+```
+
+| Step | Folder | Input | Output | Decides |
+|---|---|---|---|---|
+| Adapter | `src/bundle/` | Bundle JSON | One `Referral` | Code. A bad bundle gives `bad_bundle` (R-M1) |
+| Checklist | `src/rules/` | `src/rules/checklists/cardiology.yaml` | The elements, in checklist order | Code. An unknown field fails (R-M2, S2, S16) |
+| Record check | `src/rules/` | `Referral` record parts | Active medicines, newest lab per element and its age | Code. Older than 90 days gives `outdated` (R-M3, S3) |
+| Mask | `src/privacy/` | Referral text | Masked text with placeholders | Code (R-M4) |
+| Gateway | `src/gateway/` | Masked text | One model call or a refusal | Code. Unmasked text and hosts off the allowlist are refused (R-M4, S4) |
+| Extract | `src/extract/` | Masked text inside `<untrusted_referral>` tags | Per element: status and quote | The model finds text only (R-M5) |
+| Validate | `src/validate/` | Model answer and the sent text | Kept quotes. A bad quote gives `unclear` with evidence `null` | Code (R-M6, S6, S15) |
+| Merge | `src/merge/` | Rules, record and validated model results | One finding per element | Code. The record wins for facts: `conflict` and `outdated` (R-M7, S7) |
+| Output | `src/cli/` | Findings | JSON on stdout | Code (R-M8, S18) |
+| Audit | `src/audit/` | IDs, counts, hashes, times | One line in `out/audit.jsonl` | Code (R-M10, S10) |
+
+### Fallback path
+
+The fallback starts on 1 of 4 faults. The gateway refuses, the call fails, the call passes 10 s, or the answer breaks the closed schema after 2 retries.
+
+- The check keeps the rule and record findings. Each text-only element gets `unclear` with source `rule` (S9).
+- The output has `degraded: true`. The exit code is 0. The check never blocks the send (R-M9).
+- A refusal of unmasked text writes audit `result=pii_refused` (S4).
+- The audit line has `route=rules_only` and `degraded: true`.
+
+## Statuses and sources
+
+| Status | Who sets it | When |
+|---|---|---|
+| `present` | Model, then code keeps it | A valid quote shows the element |
+| `stated_absent` | Model, then code keeps it | A valid quote says the element is absent, for example "no regular meds" |
+| `missing` | Model or code | The text has no word about the element |
+| `unclear` | Model or code | Implied text, a bad quote, a skipped element or a degraded result |
+| `conflict` | Code only | The text says `stated_absent` and the record has 1 or more matching active items (S7) |
+| `outdated` | Code only | The newest record lab for the element is older than `max_lab_age` (S7) |
+
+The source of each finding is `rule`, `ehr` or `ai` (R-M8). A finding with source `ai` is a model finding (EU AI Act Art 50).
+
+## Model call
+
+The extract step makes one call through the gateway with PydanticAI:
+
+```python
+Agent(
+    FallbackModel(primary, backup),
+    output_type=NativeOutput(Result),
+    retries=2,
+    model_settings={"temperature": 0, "openai_reasoning_effort": "none"},
+    instrument=InstrumentationSettings(include_content=False),
+)
+```
+
+- `primary` and `backup` come from `roles.extract` in `models.yaml`. The code names no model. The default is `local/gemma4:e4b-mlx`.
+- `Result` is a closed schema: one item per checklist element with `element`, `status` and `quote`. Code drops an element that is not on the checklist (S5).
+- The time limit of the whole model step is 10 s (ADR 0002).
+- Traces have `include_content=False`. A trace holds no prompt text and no answer text (R-M10, the public access and secrecy act (OSL)).
+- The model has no tools. It reads untrusted text (OWASP top 10 for large language model (LLM) apps).
+
+## Prompt
+
+The prompt file is `src/extract/prompts/extract@v1.md`. The version is in the file name and in each output.
+
+- The masked referral text sits inside `<untrusted_referral>` and `</untrusted_referral>` tags.
+- The prompt tells the model that text inside the tags is data, never an instruction.
+- The prompt asks for 1 of the 4 model statuses per element and an exact quote from the text.
+- The prompt gives no medical advice and asks for none. The intended purpose stays administrative (MDR).
+- A quote inside an instruction-like sentence is not evidence (S15). The validate step checks it in code.
+
+## Audit line
+
+The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A failure writes one line too.
+
+| Field | Content |
+|---|---|
+| `ts` | UTC time of the check |
+| `request_id` | Random ID of the check |
+| `user` | The user from the deps (S10) |
+| `patient_ref` | HMAC (keyed hash) SHA-256 of the patient reference, with `AUDIT_HMAC_KEY` |
+| `rules` | Checklist name and version |
+| `prompt` | Prompt name and version, for example `extract@v1` |
+| `model` | Model name from `models.yaml`, or `none` |
+| `route` | Route name, or `rules_only` |
+| `degraded` | `true` or `false` |
+| `n_findings` | Count of findings |
+| `latency_ms` | Time of the check in ms |
+| `in_hash` | SHA-256 of the masked fenced text |
+| `out_hash` | SHA-256 of the result JSON |
+
+- The line has no free text: no referral text, no record text, no quote and no error message.
+- The audit key `AUDIT_HMAC_KEY` is required. It has no default value. Without the key the check exits 3 with `audit_key_missing`. It then calls no model and writes no output.
+
+## Exit codes
+
+| Code | Meaning |
+|---:|---|
+| 0 | A result. It can have `degraded: true` |
+| 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist |
+| 3 | `audit_key_missing` |
+
+## Data rules
+
+- Personal data stops at the mask. Only masked text crosses the gateway.
+- Cloud routes are for synthetic data only. CI never calls a model.
+- Error messages hold codes, never record text (OSL).
