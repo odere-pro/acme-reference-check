@@ -37,6 +37,7 @@ packages = [
     "src/gateway",
     "src/privacy",
     "src/rules",
+    "src/validate",
 ]
 exclude = ["**/tests/**", "**/AGENTS.md", "**/TODO.md"]
 dev-mode-dirs = ["src"]
