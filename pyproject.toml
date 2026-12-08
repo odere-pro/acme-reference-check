@@ -12,6 +12,9 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.scripts]
+refgap = "cli.main:main"
+
 [dependency-groups]
 dev = [
     "agentic-dev-kit @ git+https://github.com/odere-pro/agentic-dev-kit@v0.3.0",
@@ -32,10 +35,12 @@ build-backend = "hatchling.build"
 packages = [
     "src/audit",
     "src/bundle",
+    "src/cli",
     "src/config",
     "src/extract",
     "src/gateway",
     "src/merge",
+    "src/pipeline",
     "src/privacy",
     "src/rules",
     "src/validate",

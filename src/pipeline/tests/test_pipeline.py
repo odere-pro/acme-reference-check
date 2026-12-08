@@ -1,0 +1,38 @@
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+
+from config import ModelEntry, Route
+from gateway import ModelClient
+from pipeline import NO_MODEL, Deps, Output, run_check
+
+pytestmark = pytest.mark.req("R-M8")
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+BUNDLE = ROOT / "data" / "synthetic" / "bundle-01.json"
+NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
+
+
+@dataclass
+class Fake:
+    host: str
+
+    def complete(self, text: str) -> str:
+        items = [{"element": name, "status": "missing", "quote": None} for name in NAMES]
+        return json.dumps({"items": items})
+
+
+class FakeFactory:
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        return Fake(route.host)
+
+
+def test_outcome_check_returns_the_output_contract_for_one_bundle() -> None:
+    checked = run_check(BUNDLE, Deps(FakeFactory()))
+    parsed = Output.model_validate(checked.output.model_dump())
+    assert [f.element for f in parsed.findings] == NAMES
+    assert parsed.degraded is False
+    assert checked.failure is None
+    assert checked.route != NO_MODEL

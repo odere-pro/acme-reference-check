@@ -1,0 +1,27 @@
+---
+description: "The composition root of one check and the output contract."
+tags: [agents, pipeline]
+timestamp: 2026-12-08T20:14:51Z
+---
+
+# pipeline
+
+**Bottom line:** `pipeline` wires the steps of one check and defines the output. It is the only place where features meet.
+
+## Why
+
+Code decides the facts and the model only finds text. One place holds that order. It serves R-M8: one finding per checklist element, with versions and the `degraded` flag.
+
+## How
+
+| File | What it holds |
+|---|---|
+| `wiring.py` | `check`, `run_check`, `Deps` and `Checked` |
+| `contract.py` | `Output` and `Versions`, closed and frozen models |
+
+- **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.
+- **Rules:** an empty referral text skips the model. The route is `none` and each rule finding is `missing`.
+- **Rules:** a feature does not import `pipeline`. Pass a path or a client factory through `Deps`.
+- **Run:** `uv run refgap check <bundle>`: prints the `Output` JSON.
+- **Tests:** `src/pipeline/tests/`: the output of one bundle, and each feature is a top-level package.
+- **Docs:** `docs/system-design.md`, `spec/02-compiled-spec.md`.
