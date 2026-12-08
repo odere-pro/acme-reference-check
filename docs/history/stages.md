@@ -97,3 +97,24 @@ Cards on main:
 - S3-models: write the model choice and the chains
 - S3-time: write the timetable with the planned minutes
 
+## Stage 4
+
+Prompt: [stage-04.md](../stage-prompts/stage-04.md).
+
+Result:
+
+- 4 cards, 4 commits on main. Main went to the private repo `oleksandrderechei-ai/acme-reference-check`. Both CI jobs, `check` and `privacy`, are green on the S4-protect commit.
+- GitHub refused the branch rule with HTTP 403: a private repo on this plan has no branch protection. `docs/github-setup.md` records the refusal and the exit code of each command.
+- `make check` exits 0. `claude plugin list` exits 0 with 7 kit plugins enabled at project scope. The hash of the user settings equals the expected hash.
+- `spec/regulations.yaml` is set to `stage: scaffold`. Thus `make check` prints 15 regcheck FAIL rows for code that stage 6 builds, and it does not fail. Stage 6 sets the stage back to `build`.
+- The slice key is `lines`, the kit name, not `max_lines`.
+- `make route` matches the declared list, except iec-62304, which is not declared.
+- The stage fixed 2 lines of the spec and the scripts of stages 1 and 2 so that the gate passes.
+
+Cards on main:
+
+- S4-repo: add the uv project, the kit gate and the hard rules
+- S4-time: add the time logger and copy the stage 1 to 3 times
+- S4-ci: add the CI jobs check and privacy and the PR template
+- S4-protect: record the repo setup and the refused branch rule
+
