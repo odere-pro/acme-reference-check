@@ -1,0 +1,29 @@
+---
+description: "Guide to the privacy feature, which masks personal data before the model sees the text."
+tags: [agents, privacy]
+timestamp: 2026-12-08T15:39:06Z
+---
+
+# privacy
+
+**Bottom line:** `privacy` masks personal data in referral text. Only masked text crosses the gateway.
+
+## Why
+
+A model call must not carry a name, a personal identity number, a phone number or an address. This feature serves R-M4: find the data, replace it, or refuse the call.
+
+## How
+
+| File | What it holds |
+|---|---|
+| `__init__.py` | The public names: `Identity`, `Masked`, `mask`, `find_pii`, `has_personal_data`. |
+| `mask.py` | The patterns, the `Identity` type and the three functions. |
+| `src/privacy/tests/test_mask.py` | The tests of the mask. |
+| `src/privacy/tests/fixtures/planted_identity.json` | A synthetic bundle with planted personal data. Do not edit it. |
+
+- **Removes:** each known value of the `Identity` (names, identity numbers, phones, addresses). It also removes each hit of the patterns for identity number, phone, street and postcode.
+- **Output:** a stable placeholder such as `[PNR-1]`. `Masked.counts` holds the count of each kind.
+- **Rules:** `find_pii` returns kinds and never values. Keep the placeholders stable: the same value gives the same placeholder.
+- **Run:** `make test`: runs the tests of this folder.
+- **Tests:** `src/privacy/tests/test_mask.py`: R-M4.
+- **Docs:** `docs/guardrails.md` and `docs/test-plan.md`.
