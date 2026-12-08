@@ -1,0 +1,224 @@
+# Which model serves which role, by which route, with its data heritage.
+# Checked by shared/src/caseshared/gateway/config.py. Pick per role by eval: the smallest model that
+# clears the bar (spec/09-tech-stack.md). OpenRouter is for synthetic data only (brief ground rules);
+# production swaps both routes for the AI Gateway (an openai_compatible route).
+# Heritage values marked "verify:" were not confirmed from the maker's card on 2026-12-02.
+schema: models
+version: 1
+
+defaults:
+  temperature: 0
+  timeout_s: 8
+  retries: 2
+
+routes:
+  local:
+    kind: ollama
+    base_url: http://localhost:11434/v1
+  openrouter:
+    kind: openrouter
+    base_url: https://openrouter.ai/api/v1
+    key_env: ROUTER_API_KEY
+    provider: { data_collection: deny, zdr: true }
+
+models:
+  local/gemma4:e4b-mlx:
+    route: local
+    id: gemma4:e4b-mlx
+    settings: { openai_reasoning_effort: none }   # 1.5 s instead of 10-21 s (spike 2026-12-02)
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: local }
+    price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
+  local/qwen3.5:4b:
+    route: local
+    id: qwen3.5:4b
+    settings: { openai_reasoning_effort: none }
+    heritage: { open_weights: true, maker: Alibaba Qwen, jurisdiction: CN, licence: Apache-2.0,
+                card: https://huggingface.co/Qwen, data_retention: local }
+    price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
+  local/medgemma2:e4b:
+    route: local
+    id: medgemma2:e4b
+    settings: { openai_reasoning_effort: none }   # thinking is on by default (ollama show, 2026-12-07)
+    heritage: { open_weights: true, maker: Google, jurisdiction: US,
+                licence: "Health AI Developer Foundations Terms of Use (gated weights)",
+                card: https://developers.google.com/health-ai-developer-foundations/medgemma, data_retention: local }
+    price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
+  local/medgemma2:26b:
+    route: local
+    id: medgemma2:26b
+    settings: { openai_reasoning_effort: none }   # same family as medgemma2:e4b; not pulled yet (18-19 GB)
+    heritage: { open_weights: true, maker: Google, jurisdiction: US,
+                licence: "verify: Health AI Developer Foundations Terms of Use (gated weights)",
+                card: https://developers.google.com/health-ai-developer-foundations/medgemma, data_retention: local }
+    price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
+  openrouter/mistral-small-2603:
+    route: openrouter
+    id: mistralai/mistral-small-2603
+    provider: { order: [mistral], allow_fallbacks: false }   # the maker's ZDR endpoint, the only provider
+    heritage: { open_weights: true, maker: Mistral AI, jurisdiction: FR, licence: "verify: Apache-2.0",
+                card: https://huggingface.co/mistralai, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.15, output_usd_per_mtok: 0.6, source: "OpenRouter, 8 Dec 2026: mistral endpoint" }
+  openrouter/gemma-4-26b-a4b:
+    route: openrouter
+    id: google/gemma-4-26b-a4b-it
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.15, output_usd_per_mtok: 0.60,
+             source: "OpenRouter, 7 Dec 2026: highest provider price (Google Vertex); the route picks the provider" }
+  openrouter/gemma-4-26b-a4b-parasail:   # same model, one bf16 provider: tests whether the provider mix causes the misses
+    route: openrouter
+    id: google/gemma-4-26b-a4b-it
+    provider: { order: [parasail], allow_fallbacks: false }   # google-vertex returned no quotes (8 Dec 2026)
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.13, output_usd_per_mtok: 0.40, source: "OpenRouter, 8 Dec 2026: Parasail endpoint, bf16" }
+  openrouter/granite-4.2-8b:
+    route: openrouter
+    id: ibm-granite/granite-4.2-8b
+    heritage: { open_weights: true, maker: IBM, jurisdiction: US, licence: Apache-2.0,
+                card: https://huggingface.co/ibm-granite, data_retention: zdr, training_data: documented }
+  openrouter/nemotron-3.5-lightning:
+    route: openrouter
+    id: nvidia/nemotron-3.5-lightning
+    heritage: { open_weights: true, maker: NVIDIA, jurisdiction: US, licence: "verify: NVIDIA Open Model License",
+                card: https://huggingface.co/nvidia, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.05, output_usd_per_mtok: 0.20, source: "OpenRouter list price, 25 Nov 2026" }
+  openrouter/gpt-oss-120b:
+    route: openrouter
+    id: openai/gpt-oss-120b
+    provider: { order: [deepinfra], allow_fallbacks: false }   # bf16
+    heritage: { open_weights: true, maker: OpenAI, jurisdiction: US, licence: Apache-2.0,
+                card: https://huggingface.co/openai/gpt-oss-120b, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.037, output_usd_per_mtok: 0.17, source: "OpenRouter, 8 Dec 2026: deepinfra endpoint" }
+  openrouter/gpt-oss-safeguard-20b:
+    route: openrouter
+    id: openai/gpt-oss-safeguard-20b
+    heritage: { open_weights: true, maker: OpenAI, jurisdiction: US, licence: Apache-2.0,
+                card: https://huggingface.co/openai, data_retention: zdr }
+  openrouter/mistral-large-4:
+    route: openrouter
+    id: mistralai/mistral-large-4-0
+    heritage: { open_weights: true, maker: Mistral AI, jurisdiction: FR, licence: "verify",
+                card: https://huggingface.co/mistralai, data_retention: zdr }
+  openrouter/gemma-4-31b:
+    route: openrouter
+    id: google/gemma-4-31b-it
+    provider: { order: [parasail], allow_fallbacks: false }   # fp8, no bf16 endpoint with structured outputs
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.15, output_usd_per_mtok: 0.4, source: "OpenRouter, 8 Dec 2026: parasail endpoint" }
+  openrouter/mistral-small-3.2-24b:
+    route: openrouter
+    id: mistralai/mistral-small-3.2-24b-instruct
+    provider: { order: [parasail], allow_fallbacks: false }   # bf16
+    heritage: { open_weights: true, maker: Mistral AI, jurisdiction: FR, licence: Apache-2.0,
+                card: https://huggingface.co/mistralai, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.09, output_usd_per_mtok: 0.3, source: "OpenRouter, 8 Dec 2026: parasail endpoint" }
+  openrouter/qwen3.5-27b:
+    route: openrouter
+    id: qwen/qwen3.5-27b
+    provider: { order: [alibaba], allow_fallbacks: false }   # the maker's endpoint
+    settings: { openrouter_reasoning: { effort: low } }   # default reasoning hit the 60 s eval limit on 92 of 100 calls (8 Dec 2026)
+    heritage: { open_weights: true, maker: Alibaba Qwen, jurisdiction: CN, licence: "verify: Apache-2.0",
+                card: https://huggingface.co/Qwen, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.195, output_usd_per_mtok: 1.56, source: "OpenRouter, 8 Dec 2026: alibaba endpoint" }
+  openrouter/deepseek-v4-flash:
+    route: openrouter
+    id: deepseek/deepseek-v4-flash
+    provider: { order: [deepinfra], allow_fallbacks: false }   # fp8, the model's own precision
+    heritage: { open_weights: true, maker: DeepSeek, jurisdiction: CN, licence: "verify: MIT",
+                card: https://huggingface.co/deepseek-ai, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.09, output_usd_per_mtok: 0.18, source: "OpenRouter, 8 Dec 2026: deepinfra endpoint" }
+  openrouter/nemotron-3-super-120b:
+    route: openrouter
+    id: nvidia/nemotron-3-super-120b-a12b
+    provider: { order: [deepinfra], allow_fallbacks: false }   # bf16, the only provider
+    heritage: { open_weights: true, maker: NVIDIA, jurisdiction: US, licence: "verify: NVIDIA Open Model License",
+                card: https://huggingface.co/nvidia, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.075, output_usd_per_mtok: 0.4, source: "OpenRouter, 8 Dec 2026: deepinfra endpoint" }
+  openrouter/kimi-k3.1-pro:
+    route: openrouter
+    id: moonshotai/kimi-k3.1-pro
+    provider: { order: [moonshotai], allow_fallbacks: false }   # the maker's endpoint, mxfp4
+    heritage: { open_weights: true, maker: Moonshot AI, jurisdiction: CN, licence: "verify: Modified MIT",
+                card: https://huggingface.co/moonshotai, data_retention: zdr }
+    price: { input_usd_per_mtok: 2.0, output_usd_per_mtok: 10.0, source: "OpenRouter, 8 Dec 2026: moonshotai endpoint" }
+
+  # Closed-weight models: benchmark only, on synthetic data. Not production candidates (open weights required).
+  # Reasoning is off where the model allows it: with reasoning on, temperature 0 is dropped.
+  openrouter/claude-sonnet-5.5:
+    route: openrouter
+    id: anthropic/claude-sonnet-5.5
+    provider: { order: [google-vertex], allow_fallbacks: false }   # anthropic has no ZDR endpoint (probe, 8 Dec 2026)
+    settings: { openrouter_reasoning: { effort: low } }   # reasoning is mandatory on this endpoint (probe, 8 Dec 2026)
+    heritage: { open_weights: false, maker: Anthropic, jurisdiction: US, licence: proprietary API terms,
+                card: https://www.anthropic.com/claude, data_retention: zdr }
+    price: { input_usd_per_mtok: 2, output_usd_per_mtok: 10, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
+  openrouter/claude-haiku-5.5:
+    route: openrouter
+    id: anthropic/claude-haiku-5.5
+    provider: { order: [google-vertex], allow_fallbacks: false }   # anthropic has no ZDR endpoint (probe, 8 Dec 2026)
+    settings: { openrouter_reasoning: { effort: none } }
+    heritage: { open_weights: false, maker: Anthropic, jurisdiction: US, licence: proprietary API terms,
+                card: https://www.anthropic.com/claude, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.1, output_usd_per_mtok: 0.5, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
+  openrouter/gpt-6.2-sol:
+    route: openrouter
+    id: openai/gpt-6.2-sol
+    provider: { order: [openai], allow_fallbacks: false }
+    settings: { openrouter_reasoning: { effort: low } }   # its lowest effort: it cannot turn reasoning off, so it gets no temperature 0
+    heritage: { open_weights: false, maker: OpenAI, jurisdiction: US, licence: proprietary API terms,
+                card: https://openai.com/api, data_retention: zdr }
+    price: { input_usd_per_mtok: 2, output_usd_per_mtok: 10, source: "OpenRouter, 8 Dec 2026: openai endpoint" }
+  openrouter/gpt-6-luna:
+    route: openrouter
+    id: openai/gpt-6-luna
+    provider: { order: [openai], allow_fallbacks: false }
+    settings: { openai_reasoning_effort: none }
+    heritage: { open_weights: false, maker: OpenAI, jurisdiction: US, licence: proprietary API terms,
+                card: https://openai.com/api, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.1, output_usd_per_mtok: 0.5, source: "OpenRouter, 8 Dec 2026: openai endpoint" }
+  openrouter/gemini-4-neon:
+    route: openrouter
+    id: google/gemini-4-neon
+    provider: { order: [google-vertex], allow_fallbacks: false }
+    settings: { openrouter_reasoning: { effort: low } }   # reasoning is mandatory (probe, 8 Dec 2026)
+    heritage: { open_weights: false, maker: Google, jurisdiction: US, licence: proprietary API terms,
+                card: https://ai.google.dev/gemini-api, data_retention: zdr }
+    price: { input_usd_per_mtok: 3, output_usd_per_mtok: 15, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
+  openrouter/gemini-3.8-flash:
+    route: openrouter
+    id: google/gemini-3.8-flash
+    provider: { order: [google-vertex], allow_fallbacks: false }
+    settings: { openrouter_reasoning: { effort: low } }   # reasoning is mandatory (probe, 8 Dec 2026)
+    heritage: { open_weights: false, maker: Google, jurisdiction: US, licence: proprietary API terms,
+                card: https://ai.google.dev/gemini-api, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.75, output_usd_per_mtok: 3.75, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
+roles:
+  extract:            # referral: status + quote per element
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
+    primary: local/gemma4:e4b-mlx
+    candidates: [local/qwen3.5:4b, local/medgemma2:e4b, local/medgemma2:26b, openrouter/mistral-small-2603, openrouter/gemma-4-26b-a4b,
+                 openrouter/gemma-4-26b-a4b-parasail,
+                 openrouter/gemma-4-31b, openrouter/mistral-small-3.2-24b, openrouter/qwen3.5-27b,
+                 openrouter/gpt-oss-120b, openrouter/deepseek-v4-flash, openrouter/nemotron-3-super-120b,
+                 openrouter/kimi-k3.1-pro]
+    chains:           # CHAIN=1 or 2: each model answers in turn; the next one starts when it fails or passes its switch time
+      "1": { models: [openrouter/deepseek-v4-flash, openrouter/gemma-4-26b-a4b-parasail, local/gemma4:e4b-mlx],
+             switch_after_s: [4, 3] }
+      "2": { models: [openrouter/gemma-4-26b-a4b-parasail, openrouter/mistral-small-3.2-24b, local/gemma4:e4b-mlx],
+             switch_after_s: [3, 3] }
+  classify:           # radar: closed-list signature per ticket
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
+    primary: local/gemma4:e4b-mlx
+    candidates: [openrouter/granite-4.2-8b, openrouter/nemotron-3.5-lightning, local/qwen3.5:4b]
+  reason:             # hard cases and contrast
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
+    primary: openrouter/gpt-oss-120b
+  safety_screen:      # Should: injection signal only; code still decides
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
+    primary: openrouter/gpt-oss-safeguard-20b
+  second_labeller:    # kappa against your labels; different family from the extractor
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
+    primary: openrouter/mistral-large-4
