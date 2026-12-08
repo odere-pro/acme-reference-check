@@ -33,6 +33,7 @@ packages = [
     "src/audit",
     "src/bundle",
     "src/config",
+    "src/extract",
     "src/gateway",
     "src/privacy",
     "src/rules",

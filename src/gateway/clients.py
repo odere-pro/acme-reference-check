@@ -1,0 +1,57 @@
+"""Real model clients. This is the only file that imports a model provider library."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, cast
+
+from pydantic_ai import Agent
+from pydantic_ai.capabilities import Instrumentation
+from pydantic_ai.exceptions import AgentRunError
+from pydantic_ai.models.instrumented import InstrumentationSettings
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.ollama import OllamaProvider
+from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.providers.openrouter import OpenRouterProvider
+from pydantic_ai.settings import ModelSettings
+
+from config import ModelEntry, Route
+from gateway.door import ClientFactory, ModelClient
+
+TEMPERATURE = 0
+INCLUDE_CONTENT = False
+
+
+def _provider(route: Route, env: Mapping[str, str]) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
+    key = env.get(route.key_env or "", "") or None
+    if route.kind == "ollama":
+        return OllamaProvider(base_url=route.base_url)
+    if route.kind == "openrouter":
+        return OpenRouterProvider(api_key=key)
+    return OpenAIProvider(base_url=route.base_url, api_key=key)
+
+
+class AgentClient:
+    def __init__(self, entry: ModelEntry, route: Route, env: Mapping[str, str]) -> None:
+        self.host = route.host
+        self.settings: dict[str, Any] = {**entry.settings, "temperature": TEMPERATURE}
+        self.include_content = INCLUDE_CONTENT
+        self.agent: Agent[None, str] = Agent(
+            OpenAIChatModel(entry.id, provider=_provider(route, env)),
+            output_type=str,
+            model_settings=cast(ModelSettings, self.settings),
+            capabilities=[Instrumentation(InstrumentationSettings(include_content=False))],
+        )
+
+    def complete(self, text: str) -> str:
+        try:
+            return self.agent.run_sync(text).output
+        except AgentRunError:
+            raise RuntimeError("model_error") from None
+
+
+def real_factory(env: Mapping[str, str]) -> ClientFactory:
+    def make(name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        return AgentClient(entry, route, env)
+
+    return make

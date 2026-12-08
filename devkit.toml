@@ -12,6 +12,7 @@ ids = 1
 
 [regcheck]
 requirements = "spec/02-compiled-spec.md"
+gateway_factory = "src/gateway/clients.py"
 
 [worklog]
 requirements = "spec/02-compiled-spec.md"

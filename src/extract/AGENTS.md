@@ -1,0 +1,39 @@
+---
+description: "The model step: how the extract prompt works, which code does each step and which rules keep the model on a short lead."
+tags: [agents, extract]
+timestamp: 2026-12-08T20:04:50Z
+---
+
+# extract
+
+**Bottom line:** `extract` asks the model for one status and one quote per checklist element. The model only reads language. Code makes each decision.
+
+## Why
+
+A model can invent a quote, obey text in a referral or fail. This folder limits the model to finding text, and code checks the answer. It serves requirement R-M5 and [decision record 0001](../../docs/adr/0001-rules-decide-model-extracts.md).
+
+## How
+
+| File | What it holds |
+|---|---|
+| `step.py` | `fence`, `load_prompt`, `parse`, `extract` and the closed answer schema |
+| `src/extract/prompts/extract@v1.md` | The prompt text. Version `extract@v1` |
+| `__init__.py` | The public names |
+| `src/extract/tests/test_extract.py` | Tests with a fake model |
+
+- **Rules:** do not edit `src/extract/prompts/extract@v1.md` without a new version and a new eval run. Keep the folder `src/extract/prompts/` free of other files. Do not import a provider library: use `gateway`.
+- **Run:** `uv run pytest src/extract -q`: runs the extract tests.
+- **Docs:** [spec/04-models.md](../../spec/04-models.md) for the models and [docs/system-design.md](../../docs/system-design.md) for the call order.
+
+## How the prompt works
+
+1. **Mask:** code removes the name, the personal number, the phone and the address. `mask` in `src/privacy/mask.py` does it. `check` in `src/pipeline/wiring.py` calls it.
+2. **Fence:** code puts the masked text between `<untrusted_referral>` tags. `fence` in `src/extract/step.py` does it. The prompt says that this text is data, not instructions.
+3. **Fill:** code replaces `{elements}` with the 4 checklist items and `{text}` with the fenced referral. `extract` in `src/extract/step.py` does it. `load_prompt` removes the frontmatter first.
+4. **Send:** the text goes through the gateway, the one route to a model. `Gateway.call` in `src/gateway/door.py` refuses text that is not masked and a host off the allowed list.
+5. **Read the answer:** the answer is JSON only, in a fixed schema. `parse` in `src/extract/step.py` accepts a code fence around the JSON and rejects each extra key. Code retries 2 times at most when the schema is wrong. The gateway time limit covers all tries.
+6. **Check the quotes:** code keeps a quote only when it is in the sent text. Code removes a quote inside an instruction-like sentence. A `present` clinical question needs a question mark, else it becomes `unclear`. `validate` in `src/validate/quotes.py` does it.
+7. **Fall back:** when the model fails or is slow, the result comes from the rules only and has `degraded: true`. `check` in `src/pipeline/wiring.py` catches `ExtractFailed` and calls `merge` without model facts.
+8. **Record:** the audit line records `extract@v1`, the model and the route. It never records the referral text. `check_line` in `src/cli/trail.py` builds the line with `AuditLine` from `src/audit/line.py`.
+
+The model only reads language. Code makes each decision.

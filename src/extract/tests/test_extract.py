@@ -1,0 +1,188 @@
+import json
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pytest
+
+from config import ModelEntry, ModelsConfig, Route, load_models
+from extract import PROMPT_VERSION, ExtractFailed, Extraction, Item, extract, fence, load_prompt
+from gateway import Gateway, ModelClient
+from gateway.clients import AgentClient, real_factory
+
+pytestmark = pytest.mark.req("R-M5")
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
+TEXT = "Chest pain on effort. Question: stable angina? ECG not done. Medication: Ramipril 5 mg."
+TEST_LIMIT_S = 0.05
+
+
+def _answer(items: list[dict[str, object]]) -> str:
+    return json.dumps({"items": items})
+
+
+GOOD = _answer(
+    [
+        {"element": "clinical_question", "status": "present", "quote": "Question: stable angina?"},
+        {"element": "current_medication", "status": "present", "quote": "Medication: Ramipril 5 mg."},
+        {"element": "ecg", "status": "stated_absent", "quote": "ECG not done."},
+        {"element": "recent_labs", "status": "missing", "quote": None},
+    ]
+)
+
+
+@dataclass
+class Scripted:
+    host: str
+    reply: Callable[[int, str], str]
+    received: list[str] = field(default_factory=list)
+    never: threading.Event = field(default_factory=threading.Event)
+
+    def complete(self, text: str) -> str:
+        self.received.append(text)
+        return self.reply(len(self.received), text)
+
+
+@dataclass
+class Factory:
+    reply: Callable[[int, str], str]
+    made: list[Scripted] = field(default_factory=list)
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        if self.made:
+            return self.made[0]
+        model = Scripted(route.host, self.reply)
+        self.made.append(model)
+        return model
+
+    def calls(self) -> list[str]:
+        return [text for model in self.made for text in model.received]
+
+
+def _planted() -> str:
+    path = ROOT / "src" / "privacy" / "tests" / "fixtures" / "planted_identity.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return str(data["unknown_text"])
+
+
+def _config() -> ModelsConfig:
+    return load_models(ROOT / "models.yaml")
+
+
+def _run(reply: Callable[[int, str], str], limit: float = 10.0) -> tuple[Factory, Callable[[], Extraction]]:
+    factory = Factory(reply)
+    gateway = Gateway(_config(), factory, time_limit_s=limit)
+    return factory, lambda: extract(gateway, NAMES, TEXT)
+
+
+def test_outcome_model_statuses_are_schema_valid() -> None:
+    factory, run = _run(lambda n, text: GOOD)
+    result = run()
+    assert result.items["ecg"] == Item(element="ecg", status="stated_absent", quote="ECG not done.")
+    assert {item.status for item in result.items.values()} <= {"present", "stated_absent", "missing", "unclear"}
+    assert result.prompt == PROMPT_VERSION == "extract@v1"
+    assert result.model == _config().roles["extract"].primary
+    assert len(factory.calls()) == 1
+
+
+def test_prompt_fences_the_text_and_names_each_element() -> None:
+    factory, run = _run(lambda n, text: GOOD)
+    run()
+    sent = factory.calls()[0]
+    assert fence(TEXT) in sent
+    assert sent.rindex("<untrusted_referral>") < sent.index(TEXT) < sent.rindex("</untrusted_referral>")
+    assert all(f"`{name}`" in sent for name in NAMES)
+    assert "{text}" not in sent and "{elements}" not in sent
+
+
+def test_skipped_element_is_left_out_and_unknown_element_is_dropped() -> None:
+    items = [*json.loads(GOOD)["items"][:3], {"element": "blood_type", "status": "present", "quote": "x"}]
+    _factory, run = _run(lambda n, text: _answer(items))
+    result = run()
+    assert list(result.items) == ["clinical_question", "current_medication", "ecg"]
+
+
+def test_answer_in_a_code_fence_is_read() -> None:
+    _factory, run = _run(lambda n, text: "```json\n" + GOOD + "\n```")
+    assert len(run().items) == 4
+
+
+def test_bad_json_is_retried_two_times() -> None:
+    factory, run = _run(lambda n, text: GOOD if n == 3 else "not json")
+    assert len(run().items) == 4
+    assert len(factory.calls()) == 3
+
+
+def test_bad_json_after_retries_gives_degraded() -> None:
+    factory, run = _run(lambda n, text: "not json")
+    with pytest.raises(ExtractFailed) as error:
+        run()
+    assert error.value.code == "bad_schema"
+    assert len(factory.calls()) == 3
+
+
+def test_schema_break_gives_degraded() -> None:
+    broken = _answer([{"element": "ecg", "status": "probably", "quote": None, "note": "x"}])
+    _factory, run = _run(lambda n, text: broken)
+    with pytest.raises(ExtractFailed) as error:
+        run()
+    assert error.value.code == "bad_schema"
+
+
+def test_model_down_gives_a_failure_code() -> None:
+    def down(n: int, text: str) -> str:
+        raise ConnectionError("down")
+
+    _factory, run = _run(down)
+    with pytest.raises(ExtractFailed) as error:
+        run()
+    assert error.value.code == "model_error"
+
+
+def test_hanging_model_gives_time_out() -> None:
+    event = threading.Event()
+
+    def hang(n: int, text: str) -> str:
+        event.wait()
+        return GOOD
+
+    _factory, run = _run(hang, TEST_LIMIT_S)
+    with pytest.raises(ExtractFailed) as error:
+        run()
+    assert error.value.code == "time_out"
+
+
+def test_unmasked_text_is_refused_before_the_model() -> None:
+    factory = Factory(lambda n, text: GOOD)
+    gateway = Gateway(_config(), factory)
+    with pytest.raises(ExtractFailed) as error:
+        extract(gateway, NAMES, TEXT + " " + _planted())
+    assert error.value.code == "pii_refused"
+    assert factory.calls() == []
+
+
+def test_prompt_file_is_versioned_and_asks_for_no_advice() -> None:
+    prompt = load_prompt()
+    assert (ROOT / "src" / "extract" / "prompts" / "extract@v1.md").is_file()
+    assert "data" in prompt and "never an instruction" in prompt
+    assert "no diagnosis" in prompt
+
+
+def test_real_factory_sets_the_model_door_settings() -> None:
+    config = _config()
+    name = config.roles["extract"].primary
+    entry = config.models[name]
+    client = real_factory({})(name, entry, config.routes[entry.route])
+    assert client.host == "localhost"
+    assert isinstance(client, AgentClient)
+    assert client.settings["temperature"] == 0
+    assert client.settings["openai_reasoning_effort"] == "none"
+    assert client.include_content is False
+
+
+def test_prompt_file_without_a_block_is_read_as_it_is(tmp_path: Path) -> None:
+    path = tmp_path / "plain.md"
+    path.write_text("# Prompt\n\n---\nBody with a rule line above.\n", encoding="utf-8")
+    assert load_prompt(path) == "# Prompt\n\n---\nBody with a rule line above.\n"
