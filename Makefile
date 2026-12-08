@@ -9,7 +9,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 
 .PHONY: help setup fmt lint type test test-fast check \
         lint-code lint-tests lint-style lint-structure pii-scan secrets docs slice-check mutation \
-        route regcheck verify eval label-check ai-inventory \
+        route regcheck verify eval label-check test-hash ai-inventory \
         worklog-start worklog-add worklog-status worklog
 
 help: ## List targets
@@ -92,6 +92,12 @@ label-check: ## Kit label check of eval/cases.yaml
 	d = sum('draft' in x['tags'] or 'draft' in x['expected'].values() for x in c); \
 	s = [x['split'] for x in c]; \
 	print(f'label-check: {len(c)} cases, {s.count(\"dev\")} dev, {s.count(\"test\")} test, {d} labels marked draft')"
+
+test-hash: ## Check eval/test.sha256 against the digest of the test split
+	@$(UV) python -c "from pathlib import Path; from devkit_evals.cases import held_out_digest, load_cases; \
+	f = Path('$(APP)/eval/test.sha256').read_text(encoding='utf-8').strip(); \
+	d = held_out_digest(load_cases(Path('$(APP)/eval')).cases); \
+	print('eval/test.sha256: OK' if d == f else 'eval/test.sha256: FAILED ' + d); raise SystemExit(d != f)"
 
 ai-inventory: ## Kit AI inventory: make ai-inventory WRITE=1
 	$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)
