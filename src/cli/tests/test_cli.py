@@ -10,9 +10,12 @@ from typing import Any
 
 import pytest
 
-from cli import Output, main
+from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
+from cli import main
 from config import ModelEntry, Route
 from gateway import ModelClient
+from pipeline import Output
+from privacy import Masked
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 SYNTHETIC = ROOT / "data" / "synthetic"
@@ -73,10 +76,26 @@ class FakeFactory:
         return [text for model in self.made for text in model.received]
 
 
+KEY = "test-key-not-a-secret"
+AUDIT: dict[str, Path] = {}
+
+
+@pytest.fixture(autouse=True)
+def audit_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("AUDIT_HMAC_KEY", KEY)
+    AUDIT["path"] = tmp_path / "out" / "audit.jsonl"
+    return AUDIT["path"]
+
+
+def audit_lines() -> list[dict[str, Any]]:
+    path = AUDIT["path"]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
 def run(bundle: Path | str, factory: FakeFactory | None = None, *extra: str) -> tuple[int, dict[str, Any], FakeFactory]:
     factory = factory or FakeFactory()
     printed: list[str] = []
-    code = main(["check", str(bundle), *extra], factory=factory, out=printed.append)
+    code = main(["check", str(bundle), "--audit", str(AUDIT["path"]), *extra], factory=factory, out=printed.append)
     return code, json.loads(printed[-1]), factory
 
 
@@ -184,7 +203,8 @@ def schema_break(prompt: str) -> str:
 def run_degraded(number: int, reply: Callable[[str], str]) -> tuple[int, dict[str, Any], FakeFactory]:
     factory = FakeFactory(reply)
     printed: list[str] = []
-    code = main(["check", str(bundle(number))], factory=factory, out=printed.append, time_limit_s=TEST_LIMIT_S)
+    argv = ["check", str(bundle(number)), "--audit", str(AUDIT["path"])]
+    code = main(argv, factory=factory, out=printed.append, time_limit_s=TEST_LIMIT_S)
     return code, json.loads(printed[-1]), factory
 
 
@@ -270,7 +290,92 @@ def test_host_off_the_allowlist_gives_degraded_output() -> None:
 
     printed: list[str] = []
     factory = OffList()
-    code = main(["check", str(bundle(1))], factory=factory, out=printed.append)
+    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=factory, out=printed.append)
     output = json.loads(printed[-1])
     assert (code, output["degraded"]) == (0, True)
     assert factory.received() == []
+
+
+KNOWN_WORDS = ["Zebrafinch", "Quokkaville", "Marmalade", "Tangerine"]
+
+
+def _known_bundle(tmp_path: Path) -> Path:
+    data = json.loads(bundle(1).read_text(encoding="utf-8"))
+    note = "Zebrafinch pain at Quokkaville. Question: stable angina? ECG done, Marmalade rhythm. Medication: Tangerine."
+    data["entry"][0]["resource"]["note"] = [{"text": note}]
+    path = tmp_path / "known.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+@pytest.mark.req("R-M10")
+def test_outcome_one_audit_line_without_content(tmp_path: Path) -> None:
+    code, output, _factory = run(_known_bundle(tmp_path), None, "--user", "gp-0042")
+    lines = audit_lines()
+    raw = AUDIT["path"].read_text(encoding="utf-8")
+    assert code == 0
+    assert len(lines) == 1
+    assert set(lines[0]) == {*AUDIT_FIELDS}
+    assert not [word for word in KNOWN_WORDS if word.lower() in raw.lower()]
+    assert "stable angina" not in raw
+    assert lines[0]["user"] == "gp-0042"
+    assert lines[0]["n_findings"] == len(output["findings"])
+    assert lines[0]["result"] == "ok"
+    assert lines[0]["route"] == "local"
+
+
+@pytest.mark.req("R-M10")
+def test_audit_line_hashes_the_patient_and_the_texts() -> None:
+    _code, output, _factory = run(bundle(1))
+    line = audit_lines()[0]
+    assert line["patient_ref"] == patient_ref_hash(KEY.encode("utf-8"), "Patient/pat-001")
+    assert line["out_hash"] == sha256_text(json.dumps(output, indent=2))
+    assert len(line["in_hash"]) == 64
+    assert line["prompt"] == "extract@v1"
+    assert line["model"] == "local/gemma4:e4b-mlx"
+
+
+@pytest.mark.req("R-M10")
+def test_missing_audit_key_exits_3(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.delenv("AUDIT_HMAC_KEY")
+    factory = FakeFactory()
+    printed: list[str] = []
+    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=factory, out=printed.append)
+    assert code == 3
+    assert printed == []
+    assert "audit_key_missing" in capsys.readouterr().err
+    assert factory.received() == []
+    assert audit_lines() == []
+
+
+@pytest.mark.req("R-M10")
+def test_degraded_audit_line_has_route_rules_only() -> None:
+    _code, output, _factory = run_degraded(1, down)
+    line = audit_lines()[0]
+    assert output["degraded"] is True
+    assert (line["route"], line["degraded"], line["model"], line["result"]) == ("rules_only", True, "none", "error")
+
+
+@pytest.mark.req("R-M10")
+def test_refused_unmasked_text_writes_pii_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("pipeline.wiring.mask", lambda text, identity: Masked(text=text))
+    code, output, factory = run(bundle(1))
+    assert (code, output["degraded"]) == (0, True)
+    assert audit_lines()[0]["result"] == "pii_refused"
+    assert factory.received() == []
+
+
+@pytest.mark.req("R-M10")
+def test_bad_bundle_writes_one_audit_line(tmp_path: Path) -> None:
+    code, _output, _factory = run(tmp_path / "absent.json")
+    lines = audit_lines()
+    assert code == 2
+    assert len(lines) == 1
+    assert (lines[0]["result"], lines[0]["n_findings"], lines[0]["model"]) == ("bad_bundle", 0, "none")
+
+
+@pytest.mark.req("R-M10")
+def test_each_check_adds_one_line() -> None:
+    run(bundle(1))
+    run(bundle(2))
+    assert len(audit_lines()) == 2

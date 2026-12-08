@@ -37,6 +37,7 @@ class Checked:
     route: str
     failure: str | None
     fenced: str
+    patient_ref: str
 
 
 def _output(referral: Referral, rules: Rules, findings: list[Finding], model: str, degraded: bool) -> Output:
@@ -50,15 +51,17 @@ def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
     masked = mask(referral.text, referral.identity).text
     fenced = fence(masked)
     if not referral.text.strip():
-        return Checked(_output(referral, rules, _empty_text(rules, facts), NO_MODEL, False), NO_MODEL, None, fenced)
+        output = _output(referral, rules, _empty_text(rules, facts), NO_MODEL, False)
+        return Checked(output, NO_MODEL, None, fenced, referral.patient_ref)
     gateway = Gateway(load_models(deps.models), deps.factory, deps.time_limit_s)
     try:
         result = extract(gateway, rules.names(), masked, referral.identity, load_prompt(deps.prompt))
     except ExtractFailed as error:
         output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
-        return Checked(output, RULES_ONLY, error.code, fenced)
+        return Checked(output, RULES_ONLY, error.code, fenced, referral.patient_ref)
     findings = merge(rules, facts, validate(result.items, masked).items)
-    return Checked(_output(referral, rules, findings, result.model, False), result.route, None, fenced)
+    output = _output(referral, rules, findings, result.model, False)
+    return Checked(output, result.route, None, fenced, referral.patient_ref)
 
 
 def run_check(bundle: Path, deps: Deps) -> Checked:
