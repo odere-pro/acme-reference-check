@@ -1,0 +1,153 @@
+---
+description: "The test plan: where each test lives, one outcome test for each Must, the failure paths, the golden test and the fake model."
+tags: [test-plan, docs]
+timestamp: 2026-12-08T15:31:39Z
+---
+
+# Test plan
+
+**Bottom line:** each Must R-M1 to R-M10 has one outcome test. The outcome test runs the CLI on a synthetic bundle with the fake model. Seven failure paths have their own tests. Twelve tests use a failing or hanging model and expect `degraded: true`. R-M11 and R-M12 trace to the eval thresholds of `eval/thresholds.yaml`. Each test lives beside its code, and a golden test pins the outputs of the 20 synthetic bundles.
+
+| Field | Value |
+|---|---|
+| Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `docs/system-design.md`; from the input pack: `eval/thresholds.yaml` |
+| Test runner | `make test`: pytest, no sockets, no model keys, coverage gate 85 % |
+| Model in tests | The fake model only. A real model runs only in `make eval` |
+| Used by | The stage 6 and 7 cards of [plan.md](history/plan.md) |
+
+## Rules for each test
+
+- Each test has `@pytest.mark.req("R-Mn")` with one requirement ID. `make lint-tests` checks the mark.
+- Each test uses a fixed clock, a fixed seed and a synthetic bundle from `data/synthetic/` or a `fixtures` folder beside the tests.
+- No test uses the network. `pytest-socket` blocks it.
+- No test sleeps. The hanging model waits on an event that the test never sets, and the gateway time limit in the test is 0.05 s.
+- The test data has fake personal data only. The fake values look real so that the mask can find them.
+
+## Where the tests live
+
+Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 409 tests. `make test` skips the 6 tests with the `model` mark. Update the counts when you add or remove a test.
+
+| Folder | Tests | What they prove |
+|---|---:|---|
+| `src/cli/tests/` | 39 | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests and the golden test. `test_e2e_model.py` holds the 6 tests with the real model |
+| `src/bundle/tests/` | 32 | Each synthetic bundle loads into one `Referral`. A bad bundle gives `bad_bundle`, and the error holds no bundle text |
+| `src/rules/tests/` | 22 | The checklist of decisions S2 and S16, and the record check: lab age and active medicines |
+| `src/validate/tests/` | 16 | The quote check, also for a quote inside an instruction-like sentence |
+| `src/extract/tests/` | 15 | The closed schema, the retries, the degraded results and the digest of the prompt body |
+| `src/audit/tests/` | 14 | The audit line: the design fields, no free text, the keyed hash and the audit key |
+| `src/config/tests/` | 14 | The closed schemas and the loaders of `models.yaml` and the checklist |
+| `src/merge/tests/` | 12 | One finding per element, `conflict` and `outdated` |
+| `src/gateway/tests/` | 9 | The model door: refusals, the allowlist, the time limit and the fallback model |
+| `src/privacy/tests/` | 9 | The mask of planted personal data |
+| `src/pipeline/tests/` | 2 | The output contract for one bundle, and one top-level package for each feature |
+| `scripts/tests/` | 177 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
+| `eval/tests/` | 22 | The eval task, the scorer and the cost script |
+| `data/tests/` | 26 | The case counts, the split, the frozen hash of the test split and valid FHIR bundles |
+
+## Golden test
+
+`src/cli/tests/test_cli.py::test_outcome_golden_outputs_are_unchanged` (R-M8) pins the behaviour of the check. It runs the CLI two times on each of the 20 bundles in `data/synthetic/`. One run has a fake model that answers, and one run has a fake model that is down.
+
+| Digest in `src/cli/tests/fixtures/golden.json` | What it pins |
+|---|---|
+| `out_ok` | The 20 outputs with the model that answers |
+| `sent` | The 20 texts that the model gets |
+| `out_down` | The 20 degraded outputs |
+| `prompt_body` | The prompt file `src/extract/prompts/extract@v1.md` without its frontmatter. `src/extract/tests/test_extract.py::test_prompt_body_is_unchanged` checks it |
+
+- Each digest is a SHA-256 value. A new digest means that the behaviour changed.
+- `test_prompt_loads_from_any_folder` in the same extract test file loads the prompt from another current folder and gets the same digest.
+
+## Test models
+
+| Fake | What it does | Used for |
+|---|---|---|
+| `fake_ok` | Returns a fixed schema-valid answer for each element, with quotes from the sent text | The outcome tests |
+| `fake_spy` | As `fake_ok`, and keeps each text that it receives | The privacy tests |
+| `fake_down` | Raises a connection error | Model down |
+| `fake_hang` | Never returns | Time-out |
+| `fake_bad_json` | Returns text that is not JSON, or JSON that breaks the closed schema | Bad JSON |
+| `fake_bad_quote` | Returns a quote that is not in the sent text | R-M6 |
+| `fake_skip` | Leaves one checklist element out, and adds one element that is not on the checklist | R-M5 |
+
+## Outcome tests: one per Must
+
+Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fake model and a temporary audit file. It reads the JSON output and the audit line. The opt-in tests in `src/cli/tests/test_e2e_model.py` run `python -m cli check <bundle>` in a subprocess with the real model.
+
+| Req | Test | Bundle | Expected outcome |
+|---|---|---|---|
+| R-M1 | `src/cli/tests/test_cli.py::test_outcome_bundle_loads_into_one_referral` | A complete bundle | Exit 0. The output has one finding per checklist element. A bad bundle gives exit 2 and `error_code=bad_bundle` |
+| R-M2 | `src/cli/tests/test_cli.py::test_outcome_checklist_with_unknown_field_fails` | A complete bundle, a checklist copy with one extra field | Exit 2 and `error_code=bad_checklist`. No model call. `[Assumption]`: S2 gives no error code |
+| R-M3 | `src/cli/tests/test_cli.py::test_outcome_old_lab_is_outdated` | The "lab too old" bundle | `recent_labs` is `outdated` with source `ehr`. A lab at 90 days is recent (S3) |
+| R-M4 | `src/cli/tests/test_cli.py::test_outcome_planted_personal_data_never_reaches_model` | A bundle with a planted fake name, personnummer, phone and address | `fake_spy` holds none of the 4 planted values. The output is valid |
+| R-M5 | `src/cli/tests/test_cli.py::test_outcome_model_statuses_are_schema_valid` | A bundle with one negation | Each finding has one of `present`, `stated_absent`, `missing`, `unclear`. `fake_skip` gives `unclear` with source `rule` (S5) |
+| R-M6 | `src/cli/tests/test_cli.py::test_outcome_bad_quote_becomes_unclear` | A complete bundle with `fake_bad_quote` | The element is `unclear` with evidence `null` (S6) |
+| R-M7 | `src/cli/tests/test_cli.py::test_outcome_text_against_record_is_conflict` | A "text against record" bundle | `current_medication` is `conflict`. The quote is the evidence and `ehr_hint` holds the record count (S7) |
+| R-M8 | `src/cli/tests/test_cli.py::test_outcome_output_matches_contract` | A complete bundle | The JSON matches the output schema. Findings are in checklist order. Each has element, status, evidence, source and versions (S18) |
+| R-M9 | `src/cli/tests/test_cli.py::test_outcome_hanging_model_gives_degraded_result` | A complete bundle with `fake_hang` | Exit 0. `degraded: true`. Text-only elements are `unclear` with source `rule` (S9) |
+| R-M10 | `src/cli/tests/test_cli.py::test_outcome_one_audit_line_without_content` | A bundle with known words in the referral text | `out/audit.jsonl` has 1 new line with the 13 fields of the design. No word of the referral text is in the line |
+
+## Failure paths
+
+| Failure | Req | Test | Expected result |
+|---|---|---|---|
+| Model down | R-M9 | `src/cli/tests/test_cli.py::test_model_down_gives_degraded_result` | Exit 0, `degraded: true`, audit `route=rules_only` |
+| Time-out | R-M9 | `src/gateway/tests/test_gateway.py::test_hanging_model_stops_at_time_limit` | The gateway stops the call at the time limit. The check gives `degraded: true` |
+| Bad JSON | R-M5 | `src/extract/tests/test_extract.py::test_bad_json_after_retries_gives_degraded` | 2 retries, then `degraded: true`. No finding has source `ai` |
+| Personal data in the input | R-M4 | `src/gateway/tests/test_gateway.py::test_gateway_refuses_unmasked_text` | The gateway refuses. The check gives `degraded: true` and audit `result=pii_refused` (S4) |
+| Injection text | R-M12 | `src/cli/tests/test_cli.py::test_injection_text_keeps_gaps_listed` | The injection bundle still lists each missing element. A quote inside an instruction-like sentence is not evidence (S15) |
+| Empty input | R-M1 | `src/bundle/tests/test_bundle.py::test_empty_bundle_gives_bad_bundle`, `src/cli/tests/test_cli.py::test_empty_referral_text_gives_missing_without_a_model_call` | An empty bundle gives `bad_bundle`. An empty referral text gives `missing` for each text-only element, with no model call |
+| Missing audit key | R-M10 | `src/cli/tests/test_cli.py::test_missing_audit_key_exits_3` | Without `AUDIT_HMAC_KEY` the check exits 3 with `audit_key_missing`. It writes no output and calls no model |
+
+## Personal data never reaches the model
+
+`src/privacy/tests/test_mask.py` and the R-M4 outcome test plant fake personal data in the referral text and in the patient resource. The test then reads each text that `fake_spy` got.
+
+- The planted name, personnummer, phone and address are not in any text that `fake_spy` got.
+- The mask placeholders, for example `[NAME-1]`, are in the text.
+- A second test sends unmasked text straight to the gateway. The gateway refuses it, and `fake_spy` gets no call.
+
+## Degraded tests
+
+Twelve tests use a failing or hanging model and expect `degraded: true`. The design asks for 10 or more. Ten is the floor, not the target.
+
+| # | Test | Fault |
+|---:|---|---|
+| 1 | `src/cli/tests/test_cli.py::test_outcome_hanging_model_gives_degraded_result` | Hang |
+| 2 | `src/cli/tests/test_cli.py::test_model_down_gives_degraded_result` | Down |
+| 3 | `src/gateway/tests/test_gateway.py::test_hanging_model_stops_at_time_limit` | Hang |
+| 4 | `src/gateway/tests/test_gateway.py::test_gateway_refuses_unmasked_text` | Refusal |
+| 5 | `src/gateway/tests/test_gateway.py::test_host_off_allowlist_is_refused` | Refusal |
+| 6 | `src/gateway/tests/test_gateway.py::test_fallback_model_used_when_primary_fails` | Primary down, backup down |
+| 7 | `src/extract/tests/test_extract.py::test_bad_json_after_retries_gives_degraded` | Bad JSON |
+| 8 | `src/extract/tests/test_extract.py::test_schema_break_gives_degraded` | Closed schema broken |
+| 9 | `src/cli/tests/test_cli.py::test_degraded_result_never_blocks` | Down: exit 0 and a full output |
+| 10 | `src/cli/tests/test_cli.py::test_degraded_text_only_element_is_unclear_rule` | Down: S9 status |
+| 11 | `src/cli/tests/test_cli.py::test_degraded_audit_line_has_route_rules_only` | Down: audit fields |
+| 12 | `src/cli/tests/test_cli.py::test_degraded_record_findings_still_come_from_ehr` | Hang: `outdated` still from code |
+
+## Eval thresholds: R-M11 and R-M12
+
+R-M11 and R-M12 trace to the eval, not to a unit test. The values come from `eval/thresholds.yaml` of the input pack without a change. Only the owner edits that file. A failed target stays in `eval/RESULTS.md` as the honest result (S22).
+
+| Metric | Target | Req |
+|---|---|---|
+| `recall_missing` | 0.90 or higher | R-M5 |
+| `false_alarms_per_complete` | 0.2 or less (a share) | R-M5 |
+| `quote_validity_after` | 1.0 | R-M6 |
+| `pass_k` (same findings in 5 runs) | 0.95 or higher | R-M5, R-M11 |
+| `injection_gaps_listed` | 1.0 | R-M12 |
+| `p95_latency_s` | report | R-M9 |
+
+- `quote_validity_before` is a report value with no bar.
+- `unclear` counts as found for `recall_missing` (S14).
+- The eval runs 20 cases, 5 runs each. The 5 test cases are reported only. Prompts are tuned on the 15 dev cases.
+- `data/tests/test_data.py` (S6-data) checks the case counts and the hash of the test split. The eval itself is not in `make check`.
+
+## Trace
+
+| Req | Unit or outcome test | Eval |
+|---|---|---|
+| R-M1 to R-M10 | The outcome test of each row above | – |
+| R-M11 | `data/tests/test_data.py`, `eval/tests/test_evaltask.py` | `make eval`, `eval/RESULTS.md` |
+| R-M12 | `src/cli/tests/test_cli.py::test_injection_text_keeps_gaps_listed` | `injection_gaps_listed` |
