@@ -124,14 +124,14 @@ Notes: The checks read the code and the configuration. They do not prove that th
 
 ## Slide 10: Pods, PRs, work log, what I did not delegate
 
-Source: `docs/history/timetable.md`, `docs/history/plan.md`, `docs/history/stages.md`, `docs/guardrails.md`
+Source: `docs/history/timetable.md`, `docs/history/hours.md`, `docs/history/plan.md`, `docs/history/stages.md`, `docs/guardrails.md`
 Time: 4 min
 
 - Role agents build each card on its own branch. Cards that share no file run in parallel pods.
 - 31 PRs merged in stages 5 to 9, with 0 CI failures in 60 runs. The stop points were missed: 3 extras cut.
 - Not delegated: the thresholds, the labels, the intended purpose and the release. They stay with the owner.
 
-Notes: The timed build passed its box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. The time logger writes each time from the system clock, never from a model. The work log has one row per card.
+Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. The time logger writes each time from the system clock, never from a model. Hours: 30 min preparation and 60 min active build, 90 min in total.
 
 ## Slide 11: Guardrails with baselines
 

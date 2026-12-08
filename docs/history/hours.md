@@ -1,0 +1,56 @@
+---
+description: "The measured hours of the build: preparation, active build and the total with the work after the run."
+tags: [hours, history]
+timestamp: 2026-12-08T21:33:57Z
+---
+
+# Hours
+
+**Bottom line:** the measured total is 90 min: 30 min of preparation and 60 min of active build. The build is in the box of 180 min. The wall clock of the build is longer, because the run stopped for about 4 hours in stage 6. Code measured each number. Nobody typed a number.
+
+| Field | Value |
+|---|---|
+| Card | S10-log |
+| Date | 2026-12-08 |
+| Box of the timed build | 180 min |
+| Record rule | Each value comes from a command. The minutes in the work-log rows are card effort and are not part of the total |
+
+## One honest total
+
+| Part | Minutes | Command | How the command measures |
+|---|---:|---|---|
+| Preparation | 30 | `make worklog-status` (line `prep`) | Active minutes in the Claude session logs of this repo before `make worklog-start`. `devkit-worklog sessions --record` stored the value |
+| Build | 60 | `make worklog-status` (line `build`) | Active minutes from the last `make worklog-start` on. A gap of more than 20 min is idle time and does not count |
+| Total | 90 | `make worklog-status` (line `total`) | Preparation plus build |
+
+## Cross-checks
+
+| Check | Minutes | Command |
+|---|---:|---|
+| Preparation from the time logger, stages 1 to 5 | 30.5 | `awk -F'\|' '$2+0>=1 && $2+0<=5 && $7+0>0 {s+=$7} END {print s}' docs/history/timetable.md` |
+| Wall clock of the build at the start of stage 10 | 346 | The Clock column of the last `stage-start 10` row in `docs/history/timetable.md` |
+
+- The wall clock of the build is 346 min. It counts the stop of about 4 hours between the first and the second start of stage 6. The stop points use the wall clock. Thus the runner cut the page, the model ladder and the second specialty.
+- The sum of the work-log minutes is 16 min, because only 6 rows have minutes. The other rows have no minutes, because nobody measured them. Nobody guessed them.
+
+## Expected against measured
+
+The Measured column comes from the time logger, `scripts/timelog.py`. The span column comes from the log rows of `docs/history/timetable.md`: from the first `stage-start` to the last `stage-end` of the stage.
+
+| Stage | Name | Expected (min) | Measured (min) | Span in the log (min) |
+|---|---|---:|---:|---:|
+| 0 | Preflight | 5 | not logged | not logged |
+| 1 | Brief to requirements | 15 | 8.0 | no log rows |
+| 2 | Compiled spec | 10 | 2.5 | no log rows |
+| 3 | Regulations, models, timetable | 15 | 3.2 | no log rows |
+| 4 | Repo, harness, CI | 20 | 9.4 | no log rows |
+| 5 | Team DX, design, test plan | 20 | 7.4 | 7.4 |
+| 6 | Data and foundations | 35 | 5.1 | 260.5 |
+| 7 | Core checks | 45 | 2.1 | 43.4 |
+| 8 | Eval and one fix | 30 | 19.9 | 19.9 |
+| 9 | Architecture, guardrails, slides, demo | 30 | 22.5 | 22.5 |
+| 10 | Log, hours, release | 15 | see `docs/history/timetable.md` | see `docs/history/timetable.md` |
+
+- Stages 1 to 4 have times from the runner file `PROGRESS.md`. `timelog.py import-progress` copied them.
+- The Measured value of stages 6 and 7 is the last run of the stage only. The runner started these stages again after a failed acceptance command. The span column shows the full time with the restarts.
+- Stage 0 has no time, because the time logger did not exist then.
