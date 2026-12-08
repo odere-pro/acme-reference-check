@@ -1,0 +1,29 @@
+---
+description: "Checklist rules and the record check: code decides the facts that come from the record."
+tags: [agents, rules]
+timestamp: 2026-12-08T20:00:15Z
+---
+
+# rules
+
+**Bottom line:** the checklist of the receiving unit and the record check. Code decides each fact here. No rule calls a model.
+
+## Why
+
+The record holds facts that a model must not guess: the active medicines and the age of a lab. Code reads them from the referral and gives them to the merge step (R-M2, R-M3).
+
+## How
+
+| File | What it holds |
+|---|---|
+| `checklist.py` | `Rules`: the loaded checklist, the element order, `load_rules` |
+| `record.py` | `record_check` and `record_facts`: count of active medicines, newest lab and its age |
+| `checklists/cardiology.yaml` | The checklist: elements, lab codes, maximum lab age |
+
+- **Rules:** a lab older than `max_lab_age_days` is `outdated`. A lab at the limit is recent. Age counts from the referral date.
+- **Rules:** a medicine counts only when its status is `active`. An element with `record: none` has no record fact.
+- **Add an item:** add an element to the checklist file. The fields follow the closed schema in `src/config/schema.py`. A `lab` element needs `max_lab_age_days` and `codes`.
+- **Add an item:** a new record kind needs a function in `record.py` and a rule in `src/merge/findings.py`.
+- **Run:** `uv run pytest src/rules`: runs the tests of this folder.
+- **Tests:** `src/rules/tests/`: checklist schema, lab age limit and medicine count.
+- **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M2 and R-M3.
