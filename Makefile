@@ -60,10 +60,12 @@ secrets: ## gitleaks over the working tree
 	@command -v gitleaks >/dev/null || { echo "secrets: gitleaks not installed"; exit 1; }
 	gitleaks dir . --no-banner --redact
 
-docs: ## Spec linter on the requirement, spec and decision files
+docs: ## Spec linter on the requirement, spec, decision, architecture and slide files
 	$(UV) python scripts/spec_lint.py --ids spec/01-requirements.md
 	$(UV) python scripts/spec_lint.py --ids spec/02-compiled-spec.md
 	$(UV) python scripts/spec_lint.py --decisions spec/02-decisions.md
+	$(UV) python scripts/spec_lint.py --sources docs/architecture.md
+	$(UV) python scripts/spec_lint.py --slides docs/presentation/slides.md
 	$(UV) python scripts/md_frontmatter.py check
 
 slice-check: ## Kit slice check: make slice-check BASE=origin/main REPORT=1

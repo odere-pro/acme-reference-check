@@ -134,25 +134,163 @@ def lint_decisions(text: str) -> list[str]:
     return errors
 
 
+SLIDE_HEADING = re.compile(r"^## Slide (\d+)\b")
+LINK = re.compile(r"^\[[^\]]*\]\(([^)#]+)[^)]*\)$")
+SENTENCE_END = re.compile(r"[.?!][\"')\]]*(?:\s+|$)")
+TIME_LINE = re.compile(r"^Time:\s*(\d+)\s*min\b")
+SLIDES = 12
+MAX_BULLETS = 3
+MAX_SENTENCES = 4
+TOTAL_MINUTES = 30
+EXPECTED = "expected"
+
+
+def _source_parts(cell: str) -> list[str]:
+    parts = []
+    for raw in cell.split(","):
+        part = bare(raw.strip())
+        link = LINK.match(raw.strip())
+        parts.append(link.group(1) if link else part)
+    return parts
+
+
+def source_errors(cell: str, roots: tuple[Path, ...]) -> list[str]:
+    if not bare(cell):
+        return ["empty source"]
+    errors = []
+    for part in _source_parts(cell):
+        if part.lower() == EXPECTED:
+            continue
+        if not part or not any((root / part).exists() for root in roots):
+            errors.append(f"source '{part}' is not an existing path or '{EXPECTED}'")
+    return errors
+
+
+def _roots(base: Path) -> tuple[Path, ...]:
+    return (Path.cwd(), base)
+
+
+def lint_sources(text: str, base: Path) -> list[str]:
+    errors: list[str] = []
+    column: int | None = None
+    previous: list[str] | None = None
+    rows = 0
+    for number, line in enumerate(text.splitlines(), 1):
+        cells = split_row(line)
+        if cells is None:
+            column, previous = None, None
+            continue
+        if is_separator(cells):
+            names = [cell.lower() for cell in previous or []]
+            column = names.index("source") if "source" in names else None
+            previous = None
+            continue
+        previous = cells
+        if column is None:
+            continue
+        rows += 1
+        value = cells[column] if column < len(cells) else ""
+        label = bare(cells[0]) or f"row {rows}"
+        errors += [f"line {number}: {label}: {m}" for m in source_errors(value, _roots(base))]
+    if rows == 0:
+        errors.append("line 0: no row with a Source column in the file")
+    return errors
+
+
+def _sections(text: str) -> list[tuple[int, list[str]]]:
+    sections: list[tuple[int, list[str]]] = []
+    for line in text.splitlines():
+        heading = SLIDE_HEADING.match(line)
+        if heading:
+            sections.append((int(heading.group(1)), []))
+        elif line.startswith("## "):
+            sections.append((0, []))
+        elif sections:
+            sections[-1][1].append(line)
+    return [s for s in sections if s[0]]
+
+
+def _value(lines: list[str], prefix: str) -> str | None:
+    return next((line[len(prefix) :].strip() for line in lines if line.startswith(prefix)), None)
+
+
+def _slide_errors(number: int, lines: list[str], roots: tuple[Path, ...]) -> tuple[list[str], int]:
+    where = f"slide {number}"
+    errors: list[str] = []
+    source = _value(lines, "Source:")
+    if source is None:
+        errors.append(f"{where}: no Source line")
+    else:
+        errors += [f"{where}: {m}" for m in source_errors(source, roots)]
+    bullets = sum(1 for line in lines if line.startswith(("- ", "* ")))
+    if bullets > MAX_BULLETS:
+        errors.append(f"{where}: {bullets} bullets, the limit is {MAX_BULLETS}")
+    notes = _value(lines, "Notes:")
+    if notes is None:
+        errors.append(f"{where}: no Notes line")
+    else:
+        sentences = len(SENTENCE_END.findall(notes.strip()))
+        if sentences > MAX_SENTENCES:
+            errors.append(f"{where}: notes have {sentences} sentences, the limit is {MAX_SENTENCES}")
+    time = next((TIME_LINE.match(line) for line in lines if TIME_LINE.match(line)), None)
+    if time is None:
+        errors.append(f"{where}: no Time line")
+        return errors, 0
+    return errors, int(time.group(1))
+
+
+def lint_slides(text: str, base: Path) -> list[str]:
+    sections = _sections(text)
+    errors: list[str] = []
+    if len(sections) != SLIDES:
+        errors.append(f"{len(sections)} slides, need {SLIDES}")
+    for index, (number, _lines) in enumerate(sections, 1):
+        if number != index:
+            errors.append(f"slide {number} is out of order: expected slide {index}")
+    total = 0
+    for number, lines in sections:
+        slide_errors, minutes = _slide_errors(number, lines, _roots(base))
+        errors += slide_errors
+        total += minutes
+    if total != TOTAL_MINUTES:
+        errors.append(f"times add up to {total} min, need {TOTAL_MINUTES}")
+    return errors
+
+
+def slide_minutes(text: str) -> int:
+    return sum(_slide_errors(n, lines, ())[1] for n, lines in _sections(text))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Lint a spec file.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--ids", metavar="FILE", help="check the ID tables of FILE")
     mode.add_argument("--decisions", metavar="FILE", help="check the Decision cells of FILE")
+    mode.add_argument("--sources", metavar="FILE", help="check the Source cells of FILE")
+    mode.add_argument("--slides", metavar="FILE", help="check the slide deck FILE")
     args = parser.parse_args(argv)
-    path = Path(args.ids or args.decisions)
+    path = Path(args.ids or args.decisions or args.sources or args.slides)
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as error:
         print(f"{path}: cannot read: {error.strerror}", file=sys.stderr)
         return 2
-    errors = lint_ids(text) if args.ids else lint_decisions(text)
+    if args.sources:
+        errors = lint_sources(text, path.parent)
+    elif args.slides:
+        errors = lint_slides(text, path.parent)
+    else:
+        errors = lint_ids(text) if args.ids else lint_decisions(text)
     for message in errors:
         print(f"{path}: {message}")
     if errors:
         print(f"{path}: {len(errors)} error(s)")
         return 1
-    if args.ids:
+    if args.sources:
+        print(f"{path}: Source cells good, 0 errors")
+    elif args.slides:
+        print(f"{path}: {SLIDES} slides, {slide_minutes(text)} min, 0 errors")
+    elif args.ids:
         print(f"{path}: {len(seen_ids(text))} IDs, 0 errors")
     else:
         print(f"{path}: {count_decisions(text)} decisions, 0 errors")

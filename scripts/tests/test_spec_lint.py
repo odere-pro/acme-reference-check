@@ -217,3 +217,138 @@ def test_modes_are_exclusive(tmp_path: Path) -> None:
         spec_lint.main(["--ids", str(path), "--decisions", str(path)])
     with pytest.raises(SystemExit):
         spec_lint.main([])
+
+
+NFR_HEADER = "| NFR | Target | Measured | Source |\n|---|---|---|---|\n"
+
+
+def write_nfr(tmp_path: Path, rows: str) -> Path:
+    (tmp_path / "eval").mkdir(exist_ok=True)
+    (tmp_path / "eval" / "RESULTS.md").write_text("x", encoding="utf-8")
+    (tmp_path / "models.yaml").write_text("x", encoding="utf-8")
+    path = tmp_path / "arch.md"
+    path.write_text("# Arch\n\n" + NFR_HEADER + rows, encoding="utf-8")
+    return path
+
+
+def source_messages(path: Path) -> str:
+    return "\n".join(spec_lint.lint_sources(path.read_text(encoding="utf-8"), path.parent))
+
+
+@pytest.mark.req("S9-slides")
+def test_sources_good_file(tmp_path: Path) -> None:
+    path = write_nfr(
+        tmp_path,
+        "| Latency | 2 s | 0.9 s | `eval/RESULTS.md` |\n"
+        "| Cost | Report | 0 | `eval/RESULTS.md`, `models.yaml` |\n"
+        "| Availability | Report | None | expected |\n",
+    )
+    assert source_messages(path) == ""
+    assert spec_lint.main(["--sources", str(path)]) == 0
+
+
+@pytest.mark.req("S9-slides")
+@pytest.mark.parametrize("bad", ["", "`eval/none.md`", "the eval", "`models.yaml`, `none.yaml`", "see brief"])
+def test_sources_bad_cell_fails(tmp_path: Path, bad: str) -> None:
+    path = write_nfr(tmp_path, f"| Latency | 2 s | 0.9 s | {bad} |\n")
+    assert "line 5: Latency:" in source_messages(path)
+    assert spec_lint.main(["--sources", str(path)]) == 1
+
+
+@pytest.mark.req("S9-slides")
+def test_sources_link_to_a_file_is_a_path(tmp_path: Path) -> None:
+    path = write_nfr(tmp_path, "| Latency | 2 s | 0.9 s | [results](eval/RESULTS.md) |\n")
+    assert source_messages(path) == ""
+
+
+@pytest.mark.req("S9-slides")
+def test_sources_file_without_source_table_fails(tmp_path: Path) -> None:
+    path = tmp_path / "arch.md"
+    path.write_text("# Arch\n\n| a | b |\n|---|---|\n| 1 | 2 |\n", encoding="utf-8")
+    assert "no row with a Source column" in source_messages(path)
+
+
+def slide(number: int, source: str = "`models.yaml`", bullets: int = 3, notes: str = "One. Two.", time: int = 2) -> str:
+    items = "".join(f"- Point {i}.\n" for i in range(bullets))
+    return f"## Slide {number}: Topic\n\nSource: {source}\nTime: {time} min\n\n{items}\nNotes: {notes}\n\n"
+
+
+def write_slides(tmp_path: Path, body: str) -> Path:
+    (tmp_path / "models.yaml").write_text("x", encoding="utf-8")
+    path = tmp_path / "slides.md"
+    path.write_text("# Slides\n\nIntro.\n\n" + body, encoding="utf-8")
+    return path
+
+
+def deck(**change: str) -> str:
+    times = [3, 4, 2, 2, 1, 1, 3, 2, 2, 4, 3, 3]
+    return "".join(change.get(str(n), slide(n, time=times[n - 1])) for n in range(1, 13))
+
+
+def slide_messages(path: Path) -> str:
+    return "\n".join(spec_lint.lint_slides(path.read_text(encoding="utf-8"), path.parent))
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_good_deck(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, deck())
+    assert slide_messages(path) == ""
+    assert spec_lint.main(["--slides", str(path)]) == 0
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_need_12_sections_in_order(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, "".join(slide(n) for n in (1, 2, 4)))
+    out = slide_messages(path)
+    assert "3 slides, need 12" in out
+    assert "slide 4 is out of order" in out
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_bad_or_missing_source_fails(tmp_path: Path) -> None:
+    no_source = slide(3, time=2).replace("Source: `models.yaml`\n", "")
+    body = deck(**{"2": slide(2, source="`none.md`", time=4), "3": no_source})
+    out = slide_messages(write_slides(tmp_path, body))
+    assert "slide 2: source 'none.md' is not an existing path or 'expected'" in out
+    assert "slide 3: no Source line" in out
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_source_expected_is_good(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, deck(**{"5": slide(5, source="expected", time=1)}))
+    assert slide_messages(path) == ""
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_more_than_3_bullets_fails(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, deck(**{"6": slide(6, bullets=4, time=1)}))
+    assert "slide 6: 4 bullets, the limit is 3" in slide_messages(path)
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_long_notes_fail(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, deck(**{"7": slide(7, notes="A is 0.950. B. C? D! E.", time=3)}))
+    assert "slide 7: notes have 5 sentences, the limit is 4" in slide_messages(path)
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_without_notes_fail(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, deck(**{"8": slide(8, time=2).replace("Notes: One. Two.\n", "")}))
+    assert "slide 8: no Notes line" in slide_messages(path)
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_time_must_add_up_to_30(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, deck(**{"1": slide(1, time=5)}))
+    assert "times add up to 32 min, need 30" in slide_messages(path)
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_without_time_fail(tmp_path: Path) -> None:
+    path = write_slides(tmp_path, deck(**{"9": slide(9, time=2).replace("Time: 2 min\n", "")}))
+    assert "slide 9: no Time line" in slide_messages(path)
+
+
+@pytest.mark.req("S9-slides")
+def test_slides_missing_file_exits_2(tmp_path: Path) -> None:
+    assert spec_lint.main(["--slides", str(tmp_path / "none.md")]) == 2
