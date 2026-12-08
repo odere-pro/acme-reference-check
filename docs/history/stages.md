@@ -78,3 +78,22 @@ Cards on main:
 - S2-dec: write the 17 decided values
 - S2-spec: write the compiled spec
 
+## Stage 3
+
+Prompt: [stage-03.md](../stage-prompts/stage-03.md).
+
+Result:
+
+- S3-reg writes `spec/03-regulations.md`, with one row per regulation, a reason and a source row. It also copies `spec/regulations.yaml` and `spec/regulation-profile.yaml` from the pack. The evidence points to lines in this repo.
+- The expected router result: gdpr, pdl and ai-act apply. mdr is a scope guard. ehds and nis2 are indirect.
+- S3-models copies `models.yaml` unchanged and writes `spec/04-models.md`. The default model is `local/gemma4:e4b-mlx`. The chains fall back on an error, a time-out or a bad schema, with a rules-only result last.
+- S3-time writes the timetable with 11 rows (stages 0 to 10) and the planned minutes of each.
+- `spec_lint --ids` exits 0. The YAML load exits 0. `grep -ci compliant` prints 0 and exits 1, which is the pass case.
+- [Assumption] The red-line file paths wait for the design of stage 5.
+
+Cards on main:
+
+- S3-reg: write the regulation map
+- S3-models: write the model choice and the chains
+- S3-time: write the timetable with the planned minutes
+
