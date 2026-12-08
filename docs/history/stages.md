@@ -214,3 +214,27 @@ Cards:
 - S7-regcheck merged: fix: clear the regulation check FAIL rows of the core
 - S7-trace merged: docs: add the core trace of stage 7 and cut the page extra
 
+## Stage 8
+
+Prompt: [stage-08.md](../stage-prompts/stage-08.md).
+
+Result:
+
+- 5 PRs: S8-adapter, S8-run1, S8-fix, S8-run2 and S8-evidence. An outside PR is in "After the run".
+- The eval ran exactly 2 times on `local/gemma4:e4b-mlx`, 100 calls per run.
+- Run 1 (`eval/RESULTS.before.md`): 18 of 20 cases passed all 5 runs. `pass_k` is 0.900, below the bar of 0.95. The model missed case-06 (`clinical_question`) and case-20 (`ecg`).
+- The one fix is in the validate step: a present clinical question needs a "?" in its quote.
+- Run 2 (`eval/RESULTS.md`): 19 of 20, `pass_k` 0.950, `recall_missing` 65 of 65. Each overall threshold passes.
+- `make check` exits 0 with 305 tests. `make test-hash` exits 0. The thresholds and the test hash have no diff.
+- Open: the dev split has `pass_k` 0.933, so `make verify` shows "eval failed" for R-M11. Case-20 (Swedish `EKG ua.`) is still missed.
+- The model-ladder extra (R-S2) is cut. `eval/evidence.md` records it.
+- Regcheck reports 10 MDR-03 FAIL rows on files under `docs/prompts/`, which an outside PR added. Stage 8 did not change them.
+
+Cards:
+
+- S8-adapter merged: feat: add the eval adapter with task, baseline, scorer and notes
+- S8-run1 merged: test: record eval run 1 before the fix
+- S8-fix merged: fix: mark a clinical question without a question mark as unclear
+- S8-run2 merged: test: record eval run 2 after the fix
+- S8-evidence merged: docs: add the eval evidence of stage 8 and cut the model-ladder extra
+
