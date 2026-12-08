@@ -118,3 +118,22 @@ Cards on main:
 - S4-ci: add the CI jobs check and privacy and the PR template
 - S4-protect: record the repo setup and the refused branch rule
 
+## Stage 5
+
+Prompt: [stage-05.md](../stage-prompts/stage-05.md).
+
+Result:
+
+- 3 PRs, each squash-merged after the `check` and `privacy` jobs passed. CI on main is green.
+- `make check` exits 0. `make docs` exits 0. Each architecture decision record is 38 lines.
+- `make regcheck` shows the same 16 scaffold FAIL rows as main had before. The PRs add none.
+- The plan splits S7-rules into S7-rules and S7-record, and S7-cli into S7-cli, S7-fallback and S7-audit-wire. A PR holds 1 requirement ID.
+- [Assumption] The exit code 2 for `bad_checklist`.
+- A hook blocked the `claude.com` link in the PR bodies. They end with the plain words "Generated with Claude Code".
+
+Cards:
+
+- S5-team merged: docs: add the contributor guide and the agent context layers
+- S5-tests merged: docs: add the test plan with outcome tests and failure paths
+- S5-design merged: docs: add the plan, the system design and ADRs 0001 and 0002
+
