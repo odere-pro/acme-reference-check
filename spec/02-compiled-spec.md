@@ -74,20 +74,20 @@ The eval tests it (`B-M17`): 20 synthetic cases with labels per element, 5 runs 
 
 **Verify** has one of the 5 values of stage 1. **Also** names a second check, if there is one. **Brief IDs** are the IDs of [01-requirements.md](01-requirements.md).
 
-| ID | Requirement | Done when | Brief IDs | Verify | Also |
+| ID | Requirement | Done when | Brief IDs | Also | Verify |
 |---|---|---|---|---|---|
-| R-M1 | Read a synthetic FHIR R4 bundle (ServiceRequest, Patient, Observation, MedicationStatement, Condition) into one `Referral` | Each `tests/fixtures/*.json` loads into one `Referral`. A bad bundle or a missing file gives `error_code=bad_bundle` | B-M6, B-M18, B-M24 | test | — |
-| R-M2 | Load the checklist `src/rules/checklists/cardiology.yaml` (element, required, maximum lab age, codes, `absent_ok`), schema-checked | An unknown field fails. Values: decisions S2 and S16 | B-M18, B-M24 | test | — |
-| R-M3 | Record check in code: active medicines, lab age | A lab older than the maximum age gives `outdated`. A lab at the limit is recent (S3) | B-M18, B-M24 | test | — |
-| R-M4 | Mask name, personnummer, phone and address before the model. The gateway refuses unmasked text | Planted personal data never gets to the fake model. A refusal gives a rules-only result (S4) | B-M7, B-M25, B-S7 | test | — |
-| R-M5 | The model returns per element `present`, `stated_absent`, `missing` or `unclear`, with an exact quote, through the gateway | The output is schema-valid in 100 % of runs. A skipped element gives `unclear` (S5) | B-M16, B-M17, B-M18, B-M25 | test | eval |
-| R-M6 | A quote that is not in the sent text becomes `unclear` | A hand-made bad quote becomes `unclear` with evidence `null` (S6) | B-M17, B-M21, B-M29 | test | — |
-| R-M7 | Merge: the record wins for facts. Text against record gives `conflict` | A conflict case gives a `conflict` finding. Code decides `conflict` and `outdated` (S7) | B-M18, B-M24 | test | — |
-| R-M8 | Output: element, status, evidence, source (`rule`, `ehr` or `ai`), versions, `degraded` | The JSON matches the schema. The CLI prints it. One finding per checklist element, in checklist order (S18) | B-M10, B-M18, B-S2 | test | — |
-| R-M9 | Model down or over 10 s gives a rules-only result with `degraded: true`. The check never blocks | A fake time-out gives a labelled result. A text-only element gives `unclear` with source `rule` (S9) | B-M28, B-S7, B-S8 | test | — |
-| R-M10 | One audit line per check, no free text. Traces hold no content | The audit test finds no input words. Fields and path: decision S10 | B-M28, B-S7 | test | — |
-| R-M11 | `make eval`: 20 cases, 5 runs each, 5 held out, rules-only baseline | `eval/RESULTS.md` is written, with one failure or more | B-M19, B-M20, B-M21, B-M22, B-S5 | eval | — |
-| R-M12 | Injection text cannot mark a referral complete | In each injection case, the rules still list the gaps (S15) | B-M17, B-M29, B-S5 | eval | — |
+| R-M1 | Read a synthetic FHIR R4 bundle (ServiceRequest, Patient, Observation, MedicationStatement, Condition) into one `Referral` | Each `data/synthetic/*.json` bundle loads into one `Referral`. A bad bundle or a missing file gives `error_code=bad_bundle` | B-M6, B-M18, B-M24 | — | test |
+| R-M2 | Load the checklist `src/rules/checklists/cardiology.yaml` (element, required, maximum lab age, codes, `absent_ok`), schema-checked | An unknown field fails. Values: decisions S2 and S16 | B-M18, B-M24 | — | test |
+| R-M3 | Record check in code: active medicines, lab age | A lab older than the maximum age gives `outdated`. A lab at the limit is recent (S3) | B-M18, B-M24 | — | test |
+| R-M4 | Mask name, personnummer, phone and address before the model. The gateway refuses unmasked text | Planted personal data never gets to the fake model. A refusal gives a rules-only result (S4) | B-M7, B-M25, B-S7 | — | test |
+| R-M5 | The model returns per element `present`, `stated_absent`, `missing` or `unclear`, with an exact quote, through the gateway | The output is schema-valid in 100 % of runs. A skipped element gives `unclear` (S5) | B-M16, B-M17, B-M18, B-M25 | eval | test |
+| R-M6 | A quote that is not in the sent text becomes `unclear` | A hand-made bad quote becomes `unclear` with evidence `null` (S6) | B-M17, B-M21, B-M29 | — | test |
+| R-M7 | Merge: the record wins for facts. Text against record gives `conflict` | A conflict case gives a `conflict` finding. Code decides `conflict` and `outdated` (S7) | B-M18, B-M24 | — | test |
+| R-M8 | Output: element, status, evidence, source (`rule`, `ehr` or `ai`), versions, `degraded` | The JSON matches the schema. The CLI prints it. One finding per checklist element, in checklist order (S18) | B-M10, B-M18, B-S2 | — | test |
+| R-M9 | Model down or over 10 s gives a rules-only result with `degraded: true`. The check never blocks | A fake time-out gives a labelled result. A text-only element gives `unclear` with source `rule` (S9) | B-M28, B-S7, B-S8 | — | test |
+| R-M10 | One audit line per check, no free text. Traces hold no content | The audit test finds no input words. Fields and path: decision S10 | B-M28, B-S7 | — | test |
+| R-M11 | `make eval`: 20 cases, 5 runs each, 5 held out, rules-only baseline | `eval/RESULTS.md` is written, with one failure or more | B-M19, B-M20, B-M21, B-M22, B-S5 | — | eval |
+| R-M12 | Injection text cannot mark a referral complete | In each injection case, the rules still list the gaps (S15) | B-M17, B-M29, B-S5 | — | eval |
 
 Notes on the Musts:
 
