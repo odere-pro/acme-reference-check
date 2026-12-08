@@ -1,0 +1,43 @@
+---
+description: "Map of the source folders: one folder per feature, the call order of one check and the import rules."
+tags: [agents, src]
+timestamp: 2026-12-08T15:23:51Z
+---
+
+# src
+
+**Bottom line:** `src/` holds one top-level Python package per feature. Only `pipeline` wires the features together.
+
+## Why
+
+A small folder per feature keeps each change local and each rule easy to find. It serves R-M1 to R-M12.
+
+## How
+
+| Feature | What it does | Imports |
+|---|---|---|
+| `privacy` | Masks identity text, finds personal data | none |
+| `config` | Loads `models.yaml` and the checklist with closed schemas | none |
+| `audit` | Builds and writes the audit line | none |
+| `bundle` | Reads a FHIR bundle into a `Referral` | `privacy` |
+| `rules` | Checklist rules and the record check | `bundle`, `config` |
+| `gateway` | The one door to a model | `config`, `privacy` |
+| `extract` | The model step: finds text and quotes | `gateway`, `privacy` |
+| `validate` | Checks each quote against the text | `extract` |
+| `merge` | One finding per element | `extract`, `rules` |
+| `pipeline` | Wires one check and defines the output | all features above except `audit` and `cli` |
+| `cli` | Command `refgap check`, exit codes, audit trail | `pipeline`, `audit`, `bundle`, `config`, `extract`, `gateway`, `rules` |
+
+- **Call order of one check:** `bundle` reads the referral, `rules` gives the facts and `privacy` masks the text. `extract` calls the model through `gateway`, `validate` checks the quotes and `merge` makes one finding per element. `cli` writes the audit line.
+- **Import rules:** use absolute imports only. `pipeline` is the one composition root. No feature imports `cli` or `pipeline`.
+- **Run:** `make test`: runs the tests of all features.
+- **Tests:** `src/pipeline/tests/test_packages.py` proves that each feature is a top-level package.
+
+### Add a feature
+
+1. Make the folder `src/<feature>/`.
+2. Add `__init__.py` with `__all__`.
+3. Add `tests/test_*.py` with a `pytest.mark.req` mark.
+4. Add `AGENTS.md` with a Bottom line, a Why part and a How part.
+5. Add `"src/<feature>"` to the `packages` list in `pyproject.toml`.
+6. Add a row to the map in this file.

@@ -8,7 +8,7 @@ COV_MIN ?= 85
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY
 
 .PHONY: help setup fmt lint type test test-fast check \
-        lint-code lint-tests lint-style pii-scan secrets docs slice-check mutation \
+        lint-code lint-tests lint-style lint-structure pii-scan secrets docs slice-check mutation \
         route regcheck verify eval label-check ai-inventory \
         worklog-start worklog-add worklog-status worklog
 
@@ -35,12 +35,15 @@ test: ## Offline tests with a coverage gate; no sockets, no model keys
 test-fast: ## Offline tests, stop at the first failure, no coverage
 	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q
 
-check: lint lint-code lint-tests lint-style type test pii-scan secrets docs ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-structure type test pii-scan secrets docs ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
 lint-code: ## Kit lint: no comments in Python code; no comment line other than the shebang in a tracked shell file
 	$(UV) python -m devkit_lints.lint_code
 	@files="$$(git ls-files '*.sh')"; test -z "$$files" || awk 'FNR == 1 && /^#!/ { next } /^[[:space:]]*#/ { print FILENAME ":" FNR ": comment line in shell code"; found = 1 } END { exit found }' $$files
+
+lint-structure: ## Structure lint: AGENTS.md files, tests folders, TODO.md files, the prompts folder, no old folders
+	$(UV) python scripts/structure_lint.py
 
 lint-tests: ## Kit lint: test determinism and requirement ids
 	$(UV) python -m devkit_lints.lint_tests
@@ -59,6 +62,7 @@ docs: ## Spec linter on the requirement, spec and decision files
 	$(UV) python scripts/spec_lint.py --ids spec/01-requirements.md
 	$(UV) python scripts/spec_lint.py --ids spec/02-compiled-spec.md
 	$(UV) python scripts/spec_lint.py --decisions spec/02-decisions.md
+	$(UV) python scripts/md_frontmatter.py check
 
 slice-check: ## Kit slice check: make slice-check BASE=origin/main REPORT=1
 	$(UV) python -m devkit_lints.slice_check --base $(BASE) $(if $(REPORT),--report,)

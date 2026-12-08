@@ -1,0 +1,36 @@
+---
+description: "The living docs of the referral check, and the folders of records, the presentation and the stage prompts."
+tags: [agents, docs]
+timestamp: 2026-12-08T15:23:51Z
+---
+
+# docs
+
+**Bottom line:** this folder holds the design, the test plan and the decisions of the referral check. A living doc is true for the code now.
+
+## Why
+
+A developer reads the design and the test plan before a change to the code. The docs trace each step and each test to the Musts R-M1 to R-M12, and the slides cite them as sources.
+
+## How
+
+The files in this folder and in `adr/` are living docs. The sub-folders `history/`, `presentation/` and `stage-prompts/` have their own purpose.
+
+| File | What it holds |
+|---|---|
+| `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line and the exit codes |
+| `test-plan.md` | Where each test lives, one outcome test for each Must, the failure paths and the golden test |
+| `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |
+| `guardrails.md` | The 8 guardrails, each with a command, an exit code and a measured baseline |
+| `regulations-result.md` | The result of `make regcheck REG=all`, now and at stage 9 |
+| `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
+| `adr/` | The decision records 0001 to 0003 |
+| `presentation/` | The 12 slides and the demo script of the talk |
+| `history/` | The records of the build: stage trail, plan, times, hours, core trace and work log |
+| `stage-prompts/` | The prompts that build the product, stage by stage |
+
+- **Rules:** a change that moves a file, renames a command or changes a number updates each living doc in the same change. A record in `history/` keeps its measured facts. Do not change them to match new code. A Source cell in `architecture.md` and a Source line of a slide cite a path that exists, or the word `expected`. Never change the `timestamp` of a file.
+- **Decision record:** copy the form of `adr/0002-model-time-limit-10s.md` and use the next free number. Fill the table, Context, Options, Decision and Consequences. Add a link in `system-design.md`.
+- **Run:** `make docs`: the spec lint on the Source cells and the slides, and the frontmatter check of each Markdown file.
+- **Tests:** `scripts/tests/test_spec_lint.py` and `scripts/tests/test_md_frontmatter.py`: the doc checks. `scripts/tests/test_demo_check.py`: the 5 demo steps.
+- **Docs:** [system-design.md](system-design.md) and [test-plan.md](test-plan.md).

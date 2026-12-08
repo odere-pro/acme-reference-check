@@ -1,0 +1,132 @@
+from pathlib import Path
+
+import pytest
+import structure_lint
+
+pytestmark = pytest.mark.req("S1-lint")
+
+GOOD_AGENTS = "# x\n\n**Bottom line:** x.\n\n## Why\n\nx\n\n## How\n\nx\n"
+FIXED = ["", "src", "data", "eval", "spec", "docs", "docs/history", "scripts"]
+
+
+def put(root: Path, rel: str, text: str = "x\n") -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Path:
+    for folder in FIXED:
+        put(tmp_path, f"{folder}/AGENTS.md".lstrip("/"), GOOD_AGENTS)
+    put(tmp_path, "src/gateway/__init__.py", "")
+    put(tmp_path, "src/gateway/AGENTS.md", GOOD_AGENTS)
+    put(tmp_path, "src/gateway/tests/test_gateway.py")
+    return tmp_path
+
+
+def test_good_tree_has_no_problem(tree: Path) -> None:
+    assert structure_lint.lint(tree) == []
+
+
+def test_main_exit_codes(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert structure_lint.main(["--root", str(tree)]) == 0
+    (tree / "scripts" / "AGENTS.md").unlink()
+    assert structure_lint.main(["--root", str(tree)]) == 1
+    assert capsys.readouterr().out == "scripts/AGENTS.md: missing\n"
+
+
+@pytest.mark.parametrize(
+    "folder", ["", "src", "data", "eval", "spec", "docs", "docs/history", "scripts", "src/gateway"]
+)
+def test_missing_agents_file_is_a_problem(tree: Path, folder: str) -> None:
+    (tree / folder / "AGENTS.md").unlink()
+    label = f"{folder}/AGENTS.md" if folder else "AGENTS.md"
+    assert structure_lint.lint(tree) == [f"{label}: missing"]
+
+
+def test_stage_prompts_folder_needs_agents_only_when_it_exists(tree: Path) -> None:
+    assert structure_lint.lint(tree) == []
+    (tree / "docs" / "stage-prompts").mkdir()
+    assert structure_lint.lint(tree) == ["docs/stage-prompts/AGENTS.md: missing"]
+    put(tree, "docs/stage-prompts/AGENTS.md", GOOD_AGENTS)
+    assert structure_lint.lint(tree) == []
+
+
+def test_agents_needs_bottom_line_and_headings(tree: Path) -> None:
+    put(tree, "data/AGENTS.md", "# data\n\nBottom line: x\n")
+    assert structure_lint.lint(tree) == [
+        "data/AGENTS.md: no line that starts with **Bottom line:**",
+        "data/AGENTS.md: no heading ## Why",
+        "data/AGENTS.md: no heading ## How",
+    ]
+
+
+def test_dot_folders_are_skipped(tree: Path) -> None:
+    put(tree, ".venv/tests/helper.py")
+    put(tree, ".hidden/prompts/x.md")
+    put(tree, ".hidden/TODO.md")
+    assert structure_lint.lint(tree) == []
+
+
+def test_folder_without_init_is_not_a_feature(tree: Path) -> None:
+    put(tree, "src/notes/readme.txt")
+    assert structure_lint.lint(tree) == []
+
+
+def test_feature_needs_a_test_file(tree: Path) -> None:
+    (tree / "src/gateway/tests/test_gateway.py").unlink()
+    assert structure_lint.lint(tree) == ["src/gateway/tests: no test_*.py file"]
+
+
+def test_feature_with_data_file_only_has_no_test(tree: Path) -> None:
+    (tree / "src/gateway/tests/test_gateway.py").unlink()
+    put(tree, "src/gateway/tests/data.json")
+    assert structure_lint.lint(tree) == ["src/gateway/tests: no test_*.py file"]
+
+
+def test_tests_folder_allows_only_test_modules_and_data(tree: Path) -> None:
+    put(tree, "src/gateway/tests/data.json")
+    put(tree, "src/gateway/tests/fixtures/planted.json")
+    assert structure_lint.lint(tree) == []
+    put(tree, "src/gateway/tests/conftest.py")
+    put(tree, "scripts/tests/test_a.py")
+    put(tree, "scripts/tests/helper.py")
+    assert structure_lint.lint(tree) == [
+        "scripts/tests/helper.py: only test_*.py files are allowed in a tests folder",
+        "src/gateway/tests/conftest.py: only test_*.py files are allowed in a tests folder",
+    ]
+
+
+def test_todo_needs_agents_in_the_same_folder(tree: Path) -> None:
+    put(tree, "scripts/TODO.md")
+    assert structure_lint.lint(tree) == []
+    put(tree, "docs/adr/TODO.md")
+    assert structure_lint.lint(tree) == ["docs/adr/TODO.md: no AGENTS.md in the same folder"]
+
+
+def test_prompt_folder_is_allowed_only_in_extract(tree: Path) -> None:
+    put(tree, "src/extract/prompts/extract@v1.md")
+    assert structure_lint.lint(tree) == []
+    put(tree, "src/gateway/prompts/gateway@v1.md")
+    assert structure_lint.lint(tree) == [
+        "src/gateway/prompts: a folder named prompts is allowed only at src/extract/prompts"
+    ]
+
+
+def test_prompt_file_needs_a_version_in_its_name(tree: Path) -> None:
+    put(tree, "src/extract/prompts/extract.md")
+    assert structure_lint.lint(tree) == ["src/extract/prompts/extract.md: the name has no @v"]
+
+
+@pytest.mark.parametrize("old", list(structure_lint.BANNED_PATHS))
+def test_old_folder_is_a_problem(tree: Path, old: str) -> None:
+    (tree / old).mkdir(parents=True)
+    assert f"{old}: this folder must not exist" in structure_lint.lint(tree)
+
+
+def test_rules_folder_under_src_is_not_old(tree: Path) -> None:
+    put(tree, "src/rules/__init__.py", "")
+    put(tree, "src/rules/AGENTS.md", GOOD_AGENTS)
+    put(tree, "src/rules/tests/test_rules.py")
+    assert structure_lint.lint(tree) == []
