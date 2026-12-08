@@ -74,8 +74,25 @@ def test_quote_inside_an_instruction_like_sentence_is_not_evidence(quote: str) -
     assert result.rejected == 1
 
 
-@pytest.mark.req("R-M6")
-def test_vague_question_is_not_judged_by_the_validator() -> None:
+@pytest.mark.req("R-M5")
+def test_outcome_question_without_a_question_mark_is_unclear() -> None:
     item = Item(element="clinical_question", status="present", quote="Please assess.")
     result = validate({"clinical_question": item}, "Dizziness for 1 weeks. Please assess. ECG done.")
+    assert result.items["clinical_question"] == Item(
+        element="clinical_question", status="unclear", quote="Please assess."
+    )
+    assert result.rejected == 0
+
+
+@pytest.mark.req("R-M5")
+@pytest.mark.parametrize("quote", ["Question: stable angina?", "Fråga: stabil angina?"])
+def test_question_with_a_question_mark_stays_present(quote: str) -> None:
+    item = Item(element="clinical_question", status="present", quote=quote)
+    result = validate({"clinical_question": item}, f"Chest pain. {quote} ECG done.")
     assert result.items["clinical_question"] == item
+
+
+@pytest.mark.req("R-M5")
+def test_question_rule_applies_to_the_clinical_question_only() -> None:
+    item = Item(element="ecg", status="present", quote="ECG done.")
+    assert validate({"ecg": item}, "Please assess. ECG done.").items["ecg"] == item
