@@ -49,7 +49,7 @@ The Measured column comes from the time logger, `scripts/timelog.py`. The span c
 | 7 | Core checks | 45 | 2.1 | 43.4 |
 | 8 | Eval and one fix | 30 | 19.9 | 19.9 |
 | 9 | Architecture, guardrails, slides, demo | 30 | 22.5 | 22.5 |
-| 10 | Log, hours, release | 15 | see `docs/history/timetable.md` | see `docs/history/timetable.md` |
+| 10 | Log, hours, release | 15 | 19.0 | 19.0 |
 
 - Stages 1 to 4 have times from the runner file `PROGRESS.md`. `timelog.py import-progress` copied them.
 - The Measured value of stages 6 and 7 is the last run of the stage only. The runner started these stages again after a failed acceptance command. The span column shows the full time with the restarts.
