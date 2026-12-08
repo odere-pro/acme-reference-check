@@ -27,7 +27,7 @@ timestamp: 2026-12-08T15:15:41Z
 | 7 | Core checks | 45 | 2026-12-08T20:35:08Z | 2026-12-08T20:37:15Z | 2.1 |
 | 8 | Eval and one fix | 30 | 2026-12-08T20:37:24Z | 2026-12-08T20:57:15Z | 19.9 |
 | 9 | Architecture, guardrails, slides, demo | 30 | 2026-12-08T20:57:26Z | 2026-12-08T21:19:55Z | 22.5 |
-| 10 | Log, hours, release | 15 | 2026-12-08T21:20:05Z | 2026-12-08T21:39:07Z | 19.0 |
+| 10 | Log, hours, release | 15 | 2026-12-08T21:20:05Z | 2026-12-08T21:43:18Z | 23.2 |
 
 ## Totals
 
@@ -97,3 +97,4 @@ The time logger adds one row for each event. Clock (min) counts from `make workl
 | 2026-12-08T21:19:55Z | stage-end | 9 | 346 |
 | 2026-12-08T21:20:05Z | stage-start | 10 | 346 |
 | 2026-12-08T21:39:07Z | stage-end | 10 | 365 |
+| 2026-12-08T21:43:18Z | stage-end | 10 | 370 |

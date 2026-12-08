@@ -259,3 +259,24 @@ Cards:
 - S9-demo merged: feat: add the demo script and make demo-check with a fake model
 - S9-slides merged: docs: add the 12 slides and the sources and slides modes of spec_lint
 
+## Stage 10
+
+Prompt: [stage-10.md](../stage-prompts/stage-10.md).
+
+Result:
+
+- 2 PRs, S10-log and S10-release, merged with `check` and `privacy` green. The unsigned tag `v1.0.0` is on the S10-release commit. No PR stays open.
+- `docs/history/ai-work-log.md` has 30 rows. `docs/history/hours.md` shows preparation 30 min, build 60 min of 180 min and total 90 min, each from `make worklog-status`.
+- The timetable has measured values for stages 1 to 10. Stage 4 comes from `PROGRESS.md`. Stage 10 took 19.0 min.
+- `CHANGELOG.md` has one line per stage. Slide 10 shows the hours.
+- The cuts of stages 7, 8 and 9 (page, model ladder, second specialty) are in `CHANGELOG.md`. The wall clock was 365 min because of the stop of 4 h in stage 6.
+- The target `make worklog` now adds a lint-style opt-out line to the generated log. The stage also ran `devkit-worklog sessions --record` to measure the preparation time.
+- `make worklog-status`, `make check`, `make pii-scan` and `make secrets` exit 0.
+- Pushes over SSH failed on and off, when the 1Password agent refused to sign. The session retried until each push passed.
+- Regcheck still has the 10 FAIL rows from before this stage.
+
+Cards:
+
+- S10-log merged: docs: add the AI work log, the hours and the measured timetable
+- S10-release merged: docs: add the CHANGELOG of v1.0.0 and end the stage 10 clock
+
