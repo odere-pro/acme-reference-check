@@ -31,7 +31,37 @@ The referral check reads patient data and calls a model. These rules keep person
 13. **Frontmatter on each Markdown file.** Each Markdown file starts with a block of `description`, `tags` and `timestamp`. The timestamp is the creation time and does not change. `make docs` checks the block.
 14. **STE in all text.** Write all text in Simplified Technical English (STE). `make lint-style` checks each Markdown file. Only the generated `docs/history/ai-work-log.md` turns the lint off.
 
-## Before each commit
+### Context layers
+
+Each agent reads only the layers that its task needs. Start at L0 and stop at the first layer that answers the question.
+
+| Layer | What | Where |
+|---|---|---|
+| L0 | This file: the hard rules | `AGENTS.md` |
+| L1 | The kit rules | The `house-rules`, `reg-check`, `pii-guard` and `work-log` plugins |
+| L2 | The rules of the folder that a change touches | The `AGENTS.md` of that folder, and its `TODO.md` when it has open items |
+| L3 | The spec and the design | `spec/` and `docs/`, first `docs/system-design.md` and `docs/test-plan.md` |
+| L4 | The kit skills | `house-rules:slice-plan`, `house-rules:verify`, `reg-check:<id>`, `pii-guard:check-privacy`, `work-log:work-log` |
+
+- Do not read a full layer when one file answers the question.
+- The records of the build are in `docs/history/`. A record tells what happened. It is not a rule.
+
+### Folders
+
+| Folder | What it holds |
+|---|---|
+| `src/` | The code: one top-level package per feature. [src/AGENTS.md](src/AGENTS.md) has the feature map and the call order |
+| `data/` | The synthetic FHIR bundles and the tests of the data |
+| `eval/` | The labelled cases, the pass thresholds and the results of the real-model runs |
+| `spec/` | The requirements, the decisions, the regulations and the models |
+| `docs/` | The design, the test plan, the decision records, the presentation, the records of the build and the stage prompts |
+| `scripts/` | The tools that check the docs and the folder structure, and the tools that measure time |
+
+### Kit parts
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells how a change flows and when to use each kit part: `house-rules:reviewer`, `house-rules:tester`, `reg-check:<id>`, `pii-guard:check-privacy` and `work-log:work-log`.
+
+### Before each commit
 
 ```bash
 make check
