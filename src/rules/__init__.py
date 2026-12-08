@@ -1,5 +1,4 @@
-"""Checklist rules and the record check. Code decides; no rule calls a model."""
+from rules.checklist import CHECKLIST_PATH, Rules, load_rules
+from rules.record import RecordFact, record_check, record_facts
 
-from rules.checklist import Rules, load_rules
-
-__all__ = ["Rules", "load_rules"]
+__all__ = ["CHECKLIST_PATH", "RecordFact", "Rules", "load_rules", "record_check", "record_facts"]
