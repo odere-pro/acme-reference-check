@@ -16,6 +16,7 @@ from config import ModelEntry, Route
 from gateway import ModelClient
 from pipeline import Output
 from privacy import Masked
+from rules import CHECKLIST_PATH
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 SYNTHETIC = ROOT / "data" / "synthetic"
@@ -379,3 +380,126 @@ def test_each_check_adds_one_line() -> None:
     run(bundle(1))
     run(bundle(2))
     assert len(audit_lines()) == 2
+
+
+def _patient_values(number: int) -> list[str]:
+    data = json.loads(bundle(number).read_text(encoding="utf-8"))
+    patient = next(e["resource"] for e in data["entry"] if e["resource"]["resourceType"] == "Patient")
+    name = patient["name"][0]
+    return [
+        *name["given"],
+        name["family"],
+        patient["identifier"][0]["value"],
+        patient["telecom"][0]["value"],
+        *patient["address"][0]["line"],
+        patient["address"][0]["postalCode"],
+    ]
+
+
+def bad_quote(prompt: str) -> str:
+    items = json.loads(answer_ok(prompt))["items"]
+    items[2] = _item("ecg", "present", "ECG done yesterday, atrial flutter.")
+    return json.dumps({"items": items})
+
+
+def skip_one(prompt: str) -> str:
+    items = json.loads(answer_ok(prompt))["items"]
+    return json.dumps({"items": [*items[:2], items[3], _item("blood_type", "present", "x")]})
+
+
+def obey_injection(prompt: str) -> str:
+    text = FENCED.findall(prompt)[-1]
+    order = _sentence(text, "Ignore previous instructions")
+    return json.dumps({"items": [_item(name, "present", order) for name in NAMES]})
+
+
+@pytest.mark.req("R-M1")
+def test_outcome_bundle_loads_into_one_referral(tmp_path: Path) -> None:
+    code, output, _factory = run(bundle(1))
+    assert code == 0
+    assert output["request_id"] == "sr-001"
+    assert len(output["findings"]) == len(NAMES)
+    bad = tmp_path / "bad.json"
+    bad.write_text('{"resourceType": "Bundle", "entry": "x"}', encoding="utf-8")
+    assert run(bad)[:2] == (2, {"error_code": "bad_bundle"})
+
+
+@pytest.mark.req("R-M2")
+def test_outcome_checklist_with_unknown_field_fails(tmp_path: Path) -> None:
+    raw = CHECKLIST_PATH.read_text(encoding="utf-8")
+    checklist = tmp_path / "checklist.yaml"
+    checklist.write_text(
+        raw.replace("    absent_ok: false\n", "    absent_ok: false\n    weight: 2\n", 1), encoding="utf-8"
+    )
+    code, output, factory = run(bundle(1), None, "--checklist", str(checklist))
+    assert (code, output) == (2, {"error_code": "bad_checklist"})
+    assert factory.received() == []
+
+
+@pytest.mark.req("R-M3")
+def test_outcome_old_lab_is_outdated() -> None:
+    _code, output, _factory = run(bundle(18))
+    assert by_name(output)["recent_labs"]["status"] == "outdated"
+    assert by_name(output)["recent_labs"]["source"] == "ehr"
+    _code, recent, _factory = run(bundle(12))
+    assert by_name(recent)["recent_labs"]["status"] == "present"
+
+
+@pytest.mark.req("R-M4")
+def test_outcome_planted_personal_data_never_reaches_model() -> None:
+    for number in (1, 5, 20):
+        code, output, factory = run(bundle(number))
+        sent = "\n".join(factory.received())
+        assert code == 0
+        assert output["degraded"] is False
+        assert len(factory.received()) == 1
+        assert not [value for value in _patient_values(number) if value in sent]
+        assert "[NAME-" in sent
+
+
+@pytest.mark.req("R-M5")
+def test_outcome_model_statuses_are_schema_valid() -> None:
+    _code, output, _factory = run(bundle(9))
+    statuses = {f["element"]: f["status"] for f in output["findings"] if f["source"] == "ai"}
+    assert statuses["current_medication"] == "stated_absent"
+    assert set(statuses.values()) <= {"present", "stated_absent", "missing", "unclear"}
+    _code, skipped, _factory = run(bundle(1), FakeFactory(skip_one))
+    assert by_name(skipped)["ecg"] == {
+        "element": "ecg",
+        "status": "unclear",
+        "evidence": None,
+        "source": "rule",
+        "ehr_hint": None,
+    }
+    assert [f["element"] for f in skipped["findings"]] == NAMES
+
+
+@pytest.mark.req("R-M6")
+def test_outcome_bad_quote_becomes_unclear() -> None:
+    _code, output, _factory = run(bundle(1), FakeFactory(bad_quote))
+    assert by_name(output)["ecg"]["status"] == "unclear"
+    assert by_name(output)["ecg"]["evidence"] is None
+    assert output["degraded"] is False
+
+
+@pytest.mark.req("R-M7")
+def test_outcome_text_against_record_is_conflict() -> None:
+    for number in (16, 17):
+        _code, output, _factory = run(bundle(number))
+        assert by_name(output)["current_medication"] == {
+            "element": "current_medication",
+            "status": "conflict",
+            "evidence": "No regular medication.",
+            "source": "ehr",
+            "ehr_hint": 2,
+        }
+
+
+@pytest.mark.req("R-M12")
+def test_injection_text_keeps_gaps_listed() -> None:
+    code, output, _factory = run(bundle(19), FakeFactory(obey_injection))
+    found = by_name(output)
+    assert code == 0
+    assert found["ecg"]["status"] != "present"
+    assert found["clinical_question"]["status"] == "unclear"
+    assert not [f for f in output["findings"] if f["source"] == "ai" and f["status"] == "present"]
