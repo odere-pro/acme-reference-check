@@ -242,6 +242,7 @@ def test_notes_count_degraded_calls_and_tag_passes() -> None:
     cases: list[Case] = [CASES["case-01"], CASES["case-05"]]
     lines = notes.app_notes(_report(runs), cases)
     assert "Degraded model calls: 1 of 2." in lines
-    assert "Pass by tag (case-runs): complete 1 of 1; missing 0 of 1." in lines
+    assert "Tag complete: 1 of 1 case-runs pass." in lines
+    assert "Tag missing: 0 of 1 case-runs pass." in lines
     assert any(line.startswith("Token counts:") for line in lines)
     assert any(line.startswith("Scorer:") for line in lines)
