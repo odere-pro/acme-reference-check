@@ -1,0 +1,334 @@
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "changed: only the tests that the change reaches. full: all the tests"
+        type: choice
+        options: [changed, full]
+        default: changed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+  ZIZMOR_VERSION: "1.33.1"
+  ZIZMOR_SHA256: "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43"
+  REFGAP_MODEL: fake
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.plan.outputs.full }}
+      python: ${{ steps.plan.outputs.python }}
+      vitest: ${{ steps.plan.outputs.vitest }}
+      e2e: ${{ steps.plan.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: make plan (R-S7) into out/plan.json
+        id: plan
+        env:
+          FULL: >-
+            ${{ github.event_name == 'push' ||
+            (github.event_name == 'workflow_dispatch' && inputs.suite == 'full') ||
+            contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: |
+          if [ "${FULL}" = "true" ]; then make plan FULL=1; else make plan BASE="${BASE_SHA}"; fi
+          sel="$(uv run python scripts/e2e_grep.py out/plan.json)"
+          {
+            echo "full=$(jq -r '.full' out/plan.json)"
+            echo "python=$(jq '.python | length' out/plan.json)"
+            echo "vitest=$(jq -r '.vitest' out/plan.json)"
+            echo "e2e=$([ "${sel}" = "none" ] && echo false || echo true)"
+          } >> "${GITHUB_OUTPUT}"
+          {
+            echo "### Test plan"
+            echo
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Mode | $(jq -r 'if .full then "full" else "changed" end' out/plan.json) |"
+            echo "| Trigger | ${GITHUB_EVENT_NAME}, FULL=${FULL}, base $(jq -r '.base' out/plan.json) |"
+            echo "| Python test paths | $(jq '.python | length' out/plan.json) |"
+            echo "| Vitest | $(jq -r 'if .vitest then "yes" else "no" end' out/plan.json) |"
+            echo "| E2E tags | $(jq -r 'if .e2e == [] then "none" else (.e2e | join(" ")) end' out/plan.json) |"
+            echo
+            echo "| Why: path | Rule | Selects |"
+            echo "|---|---|---|"
+            jq -r '.reasons[:30][] | "| `\(.path)` | \(.rule) | \(.selects | join(" ")) |"' out/plan.json
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan
+          path: out/plan.json
+          if-no-files-found: error
+          retention-days: 7
+
+  py-lint:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .mypy_cache
+          key: mypy-${{ runner.os }}-${{ hashFiles('uv.lock') }}-${{ hashFiles('**/*.py') }}
+          restore-keys: mypy-${{ runner.os }}-${{ hashFiles('uv.lock') }}-
+      - name: ruff, kit lints, layers, mypy, docs, trace
+        run: make lint lint-code lint-tests lint-style lint-frontmatter lint-structure lint-context lint-layers type docs trace
+
+  py-test:
+    needs: plan
+    if: needs.plan.outputs.python != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: out
+      - name: make test (full) or make test-changed (fake model, no network)
+        env:
+          FULL: ${{ needs.plan.outputs.full }}
+        run: if [ "${FULL}" = "true" ]; then make test; else make test-changed; fi
+
+  web:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: uv sync --frozen
+      - run: make web-setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: out
+      - run: make web-lint
+      - name: make web-test (full) or make web-test-changed
+        env:
+          FULL: ${{ needs.plan.outputs.full }}
+        run: if [ "${FULL}" = "true" ]; then make web-test; else make web-test-changed; fi
+      - run: make web-verify
+      - name: Upload the tested site for e2e and for the pages workflow
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-dist
+          path: web/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  e2e:
+    needs: [plan, web]
+    if: needs.plan.outputs.e2e == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: make web-setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: out
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-dist
+          path: web/dist
+      - name: Read the Playwright version from web/pnpm-lock.yaml
+        id: pw
+        run: echo "version=$(grep -m1 -oE "'@playwright/test@[0-9.]+'" web/pnpm-lock.yaml | tr -d "'" | cut -d@ -f3)" >> "${GITHUB_OUTPUT}"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install the Chromium of Playwright
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        working-directory: web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install the system packages of Chromium
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        working-directory: web
+        run: pnpm exec playwright install-deps chromium
+      - name: Playwright on the tags of the plan, on the downloaded site-dist (the selection of make web-e2e-changed)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          sel="$(python3 scripts/e2e_grep.py out/plan.json)"
+          echo "e2e selection: ${sel}"
+          if [ "${sel}" = "all" ]; then grep=(); else grep=(--grep "${sel}"); fi
+          pnpm --dir web exec playwright test "${grep[@]}" --shard="${SHARD}/4" --pass-with-no-tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: e2e-results-${{ matrix.shard }}
+          path: web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Write the missing visual baselines (CI does not commit them)
+        if: failure()
+        working-directory: web
+        run: |
+          if ! compgen -G 'test-results/workbench-visual*' >/dev/null; then
+            echo "no visual test failed"
+            exit 0
+          fi
+          pnpm exec playwright test e2e/workbench-visual.test.ts --update-snapshots=missing --reporter=dot || true
+          mkdir -p "${RUNNER_TEMP}/visual-baselines"
+          git ls-files --others --exclude-standard e2e/__snapshots__ | while read -r file; do
+            cp "${file}" "${RUNNER_TEMP}/visual-baselines/"
+          done
+          echo "new visual baselines: $(find "${RUNNER_TEMP}/visual-baselines" -type f | wc -l)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: visual-baselines-${{ matrix.shard }}
+          path: ${{ runner.temp }}/visual-baselines/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  reg:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Guard (R-M11) no workflow calls an eval target
+        run: |
+          pattern='make[[:space:]]+(eval|eval-check|bench|probe|test-model|label-check|test-hash)([^-a-z]|$)|-m[[:space:]]+eval'
+          ! grep -nE "${pattern}" .github/workflows/*.yml
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install gitleaks, actionlint and zizmor (pinned by version and SHA-256)
+        run: |
+          get() {
+            curl -sSfL -o "/tmp/$1.tar.gz" "$2"
+            echo "$3  /tmp/$1.tar.gz" | sha256sum -c -
+            tar -xzf "/tmp/$1.tar.gz" -C /usr/local/bin "$1"
+          }
+          get gitleaks "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" "${GITLEAKS_SHA256}"
+          get actionlint "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" "${ACTIONLINT_SHA256}"
+          get zizmor "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz" "${ZIZMOR_SHA256}"
+      - run: uv sync --frozen
+      - name: regcheck, ai-inventory, pii-scan, gitleaks dir, lint-workflows
+        run: make regcheck ai-inventory pii-scan secrets lint-workflows REG=all
+
+  check:
+    needs: [plan, py-lint, py-test, web, e2e, reg]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pass only when each needed job passed or was skipped by the plan
+        env:
+          ALWAYS: ${{ needs.plan.result }} ${{ needs.py-lint.result }} ${{ needs.web.result }} ${{ needs.reg.result }}
+          BY_PLAN: ${{ needs.py-test.result }} ${{ needs.e2e.result }}
+        run: |
+          echo "plan, py-lint, web, reg: ${ALWAYS}"
+          echo "py-test, e2e: ${BY_PLAN}"
+          for result in ${ALWAYS}; do [ "${result}" = "success" ] || exit 1; done
+          for result in ${BY_PLAN}; do [ "${result}" = "success" ] || [ "${result}" = "skipped" ] || exit 1; done
+
+  privacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+      - run: uv sync --frozen
+      - run: make pii-scan
+      - run: gitleaks detect --no-banner --redact
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+      - name: No high or critical advisory in the web tools
+        run: pnpm --dir web audit --audit-level=high
+      - name: No .docx and no .env in git
+        run: |
+          count=$(git ls-files | grep -ciE '\.docx$|(^|/)\.env$' || true)
+          echo "tracked .docx or .env files: ${count}"
+          test "${count}" -eq 0
