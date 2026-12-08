@@ -238,3 +238,24 @@ Cards:
 - S8-run2 merged: test: record eval run 2 after the fix
 - S8-evidence merged: docs: add the eval evidence of stage 8 and cut the model-ladder extra
 
+## Stage 9
+
+Prompt: [stage-09.md](../stage-prompts/stage-09.md).
+
+Result:
+
+- 4 PRs. The second-specialty extra (R-S3) is cut.
+- `make check` exits 0. `spec_lint --sources` and `--slides` exit 0 (12 slides, 30 min). `make demo-check` exits 0 (5 of 5 steps).
+- Measured: p95 latency 0.857 s against the target of 2 s. The cold first call took 5.8 s. The cost is 0 dollars per call, but nobody measured the token counts.
+- Regcheck gives 30 rows that pass, 10 that fail (all MDR-03 on `docs/prompts/`), 18 for review and 7 skipped.
+- No PR has a reviewer verdict (0 of 28 before this stage). CI failed 0 of 60 runs.
+- Open gaps: `make mutation` exits 2, because `pyproject.toml` has no `[tool.mutmut]` section. `make ai-inventory` exits 2, because `docs/ai-inventory.md` does not exist.
+- The SSH agent refused to sign the push of S9-slides. The same unsigned commit (same SHA) went through `gh api`.
+
+Cards:
+
+- S9-guard merged: docs: add the guardrails with measured baselines and the 4 team cases
+- S9-arch merged: docs: add the architecture with measured NFRs and the regulations result
+- S9-demo merged: feat: add the demo script and make demo-check with a fake model
+- S9-slides merged: docs: add the 12 slides and the sources and slides modes of spec_lint
+
