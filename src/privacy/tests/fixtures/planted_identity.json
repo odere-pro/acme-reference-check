@@ -1,0 +1,13 @@
+{
+  "note": "pii-scan: synthetic. Fake personal data, planted for the mask tests. No real person.",
+  "identity": {
+    "names": ["Greta Provberg", "Greta", "Provberg"],
+    "pnrs": ["19850315-2384"],
+    "phones": ["070-412 63 85"],
+    "addresses": ["Provgatan 7", "114 55", "Fiktiva"]
+  },
+  "text": "Referral for Greta Provberg, personnummer 19850315-2384. Phone 070-412 63 85. Lives at Provgatan 7, 114 55 Fiktiva. Ms Provberg has chest pain on effort. Question: stable angina? ECG done 2026-11-02, sinus rhythm. Labs: LDL 2093-3 on 2026-10-14. Medication: Ramipril 5 mg.",
+  "unknown_text": "Call 0736-21 48 90 or 08-555 123 45. Born 640921-7772. Visits Exempelvägen 12, 222 33 Lundby.",
+  "planted": ["Greta", "Provberg", "19850315-2384", "070-412 63 85", "Provgatan 7", "114 55", "Fiktiva"],
+  "unknown_planted": ["0736-21 48 90", "08-555 123 45", "640921-7772", "Exempelvägen 12", "222 33 Lundby"]
+}

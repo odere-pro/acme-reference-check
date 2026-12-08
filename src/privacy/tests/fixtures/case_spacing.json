@@ -1,0 +1,9 @@
+{
+  "note": "pii-scan: synthetic. Fake personal data in other letter case and spacing, for the mask tests. No real person.",
+  "identity": {
+    "names": ["Anna Andersson", "Anna", "Andersson"]
+  },
+  "text": "Question from PATIENT ANDERSSON: stable angina? Seen with Anna  Andersson and anna\nandersson.",
+  "upper_text": "Question from PATIENT ANDERSSON.",
+  "planted": ["ANDERSSON", "Andersson", "andersson", "Anna", "anna"]
+}
