@@ -5,6 +5,8 @@ APP ?= .
 REG ?= all
 BASE ?= HEAD
 COV_MIN ?= 85
+RUNS ?= 5
+EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY
 
 .PHONY: help setup fmt lint type test test-fast check \
@@ -83,8 +85,12 @@ regcheck: ## Kit regulation checks: make regcheck REG=all STRICT=1. At stage sca
 verify: ## Kit acceptance trace: requirement to test to status. STRICT=1 fails on an unapproved Must
 	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
 
-eval: ## Kit eval, opt-in, uses tokens: make eval TASK=<mod:fn> CHAIN=<n> MODELS=models.yaml
-	$(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) $(if $(CHAIN),--chain $(CHAIN),--model $(MODEL)) --models $(or $(MODELS),models.yaml)
+eval: ## Kit eval, opt-in, uses tokens: make eval TASK=<mod:fn> BASELINE=<mod:fn> SCORER=<mod:fn> NOTES=<mod:fn> RUNS=5
+	PYTHONPATH=eval $(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --runs $(RUNS) --warm-up \
+	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) \
+	  $(if $(CHAIN),--chain $(CHAIN),--model $(EVAL_MODEL) --route $(firstword $(subst /, ,$(EVAL_MODEL)))) \
+	  --models $(or $(MODELS),models.yaml)
+	$(UV) python scripts/md_frontmatter.py restore $(APP)/eval/RESULTS.md
 
 label-check: ## Kit label check of eval/cases.yaml
 	$(UV) python -m devkit_evals.labels check --app $(APP)
