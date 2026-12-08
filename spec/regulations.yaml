@@ -1,0 +1,59 @@
+# Regulation list of the referral check. Copied from the input pack file
+# regulations/regulations.yaml. Changed value: app is the project name of this repo.
+# The kit router (stage 4) reads this file. Not legal advice. Confirm with QA/RA.
+schema: case-regulations
+version: 1
+app: acme-reference-check
+intended_purpose: >-
+  Checks a draft referral against the receiving unit's documented referral requirements
+  and lists missing elements. It does not suggest diagnoses, tests, urgency or treatment.
+medical_purpose: false
+stage: build
+# Rules that need code from one Must: SKIP until a test carries that Must's id.
+built_by: {EHDS-01: R-M1, AIA-01: R-M8, PDL-01: R-M10, AIA-04: R-M10}
+patient_data: by-design
+regulations:
+  - id: gdpr
+    level: direct
+    why: Referral text and record data are health data (Art 9); masking, minimisation, human decision (Art 22).
+    met_by: [R-M4, R-M9, R-M10]
+  - id: pdl
+    level: direct
+    why: Reads patient records in care; access must follow the care relationship and be logged (PDL, HSLF-FS 2016:40, OSL).
+    met_by: [R-M10]
+  - id: ai-act
+    level: direct
+    why: AI output shown to clinicians (Art 4 literacy, Art 50 transparency); high-risk only if it becomes a device.
+    met_by: [R-M8, R-M10, R-M11]
+  - id: mdr
+    level: scope-guard
+    why: Administrative purpose keeps it outside MDR Rule 11; suggesting tests or diagnoses would make it a device.
+    met_by: [R-M8]
+  - id: ehds
+    level: indirect
+    why: Runs inside an EHR system; must not break EHR logging and interoperability (duties from 2029).
+    met_by: [R-M1, R-M10]
+  - id: nis2
+    level: indirect
+    why: Acme supplies healthcare providers under Cybersäkerhetslagen 2025:1506; supplier risk and incidents.
+    met_by: [R-M9]
+  - id: hslf-fs
+    level: direct
+    why: Swedish patient data; access control, logging and traceability in care (HSLF-FS 2016:40).
+    met_by: [R-M10]
+  - id: iec-62366
+    level: direct
+    why: Clinician users; automation bias is a use error. The card shows evidence and the GP decides.
+    met_by: [R-M8, R-S1]
+  - id: owasp-llm
+    level: direct
+    why: A model reads untrusted referral text; injection and output handling.
+    met_by: [R-M5, R-M6, R-M12]
+  - id: osl
+    level: direct
+    why: Swedish patient data; confidentiality, so masking before the model and no content in logs.
+    met_by: [R-M4, R-M10]
+  - id: iso-14971
+    level: indirect
+    why: No medical purpose; a hazard list is still good practice. The labelled fallback limits harm.
+    met_by: [R-M8, R-M9]

@@ -1,0 +1,70 @@
+# The models that a run can use, by route, with their data heritage.
+# src/config/loader.py checks this file.
+# A run uses one model: REFGAP_PROVIDER picks the route (default: local),
+# REFGAP_MODEL picks the model (default: the default_model of the route).
+# The openrouter route has no default_model: it needs REFGAP_MODEL and ROUTER_API_KEY.
+# A model of a route that is not ollama runs only with eval.result pass on the current prompt version
+# and an eval.model that is the id of the model, and an eval.digest equal to the build that the route serves now (ADR 0018).
+# The OpenRouter records have no digest yet: each OpenRouter model stops until a new eval run writes its digest.
+# When it fails, the check falls back to the local default model (ADR 0007).
+# OpenRouter is for synthetic benchmarks only (brief ground rules). It never gets real data.
+# Production uses models.production.yaml: one route, the AI Gateway of the company.
+# Heritage values marked "verify:" were not confirmed from the maker's card on 2026-12-02.
+schema: models
+version: 2
+
+routes:
+  local:
+    kind: ollama
+    base_url: http://localhost:11434/v1
+    default_model: local/gemma4:e4b-mlx
+  openrouter:
+    kind: openrouter
+    base_url: https://openrouter.ai/api/v1
+    key_env: ROUTER_API_KEY
+    provider: { data_collection: deny, zdr: true }
+
+models:
+  local/gemma4:e4b-mlx:
+    route: local
+    id: gemma4:e4b-mlx
+    settings: { openai_reasoning_effort: none }   # 1.5 s instead of 10-21 s (spike 2026-12-02)
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: local }
+    price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
+    eval: { model: "gemma4:e4b-mlx", result: pass, prompt: extract@v2, source: "eval/RESULTS.md, local run of 2026-12-15" }
+
+  # The 3 OpenRouter models that passed the eval. Closed weights, synthetic data only.
+  openrouter/gpt-6.2-sol:
+    route: openrouter
+    id: openai/gpt-6.2-sol
+    provider: { order: [openai], allow_fallbacks: false }
+    settings: { openrouter_reasoning: { effort: low } }   # its lowest effort: it cannot turn reasoning off, so it gets no temperature 0
+    heritage: { open_weights: false, maker: OpenAI, jurisdiction: US, licence: proprietary API terms,
+                card: https://openai.com/api, data_retention: zdr }
+    price: { input_usd_per_mtok: 2, output_usd_per_mtok: 10, source: "OpenRouter, 8 Dec 2026: openai endpoint" }
+    eval: { model: "openai/gpt-6.2-sol", result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
+  openrouter/gemini-4-neon:
+    route: openrouter
+    id: google/gemini-4-neon
+    provider: { order: [google-vertex], allow_fallbacks: false }
+    settings: { openrouter_reasoning: { effort: low } }   # reasoning is mandatory (probe, 8 Dec 2026)
+    heritage: { open_weights: false, maker: Google, jurisdiction: US, licence: proprietary API terms,
+                card: https://ai.google.dev/gemini-api, data_retention: zdr }
+    price: { input_usd_per_mtok: 3, output_usd_per_mtok: 15, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
+    eval: { model: "google/gemini-4-neon", result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
+  openrouter/gemini-3.8-flash:
+    route: openrouter
+    id: google/gemini-3.8-flash
+    provider: { order: [google-vertex], allow_fallbacks: false }
+    settings: { openrouter_reasoning: { effort: low } }   # reasoning is mandatory (probe, 8 Dec 2026)
+    heritage: { open_weights: false, maker: Google, jurisdiction: US, licence: proprietary API terms,
+                card: https://ai.google.dev/gemini-api, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.75, output_usd_per_mtok: 3.75, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
+    eval: { model: "google/gemini-3.8-flash", result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
+
+# The retry policy of one model attempt, the circuit breaker of each model and the cap of live model threads: ADR 0014 and src/resilience/AGENTS.md.
+resilience:
+  retry: { tries: 3, base_s: 0.5, factor: 2, cap_s: 2, min_try_s: 1 }
+  breaker: { faults: 3, cool_s: 30 }
+  limit: { threads: 8 }

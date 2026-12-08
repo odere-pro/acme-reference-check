@@ -1,0 +1,28 @@
+# Production models of the referral check: one route, the AI Gateway of the company.
+# src/config/loader.py checks this file with the same schema as models.yaml.
+# No other route. The key comes from the environment, never from this file.
+# Set REFGAP_PROVIDER=ai_gateway: the default route local is not in this file.
+# The model starts only with an eval record that passed on the current prompt, names its id and holds its digest (ADR 0018).
+# It has no record yet, so it does not start until an eval run on the gateway model.
+# The host, the model id and the retention are [Assumption] until the AI Gateway team confirms them.
+schema: models
+version: 2
+
+routes:
+  ai_gateway:
+    kind: openai_compatible
+    base_url: https://ai-gateway.acme.example/v1
+    key_env: AI_GATEWAY_API_KEY
+    default_model: ai_gateway/gemma4:e4b
+
+models:
+  ai_gateway/gemma4:e4b:
+    route: ai_gateway
+    id: gemma4:e4b
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: "set by the AI Gateway contract [Assumption]" }
+
+# The retry policy of one model attempt and the circuit breaker of each model: ADR 0014 and src/resilience/AGENTS.md.
+resilience:
+  retry: { tries: 3, base_s: 0.5, factor: 2, cap_s: 2, min_try_s: 1 }
+  breaker: { faults: 3, cool_s: 30 }
