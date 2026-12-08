@@ -137,3 +137,40 @@ Cards:
 - S5-tests merged: docs: add the test plan with outcome tests and failure paths
 - S5-design merged: docs: add the plan, the system design and ADRs 0001 and 0002
 
+## Stage 6
+
+Prompt: [stage-06.md](../stage-prompts/stage-06.md).
+
+Result:
+
+- 7 PRs, with 6 cards plus the hash fix.
+- `make check` exits 0 with 165 tests. `make label-check` exits 0: 20 cases, 15 dev, 5 test, 0 draft. `make pii-scan` exits 0 with 0 hits.
+- `make verify` exits 0. It traces R-M4 (2 tests) and R-M10 (1 test). Both show "intent not approved", because the owner has not approved them.
+- The regcheck result had 15 rows that fail, 13 that pass, 18 for review, 9 skipped and 1 warning. In the scaffold stage, a FAIL row is open work and not a gate.
+- The audit line has a 14th field, `result`, for example `pii_refused`.
+- S6-trace swaps the Verify and Also columns of the compiled spec, so that `make verify` sees R-M1 to R-M12.
+- The copied data matches the pack byte for byte. No threshold, label or test hash file changed.
+
+Failure 1: the SSH agent.
+
+- The 1Password SSH agent refused to sign: "Permission denied (publickey)". Each `git push` and `git fetch` failed. The stage lost about 4 h.
+- The PRs of S6-data, S6-mask and S6-audit merged. S6-config, S6-gateway and S6-trace stayed on local branches. Local main fell 14 commits away from the main of GitHub.
+- The first fix passes merged the local branches. A hook blocked an HTTPS push to github.com, and the sessions did not work around it.
+- The third run landed S6-config, S6-gateway, S6-trace and S6-hash as squash PRs after green CI. Local main was reset to the main of GitHub. The trees were equal, and the old local main stays as the branch `backup/local-main-s6`.
+
+Failure 2: the test hash.
+
+- The command `shasum -a 256 -c eval/test.sha256` cannot pass. The file holds one bare digest with no file name. It is the kit digest of the 5 test cases, `held_out_digest`. A byte change of the file is forbidden.
+- The digest matches the frozen value (`0cd37f9d...`). The fix is the new target `make test-hash`, card S6-hash. It prints `eval/test.sha256: OK` on a match and fails on a mismatch. A wrong hash in a scratch copy proved the failure path.
+- `docs/test-plan.md` has an [Assumption] note about it. The runner now runs `make test-hash` in place of the command.
+
+Cards:
+
+- S6-data merged: feat: add the synthetic data, the labels and the frozen test split
+- S6-mask merged: feat: mask name, personnummer, phone and address before the model
+- S6-audit merged: feat: write one audit line per check without free text
+- S6-config merged: feat: load models.yaml and the checklist with a closed schema
+- S6-gateway merged: feat: add the gateway that refuses unmasked text and unknown hosts
+- S6-trace merged: docs: put the Verify column last so make verify traces each Must
+- S6-hash merged: fix: check the frozen test hash with make test-hash
+
