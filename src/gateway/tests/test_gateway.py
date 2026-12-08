@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from config import ModelEntry, ModelsConfig, Route, load_models
-from gateway import Gateway, GatewayFailed, GatewayRefused, GatewayTimeout, ModelClient
+from gateway import Gateway, GatewayFailed, GatewayRefused, GatewayTimeout, ModelClient, PiiRefusedError
 from privacy import Identity, mask
 
 pytestmark = pytest.mark.req("R-M4")
@@ -80,8 +80,9 @@ def test_masked_text_reaches_the_model() -> None:
 
 def test_gateway_refuses_unmasked_text() -> None:
     factory = FakeFactory()
-    with pytest.raises(GatewayRefused) as error:
+    with pytest.raises(PiiRefusedError) as error:
         Gateway(_config(), factory).call("extract", _fixture()["text"], _identity())
+    assert isinstance(error.value, GatewayRefused)
     assert error.value.code == "pii_refused"
     assert factory.received() == []
     assert "Provberg" not in str(error.value)

@@ -125,7 +125,7 @@ def record(root: Path, event: str, ident: str, now: datetime) -> dict[str, Any]:
 def progress_timings(path: Path) -> dict[str, dict[str, Any]]:
     match = STATE_BLOCK.search(path.read_text(encoding="utf-8"))
     if match is None:
-        raise ValueError(f"{path}: no State block")
+        raise ValueError("no State block")
     timings = json.loads(match.group(1)).get("timings", {})
     return {str(k): v for k, v in timings.items() if isinstance(v, dict)}
 

@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from privacy import Identity, has_personal_data, mask
+from privacy import Identity, find_pii, has_personal_data, mask
 
 pytestmark = pytest.mark.req("R-M4")
 
@@ -78,3 +78,11 @@ def test_empty_text_stays_empty() -> None:
     assert masked.text == ""
     assert masked.counts == {}
     assert not has_personal_data("")
+
+
+def test_find_pii_names_the_kinds_and_no_values() -> None:
+    data = _fixture()
+    kinds = find_pii(data["text"], _identity())
+    assert set(kinds) == {"name", "pnr", "phone", "address"}
+    assert not [value for value in data["planted"] if value in " ".join(kinds)]
+    assert find_pii(mask(data["text"], _identity()).text, _identity()) == []

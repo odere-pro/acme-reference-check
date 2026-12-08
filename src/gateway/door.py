@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from config import ModelEntry, ModelsConfig, Route
-from privacy import Identity, has_personal_data
+from privacy import Identity, find_pii
 
 TIME_LIMIT_S = 10.0
 CALL_ERRORS = (OSError, RuntimeError, ValueError)
@@ -36,6 +36,11 @@ class GatewayRefused(GatewayError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__()
+
+
+class PiiRefusedError(GatewayRefused):
+    def __init__(self) -> None:
+        super().__init__("pii_refused")
 
 
 class GatewayFailed(GatewayError):
@@ -87,9 +92,9 @@ class Gateway:
         chain: str | None = None,
         time_limit_s: float | None = None,
     ) -> Reply:
-        """Send masked text to the models of the role in order. The time limit covers the whole step."""
-        if has_personal_data(text, identity):
-            raise GatewayRefused("pii_refused")
+        """The time limit covers the whole step, all models of the chain included."""
+        if find_pii(text, identity):
+            raise PiiRefusedError
         limit = self.time_limit_s if time_limit_s is None else min(time_limit_s, self.time_limit_s)
         deadline = time.monotonic() + limit
         for name in self.config.role_models(role, chain):

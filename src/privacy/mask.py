@@ -84,9 +84,12 @@ def mask(text: str, identity: Identity | None = None) -> Masked:
     return Masked(text=text, counts=dict(tokens.counts))
 
 
+def find_pii(text: str, identity: Identity | None = None) -> list[str]:
+    values = (identity or Identity()).values()
+    known = _known_re(values)
+    kinds = sorted({values[m.group(0)] for m in known.finditer(text)}) if known is not None else []
+    return kinds + [kind for kind, pattern in PATTERNS if pattern.search(text) and kind not in kinds]
+
+
 def has_personal_data(text: str, identity: Identity | None = None) -> bool:
-    """True when the text holds a known value of the identity or a pattern hit."""
-    known = _known_re((identity or Identity()).values())
-    if known is not None and known.search(text):
-        return True
-    return any(pattern.search(text) for _kind, pattern in PATTERNS)
+    return bool(find_pii(text, identity))

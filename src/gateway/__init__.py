@@ -7,6 +7,7 @@ from gateway.door import (
     GatewayRefused,
     GatewayTimeout,
     ModelClient,
+    PiiRefusedError,
     Reply,
 )
 
@@ -19,5 +20,6 @@ __all__ = [
     "GatewayRefused",
     "GatewayTimeout",
     "ModelClient",
+    "PiiRefusedError",
     "Reply",
 ]

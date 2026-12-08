@@ -12,7 +12,25 @@ ids = 1
 
 [regcheck]
 requirements = "spec/02-compiled-spec.md"
+readme = "README.md"
 gateway_factory = "src/gateway/clients.py"
+gateway_client = "src/gateway/door.py"
+tracing = "src/gateway/clients.py"
+audit = "src/audit/line.py"
+models = "models.yaml"
+models_loader = "config:load_models"
+loader_paths = ["src"]
+allowed_hosts = ["localhost", "127.0.0.1", "openrouter.ai"]
+audit_fields = ["ts", "request_id", "user", "patient_ref", "rules", "prompt", "model", "route", "degraded", "n_findings", "latency_ms", "in_hash", "out_hash", "result"]
+output_schema = "src/merge/findings.py"
+hazards = [
+  { id = "H1", hazard = "Personal data reaches a model", control = "Mask before the gateway; the gateway refuses unmasked text", test = "test_outcome_planted_personal_data_never_reaches_model" },
+  { id = "H2", hazard = "The model invents evidence", control = "Code keeps a quote only when it is in the sent text", test = "test_outcome_bad_quote_becomes_unclear" },
+  { id = "H3", hazard = "Injection text marks a referral complete", control = "A quote inside an instruction-like sentence is not evidence", test = "test_injection_text_keeps_gaps_listed" },
+  { id = "H4", hazard = "A slow or failed model blocks the send", control = "Time limit of 10 s and the rules-only result with degraded true", test = "test_outcome_hanging_model_gives_degraded_result" },
+  { id = "H5", hazard = "An old lab shows as recent", control = "Code decides outdated from the record", test = "test_outcome_old_lab_is_outdated" },
+  { id = "H6", hazard = "Record text in the audit log", control = "A closed audit schema with IDs, codes, counts, hashes and times", test = "test_outcome_one_audit_line_without_content" },
+]
 
 [worklog]
 requirements = "spec/02-compiled-spec.md"

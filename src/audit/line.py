@@ -10,7 +10,9 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
 KEY_ENV = "AUDIT_HMAC_KEY"
 EXIT_AUDIT_KEY_MISSING = 3
@@ -18,10 +20,6 @@ DEFAULT_PATH = Path("out/audit.jsonl")
 TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
 HEX64_RE = re.compile(r"[0-9a-f]{64}")
 TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
-RESULTS = frozenset({"ok", "pii_refused", "bad_bundle", "bad_checklist", "error"})
-TOKEN_FIELDS = ("request_id", "user", "rules", "prompt", "model", "route")
-HASH_FIELDS = ("patient_ref", "in_hash", "out_hash")
-COUNT_FIELDS = ("n_findings", "latency_ms")
 
 
 class AuditKeyMissing(Exception):
@@ -60,6 +58,35 @@ def _stamp(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _whole(pattern: re.Pattern[str]) -> str:
+    return f"^(?:{pattern.pattern})$"
+
+
+Token = Annotated[str, StringConstraints(pattern=_whole(TOKEN_RE))]
+Hex64 = Annotated[str, StringConstraints(pattern=_whole(HEX64_RE))]
+Stamp = Annotated[str, StringConstraints(pattern=_whole(TS_RE))]
+Count = Annotated[int, Field(ge=0)]
+
+
+class AuditEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    ts: Stamp
+    request_id: Token
+    user: Token
+    patient_ref: Hex64
+    rules: Token
+    prompt: Token
+    model: Token
+    route: Token
+    degraded: bool
+    n_findings: Count
+    latency_ms: Count
+    in_hash: Hex64
+    out_hash: Hex64
+    result: Literal["ok", "pii_refused", "bad_bundle", "bad_checklist", "error"]
+
+
 @dataclass(frozen=True)
 class AuditLine:
     ts: str
@@ -78,16 +105,10 @@ class AuditLine:
     result: str
 
     def __post_init__(self) -> None:
-        checks = (
-            [("ts", TS_RE.fullmatch(str(self.ts)) is not None)]
-            + [(name, TOKEN_RE.fullmatch(str(getattr(self, name))) is not None) for name in TOKEN_FIELDS]
-            + [(name, HEX64_RE.fullmatch(str(getattr(self, name))) is not None) for name in HASH_FIELDS]
-            + [(name, _is_count(getattr(self, name))) for name in COUNT_FIELDS]
-            + [("degraded", isinstance(self.degraded, bool)), ("result", self.result in RESULTS)]
-        )
-        for name, good in checks:
-            if not good:
-                raise AuditFieldError(name)
+        try:
+            AuditEvent.model_validate(asdict(self))
+        except ValidationError as exc:
+            raise AuditFieldError(str(exc.errors()[0]["loc"][0])) from None
 
     @classmethod
     def build(cls, *, ts: datetime, **fields: Any) -> AuditLine:
@@ -95,10 +116,6 @@ class AuditLine:
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=True, separators=(",", ":"))
-
-
-def _is_count(value: object) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
 AUDIT_FIELDS = tuple(AuditLine.__dataclass_fields__)
