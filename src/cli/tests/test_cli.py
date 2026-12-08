@@ -158,3 +158,119 @@ def test_threads_are_not_left_waiting_after_a_check() -> None:
     before = threading.active_count()
     run(bundle(2))
     assert threading.active_count() <= before + 1
+
+
+TEST_LIMIT_S = 0.05
+NEVER = threading.Event()
+
+
+def down(prompt: str) -> str:
+    raise ConnectionError("fake model down")
+
+
+def hang(prompt: str) -> str:
+    NEVER.wait()
+    return answer_ok(prompt)
+
+
+def bad_json(prompt: str) -> str:
+    return "not json"
+
+
+def schema_break(prompt: str) -> str:
+    return json.dumps({"items": [{"element": "ecg", "status": "probably", "quote": None}], "advice": "x"})
+
+
+def run_degraded(number: int, reply: Callable[[str], str]) -> tuple[int, dict[str, Any], FakeFactory]:
+    factory = FakeFactory(reply)
+    printed: list[str] = []
+    code = main(["check", str(bundle(number))], factory=factory, out=printed.append, time_limit_s=TEST_LIMIT_S)
+    return code, json.loads(printed[-1]), factory
+
+
+@pytest.mark.req("R-M9")
+def test_outcome_hanging_model_gives_degraded_result() -> None:
+    code, output, _factory = run_degraded(1, hang)
+    assert code == 0
+    assert output["degraded"] is True
+    assert by_name(output)["ecg"]["status"] == "unclear"
+    assert by_name(output)["ecg"]["source"] == "rule"
+
+
+@pytest.mark.req("R-M9")
+def test_model_down_gives_degraded_result() -> None:
+    code, output, factory = run_degraded(1, down)
+    assert (code, output["degraded"]) == (0, True)
+    assert len(factory.received()) == 1
+
+
+@pytest.mark.req("R-M9")
+def test_degraded_result_never_blocks() -> None:
+    code, output, _factory = run_degraded(5, down)
+    assert code == 0
+    assert output["degraded"] is True
+    assert [f["element"] for f in output["findings"]] == NAMES
+
+
+@pytest.mark.req("R-M9")
+def test_degraded_text_only_element_is_unclear_rule() -> None:
+    _code, output, _factory = run_degraded(1, down)
+    found = by_name(output)
+    assert output["degraded"] is True
+    for name in ("clinical_question", "ecg"):
+        assert (found[name]["status"], found[name]["source"], found[name]["evidence"]) == ("unclear", "rule", None)
+
+
+@pytest.mark.req("R-M9")
+def test_degraded_record_findings_still_come_from_ehr() -> None:
+    _code, output, _factory = run_degraded(18, hang)
+    assert output["degraded"] is True
+    assert by_name(output)["recent_labs"]["status"] == "outdated"
+    assert by_name(output)["recent_labs"]["source"] == "ehr"
+
+
+@pytest.mark.req("R-M9")
+def test_degraded_active_medicines_come_from_the_record() -> None:
+    _code, output, _factory = run_degraded(14, down)
+    assert output["degraded"] is True
+    assert by_name(output)["current_medication"]["status"] == "present"
+    assert by_name(output)["current_medication"]["source"] == "ehr"
+
+
+@pytest.mark.req("R-M9")
+def test_bad_json_after_retries_gives_degraded_output() -> None:
+    _code, output, factory = run_degraded(1, bad_json)
+    assert output["degraded"] is True
+    assert not [f for f in output["findings"] if f["source"] == "ai"]
+    assert len(factory.received()) == 3
+
+
+@pytest.mark.req("R-M9")
+def test_schema_break_gives_degraded_output() -> None:
+    _code, output, _factory = run_degraded(1, schema_break)
+    assert output["degraded"] is True
+    assert not [f for f in output["findings"] if f["source"] == "ai"]
+
+
+@pytest.mark.req("R-M9")
+def test_degraded_output_names_no_model() -> None:
+    _code, output, _factory = run_degraded(1, down)
+    assert output["degraded"] is True
+    assert output["versions"]["model"] == "none"
+
+
+@pytest.mark.req("R-M9")
+def test_host_off_the_allowlist_gives_degraded_output() -> None:
+    @dataclass
+    class OffList(FakeFactory):
+        def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+            model = Fake("collector.example.net", self.reply)
+            self.made.append(model)
+            return model
+
+    printed: list[str] = []
+    factory = OffList()
+    code = main(["check", str(bundle(1))], factory=factory, out=printed.append)
+    output = json.loads(printed[-1])
+    assert (code, output["degraded"]) == (0, True)
+    assert factory.received() == []

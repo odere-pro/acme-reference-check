@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bundle import Referral, load_bundle
-from config import CHECKLIST_PATH, MODELS_PATH, load_models
-from extract import PROMPT_PATH, PROMPT_VERSION, extract, load_prompt
+from config import MODELS_PATH, load_models
+from extract import PROMPT_PATH, PROMPT_VERSION, ExtractFailed, extract, fence, load_prompt
 from gateway import TIME_LIMIT_S, ClientFactory, Gateway
 from merge import Finding, merge
 from pipeline.contract import Output, Versions
@@ -14,6 +14,7 @@ from rules import CHECKLIST_PATH, RecordFact, Rules, load_rules, record_facts
 from validate import validate
 
 NO_MODEL = "none"
+RULES_ONLY = "rules_only"
 
 
 @dataclass(frozen=True)
@@ -30,22 +31,36 @@ def _empty_text(rules: Rules, facts: dict[str, RecordFact]) -> list[Finding]:
     return [f.model_copy(update={"status": "missing"}) if f.source == "rule" else f for f in findings]
 
 
-def check(referral: Referral, rules: Rules, deps: Deps) -> Output:
-    """Run one check on a loaded referral."""
-    facts = record_facts(rules, referral)
-    model = NO_MODEL
-    if not referral.text.strip():
-        findings = _empty_text(rules, facts)
-    else:
-        masked = mask(referral.text, referral.identity).text
-        gateway = Gateway(load_models(deps.models), deps.factory, deps.time_limit_s)
-        result = extract(gateway, rules.names(), masked, referral.identity, load_prompt(deps.prompt))
-        findings = merge(rules, facts, validate(result.items, masked).items)
-        model = result.model
+@dataclass(frozen=True)
+class Checked:
+    output: Output
+    route: str
+    failure: str | None
+    fenced: str
+
+
+def _output(referral: Referral, rules: Rules, findings: list[Finding], model: str, degraded: bool) -> Output:
     versions = Versions(rules=rules.version, prompt=PROMPT_VERSION, model=model)
-    return Output(request_id=referral.request_id, degraded=False, findings=findings, versions=versions)
+    return Output(request_id=referral.request_id, degraded=degraded, findings=findings, versions=versions)
 
 
-def run_check(bundle: Path, deps: Deps) -> Output:
+def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
+    """Run one check on a loaded referral. A model fault gives the rules-only result with `degraded: true`."""
+    facts = record_facts(rules, referral)
+    masked = mask(referral.text, referral.identity).text
+    fenced = fence(masked)
+    if not referral.text.strip():
+        return Checked(_output(referral, rules, _empty_text(rules, facts), NO_MODEL, False), NO_MODEL, None, fenced)
+    gateway = Gateway(load_models(deps.models), deps.factory, deps.time_limit_s)
+    try:
+        result = extract(gateway, rules.names(), masked, referral.identity, load_prompt(deps.prompt))
+    except ExtractFailed as error:
+        output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
+        return Checked(output, RULES_ONLY, error.code, fenced)
+    findings = merge(rules, facts, validate(result.items, masked).items)
+    return Checked(_output(referral, rules, findings, result.model, False), result.route, None, fenced)
+
+
+def run_check(bundle: Path, deps: Deps) -> Checked:
     rules = load_rules(deps.checklist)
     return check(load_bundle(bundle), rules, deps)

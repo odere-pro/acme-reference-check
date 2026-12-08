@@ -8,7 +8,7 @@ from pathlib import Path
 
 from bundle import BadBundle
 from config import CHECKLIST_PATH, MODELS_PATH, ConfigError
-from gateway import ClientFactory
+from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
 from pipeline.wiring import Deps, run_check
 from rules import CHECKLIST_PATH
@@ -36,14 +36,16 @@ def main(
     argv: Sequence[str] | None = None,
     factory: ClientFactory | None = None,
     out: Callable[[str], object] = print,
+    time_limit_s: float = TIME_LIMIT_S,
 ) -> int:
     args = _parser().parse_args(argv)
-    deps = Deps(factory=factory or real_factory(os.environ), checklist=args.checklist, models=args.models)
+    client_factory = factory or real_factory(os.environ)
+    deps = Deps(client_factory, checklist=args.checklist, models=args.models, time_limit_s=time_limit_s)
     try:
-        output = run_check(args.bundle, deps)
+        checked = run_check(args.bundle, deps)
     except BadBundle as error:
         return _error(out, error.code)
     except ConfigError as error:
         return _error(out, error.code)
-    out(output.model_dump_json(indent=2))
+    out(checked.output.model_dump_json(indent=2))
     return EXIT_OK
