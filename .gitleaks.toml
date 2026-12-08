@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The local .env file holds the real keys. Git ignores it and never commits it."
+paths = ['''(^|/)\.env$''']
