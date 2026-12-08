@@ -35,6 +35,7 @@ packages = [
     "src/config",
     "src/extract",
     "src/gateway",
+    "src/merge",
     "src/privacy",
     "src/rules",
     "src/validate",

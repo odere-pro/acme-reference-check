@@ -1,0 +1,27 @@
+---
+description: "Merge step: the rules, the record and the checked model result become one finding per element."
+tags: [agents, merge]
+timestamp: 2026-12-08T20:11:42Z
+---
+
+# merge
+
+**Bottom line:** one finding per checklist element, in checklist order. The record wins for facts. Code decides `conflict` and `outdated`.
+
+## Why
+
+The text and the record can disagree. One rule must settle each case, and a model does not settle it (R-M7).
+
+## How
+
+| File | What it holds |
+|---|---|
+| `findings.py` | `Finding`, `merge` |
+
+- **Start:** each finding starts from the checked model item, with source `ai`. With no model item it is `unclear` with source `rule`. `ai` is `None` in a rules-only result.
+- **Medicine:** a record medicine with text `stated_absent` gives `conflict`. With text `missing` or `unclear` it gives `present` from the record.
+- **Lab:** a record lab gives `present` or `outdated`, whatever the text says. Evidence is the lab date.
+- **No record fact:** the text status stays.
+- **Run:** `uv run pytest src/merge`: runs the tests of this folder.
+- **Tests:** `src/merge/tests/`: each case of the table above.
+- **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M7.
