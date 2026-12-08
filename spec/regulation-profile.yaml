@@ -1,0 +1,17 @@
+# Regulation profile of the referral check. Values copied from the input pack file
+# regulations/regulation-profile.yaml. The evidence points to a line in this repo.
+# A field without evidence has the value unknown.
+schema: regulation-profile
+version: 1
+app: acme-reference-check
+fields:
+  personal_data: {value: true, evidence: "spec/regulations.yaml:18"}
+  health_data: {value: true, evidence: "spec/regulations.yaml:18"}
+  sweden: {value: true, evidence: "spec/01-requirements.md:140"}
+  medical_purpose: {value: false, evidence: "spec/regulations.yaml:10"}
+  uses_model: {value: true, evidence: "spec/02-compiled-spec.md:83"}
+  model_route: {value: cloud_fallback, evidence: "models.yaml:207"}
+  user_type: {value: clinician, evidence: "spec/02-compiled-spec.md:38"}
+  inside_ehr: {value: true, evidence: "spec/regulations.yaml:34"}
+  essential_supplier: {value: true, evidence: "spec/regulations.yaml:38"}
+  incident_signal: {value: false, evidence: "spec/03-regulations.md:50"}
