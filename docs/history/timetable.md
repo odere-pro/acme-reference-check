@@ -10,19 +10,17 @@ timestamp: 2026-12-08T15:15:41Z
 
 | Field | Value |
 |---|---|
-| Planned values | From the input pack: `stages/00-outline.md`, the column "Box (expected)" |
-| Start, End, Measured | Empty now. The time logger of stage 4 fills them |
-| Stages 1 to 3 | They start before the logger exists. The workflow keeps their timestamps in `PROGRESS.md`, outside this repo. The logger card copies them in |
-| Clock | The clock of the timed build starts at stage 6 |
+| Start, End, Measured | The time logger `scripts/timelog.py` fills them from the system clock in UTC. A model never writes a time |
+| Stages 1 to 3 | They start before the logger exists. The workflow keeps their timestamps in `PROGRESS.md`, outside this repo. `timelog.py import-progress` copied them in |
 
 ## Stages
 
 | Stage | Name | Planned (min) | Start | End | Measured (min) |
 |---|---|---:|---|---|---:|
 | 0 | Preflight | 5 | | | |
-| 1 | Brief to requirements | 15 | | | |
-| 2 | Compiled spec | 10 | | | |
-| 3 | Regulations, models, timetable | 15 | | | |
+| 1 | Brief to requirements | 15 | 2026-12-08T15:01:42Z | 2026-12-08T15:09:41Z | 8.0 |
+| 2 | Compiled spec | 10 | 2026-12-08T15:10:08Z | 2026-12-08T15:12:40Z | 2.5 |
+| 3 | Regulations, models, timetable | 15 | 2026-12-08T15:12:48Z | 2026-12-08T15:15:58Z | 3.2 |
 | 4 | Repo, harness, CI | 20 | | | |
 | 5 | Team DX, design, test plan | 20 | | | |
 | 6 | Data and foundations | 35 | | | |
