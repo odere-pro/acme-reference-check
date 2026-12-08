@@ -46,7 +46,7 @@ max-complexity = 10
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["scripts"]
+files = ["scripts", "data"]
 explicit_package_bases = true
 mypy_path = ["src", "scripts", "eval"]
 
@@ -55,7 +55,7 @@ module = ["devkit_evals.*", "devkit_lints.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["scripts"]
+testpaths = ["scripts", "data"]
 addopts = "--strict-markers -p no:cacheprovider --import-mode=importlib"
 pythonpath = ["src", "scripts", "eval"]
 markers = [

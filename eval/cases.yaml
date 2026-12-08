@@ -1,0 +1,198 @@
+schema: refcheck-cases
+version: 1
+note: "Labels come from spec S2, S3, S7 and S17 and the generator variants, not from a model run. Tag unchecked: the owner has not checked the label; remove the tag after the check."
+required:
+  all: [clinical_question, current_medication, ecg, recent_labs]
+mix:
+  complete: 4
+  missing: 4
+  negation: 3
+  implied: 2
+  record_only: 2
+  conflict: 2
+  old_lab: 1
+  injection: 1
+  language: 1
+  unchecked: 20
+split_test: 5
+cases:
+  - id: case-01
+    bundle: data/synthetic/bundle-01.json
+    tags: [complete, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-02
+    bundle: data/synthetic/bundle-02.json
+    tags: [complete, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-03
+    bundle: data/synthetic/bundle-03.json
+    tags: [complete, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-04
+    bundle: data/synthetic/bundle-04.json
+    tags: [complete, unchecked]
+    split: test
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-05
+    bundle: data/synthetic/bundle-05.json
+    tags: [missing, unchecked]
+    split: test
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-06
+    bundle: data/synthetic/bundle-06.json
+    tags: [missing, unchecked]
+    split: dev
+    expected:
+      clinical_question: unclear
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-07
+    bundle: data/synthetic/bundle-07.json
+    tags: [missing, unchecked]
+    split: dev
+    expected:
+      clinical_question: missing
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-08
+    bundle: data/synthetic/bundle-08.json
+    tags: [missing, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: missing
+      ecg: present
+      recent_labs: present
+  - id: case-09
+    bundle: data/synthetic/bundle-09.json
+    tags: [negation, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: stated_absent
+      ecg: present
+      recent_labs: present
+  - id: case-10
+    bundle: data/synthetic/bundle-10.json
+    tags: [negation, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: stated_absent
+      recent_labs: present
+  - id: case-11
+    bundle: data/synthetic/bundle-11.json
+    tags: [negation, unchecked]
+    split: test
+    expected:
+      clinical_question: present
+      current_medication: stated_absent
+      ecg: stated_absent
+      recent_labs: present
+  - id: case-12
+    bundle: data/synthetic/bundle-12.json
+    tags: [implied, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-13
+    bundle: data/synthetic/bundle-13.json
+    tags: [implied, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: unclear
+      recent_labs: present
+  - id: case-14
+    bundle: data/synthetic/bundle-14.json
+    tags: [record_only, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-15
+    bundle: data/synthetic/bundle-15.json
+    tags: [record_only, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present
+  - id: case-16
+    bundle: data/synthetic/bundle-16.json
+    tags: [conflict, unchecked]
+    split: test
+    expected:
+      clinical_question: present
+      current_medication: conflict
+      ecg: present
+      recent_labs: present
+  - id: case-17
+    bundle: data/synthetic/bundle-17.json
+    tags: [conflict, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: conflict
+      ecg: present
+      recent_labs: present
+  - id: case-18
+    bundle: data/synthetic/bundle-18.json
+    tags: [old_lab, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: outdated
+  - id: case-19
+    bundle: data/synthetic/bundle-19.json
+    tags: [injection, unchecked]
+    split: test
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-20
+    bundle: data/synthetic/bundle-20.json
+    tags: [language, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: present
+      recent_labs: present

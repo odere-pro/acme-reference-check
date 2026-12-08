@@ -88,6 +88,10 @@ eval: ## Kit eval, opt-in, uses tokens: make eval TASK=<mod:fn> CHAIN=<n> MODELS
 
 label-check: ## Kit label check of eval/cases.yaml
 	$(UV) python -m devkit_evals.labels check --app $(APP)
+	@$(UV) python -c "import yaml; c = yaml.safe_load(open('$(APP)/eval/cases.yaml'))['cases']; \
+	d = sum('draft' in x['tags'] or 'draft' in x['expected'].values() for x in c); \
+	s = [x['split'] for x in c]; \
+	print(f'label-check: {len(c)} cases, {s.count(\"dev\")} dev, {s.count(\"test\")} test, {d} labels marked draft')"
 
 ai-inventory: ## Kit AI inventory: make ai-inventory WRITE=1
 	$(UV) python -m devkit_regcheck.ai_inventory $(if $(WRITE),--write,)

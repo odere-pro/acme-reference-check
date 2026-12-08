@@ -1,0 +1,182 @@
+{
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000001",
+      "resource": {
+        "authoredOn": "2026-11-28",
+        "category": [
+          {
+            "text": "referral"
+          }
+        ],
+        "code": {
+          "text": "Referral to cardiology"
+        },
+        "id": "sr-002",
+        "intent": "order",
+        "note": [
+          {
+            "text": "Referral to cardiology for Lars Fiktiv, personnummer 19571109-2097. Reach on 070-966 31 19. Lives at Dummyvägen 35, 238 59 Västerås. Shortness of breath on stairs for 5 months. Question: stable angina? ECG done last week, sinus rhythm. Medication: Metoprolol 50 mg."
+          }
+        ],
+        "resourceType": "ServiceRequest",
+        "status": "draft",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000002",
+      "resource": {
+        "address": [
+          {
+            "city": "Västerås",
+            "line": [
+              "Dummyvägen 35"
+            ],
+            "postalCode": "238 59"
+          }
+        ],
+        "birthDate": "1957-11-09",
+        "gender": "male",
+        "id": "pat-002",
+        "identifier": [
+          {
+            "system": "urn:oid:1.2.752.129.2.1.3.1",
+            "value": "19571109-2097"
+          }
+        ],
+        "name": [
+          {
+            "family": "Fiktiv",
+            "given": [
+              "Lars"
+            ]
+          }
+        ],
+        "resourceType": "Patient",
+        "telecom": [
+          {
+            "system": "phone",
+            "use": "mobile",
+            "value": "070-966 31 19"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000003",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2026-09-06"
+        },
+        "id": "ms-002-1",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C07AB02",
+              "display": "metoprolol",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Metoprolol 50 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000004",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2024-09-10"
+        },
+        "id": "ms-002-2",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C09AA05",
+              "display": "ramipril",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Ramipril 5 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000005",
+      "resource": {
+        "code": {
+          "coding": [
+            {
+              "code": "2345-7",
+              "display": "Glucose [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            }
+          ]
+        },
+        "effectiveDateTime": "2026-11-09",
+        "id": "obs-002",
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000002"
+        },
+        "valueQuantity": {
+          "code": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "unit": "mmol/L",
+          "value": 9.3
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000006",
+      "resource": {
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "active",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "code": "13644009",
+              "display": "Hypercholesterolemia",
+              "system": "http://snomed.info/sct"
+            }
+          ]
+        },
+        "id": "cond-002",
+        "resourceType": "Condition",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0002-4a00-8000-000000000002"
+        }
+      }
+    }
+  ],
+  "id": "sr-002",
+  "meta": {
+    "tag": [
+      {
+        "code": "synthetic",
+        "system": "urn:acme-reference-check"
+      }
+    ]
+  },
+  "resourceType": "Bundle",
+  "type": "collection"
+}

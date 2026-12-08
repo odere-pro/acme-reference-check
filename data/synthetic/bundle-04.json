@@ -1,0 +1,182 @@
+{
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000001",
+      "resource": {
+        "authoredOn": "2026-11-28",
+        "category": [
+          {
+            "text": "referral"
+          }
+        ],
+        "code": {
+          "text": "Referral to cardiology"
+        },
+        "id": "sr-004",
+        "intent": "order",
+        "note": [
+          {
+            "text": "Referral to cardiology for Karin Dummark, personnummer 19420530-7681. Reach on 070-304 25 70. Lives at Exempelgatan 60, 202 55 Stockholm. Chest pain on exertion for 2 months. Question: stable angina? ECG done last week, sinus rhythm. Medication: Rivaroxaban 20 mg."
+          }
+        ],
+        "resourceType": "ServiceRequest",
+        "status": "draft",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000002",
+      "resource": {
+        "address": [
+          {
+            "city": "Stockholm",
+            "line": [
+              "Exempelgatan 60"
+            ],
+            "postalCode": "202 55"
+          }
+        ],
+        "birthDate": "1942-05-30",
+        "gender": "female",
+        "id": "pat-004",
+        "identifier": [
+          {
+            "system": "urn:oid:1.2.752.129.2.1.3.1",
+            "value": "19420530-7681"
+          }
+        ],
+        "name": [
+          {
+            "family": "Dummark",
+            "given": [
+              "Karin"
+            ]
+          }
+        ],
+        "resourceType": "Patient",
+        "telecom": [
+          {
+            "system": "phone",
+            "use": "mobile",
+            "value": "070-304 25 70"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000003",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2026-06-13"
+        },
+        "id": "ms-004-1",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "B01AF02",
+              "display": "rivaroxaban",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Rivaroxaban 20 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000004",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2025-01-27"
+        },
+        "id": "ms-004-2",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C07AB02",
+              "display": "metoprolol",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Metoprolol 50 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000005",
+      "resource": {
+        "code": {
+          "coding": [
+            {
+              "code": "2093-3",
+              "display": "Cholesterol [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            }
+          ]
+        },
+        "effectiveDateTime": "2026-11-23",
+        "id": "obs-004",
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000002"
+        },
+        "valueQuantity": {
+          "code": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "unit": "mmol/L",
+          "value": 5.3
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000006",
+      "resource": {
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "active",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "code": "44054006",
+              "display": "Type 2 diabetes mellitus",
+              "system": "http://snomed.info/sct"
+            }
+          ]
+        },
+        "id": "cond-004",
+        "resourceType": "Condition",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0004-4a00-8000-000000000002"
+        }
+      }
+    }
+  ],
+  "id": "sr-004",
+  "meta": {
+    "tag": [
+      {
+        "code": "synthetic",
+        "system": "urn:acme-reference-check"
+      }
+    ]
+  },
+  "resourceType": "Bundle",
+  "type": "collection"
+}

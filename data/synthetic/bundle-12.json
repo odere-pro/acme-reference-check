@@ -1,0 +1,182 @@
+{
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000001",
+      "resource": {
+        "authoredOn": "2026-11-28",
+        "category": [
+          {
+            "text": "referral"
+          }
+        ],
+        "code": {
+          "text": "Referral to cardiology"
+        },
+        "id": "sr-012",
+        "intent": "order",
+        "note": [
+          {
+            "text": "Referral to cardiology for Britt Fiktiv, personnummer 19690608-9534. Reach on 070-336 10 34. Lives at Exempelgatan 45, 775 82 Uppsala. Chest pain on exertion for 5 months. Question: stable angina? ECG done last week, sinus rhythm. Usual statin."
+          }
+        ],
+        "resourceType": "ServiceRequest",
+        "status": "draft",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000002",
+      "resource": {
+        "address": [
+          {
+            "city": "Uppsala",
+            "line": [
+              "Exempelgatan 45"
+            ],
+            "postalCode": "775 82"
+          }
+        ],
+        "birthDate": "1969-06-08",
+        "gender": "female",
+        "id": "pat-012",
+        "identifier": [
+          {
+            "system": "urn:oid:1.2.752.129.2.1.3.1",
+            "value": "19690608-9534"
+          }
+        ],
+        "name": [
+          {
+            "family": "Fiktiv",
+            "given": [
+              "Britt"
+            ]
+          }
+        ],
+        "resourceType": "Patient",
+        "telecom": [
+          {
+            "system": "phone",
+            "use": "mobile",
+            "value": "070-336 10 34"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000003",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2024-07-12"
+        },
+        "id": "ms-012-1",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C10AA05",
+              "display": "atorvastatin",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Atorvastatin 40 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000004",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2025-05-02"
+        },
+        "id": "ms-012-2",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "B01AF02",
+              "display": "rivaroxaban",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Rivaroxaban 20 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000005",
+      "resource": {
+        "code": {
+          "coding": [
+            {
+              "code": "2345-7",
+              "display": "Glucose [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            }
+          ]
+        },
+        "effectiveDateTime": "2026-09-30",
+        "id": "obs-012",
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000002"
+        },
+        "valueQuantity": {
+          "code": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "unit": "mmol/L",
+          "value": 8.0
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000006",
+      "resource": {
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "active",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "code": "13644009",
+              "display": "Hypercholesterolemia",
+              "system": "http://snomed.info/sct"
+            }
+          ]
+        },
+        "id": "cond-012",
+        "resourceType": "Condition",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-000c-4a00-8000-000000000002"
+        }
+      }
+    }
+  ],
+  "id": "sr-012",
+  "meta": {
+    "tag": [
+      {
+        "code": "synthetic",
+        "system": "urn:acme-reference-check"
+      }
+    ]
+  },
+  "resourceType": "Bundle",
+  "type": "collection"
+}

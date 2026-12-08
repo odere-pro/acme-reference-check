@@ -1,0 +1,22 @@
+schema: refcheck-checklist
+version: cardiology-v1
+specialty: cardiology
+elements:
+  - element: clinical_question
+    required: true
+    record: none
+    absent_ok: false
+  - element: current_medication
+    required: true
+    record: medication
+    absent_ok: true
+  - element: ecg
+    required: true
+    record: none
+    absent_ok: true
+  - element: recent_labs
+    required: true
+    record: lab
+    max_lab_age_days: 90
+    codes: ["2093-3", "13457-7", "2160-0", "718-7", "2345-7", "2823-3", "4548-4", "33762-6"]
+    absent_ok: false
