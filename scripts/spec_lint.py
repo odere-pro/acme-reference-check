@@ -104,25 +104,76 @@ def lint_ids(text: str) -> list[str]:
     return errors
 
 
+def lint_decisions(text: str) -> list[str]:
+    errors: list[str] = []
+    column: int | None = None
+    previous: list[str] | None = None
+    rows = 0
+
+    for number, line in enumerate(text.splitlines(), 1):
+        cells = split_row(line)
+        if cells is None:
+            column, previous = None, None
+            continue
+        if is_separator(cells):
+            names = [cell.lower() for cell in previous or []]
+            column = names.index("decision") if "decision" in names else None
+            previous = None
+            continue
+        previous = cells
+        if column is None:
+            continue
+        rows += 1
+        value = cells[column] if column < len(cells) else ""
+        if not bare(value):
+            label = bare(cells[0]) or f"row {rows}"
+            errors.append(f"line {number}: {label}: empty decision")
+
+    if rows == 0:
+        errors.append("line 0: no row with a Decision column in the file")
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Lint a spec file.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--ids", metavar="FILE", help="check the ID tables of FILE")
+    mode.add_argument("--decisions", metavar="FILE", help="check the Decision cells of FILE")
     args = parser.parse_args(argv)
-    path = Path(args.ids)
+    path = Path(args.ids or args.decisions)
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as error:
         print(f"{path}: cannot read: {error.strerror}", file=sys.stderr)
         return 2
-    errors = lint_ids(text)
+    errors = lint_ids(text) if args.ids else lint_decisions(text)
     for message in errors:
         print(f"{path}: {message}")
     if errors:
         print(f"{path}: {len(errors)} error(s)")
         return 1
-    print(f"{path}: {len(seen_ids(text))} IDs, 0 errors")
+    if args.ids:
+        print(f"{path}: {len(seen_ids(text))} IDs, 0 errors")
+    else:
+        print(f"{path}: {count_decisions(text)} decisions, 0 errors")
     return 0
+
+
+def count_decisions(text: str) -> int:
+    rows = 0
+    column = False
+    previous: list[str] | None = None
+    for line in text.splitlines():
+        cells = split_row(line)
+        if cells is None:
+            column, previous = False, None
+        elif is_separator(cells):
+            column = "decision" in [cell.lower() for cell in previous or []]
+            previous = None
+        else:
+            previous = cells
+            rows += column
+    return rows
 
 
 def seen_ids(text: str) -> list[str]:

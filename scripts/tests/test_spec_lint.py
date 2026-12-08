@@ -128,3 +128,83 @@ def test_missing_file_exits_2(tmp_path):
 def test_error_line_has_the_line_number(tmp_path):
     path = write(tmp_path, '| B-M1 | A. | "q" | Part 1, par. 1 | nope |\n')
     assert messages(path).startswith("line 7:")
+
+
+# Card S2-lint: the --decisions mode. Written before the code.
+
+DECISION_HEADER = "| # | Requirement | Question | Decision |\n|---|---|---|---|\n"
+
+
+def write_decisions(tmp_path: Path, rows: str, header: str = DECISION_HEADER) -> Path:
+    path = tmp_path / "dec.md"
+    path.write_text("# Decisions\n\nText.\n\n" + header + rows, encoding="utf-8")
+    return path
+
+
+def decision_messages(path: Path) -> str:
+    return "\n".join(spec_lint.lint_decisions(path.read_text(encoding="utf-8")))
+
+
+def test_decisions_good_file(tmp_path):
+    path = write_decisions(
+        tmp_path,
+        "| S2 | R-M2 | Which elements? | 4 elements. |\n| S3 | R-M3 | At the limit? | `[Assumption]` Recent. |\n",
+    )
+    assert decision_messages(path) == ""
+    assert spec_lint.main(["--decisions", str(path)]) == 0
+
+
+@pytest.mark.parametrize("empty", ["", "   ", '""', "``", "**"])
+def test_decisions_empty_cell_fails(tmp_path, empty):
+    path = write_decisions(
+        tmp_path, f"| S2 | R-M2 | Which elements? | 4 elements. |\n| S3 | R-M3 | At the limit? | {empty} |\n"
+    )
+    out = decision_messages(path)
+    assert "line 8: S3: empty decision" in out
+    assert spec_lint.main(["--decisions", str(path)]) == 1
+
+
+def test_decisions_short_row_fails(tmp_path):
+    path = write_decisions(tmp_path, "| S2 | R-M2 | Which elements? |\n")
+    assert "S2: empty decision" in decision_messages(path)
+
+
+def test_decisions_column_name_is_case_insensitive(tmp_path):
+    header = "| ID | Value | DECISION |\n|---|---|---|\n"
+    path = write_decisions(tmp_path, "| S2 | x |  |\n", header=header)
+    assert "empty decision" in decision_messages(path)
+
+
+def test_decisions_every_table_is_checked(tmp_path):
+    path = write_decisions(
+        tmp_path,
+        "| S2 | R-M2 | Q | Yes. |\n\nText.\n\n" + DECISION_HEADER + "| S9 | R-M9 | Q |  |\n",
+    )
+    assert "S9: empty decision" in decision_messages(path)
+
+
+def test_decisions_tables_without_decision_column_are_ignored(tmp_path):
+    path = write_decisions(
+        tmp_path,
+        "| S2 | R-M2 | Q | Yes. |\n\nText.\n\n| Field | Value |\n|---|---|\n| Goal |  |\n",
+    )
+    assert decision_messages(path) == ""
+
+
+def test_decisions_file_with_no_decision_row_fails(tmp_path):
+    path = tmp_path / "dec.md"
+    path.write_text("# Title\n\n| a | b |\n|---|---|\n| 1 | 2 |\n", encoding="utf-8")
+    assert "no row with a Decision column" in decision_messages(path)
+    assert spec_lint.main(["--decisions", str(path)]) == 1
+
+
+def test_decisions_missing_file_exits_2(tmp_path):
+    assert spec_lint.main(["--decisions", str(tmp_path / "none.md")]) == 2
+
+
+def test_modes_are_exclusive(tmp_path):
+    path = write_decisions(tmp_path, "| S2 | R-M2 | Q | Yes. |\n")
+    with pytest.raises(SystemExit):
+        spec_lint.main(["--ids", str(path), "--decisions", str(path)])
+    with pytest.raises(SystemExit):
+        spec_lint.main([])
