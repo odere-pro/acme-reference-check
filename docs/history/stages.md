@@ -174,3 +174,43 @@ Cards:
 - S6-trace merged: docs: put the Verify column last so make verify traces each Must
 - S6-hash merged: fix: check the frozen test hash with make test-hash
 
+## Stage 7
+
+Prompt: [stage-07.md](../stage-prompts/stage-07.md).
+
+Result:
+
+- 12 PRs, each squash-merged after green CI. They cover R-M1 to R-M10 test first, an outcome-test PR, a regcheck fix and the trace.
+- `make check` exits 0 with 288 tests and 97 % coverage. `make verify` exits 0. R-M11 and R-M12 wait for stage 8.
+- `make regcheck REG=all` exits 0. FAIL went from 15 to 0. The result is 31 rows that pass, 18 for review and 7 skipped.
+- `make slice-check` exits 0.
+- The CLI without `AUDIT_HMAC_KEY` exits 3. With the key it exits 0, and the local model answers with `degraded: false`. 12 tests expect `degraded: true`.
+- The page extra (R-S1) is cut, because the stop point of minute 85 was missed. The core trace records this.
+- The real build ran from 19:53:51Z to 20:29:41Z, about 35.8 min. The re-run of the stage logged 1.2 min. Nobody edited the time by hand, because a model never writes a time.
+
+Rule breaks and open items:
+
+- The PRs of S7-validate and S7-outcome hold more than one requirement ID. The slice check only reported it.
+- `openrouter.ai` is an allowed host. The owner confirms it.
+- No PR has a reviewer verdict. The owner approves the intent of R-M1 to R-M10.
+
+Failure: exit 3 as a pass.
+
+- The command `env -u AUDIT_HMAC_KEY ... refgap check ...; echo "exit $?"` prints `audit_key_missing` and `exit 3`. The stage spec requires exit 3: "The first `refgap` call must print exit 3."
+- The runner judged the printed 3 as a failure. 2 fix passes changed nothing. A CLI that exits 0 here breaks the spec.
+
+Cards:
+
+- S7-bundle merged: feat: read a FHIR R4 bundle into one Referral
+- S7-rules merged: feat: load the checklist rules in checklist order
+- S7-extract merged: feat: ask the model for a status and a quote per element
+- S7-record merged: feat: check active medicines and the lab age in the record
+- S7-validate merged: feat: keep a model quote only when it is in the sent text
+- S7-merge merged: feat: merge rules, record and model into one finding per element
+- S7-cli merged: feat: print the output contract from the check CLI
+- S7-fallback merged: feat: give a rules-only result when the model fails or is slow
+- S7-audit-wire merged: feat: write one audit line per check from the CLI
+- S7-outcome merged: test: add the CLI outcome tests of the core Musts
+- S7-regcheck merged: fix: clear the regulation check FAIL rows of the core
+- S7-trace merged: docs: add the core trace of stage 7 and cut the page extra
+
