@@ -58,3 +58,23 @@ Cards on main:
 - S1-text: add the brief reader and the source check
 - S1-req: write the requirements of the brief
 
+## Stage 2
+
+Prompt: [stage-02.md](../stage-prompts/stage-02.md).
+
+Result:
+
+- 3 cards, each on a `card/` branch, fast-forwarded to main.
+- S2-lint adds a `--decisions` mode to the linter, test first. It exits 1 when a Decision cell is empty. `pytest scripts` gives 79 passed.
+- S2-dec holds the 17 decisions (S2 to S22) word for word from the pack, with their `[Assumption]` marks. It also keeps the column of rehearsal guesses.
+- S2-spec scores the use cases (29 against 22) and picks the referral check. It holds the intended purpose, the riskiest assumption, R-M1 to R-M12, R-S1 to R-S3 with their cut tags and the Not now list.
+- All 3 acceptance commands exit 0.
+- Nobody did the PM accept step, because no role agent was available.
+- The commits carry the AI attribution trailer of the session settings, although the pack asks for no attribution line.
+
+Cards on main:
+
+- S2-lint: add the --decisions mode to the spec linter
+- S2-dec: write the 17 decided values
+- S2-spec: write the compiled spec
+
