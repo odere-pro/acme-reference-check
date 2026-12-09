@@ -64,7 +64,7 @@ This build reads a synthetic bundle from a file. Each row below is an assumption
 | FHIR resources | `ServiceRequest`, `Patient`, `Observation`, `MedicationStatement` and `Condition`, as in the synthetic bundles | `[Assumption]` |
 | Result to the GP | The service returns the findings JSON. The EHR shows the findings next to the draft. The GP can send the referral at all times | `[Assumption]` |
 | HL7 v2 | Lab results that come only as HL7 v2 messages go through an integration engine that maps them to FHIR `Observation`. The service reads FHIR only. HL7 parsing is in "Not now" (cut tag `hl7`) | `[Assumption]` |
-| AI Gateway | In production, the route `local` changes to the AI Gateway of the company (an `openai_compatible` route in `models.yaml`). The code does not change | `[Assumption]` |
+| AI Gateway | In production, the check reads [models.production.yaml](../models.production.yaml): one `openai_compatible` route to the AI Gateway of the company, the extract role only, and the key from the environment. OpenRouter is for synthetic benchmarks only. The code does not change | `[Assumption]` |
 
 ## Logs
 

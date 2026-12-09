@@ -1,7 +1,7 @@
 # Which model serves which role, by which route, with its data heritage.
-# Checked by shared/src/caseshared/gateway/config.py. Pick per role by eval: the smallest model that
-# clears the bar (spec/09-tech-stack.md). OpenRouter is for synthetic data only (brief ground rules);
-# production swaps both routes for the AI Gateway (an openai_compatible route).
+# src/config/loader.py checks this file. The eval picks the model of each role.
+# OpenRouter is for synthetic benchmarks only (brief ground rules). It never gets real data.
+# Production uses models.production.yaml: one route, the AI Gateway of the company.
 # Heritage values marked "verify:" were not confirmed from the maker's card on 2026-12-02.
 schema: models
 version: 1
@@ -73,17 +73,6 @@ models:
     heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
                 card: https://ai.google.dev/gemma, data_retention: zdr }
     price: { input_usd_per_mtok: 0.13, output_usd_per_mtok: 0.40, source: "OpenRouter, 8 Dec 2026: Parasail endpoint, bf16" }
-  openrouter/granite-4.2-8b:
-    route: openrouter
-    id: ibm-granite/granite-4.2-8b
-    heritage: { open_weights: true, maker: IBM, jurisdiction: US, licence: Apache-2.0,
-                card: https://huggingface.co/ibm-granite, data_retention: zdr, training_data: documented }
-  openrouter/nemotron-3.5-lightning:
-    route: openrouter
-    id: nvidia/nemotron-3.5-lightning
-    heritage: { open_weights: true, maker: NVIDIA, jurisdiction: US, licence: "verify: NVIDIA Open Model License",
-                card: https://huggingface.co/nvidia, data_retention: zdr }
-    price: { input_usd_per_mtok: 0.05, output_usd_per_mtok: 0.20, source: "OpenRouter list price, 25 Nov 2026" }
   openrouter/gpt-oss-120b:
     route: openrouter
     id: openai/gpt-oss-120b
@@ -91,16 +80,6 @@ models:
     heritage: { open_weights: true, maker: OpenAI, jurisdiction: US, licence: Apache-2.0,
                 card: https://huggingface.co/openai/gpt-oss-120b, data_retention: zdr }
     price: { input_usd_per_mtok: 0.037, output_usd_per_mtok: 0.17, source: "OpenRouter, 8 Dec 2026: deepinfra endpoint" }
-  openrouter/gpt-oss-safeguard-20b:
-    route: openrouter
-    id: openai/gpt-oss-safeguard-20b
-    heritage: { open_weights: true, maker: OpenAI, jurisdiction: US, licence: Apache-2.0,
-                card: https://huggingface.co/openai, data_retention: zdr }
-  openrouter/mistral-large-4:
-    route: openrouter
-    id: mistralai/mistral-large-4-0
-    heritage: { open_weights: true, maker: Mistral AI, jurisdiction: FR, licence: "verify",
-                card: https://huggingface.co/mistralai, data_retention: zdr }
   openrouter/gemma-4-31b:
     route: openrouter
     id: google/gemma-4-31b-it
@@ -209,16 +188,3 @@ roles:
              switch_after_s: [4, 3] }
       "2": { models: [openrouter/gemma-4-26b-a4b-parasail, openrouter/mistral-small-3.2-24b, local/gemma4:e4b-mlx],
              switch_after_s: [3, 3] }
-  classify:           # radar: closed-list signature per ticket
-    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
-    primary: local/gemma4:e4b-mlx
-    candidates: [openrouter/granite-4.2-8b, openrouter/nemotron-3.5-lightning, local/qwen3.5:4b]
-  reason:             # hard cases and contrast
-    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
-    primary: openrouter/gpt-oss-120b
-  safety_screen:      # Should: injection signal only; code still decides
-    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
-    primary: openrouter/gpt-oss-safeguard-20b
-  second_labeller:    # kappa against your labels; different family from the extractor
-    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
-    primary: openrouter/mistral-large-4

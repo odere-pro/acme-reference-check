@@ -10,7 +10,7 @@ fields:
   sweden: {value: true, evidence: "spec/01-requirements.md:140"}
   medical_purpose: {value: false, evidence: "spec/regulations.yaml:10"}
   uses_model: {value: true, evidence: "spec/02-compiled-spec.md:83"}
-  model_route: {value: cloud_fallback, evidence: "models.yaml:207"}
+  model_route: {value: cloud_fallback, evidence: "models.yaml:186"}
   user_type: {value: clinician, evidence: "spec/02-compiled-spec.md:38"}
   inside_ehr: {value: true, evidence: "spec/regulations.yaml:34"}
   essential_supplier: {value: true, evidence: "spec/regulations.yaml:38"}
