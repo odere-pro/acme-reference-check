@@ -28,6 +28,7 @@ The eval measures if the model step finds the gaps of a referral and gives quote
 | `TODO.md` | Open items of the eval |
 
 - **Rules:** do not change `cases.yaml`, `thresholds.yaml` or the test split to get a pass. `task.py` runs `pipeline.wiring.check`, the same code as the CLI, and keeps each model reply in memory only.
+- **Code hash:** `evaltask/stamp.py` hashes the code that the eval runs: the import closure of `pipeline` and `gateway.clients`, the prompt, the checklist and `models.yaml`. An entry point such as `src/cli` or the audit trail in `src/pipeline/trail.py` is not in the hash. A change in the hash needs a new eval run.
 - **Run:** `make eval TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5` uses a real model and tokens. It is opt-in: `make check` does not run it.
 - **Run:** `make label-check` checks the labels of `cases.yaml`. `make test-hash` compares `eval/test.sha256` with the test split.
 - **Run:** `python eval/cost.py` prints one cost line per model. Exit code 2 means an input file cannot be read.

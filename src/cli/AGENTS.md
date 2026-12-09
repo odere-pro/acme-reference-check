@@ -17,7 +17,7 @@ A user needs one command and an audit record that holds no content. It serves R-
 | File | What it holds |
 |---|---|
 | `main.py` | Argument parser, `main` and the exit codes |
-| `trail.py` | `check_line` and `failure_line`: the audit line of a check |
+| `trail.py` | Gives `check_line` and `failure_line` from `src/pipeline/trail.py` to `main.py` |
 | `__main__.py` | Entry for `python -m cli check <bundle>` |
 
 - **Exit codes:** 0 for a result. 2 for a bad bundle or a bad config; stdout has `{"error_code": ...}`. 3 when the audit key is missing.

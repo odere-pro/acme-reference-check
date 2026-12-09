@@ -21,8 +21,8 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 | Package | Folder | What it does | Imports from |
 |---|---|---|---|
-| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract | `bundle`, `config`, `extract`, `gateway`, `merge`, `privacy`, `rules`, `validate` |
-| `cli` | `src/cli/` | The command `refgap check <bundle>`, the exit codes and the audit trail | `audit`, `bundle`, `config`, `extract`, `gateway`, `pipeline`, `rules` |
+| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract. `trail.py` builds the audit line | `audit`, `bundle`, `config`, `extract`, `gateway`, `merge`, `privacy`, `rules`, `validate` |
+| `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `extract`, `gateway`, `pipeline`, `rules` |
 | `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `privacy` |
 | `rules` | `src/rules/` | The checklist rules and the record check. The checklist is `src/rules/checklists/cardiology.yaml` | `bundle`, `config` |
 | `privacy` | `src/privacy/` | The mask of personal data | None |
@@ -34,7 +34,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 | `config` | `src/config/` | The closed schemas and the loaders of the checklist and `models.yaml` | None |
 
 - `pyproject.toml` maps the command `refgap` to `cli.main:main`. The command `python -m cli` runs the same `main`.
-- Only `cli` imports `pipeline`, and no feature imports `cli`. The imports have no cycle.
+- Only an entry point (`cli`) imports `pipeline`, and no feature imports an entry point. The imports have no cycle.
 - The prompt and the checklist load from the folder of their module. `models.yaml` and `out/audit.jsonl` are relative to the current folder.
 
 ## Pipeline

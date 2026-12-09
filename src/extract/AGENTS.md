@@ -34,6 +34,6 @@ A model can invent a quote, obey text in a referral or fail. This folder limits 
 5. **Read the answer:** the answer is JSON only, in a fixed schema. `parse` in `src/extract/step.py` accepts a code fence around the JSON and rejects each extra key. Code retries 2 times at most when the schema is wrong. The gateway time limit covers all tries.
 6. **Check the quotes:** code keeps a quote only when it is in the sent text. Code removes a quote inside an instruction-like sentence. A `present` clinical question needs a question mark, else it becomes `unclear`. `validate` in `src/validate/quotes.py` does it.
 7. **Fall back:** when the model fails or is slow, the result comes from the rules only and has `degraded: true`. `check` in `src/pipeline/wiring.py` catches `ExtractFailed` and calls `merge` without model facts.
-8. **Record:** the audit line records `extract@v1`, the model and the route. It never records the referral text. `check_line` in `src/cli/trail.py` builds the line with `AuditLine` from `src/audit/line.py`.
+8. **Record:** the audit line records `extract@v1`, the model and the route. It never records the referral text. `check_line` in `src/pipeline/trail.py` builds the line with `AuditLine` from `src/audit/line.py`.
 
 The model only reads language. Code makes each decision.

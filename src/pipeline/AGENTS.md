@@ -17,11 +17,12 @@ Code decides the facts and the model only finds text. One place holds that order
 | File | What it holds |
 |---|---|
 | `wiring.py` | `check`, `run_check`, `Deps` and `Checked` |
-| `contract.py` | `Output` and `Versions`, closed and frozen models |
+| `contract.py` | `Output` and `Versions`, closed and frozen models, and `render`: the one text form of the output |
+| `trail.py` | `check_line` and `failure_line`: the audit line of a check. It holds IDs, codes, counts, hashes and times, never free text |
 
 - **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.
 - **Rules:** an empty referral text skips the model. The route is `none` and each rule finding is `missing`.
-- **Rules:** a feature does not import `pipeline`. Pass a path or a client factory through `Deps`.
+- **Rules:** only an entry point imports `pipeline`. Pass a path or a client factory through `Deps`.
 - **Run:** `uv run refgap check <bundle>`: prints the `Output` JSON.
 - **Tests:** `src/pipeline/tests/`: the output of one bundle, and each feature is a top-level package.
 - **Docs:** `docs/system-design.md`, `spec/02-compiled-spec.md`.

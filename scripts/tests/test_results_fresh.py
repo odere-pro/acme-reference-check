@@ -48,3 +48,30 @@ def test_a_changed_todo_file_keeps_the_hash_and_a_prompt_changes_it(tmp_path: Pa
     prompt = next((tmp_path / "src" / "extract" / "prompts").glob("*.md"))
     prompt.write_bytes(prompt.read_bytes() + b" ")
     assert code_hash(tmp_path) != before
+
+
+@pytest.mark.req("R-M11")
+@pytest.mark.parametrize("entry", ["src/cli/main.py", "src/pipeline/trail.py"])
+def test_a_changed_entry_point_keeps_the_hash(tmp_path: Path, entry: str) -> None:
+    shutil.copytree(ROOT / "src", tmp_path / "src", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(ROOT / "models.yaml", tmp_path / "models.yaml")
+    before = code_hash(tmp_path)
+    path = tmp_path / entry
+    path.write_bytes(path.read_bytes() + b" ")
+    new = tmp_path / "src" / "api" / "app.py"
+    new.parent.mkdir(exist_ok=True)
+    new.write_text("VALUE = 1\n", encoding="utf-8")
+    assert code_hash(tmp_path) == before
+
+
+@pytest.mark.req("R-M11")
+@pytest.mark.parametrize(
+    "part", ["src/bundle/adapter.py", "src/gateway/clients.py", "src/rules/checklists/cardiology.yaml"]
+)
+def test_a_changed_part_of_the_check_changes_the_hash(tmp_path: Path, part: str) -> None:
+    shutil.copytree(ROOT / "src", tmp_path / "src", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(ROOT / "models.yaml", tmp_path / "models.yaml")
+    before = code_hash(tmp_path)
+    path = tmp_path / part
+    path.write_bytes(path.read_bytes() + b" ")
+    assert code_hash(tmp_path) != before

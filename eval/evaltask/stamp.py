@@ -1,27 +1,67 @@
 from __future__ import annotations
 
+import ast
 import hashlib
 import os
 from pathlib import Path
 
 SKIP_PARTS = frozenset({"tests", "__pycache__"})
-SUFFIXES = frozenset({".py", ".md", ".yaml"})
+DATA_SUFFIXES = frozenset({".yaml"})
+ROOT_MODULES = ("pipeline", "gateway.clients")
 
 
-def _kept(path: Path, root: Path) -> bool:
-    parts = set(path.relative_to(root).parts)
-    if not path.is_file() or path.suffix not in SUFFIXES or SKIP_PARTS & parts:
-        return False
-    return path.suffix != ".md" or "prompts" in parts
+def _module_file(src: Path, name: str) -> Path | None:
+    base = src.joinpath(*name.split("."))
+    for path in (base.with_suffix(".py"), base / "__init__.py"):
+        if path.is_file():
+            return path
+    return None
+
+
+def _imported(tree: ast.AST) -> list[str]:
+    names: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names += [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            names += [node.module, *(f"{node.module}.{alias.name}" for alias in node.names)]
+    return names
+
+
+def _closure(src: Path) -> set[Path]:
+    todo = [p for p in (_module_file(src, m) for m in ROOT_MODULES) if p]
+    seen: set[Path] = set()
+    while todo:
+        path = todo.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        todo += [p for p in (_module_file(src, n) for n in _imported(tree)) if p and p not in seen]
+    return seen
+
+
+def _data(src: Path, packages: set[str]) -> list[Path]:
+    found: list[Path] = []
+    for package in sorted(packages):
+        for path in (src / package).rglob("*"):
+            parts = set(path.relative_to(src).parts)
+            if not path.is_file() or SKIP_PARTS & parts:
+                continue
+            if path.suffix in DATA_SUFFIXES or (path.suffix == ".md" and "prompts" in parts):
+                found.append(path)
+    return found
 
 
 def _files(root: Path) -> list[Path]:
-    found = [p for p in (root / "src").rglob("*") if _kept(p, root)]
-    return sorted([*found, root / "models.yaml"])
+    src = root / "src"
+    code = _closure(src)
+    packages = {path.relative_to(src).parts[0] for path in code}
+    return sorted([*code, *_data(src, packages), root / "models.yaml"])
 
 
 def code_hash(root: Path) -> str:
-    """The hash covers the product code, the prompt and models.yaml, not the tests."""
+    """The hash covers the code that the eval runs, the prompt, the checklist and models.yaml, not the tests."""
     digest = hashlib.sha256()
     for path in _files(root):
         digest.update(path.relative_to(root).as_posix().encode())

@@ -28,7 +28,7 @@ No second label set; kappa not computed.
 - Failed thresholds: none.
 - Degraded model calls: 0 of 100.
 - Commit: 814ddc2.
-- Code hash: fe4aae55c6905e4795c02935a0fc04f41431f49f72ca5e39662e7807cd53fabb.
+- Code hash: c5a2435978d947883586c567bd3c039c6936459f49cd549826467d14cb0bbfbc.
 - Findings with the expected source: 400 of 400.
 - Evidence quotes found in the referral text: 250 of 250.
 - Tag complete: 20 of 20 case-runs pass.
