@@ -20,3 +20,7 @@ class Output(BaseModel):
     degraded: bool
     findings: list[Finding]
     versions: Versions
+
+
+def render(output: Output) -> str:
+    return output.model_dump_json(indent=2)

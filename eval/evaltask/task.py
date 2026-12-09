@@ -1,27 +1,31 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
+import tempfile
 import time
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
+import yaml
 from devkit_evals.calls import Traced, traced
 from devkit_evals.cases import Case
 from devkit_evals.selection import Selection
 
-from bundle import Referral, load_bundle
-from config import ModelEntry, Route, load_models
+from bundle import load_bundle
+from config import ModelEntry, ModelsConfig, Route, load_models
 from extract import PROMPT_PATH, PROMPT_VERSION, parse
 from gateway import ClientFactory, ModelClient
 from gateway.clients import real_factory
 from merge import Finding, merge
-from pipeline.contract import Output
-from pipeline.wiring import Deps, check
-from rules import CHECKLIST_PATH, Rules, load_rules, record_facts
+from pipeline import NO_MODEL, Deps, Output, Versions, render
+from pipeline import run_check as pipeline_check
+from rules import CHECKLIST_PATH, load_rules, record_facts
 from validate import collapse
 
-__all__ = ["PROMPT_VERSION", "Recording", "make_factory", "run_check", "run_rules_only"]
+__all__ = ["PROMPT_VERSION", "Recording", "make_factory", "one_model_config", "run_check", "run_rules_only"]
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "models.yaml"
@@ -71,14 +75,27 @@ def _one_model(selection: Selection) -> str:
     return str(selection.refs[0])
 
 
-def _selected_factory(model: str, calls: list[Call]) -> ClientFactory:
-    config = load_models(MODELS)
-    entry = config.models[model]
-    route = config.routes[entry.route]
+@cache
+def _models_copy(model: str) -> Path:
+    raw = yaml.safe_load(MODELS.read_text(encoding="utf-8"))
+    entry = raw["models"][model]
+    extract = {"owner": raw["roles"]["extract"]["owner"], "primary": model}
+    copy = {**raw, "routes": {entry["route"]: raw["routes"][entry["route"]]}, "models": {model: entry}}
+    copy["roles"] = {"extract": extract}
+    path = Path(tempfile.mkdtemp(prefix="eval-models-")) / "models.yaml"
+    path.write_text(yaml.safe_dump(copy, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def one_model_config(model: str) -> ModelsConfig:
+    return load_models(_models_copy(model))
+
+
+def _recording_factory(calls: list[Call]) -> ClientFactory:
     inner = make_factory()
 
-    def make(name: str, _entry: ModelEntry, _route: Route) -> ModelClient:
-        return Recording(inner(model, entry, route), model, calls)
+    def make(name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        return Recording(inner(name, entry, route), name, calls)
 
     return make
 
@@ -103,25 +120,18 @@ def _quotes_after(findings: list[Finding], body: str) -> list[int]:
     return [sum(q in body for q in quotes), len(quotes)]
 
 
-def _output(findings: list[Finding], degraded: bool, before: list[int], after: list[int]) -> dict[str, object]:
-    statuses = {f.element: f.status for f in findings}
-    return {"statuses": statuses, "degraded": degraded, "quotes_before": before, "quotes_after": after}
-
-
-def _load(case: Case) -> tuple[Referral, Rules]:
-    return load_bundle(ROOT / str(case.bundle)), load_rules(CHECKLIST_PATH)
+def _result(output: Output, before: list[int], after: list[int]) -> dict[str, object]:
+    return {"output": json.loads(render(output)), "quotes_before": before, "quotes_after": after}
 
 
 def _check(case: Case, model: str) -> Traced:
     calls: list[Call] = []
-    referral, rules = _load(case)
-    deps = Deps(_selected_factory(model, calls), checklist=CHECKLIST_PATH, models=MODELS, prompt=PROMPT_PATH)
-    checked = check(referral, rules, deps)
+    deps = Deps(_recording_factory(calls), checklist=CHECKLIST_PATH, models=_models_copy(model), prompt=PROMPT_PATH)
+    checked = pipeline_check(ROOT / str(case.bundle), deps)
     body = _body(checked.fenced)
-    result: Output = checked.output
-    findings = result.findings
-    output = _output(findings, result.degraded, _quotes_before(calls, body), _quotes_after(findings, body))
-    return traced(output, *list(calls))
+    findings = checked.output.findings
+    result = _result(checked.output, _quotes_before(calls, body), _quotes_after(findings, body))
+    return traced(result, *list(calls))
 
 
 async def run_check(case: Case, selection: Selection) -> Traced:
@@ -130,6 +140,8 @@ async def run_check(case: Case, selection: Selection) -> Traced:
 
 
 async def run_rules_only(case: Case) -> dict[str, object]:
-    referral, rules = _load(case)
+    referral, rules = load_bundle(ROOT / str(case.bundle)), load_rules(CHECKLIST_PATH)
     findings = merge(rules, record_facts(rules, referral), None)
-    return _output(findings, False, [0, 0], [0, 0])
+    versions = Versions(rules=rules.version, prompt=PROMPT_VERSION, model=NO_MODEL)
+    output = Output(request_id=referral.request_id, degraded=False, findings=findings, versions=versions)
+    return _result(output, [0, 0], [0, 0])

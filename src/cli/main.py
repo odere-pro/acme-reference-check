@@ -15,7 +15,7 @@ from cli.trail import check_line, failure_line
 from config import MODELS_PATH, ConfigError
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
-from pipeline.wiring import Deps, run_check
+from pipeline import Deps, render, run_check
 from rules import CHECKLIST_PATH
 
 EXIT_OK = 0
@@ -66,7 +66,7 @@ def main(
         write_line(failure_line(error.code, key, args.user, _ms(started), _now()), args.audit)
         out(json.dumps({"error_code": error.code}))
         return EXIT_BAD_INPUT
-    text = checked.output.model_dump_json(indent=2)
+    text = render(checked.output)
     write_line(check_line(checked, key, args.user, text, _ms(started), _now()), args.audit)
     out(text)
     return EXIT_OK

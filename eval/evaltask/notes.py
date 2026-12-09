@@ -22,7 +22,23 @@ def _tags(report: EvalReport, cases: Sequence[Case]) -> list[str]:
     return lines
 
 
+EXTRA_COUNTS = (
+    ("source_expected", "Findings with the expected source"),
+    ("evidence_in_text", "Evidence quotes found in the referral text"),
+)
+
+
+def _extra(report: EvalReport) -> list[str]:
+    rows = [r for run in report.model.runs for r in run]
+    lines = []
+    for key, label in EXTRA_COUNTS:
+        counts = [r.counts[key] for r in rows if key in r.counts]
+        lines.append(f"{label}: {sum(c.hits for c in counts)} of {sum(c.total for c in counts)}.")
+    return lines
+
+
 def app_notes(report: EvalReport, cases: Sequence[Case]) -> list[str]:
     calls = [c for run in report.model.runs for r in run for c in r.calls]
     degraded = sum(c.degraded for c in calls)
-    return [f"Degraded model calls: {degraded} of {len(calls)}.", *_tags(report, cases), *SCORER_LINES, USAGE_LINE]
+    head = f"Degraded model calls: {degraded} of {len(calls)}."
+    return [head, *_extra(report), *_tags(report, cases), *SCORER_LINES, USAGE_LINE]
