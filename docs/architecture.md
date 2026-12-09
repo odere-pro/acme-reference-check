@@ -148,10 +148,43 @@ Each row has a Source cell with an existing file path or the word `expected`. Th
 
 ## Test, release, monitor
 
-- **Eval gate.** `make eval` runs 20 cases 5 times each. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. Run 2 passes each overall threshold. The dev split fails `pass_k` with 0.933 (`eval/evidence.md`).
-- **Pinned prompt and model.** The prompt file has its version in the name (`src/extract/prompts/extract@v1.md`). The model name comes from `models.yaml`. Each output and each audit line holds the versions of the rules, the prompt and the model. A change of the prompt or the model is a new release and needs a new eval run.
-- **`pass_k` as a release number.** A release needs `pass_k` of 0.95 or more: the same result in 5 of 5 runs for each case. Run 2 has 0.950 overall.
-- **Drift watch.** In production, count `degraded: true` and the status mix per week from the audit lines. A change in the mix starts an eval run on new labelled cases. The audit line holds no text, so the watch uses counts only.
+The output of the model is not deterministic. Thus code checks each answer, a fixed eval set gates each release, and monitoring uses counts from the audit line only.
+
+### Test
+
+- **CI with the fake model.** `make check` runs each offline test with a fake model. No test uses the network. A failed test stops the merge.
+- **The eval.** `make eval` runs 20 labelled cases 5 times each on the real model. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. Run 3 passes each overall threshold, and the dev split fails `pass_k` with 0.933 (`eval/evidence.md`).
+- **The injection case is a hard gate.** Case-19 has an order to the checker in the referral text. Each run must still list each gap (`injection_gaps_listed`).
+- **What 20 cases can show.** The Wilson lower bound for 20 of 20 is 0.839. Command: `uv run python -c "from devkit_evals.metrics import wilson; print(wilson(20, 20))"`. Thus 20 cases cannot show a rate of 0.95 or more with 95 % confidence.
+- **Proposed gate.** A lower bound of 0.90 or more on 35 or more cases `[Assumption]`. 35 of 35 gives 0.901 with the same function.
+
+### Release
+
+- **Pinned versions.** The prompt file has its version in the name (`src/extract/prompts/extract@v1.md`). The model name comes from the models file. Each output and each audit line holds the versions of the rules, the prompt and the model. A new prompt or model is a new release with a new eval run.
+- **Shadow mode.** The service runs next to the GP, and the GP does not see the findings. The team compares the findings with the referrals that come back.
+- **A canary at one clinic.** One clinic sees the findings card for 4 weeks `[Assumption]`. The other clinics stay in shadow mode.
+- **Sign-off.** QA/RA signs the intended purpose, the eval result and the risk file before each release to customers.
+
+### Monitor
+
+Each metric comes from a field of the audit line in `src/audit/line.py`, or it is `expected` from another source.
+
+| Metric | Field | Alarm |
+|---|---|---|
+| Degraded rate per day | `degraded` | More than 5 % of the checks `[Assumption]` |
+| Route mix | `route` | A route other than the AI Gateway route |
+| Failure codes | `result` | Each `error` or `pii_refused` line |
+| Latency p95 per day | `latency_ms` | More than 2 s |
+| Findings per check | `n_findings` | A change of the mean by more than 20 % in a week `[Assumption]` |
+| Versions in use | `rules`, `prompt`, `model` | A version that no release record names |
+| Daily probe | expected: 5 golden cases through the gateway each morning | A probe case that does not give its label |
+| Return rate of referrals | expected: from the receiving unit | No fall from the baseline of 1 in 5 `[Brief]` after 3 months |
+
+### Roll back
+
+- In the target product, one flag turns the model step off. The prototype has no flag yet. The check then gives the rules-only result with `degraded: true`, as in a model fault.
+- The flag needs no new release. The GP still sees the checklist gaps that code finds.
+- A failed daily probe or a FAIL of the eval on a new model version turns the flag on.
 
 ## Changed assumptions
 
