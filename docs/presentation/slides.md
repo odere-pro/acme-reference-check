@@ -50,22 +50,22 @@ Notes: I run the check CLI on synthetic FHIR bundles with the local model. Each 
 Source: `eval/RESULTS.md`
 Time: 2 min
 
-- `pass_k`: model 0.950 PASS, baseline 0.000. Dev split 0.933 FAIL (bar 0.95). Test split 1.000.
-- Recall on missing elements: model 65 of 65 (0.94-1.00), baseline 55 of 65.
-- False alarms on complete referrals: model 0 of 20, baseline 20 of 20.
+- `pass_k`: model 0.950 PASS, baseline 0.000. Dev split 0.933 FAIL (bar 0.95). Test split 1.000. 19 of 20 cases pass in all 5 runs (0.76-0.99).
+- Recall on missing elements: model 65 of 65 (0.94-1.00), baseline 55 of 65 (0.74-0.91). False alarms: model 0 of 20 (0.00-0.16), baseline 20 of 20.
+- Limits: synthetic text, one specialty, one model at temperature 0, and unchecked labels.
 
-Notes: The eval has 20 synthetic cases with 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The dev split fails the bar because case-20 fails in each run. The p95 latency of the model call is 0.857 s.
+Notes: Run 3 scores the output of `refgap check` on the current code, with 20 cases, 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The labels are unchecked: no second person labelled the cases, so there is no kappa. The p95 latency of the model call is 1.723 s.
 
 ## Slide 4: One failure: case, cause step, before and after
 
-Source: `eval/evidence.md`, `eval/RESULTS.before.md`
+Source: `eval/evidence.md`, `eval/RESULTS.before.md`, `eval/RESULTS.md`
 Time: 2 min
 
-- Case-06: "Please assess." is not a question, but the model said `present` in 5 of 5 runs.
-- Cause step: validate. The quote was in the text, so it passed, and no code checked for a question.
-- Fix in code: a `present` question needs a question mark. `pass_k` went from 0.900 FAIL to 0.950 PASS.
+- Case-06 before: "Please assess." is not a question, but the model said `present` in 5 of 5 runs. Cause step: validate, because no code checked for a question.
+- After: a `present` question needs a "?". `pass_k` went from 0.900 FAIL to 0.950 PASS, and run 3 kept it. Cost: the rule flags a real question without a "?", such as "Bedömning önskas", as `unclear`.
+- Open failure: case-20 gives `ecg: stated_absent` in 5 of 5 runs, because the model reads the Swedish short form "ua" as "not done".
 
-Notes: The fix is in code, not in the prompt, so it holds for each model. Recall went from 60 of 65 to 65 of 65. No other case changed. Case-20 stays open: the model reads the Swedish short form "ua" as "not done".
+Notes: The fix is in code, not in the prompt, so it holds for each model. The question-mark rule fits the dev case, and it is a weak signal. Its error shows a flag to the GP and does not hide a gap. Case-20 stays open in run 3.
 
 ## Slide 5: Degraded fallback
 
@@ -76,18 +76,18 @@ Time: 1 min
 - Each text-only element is `unclear` with source `rule`. The exit code is 0.
 - In the eval, 0 of 100 calls were degraded.
 
-Notes: The send is never blocked. The audit line shows the route `rules_only`. Warm the model before use, because the cold first call took 5.8 s.
+Notes: The send is never blocked. The audit line shows the route `rules_only`. Warm the model before use, because the cold first call took 8.3 s in run 3.
 
 ## Slide 6: All data is synthetic
 
-Source: `eval/cases.yaml`, `data/synthetic/`
+Source: `eval/cases.yaml`, `data/synthetic/`, `eval/evidence.md`
 Time: 1 min
 
-- 20 synthetic FHIR bundles, 20 labelled cases: 15 dev and 5 held out.
+- 20 synthetic FHIR bundles of one specialty, cardiology, and 20 labelled cases: 15 dev and 5 held out.
 - Tags: complete, missing, negation, implied, record only, conflict, old lab, injection and language.
-- Each label has the tag `unchecked`: the owner has not checked the labels yet.
+- Each label has the tag `unchecked`: no person has checked the labels yet.
 
-Notes: The repo has no real patient data. The PII scan finds 0 strings outside the synthetic data. Synthetic text is cleaner than real text, so the real error rate can be higher.
+Notes: The repo has no real patient data. The PII scan finds 0 strings outside the synthetic data. Synthetic text is cleaner than real GP text, so the real error rate can be higher. The next step is a second labeller and a kappa value.
 
 ## Slide 7: Architecture and architecture decision record (ADR) 0001
 
