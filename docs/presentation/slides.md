@@ -113,12 +113,12 @@ Notes: The cost is an estimate, because the gateway gives no token counts. The p
 
 ## Slide 9: Regulations
 
-Source: `docs/regulations-result.md`
+Source: `docs/regulations-result.md`, `docs/reg-review.md`
 Time: 2 min
 
-- 11 regulations: 31 PASS, 0 FAIL, 18 for a person to review (REVIEW), 7 skipped (SKIP), 0 WARN.
+- 11 regulations: 31 PASS, 0 FAIL, 7 skipped (SKIP), 0 WARN. The 18 rows for a person to review (REVIEW) have a written answer (ANSWERED).
 - At stage 9, 10 FAIL rows were MDR-03 on the stage trail records. After the records moved, no FAIL row is left.
-- The 18 REVIEW rows need a person and a written answer. Confirm with QA/RA.
+- 9 answers cite the code. 9 say "Not decided. Gate before real data. Owner: QA/RA". The stage stays scaffold: at stage build, the 2 AuditEvent rules fail (PDL-01 and the AI Act rule 4).
 
 Notes: The checks read the code and the configuration. They do not prove that the product meets a regulation. The pack sets `medical_purpose: false`, and that is an assumption. QA/RA decides the MDR status before a release.
 

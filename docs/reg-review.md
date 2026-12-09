@@ -27,3 +27,19 @@ timestamp: 2026-12-09T23:55:00Z
 | ISO14971-04 | A model or prompt change needs a new eval run (red line CL-9) `spec/03-regulations.md:96#ea74f780`. The results file holds a code hash of `src/`, `models.yaml` and the prompt, and a test fails when the hash is old `scripts/tests/test_results_fresh.py:14#8910a025` | Open: no step reviews the hazard list itself when the model changes |
 | IEC62366-04 | One wrong use is known: trust without a check. False alarms can kill trust `spec/02-compiled-spec.md:47#7cfde73f`, and each finding shows its evidence and its source `src/pipeline/contract.py:9#8a991758`. A wrong `unclear` from the question-mark rule shows a flag and does not hide a gap | Open: a list of wrong uses from a usability test |
 | EHDS-02 | No. The prototype writes its own audit file only `src/audit/line.py:124#11a315ee`. The target product writes an EHR AuditEvent for each read, joined through the HMAC patient reference ("Logging under PDL" in `docs/architecture.md`) | Open: not built |
+
+## Answers that need a decision by Acme
+
+These rows ask for a policy, a contract or a person. The code cannot answer them. Each answer says "Not decided. Gate before real data. Owner: QA/RA" and gives the fact that the code shows.
+
+| Rule | Answer | Open part |
+|---|---|---|
+| PDL-04 | Not decided. Gate before real data. Owner: QA/RA. The prototype reads one file as the fixed user `cli-user` `src/cli/main.py:23#f57e64d6`, and it has no service account. The target reads FHIR with the token of the GP and no standing read `docs/architecture.md:144#aab3fe8e` | Open: the access design of the EHR |
+| EHDS-03 | Not decided. Gate before real data. Owner: QA/RA. The check shows only data from the bundle of the referral. The target reads with the token of the GP, so the EHR applies its own access rules `docs/architecture.md:144#aab3fe8e` | Open: a test against the EHR access rules |
+| OSL-03 | Not decided. Gate before real data. Owner: QA/RA. No supplier sees record text in this build: the default model runs on the laptop `models.yaml:30#6c5a81b1`, and the OpenRouter routes get synthetic text only. The record never goes to the model | Open: a contract or a DPA with a duty of secrecy for the AI Gateway supplier |
+| GDPR-09 | Not decided. Gate before real data. Owner: QA/RA. No real data is planned in this build. If real data is allowed, a DPIA and the PDL access log become release gates `docs/architecture.md:197#f6a28376` | Open: the DPIA |
+| HSLF-04 | Not decided. Gate before real data. Owner: QA/RA. The check writes one content-free line per check to a local file `src/audit/line.py:124#11a315ee`. No person and no runbook reviews the file | Open: the reviewer, the interval and the runbook |
+| HSLF-05 | Not decided. Gate before real data. Owner: QA/RA. The audit file grows with no retention period and no rotation `src/audit/line.py:126#e5cccc0e` | Open: the retention period and who sets it |
+| NIS2-04 | Not decided. Gate before real data. Owner: QA/RA. The Monitor section names each alarm from the audit fields `docs/architecture.md:168#752b0420`. No path from an alarm to the incident process exists, and no outage runbook exists | Open: the incident path and the outage runbook |
+| ISO14971-03 | Not decided. Gate before real data. Owner: QA/RA. The hazard table has a control and a test for each hazard `spec/03-regulations.md:75#60c1cfb4`. No person has accepted the residual risk | Open: the risk acceptance record |
+| IEC62366-03 | Not decided. Gate before real data. Owner: QA/RA. No user has tried an output screen, because no screen is built. The web page R-S1 is cut `spec/02-compiled-spec.md:119#af10ad97` | Open: a usability test with GPs |

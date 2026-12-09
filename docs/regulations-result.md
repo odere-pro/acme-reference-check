@@ -6,32 +6,33 @@ timestamp: 2026-12-08T21:06:42Z
 
 # Regulations result
 
-**Bottom line:** `make regcheck REG=all` checks 11 regulations. On commit `5f548b0` it gives 31 PASS rows, 18 rows for a person to review (REVIEW), 7 skipped rows (SKIP) and no FAIL row. This result is not a regulatory decision. Confirm with QA/RA.
+**Bottom line:** `make regcheck REG=all` checks 11 regulations. With the complete answers file, it gives 31 PASS rows, 18 answered review rows (ANSWERED) and 7 skipped rows (SKIP). It gives no FAIL row and no open review row. This result is not a regulatory decision. Confirm with QA/RA.
 
 | Field | Value |
 |---|---|
 | Command | `make regcheck REG=all` |
 | Exit code | 0 |
-| Measured on | Commit `5f548b0`, 2026-12-09, in a checkout with no session worktree under `.claude/worktrees/` |
-| Counts line | `regcheck: PASS 31, REVIEW 18, SKIP 7; no violations found by these 31 checks.` |
+| Measured on | Commit `182412c` with `docs/reg-review.md` complete, 2026-12-09, in a session worktree. The run checks only its own checkout |
+| Counts line | `regcheck: ANSWERED 18, PASS 31, SKIP 7; no violations found by these 31 checks.` |
+| Answers | [reg-review.md](reg-review.md) |
 | Next file | [docs/presentation/slides.md](presentation/slides.md), slide 9 |
 
 ## Counts per regulation
 
 | Regulation | Rule prefix | PASS | WARN | FAIL | REVIEW | ANSWERED | SKIP |
 |---|---|---:|---:|---:|---:|---:|---:|
-| GDPR | GDPR | 10 | 0 | 0 | 2 | 0 | 0 |
-| Patient data act (PDL) | PDL | 2 | 0 | 0 | 1 | 0 | 1 |
-| EU AI Act | AIA | 2 | 0 | 0 | 1 | 0 | 3 |
-| European health data space (EHDS) | EHDS | 0 | 0 | 0 | 2 | 0 | 1 |
-| HSLF-FS 2016:40 | HSLF | 2 | 0 | 0 | 2 | 0 | 1 |
-| IEC 62366 (usability) | IEC62366 | 2 | 0 | 0 | 2 | 0 | 0 |
-| ISO 14971 (risk) | ISO14971 | 2 | 0 | 0 | 2 | 0 | 0 |
-| MDR | MDR | 3 | 0 | 0 | 2 | 0 | 0 |
-| NIS2 | NIS2 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Public access and secrecy act (OSL) | OSL | 2 | 0 | 0 | 1 | 0 | 0 |
-| OWASP top 10 for LLM apps | OWASP | 4 | 0 | 0 | 2 | 0 | 0 |
-| **Sum** | | **31** | **0** | **0** | **18** | **0** | **7** |
+| GDPR | GDPR | 10 | 0 | 0 | 0 | 2 | 0 |
+| Patient data act (PDL) | PDL | 2 | 0 | 0 | 0 | 1 | 1 |
+| EU AI Act | AIA | 2 | 0 | 0 | 0 | 1 | 3 |
+| European health data space (EHDS) | EHDS | 0 | 0 | 0 | 0 | 2 | 1 |
+| HSLF-FS 2016:40 | HSLF | 2 | 0 | 0 | 0 | 2 | 1 |
+| IEC 62366 (usability) | IEC62366 | 2 | 0 | 0 | 0 | 2 | 0 |
+| ISO 14971 (risk) | ISO14971 | 2 | 0 | 0 | 0 | 2 | 0 |
+| MDR | MDR | 3 | 0 | 0 | 0 | 2 | 0 |
+| NIS2 | NIS2 | 2 | 0 | 0 | 0 | 1 | 1 |
+| Public access and secrecy act (OSL) | OSL | 2 | 0 | 0 | 0 | 1 | 0 |
+| OWASP top 10 for LLM apps | OWASP | 4 | 0 | 0 | 0 | 2 | 0 |
+| **Sum** | | **31** | **0** | **0** | **0** | **18** | **7** |
 
 ## The 7 SKIP rows
 
@@ -46,6 +47,17 @@ The stage in `spec/regulations.yaml` is `scaffold`. At this stage the kit skips 
 | SKIP EHDS-01 | Read FHIR with `fhir.resources`: a rule for a later stage |
 | SKIP NIS2-01 | A degraded path exists: a rule for a later stage |
 | SKIP HSLF-02 | The audit call sits in a `finally` block: the kit finds no app code at this stage |
+
+## Why the stage stays scaffold
+
+`spec/regulations.yaml` keeps `stage: scaffold`. At stage `build`, the kit checks 2 more rules, and both give FAIL:
+
+| Rule | Why it fails |
+|---|---|
+| PDL-01 | Each patient read must write an EHR AuditEvent. The prototype reads a synthetic file and writes its own audit line only |
+| AIA-04 | Each AI use must write an AuditEvent. The prototype writes its own audit line, not an AuditEvent |
+
+The target product closes both rows with the "Logging under PDL" row of the NFR table in [architecture.md](architecture.md). Until then, stage `build` is not true for this prototype. Command: set `stage: build` in a scratch copy and run `make regcheck REG=all`. It gives `regcheck: ANSWERED 18, FAIL 2, PASS 36; 2 violations found.`
 
 ## Session worktrees
 
@@ -77,11 +89,11 @@ At stage 9, the check gave 30 PASS rows and 10 FAIL rows. The table keeps that r
 - **Cause.** These files were records of the stage trail. They were not prompts of the product. The rule reads each Markdown file in a folder with the name `prompts` as a product prompt.
 - **Product prompt.** `src/extract/prompts/extract@v1.md` has a version in its name. No FAIL row is on it.
 - **Next step at stage 9.** Move the records to a folder with another name, or add an exception for that folder in the kit configuration. QA/RA decides which.
-- **Resolved after the release.** The records moved to `docs/history/stages.md`. No kit exception was added. `make regcheck REG=all` then gives PASS 31, REVIEW 18, SKIP 7 and no FAIL row. The counts above stay as the stage 9 record.
+- **Resolved after the release.** The records moved to `docs/history/stages.md`. No kit exception was added. `make regcheck REG=all` then gave PASS 31, 18 rows for a person to review (REVIEW), SKIP 7 and no FAIL row. The counts above stay as the stage 9 record.
 
 ## The REVIEW rows
 
-A REVIEW row is a question that code cannot answer. Examples: who reviews the audit log, and how long the audit lines are kept. Others: which users tried the output screen, and who accepted the residual risk of each hazard. Each question needs an owner and a written answer. No REVIEW row is answered yet.
+A REVIEW row is a question that code cannot answer. Examples: who reviews the audit log, and how long the audit lines are kept. Others: which users tried the output screen, and who accepted the residual risk of each hazard. Each question needs an owner and a written answer. [reg-review.md](reg-review.md) answers each of the 18 rows with cites. 9 answers say "Not decided. Gate before real data. Owner: QA/RA".
 
 ## Limits
 
