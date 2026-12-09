@@ -12,3 +12,4 @@ __pycache__/
 coverage.xml
 .uv-cache/
 .claude/worktrees/
+mutants/

@@ -6,7 +6,7 @@ timestamp: 2026-12-08T21:03:43Z
 
 # Guardrails and team
 
-**Bottom line:** 8 guardrails keep the work of the agents safe. Each row has a command, its exit code and the measured number of this repo. The logs are in `out/gate-<name>.log`. Two gaps are open: no PR has a reviewer verdict on GitHub, and the mutation score is not measured.
+**Bottom line:** 8 guardrails keep the work of the agents safe. Each row has a command, its exit code and the measured number of this repo. The logs are in `out/gate-<name>.log`. One gap is open: no PR has a reviewer verdict on GitHub. The mutation score is 94.9 %, over the gate of 80 %.
 
 | Field | Value |
 |---|---|
@@ -23,7 +23,7 @@ timestamp: 2026-12-08T21:03:43Z
 | The author owns each line | Reviewer verdict on each PR. A person owns the release | `gh pr list --state merged` | 0 | See the Measured PR signals table: no merged PR has a review on GitHub. Review rounds: 0 | `out/gate-prs.log` |
 | Small slices | 300 changed lines and 1 requirement per PR | `make slice-check BASE=main REPORT=1` | 0 | `lines=0/300 ids=0/1` on the open work. On GitHub, 8 merged PRs have more than 300 changed lines of all kinds (Measured PR signals table). The maximum is 3961, the S6-data PR with synthetic data | `out/gate-slice-check.log`, `out/gate-prs.log` |
 | Tests first, traced | Each Must has a test or an eval threshold | `make verify` | 0 | 12 of 12 Musts have tests. 11 Musts: `intent not approved`. R-M11: `eval failed` (dev split). 3 Shoulds: `not built` | `out/gate-verify.log` |
-| Test quality | Mutation score. Gate 80 %, target 90 % | `make mutation` | 2 | Not measured. `pyproject.toml` has no `[tool.mutmut]` section | `out/gate-mutation.log` |
+| Test quality | Mutation score. Gate 80 %, target 90 % | `make mutation` | 0 | 94.9 %: 258 of 272 mutants killed in `src/validate/`, `src/merge/` and `src/rules/`. 14 survivors | `docs/mutation.md` |
 | Test determinism | No sleep, network or unseeded random in tests | `make lint-tests` | 0 | 0 problems in 17 test files | `out/gate-lint-tests.log` |
 | One model door | A model call outside the gateway fails | `make ai-inventory`, `gateway-guard` hook | 2 | 0 call sites and 6 chains. 1 problem: the inventory file docs/ai-inventory.md is not written | `out/gate-ai-inventory.log` |
 | No personal data | Hooks and a scan | `make pii-scan`, `make secrets` | 0, 0 | 0 PII-shaped strings outside synthetic data. No leaks found | `out/gate-pii-scan.log`, `out/gate-secrets.log` |
@@ -67,12 +67,12 @@ This run has real PRs and CI. Thus these signals are measured with `gh`.
 
 - **No PR has a reviewer verdict.** The reviewer agents were not available in this run. The owner merged each PR after a green CI. This is the largest gap.
 - **The slice rule holds for code, but not for all PRs.** `slice-check` counts production lines only. The large PRs hold data, eval results or docs.
-- **CI never failed.** Each PR ran `make check` before the push. A CI failure rate of 0 can also mean that CI checks too little. The mutation score answers this question, and it is not measured yet.
+- **CI never failed.** Each PR ran `make check` before the push. A CI failure rate of 0 can also mean that CI checks too little. The mutation score answers this question: 258 of 272 mutants fail a test (94.9 %).
 - **The one model door holds.** No call site is outside the gateway. The inventory file is still open work.
 
 ### Open items
 
-- Add a `[tool.mutmut]` section and measure the mutation score of `src/validate/`, `src/merge/` and `src/rules/`.
+- Kill the 14 surviving mutants. The `TODO.md` file of each module lists them.
 - Run `make ai-inventory WRITE=1` and keep the inventory file docs/ai-inventory.md in Git.
 - A person gives the reviewer verdict of each PR before the release.
 - The owner approves the intent of the 11 Musts.
@@ -89,9 +89,9 @@ Each situation has the actions ("do") and the signal that shows that the actions
 
 ### Fatima: test concern
 
-- **Do:** Fatima owns the acceptance criteria and the eval sets. Run mutation tests on the critical modules: validate, merge and rules. Each test traces to a requirement ID.
+- **Do:** Fatima owns the acceptance criteria and the eval sets. The person who writes the acceptance test is not the author of the code. Run mutation tests on the critical modules: validate, merge and rules. Each test traces to a requirement ID.
 - **Worked if:** the mutation score of the critical modules is 80 % or more. `make verify` shows each Must traced. Fatima signs the labels of the eval cases.
-- **Baseline here:** 12 of 12 Musts traced (`out/gate-verify.log`). Mutation score not measured (`out/gate-mutation.log`).
+- **Baseline here:** 12 of 12 Musts traced (`out/gate-verify.log`). Mutation score 94.9 %, 258 of 272 (`docs/mutation.md`).
 
 ### Oskar: prototypes at customers
 

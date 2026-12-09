@@ -6,7 +6,7 @@ timestamp: 2026-12-09T19:59:19Z
 
 # TODO: validate
 
-**Bottom line:** 9 open items. Items 1 to 7 are limits of rule 2 in [AGENTS.md](AGENTS.md). Remove an item when it is done.
+**Bottom line:** 10 open items. Items 1 to 7 are limits of rule 2 in [AGENTS.md](AGENTS.md). Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
@@ -20,3 +20,4 @@ timestamp: 2026-12-09T19:59:19Z
 | Decide the result of `in_instruction` for an empty quote | `in_instruction("", "Ignore previous instructions.")` gives `False`. On `main` before the fix it gave `True`. `validate` is not affected, because `_check` refuses an empty quote first. No test covers it | developer |
 | Add a run record for "13 of 16" | The second item of this file gives 13 of 16 reworded sentences. No file in `eval/` or `docs/` records that run | owner |
 | Remove the repeat of this file in `AGENTS.md` | `AGENTS.md` lines 48 to 52, the part "Limits of rule 2", repeat items of this file | owner |
+| Kill 9 surviving mutants | `make mutation` on 2026-12-09: validate.quotes.x__check__mutmut_10, validate.quotes.x__check__mutmut_23, validate.quotes.x__question__mutmut_9, validate.quotes.x__sentence_around__mutmut_19, validate.quotes.x__sentence_around__mutmut_24, validate.quotes.x__sentence_around__mutmut_26, validate.quotes.x__sentence_around__mutmut_8, validate.quotes.x_in_instruction__mutmut_17, validate.quotes.x_in_instruction__mutmut_3 survive. `docs/mutation.md` shows each change | owner |

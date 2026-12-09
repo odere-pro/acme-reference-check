@@ -25,6 +25,7 @@ dev = [
     "pytest-socket>=0.8",
     "types-PyYAML>=6.0",
     "lxml-stubs>=0.5",
+    "mutmut>=3.10.0",
 ]
 
 [build-system]
@@ -95,3 +96,9 @@ omit = ["*/test_*.py"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+
+[tool.mutmut]
+source_paths = ["src/validate/", "src/merge/", "src/rules/"]
+do_not_mutate = ["**/tests/**"]
+also_copy = ["src/", "data/", "models.yaml", "devkit.toml"]
+pytest_add_cli_args_test_selection = ["src/validate/tests", "src/merge/tests", "src/rules/tests"]

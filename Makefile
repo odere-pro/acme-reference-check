@@ -75,7 +75,8 @@ slice-check: ## Kit slice check: make slice-check BASE=origin/main REPORT=1
 	$(UV) python -m devkit_lints.slice_check --base $(BASE) $(if $(REPORT),--report,)
 
 mutation: ## Kit mutation score of the app (slow, not in check)
-	$(UV) python -m devkit_lints.mutation --app $(APP)
+	$(UV) python -m devkit_lints.mutation --app $(APP); rc=$$?; \
+	$(UV) python scripts/md_frontmatter.py restore docs/mutation.md; rm -rf mutants; exit $$rc
 
 route: ## Kit router: pick the regulation documents
 	$(UV) python -m devkit_regcheck route --app $(APP)
