@@ -96,6 +96,17 @@ This total differs from the 90 min above for 3 reasons:
 - It includes the work after stage 10.
 - It does not include the setup session (preflight and runner fixes). Its log is in a folder that the stage sessions must not read.
 
+## Builds
+
+The product was built 2 times. This repo holds the second build only.
+
+| Build | Where | In the hours |
+|---|---|---|
+| 1, the first prototype | A separate case-study workspace, before this repo | No. Its time is not measured here |
+| 2, the timed build | This repo: a clean-room build from a rebuild pack, stages 1 to 10 | Yes. It is the reported total |
+
+The reported total counts the main session and the agents of build 2. It does not count build 1, the setup session or the work after the first review.
+
 ## After the first review
 
 This work is not part of the timed build. It is the work of the criteria plan, after the first review of v1.0.0, on 2026-12-09 and later.

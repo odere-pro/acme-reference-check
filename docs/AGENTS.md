@@ -29,6 +29,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 | `adr/` | The decision records 0001 to 0003 |
 | `presentation/` | The 12 slides and the demo script of the talk |
 | `history/` | The records of the build: stage trail, plan, times, hours, core trace and work log |
+| `reviews/` | The agent review of the validate diffs. An agent review is not the review of a person |
 | `stage-prompts/` | The prompts that build the product, stage by stage |
 
 - **Rules:** a change that moves a file, renames a command or changes a number updates each living doc in the same change. A record in `history/` keeps its measured facts. Do not change them to match new code. A Source cell in `architecture.md` and a Source line of a slide cite a path that exists, or the word `expected`. Never change the `timestamp` of a file.

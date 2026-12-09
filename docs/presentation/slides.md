@@ -131,7 +131,7 @@ Time: 4 min
 - Merged PRs: 28, CI runs: 60, CI failures: 0 (Measured PR signals). The stop points were missed: 3 extras cut.
 - Not delegated: the thresholds, the labels, the intended purpose and the release. They stay with the owner.
 
-Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. The time logger writes each time from the system clock, never from a model. Hours: reported total 177 min for the timed build (`docs/history/hours.md`)..
+Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. Hours: reported total 177 min for the timed build, the second of 2 builds, with the main session and the agents. The first prototype, the setup and the work after the first review are not in the hours (`docs/history/hours.md`).
 
 ## Slide 11: Guardrails with baselines
 
