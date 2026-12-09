@@ -25,14 +25,14 @@ timestamp: 2026-12-08T21:17:42Z
 
 ## Slide 1: Intended purpose and riskiest assumption
 
-Source: `spec/02-compiled-spec.md`
+Source: `spec/02-compiled-spec.md`, `spec/02-decisions.md`
 Time: 3 min
 
-- The check lists the elements that a draft referral to cardiology does not have. It gives no diagnosis, test, urgency or treatment.
-- Riskiest assumption: the model can tell `stated_absent`, `missing` and `unclear` apart.
-- Rules decide and the model only extracts. The check never blocks the send.
+- Why this idea: about 1 in 5 referrals comes back for missing information `[Brief]`. Labels can measure the gap, the check uses a real FHIR read and gateway path, and a failure never blocks the send.
+- Core problem: read free GP text and tell "not written" from "stated absent", with quotes that code can check.
+- Riskiest assumption: the model can do this on Swedish GP text. Not tested: the 4-element checklist, a rehearsal guess (S2) that no clinic confirmed.
 
-Notes: About 1 of 5 referrals comes back because information is missing. The GP sees the gaps before the send, with evidence for each gap. QA/RA must confirm the intended purpose and the MDR status. The eval tests the riskiest assumption.
+Notes: The check lists the elements that a draft referral to cardiology does not have, with evidence for each gap. It gives no diagnosis, test, urgency or treatment, and QA/RA must confirm the intended purpose and the MDR status. Rules decide and the model only extracts, so a model fault gives a rules-only result. The eval tests the riskiest assumption on synthetic text only, and case-20 in Swedish still fails.
 
 ## Slide 2: Prototype and demo
 
