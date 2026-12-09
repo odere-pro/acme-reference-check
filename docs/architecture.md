@@ -136,13 +136,15 @@ Each row has a Source cell with an existing file path or the word `expected`. Th
 
 | NFR | Target | Measured | Status | Source |
 |---|---|---|---|---|
-| Latency of the model call, p95 | 2 s or less | 0.857 s (run 2, 100 calls, local model, warm). The cold first call took 5.8 s | PASS for warm calls. A cold call fails the target: warm the model first | `eval/RESULTS.md`, `eval/calls.jsonl` |
+| Latency of the model call, p95 | 2 s or less | 1.723 s (run 3, 100 calls, local model, warm). Run 2 gave 0.857 s. The cold first call took 8.3 s | PASS for warm calls. A cold call fails the target: warm the model first | `eval/RESULTS.md`, `eval/calls.jsonl` |
 | Latency of the whole check | 2 s or less | Not measured. The audit line holds `latency_ms` for each check | Not measured | expected |
-| Cost per call | Report | 0.000000 USD per call on `local/gemma4:e4b-mlx`. The token counts are 0 because the gateway gives no counts. Thus the cost of a hosted model is not known | Report. Tokens not measured | `eval/cost.py`, `eval/calls.jsonl`, `models.yaml` |
-| Availability | Report | No number. Availability needs a measurement over time, and this build has none | Not measured | expected |
+| Cost per call | Under 0.001 USD per call `[Assumption]` | 0.000000 USD on the local model. `[Estimate]` for a hosted model: about 500 tokens in and 100 tokens out, from the prompt of 1674 characters and a referral of about 250 characters at 4 characters per token. At the price of `openrouter/gemma-4-26b-a4b` in `models.yaml` (0.15 and 0.60 USD per million tokens) this is about 0.000135 USD per call. The gateway gives no token counts | Estimate only. Tokens not measured | `eval/cost.py`, `models.yaml`, `src/extract/prompts/extract@v1.md` |
+| Availability | 99.5 % in office hours `[Assumption]`. An outage gives no findings, and the GP can still send | No number. Availability needs a measurement over time, and this build has none | Not measured | expected |
 | Security | Only masked text to the model. Hosts on the allowlist only | The gateway refuses unmasked text and hosts off the allowlist. `make pii-scan` finds 0 strings | PASS | `src/gateway/door.py`, `src/gateway/tests/test_gateway.py` |
+| Access control | The service reads FHIR with the own token of the GP, with no standing read of all patients. The EHR checks the care relationship (PDL 4 kap 1 §), blocks and consent. A service identity and mutual TLS protect the path to the gateway. Each value is `[Assumption]` | The prototype uses the fixed user `cli-user` (`src/cli/main.py:23`) and reads a file | Not built | `src/cli/main.py` |
+| Logging under PDL | An EHR AuditEvent for each read, joined to the audit line through the HMAC patient reference. The law and the retention are `[Assumption]` until QA/RA confirms them | The audit line holds `patient_ref` as an HMAC. No AuditEvent is written | Not built | `src/audit/line.py` |
 | Logging | One audit line per check, no free text | 1 line per check, 14 fields, no free text | PASS | `src/audit/line.py`, `src/audit/tests/test_audit.py` |
-| Fallback | Rules-only result with `degraded: true`. The send is never blocked | 0 of 100 eval calls degraded. The tests force each fault and check exit 0 | PASS | `src/cli/tests/test_cli.py`, `docs/adr/0002-model-time-limit-10s.md` |
+| AI service unavailable | Rules-only result with `degraded: true`. The send is never blocked | 0 of 100 eval calls degraded. The tests force each fault and check exit 0 | PASS | `src/cli/tests/test_cli.py`, `docs/adr/0002-model-time-limit-10s.md` |
 
 ## Test, release, monitor
 

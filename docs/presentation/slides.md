@@ -105,11 +105,11 @@ Notes: The prototype builds the pipeline from the adapter to the audit line, and
 Source: `docs/architecture.md`, `eval/cost.py`
 Time: 2 min
 
-- Latency p95: 0.857 s against 2 s, PASS for warm calls. Cold first call: 5.8 s, FAIL.
-- Cost: 0 dollars (USD) per call on the local model. Tokens not measured. Availability not measured.
+- Latency p95: 1.723 s against 2 s, PASS for warm calls. Cold first call: 8.3 s, FAIL. Cost: an `[Estimate]` of 0.000135 dollars (USD) per call on a hosted model.
+- Access control and logging under PDL: the GP token, the care relationship check in the EHR and an AuditEvent per read. Both are not built.
 - 5 changed assumptions: cloud-only model, volume times 100, HL7 v2 only, own checklist per clinic, real data.
 
-Notes: The cost number is a lower bound, because the gateway gives no token counts. Availability has no number without a measurement over time. Volume times 100 needs a model server and a queue. Real data makes a data protection impact assessment (DPIA) and the PDL access log release gates.
+Notes: The cost is an estimate, because the gateway gives no token counts. The prototype uses the fixed user `cli-user`, so the care relationship check is in the target product only. If the AI service is unavailable, the check gives the rules-only result and the GP can still send. Real data makes a data protection impact assessment (DPIA) and the PDL access log release gates.
 
 ## Slide 9: Regulations
 
