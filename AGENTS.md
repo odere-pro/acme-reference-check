@@ -22,9 +22,9 @@ The referral check reads patient data and calls a model. These rules keep person
 4. **No content in logs.** A log line, an audit line or a trace has no referral text and no record text. Write IDs, codes, counts and times only.
 5. **Declared regulations.** `spec/regulations.yaml` lists each regulation that applies. Run `make route` and `make regcheck` after a change to the scope.
 6. **Traced requirements.** Each change names one requirement ID or one doc. Each test has a `pytest.mark.req` mark with the requirement ID.
-7. **Deterministic tests.** Tests use a fixed clock, a fixed seed and the fake model. Tests do not use the network. A real model runs only in `make eval`.
-8. **Small modules.** One change has 300 production lines or less. One feature has one folder under `src/`.
-9. **Git rules for PRs.** From stage 5, each card is one branch and one PR. Merge with a squash only when CI is green, the reviewer approves and the compliance check has no FAIL. Do not push to `main` directly. Do not add an AI attribution line.
+7. **Deterministic tests.** Tests use a fixed clock, a fixed seed and the fake model. Tests do not use the network. A real model runs only in `make eval` and in the opt-in `make test-model` (tests with the `model` mark). `make test` and `make check` skip them.
+8. **Small modules.** One change has 300 production lines or less.
+9. **Git rules for PRs.** Each card is one branch and one PR. Merge with a squash only when CI is green, the reviewer approves and the compliance check has no FAIL. Do not push to `main` directly. Do not add an AI attribution line.
 10. **Never read `.env`.** Do not read, print or commit `.env`. Keys come only from the environment that the owner sets.
 11. **Feature folders.** One feature is one folder under `src/`, with its code, tests, docs and assets. Each feature folder and each top folder has an `AGENTS.md` with a Bottom line, a Why part and a How part. `make lint-structure` checks the layout.
 12. **No comments in code.** Python and shell code has no comments. A docstring stays only when it states a product rule. A TODO item goes in the `TODO.md` of its folder, with its evidence. `make lint-code` checks the code.

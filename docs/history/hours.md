@@ -54,3 +54,33 @@ The Measured column comes from the time logger, `scripts/timelog.py`. The span c
 - Stages 1 to 4 have times from the runner file `PROGRESS.md`. `timelog.py import-progress` copied them.
 - The Measured value of stages 6 and 7 is the last run of the stage only. The runner started these stages again after a failed acceptance command. The span column shows the full time with the restarts.
 - Stage 0 has no time, because the time logger did not exist then.
+
+## Total development time, with the work after the run
+
+The total development time is 196 min (3 h 16 min) of active work. The wall clock was 1137 min (18 h 57 min). The other 941 min were waits for a person and the night. Measured on 2026-12-09.
+
+| Part | Active (min) |
+|---|---:|
+| The run, stages 1 to 10 (to 2026-12-08T21:44Z) | 177.0 |
+| After the run: checks, real-model tests, eval, QA agent, docs, tag | 19.4 |
+| **Total** | **196.4** |
+| Of this: turns of the main session | 27.5 |
+| Of this: agents and workflows (81 agent logs) | 174.5 |
+
+The command:
+
+```bash
+uv run python scripts/session_time.py --logs ~/.claude/projects/-Users-<name>-git-acme-reference-check --split 2026-12-08T21:44:00Z
+```
+
+How the script measures:
+
+- A turn of the main session starts at a message and ends at the last assistant event or tool result before the next message.
+- An agent log counts from its first event to its last event.
+- Overlapping intervals count once. A gap with no turn and no agent is a wait. It does not count.
+
+This total differs from the 90 min above for 3 reasons:
+
+- It counts the agent time of the workflows. `make worklog-status` counts the active minutes of the session logs with a 20-min idle rule.
+- It includes the work after stage 10.
+- It does not include the setup session (preflight and runner fixes). Its log is in a folder that the stage sessions must not read.

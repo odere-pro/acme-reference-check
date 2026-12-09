@@ -41,7 +41,8 @@ The table is the stage 9 record. Now only the MDR row is different: 3 PASS, 0 FA
 - **Files.** 10 files in the old folder docs/prompts: 00-rules.md, README.md and stage-01.md to stage-08.md.
 - **Cause.** These files were records of the stage trail. They were not prompts of the product. The rule reads each Markdown file in a folder with the name `prompts` as a product prompt.
 - **Product prompt.** `src/extract/prompts/extract@v1.md` has a version in its name. No FAIL row is on it.
-- **Next step.** Move the records to a folder with another name, or add an exception for `docs/prompts/` in the kit configuration. QA/RA decides which.
+- **Next step at stage 9.** Move the records to a folder with another name, or add an exception for that folder in the kit configuration. QA/RA decides which.
+- **Resolved after the release.** The records moved to `docs/history/stages.md`. No kit exception was added. `make regcheck REG=all` then gives PASS 31, REVIEW 18, SKIP 7 and no FAIL row. The counts above stay as the stage 9 record.
 
 ## The REVIEW rows
 

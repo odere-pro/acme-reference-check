@@ -37,7 +37,38 @@ make check
 
 `make check` runs the code lints, the structure lint, the STE lint, the type check, the offline tests, the PII scan and the secret scan. It also runs the spec linter, the frontmatter check and the regulation checks. The lints come from the `agentic-dev-kit` at tag `v0.3.0`. Run `make help` for the other targets.
 
-## Files
+## Run the check
+
+You need Ollama with the model `gemma4:e4b-mlx`. The route and the model come from `models.yaml`.
+
+1. Set the audit key. The tool signs each audit line with it.
+
+   ```bash
+   export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
+   ```
+
+2. Check one bundle.
+
+   ```bash
+   uv run refgap check data/synthetic/bundle-08.json
+   ```
+
+The output is JSON: `request_id`, `degraded`, `findings` and `versions`. Each finding has an element, a status, a source and its `evidence`. The evidence is an exact quote from the referral or a record reference. It is `null` when the element is missing.
+
+To test the real model end to end, run `make test-model`. `make test` and `make check` skip these tests.
+
+| Case | Exit code | Output |
+|---|---:|---|
+| The check ran | 0 | The findings |
+| The model is down or slow | 0 | `degraded: true`. Each text element is `unclear` with source `rule` |
+| The bundle is not valid or not found | 2 | `{"error_code": "bad_bundle"}` |
+| `AUDIT_HMAC_KEY` is not set | 3 | `audit_key_missing` |
+
+The command reads `models.yaml` from the current folder. From another folder, it stops with exit code 1. [src/config/TODO.md](src/config/TODO.md) has the open item.
+
+For the demo steps, see [docs/presentation/demo.md](docs/presentation/demo.md).
+
+## Folders
 
 | Path | What it holds |
 |---|---|

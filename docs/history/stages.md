@@ -280,3 +280,46 @@ Cards:
 - S10-log merged: docs: add the AI work log, the hours and the measured timetable
 - S10-release merged: docs: add the CHANGELOG of v1.0.0 and end the stage 10 clock
 
+## After the run
+
+**Bottom line:** after stage 10, 4 more PRs changed the repo. They record the stage trail, clear the regulation check FAIL rows, add real-model end-to-end tests and document how to run the check.
+
+### Runner fixes during the run
+
+The runner stopped 3 times on an acceptance command that cannot pass as written. Each fix changed the runner only, not the product.
+
+| Stage | Command | Why it could not pass | Runner fix |
+|---|---|---|---|
+| 1 | `git ls-files \| grep -ci '\.docx$'` | `grep -c` prints 0 and exits 1 | Exit 1 with a printed count of 0 passes |
+| 6 | `shasum -a 256 -c eval/test.sha256` | The pack file holds a bare digest with no file name. The pack forbids a byte change | Run `make test-hash` in its place |
+| 7 | `env -u AUDIT_HMAC_KEY ... refgap check ...; echo "exit $?"` | The spec expects exit 3. The runner judged exit 3 as a failure | Pass only when the output shows `exit 3` |
+
+Stage 6 also lost about 4 h: the 1Password SSH agent refused to sign while it was locked.
+
+### PRs after stage 10
+
+| Change | Evidence |
+|---|---|
+| Record the stage trail of stages 1 to 8 | `make check` exit 0 |
+| Record the stage trail of stages 8 to 10. Add the last stage 10 end time to `docs/history/timetable.md` | `make check` exit 0 |
+| Move the records from `docs/prompts/` to `docs/history/stages.md` | MDR-03 read each record as a product prompt without `@vN`: 10 FAIL rows at the v1.0.0 tag, 12 later. After the move: PASS 31, REVIEW 18, SKIP 7, no FAIL |
+| Add `make test-model` and `src/cli/tests/test_e2e_model.py`. Add "Run the check" to the README. Fix the case-06 quote in `docs/presentation/demo.md`. Amend `AGENTS.md` rule 7 | See the next section. The owner approved the rule 7 change |
+
+The release first tagged the S10-release commit as v1.0.0. That commit holds the 10 FAIL rows of the records in `docs/prompts/`. On 2026-12-09 the owner moved the tag to the `main` commit that includes this record. Thus v1.0.0 has no FAIL row, and it includes the work after the run. No GitHub release object uses the tag.
+
+### Checks after the run
+
+| Check | Command | Result |
+|---|---|---|
+| Gate | `make check` | exit 0 |
+| Offline tests and coverage | `make test` | 336 passed, 6 skipped. Coverage 97.52 % (gate 85 %) |
+| Real-model end-to-end tests | `make test-model` | 6 passed in 12.5 s |
+| The tests catch a broken model | Model route on a dead port, then `make test-model` | 5 failed, 1 passed (the missing-key test needs no model) |
+| Real CLI, 5 demo bundles | `uv run refgap check data/synthetic/bundle-NN.json` | Each status equals its label in `eval/cases.yaml`. 2.2 s to 7.4 s per check |
+| Model down | Copy of the repo with the route on a dead port | exit 0, `degraded: true`, text elements `unclear` with source `rule` |
+| Bad input | Empty bundle, missing file | exit 2, `bad_bundle` |
+| No audit key | `env -u AUDIT_HMAC_KEY ...` | exit 3, `audit_key_missing` |
+| Real-model eval | `make eval ... RUNS=5` in a scratch copy | Overall PASS. `pass_k` 0.950, `recall_missing` 65 of 65, p95 1.27 s. Dev split 0.933 (case-20) |
+| Independent QA | `team-build:qa` agent on the PR of the end-to-end tests | 3 findings (format, README field name, rule 7). All 3 fixed before the merge |
+
+The eval ran in a copy, so `eval/RESULTS.md` keeps the stage 8 record.

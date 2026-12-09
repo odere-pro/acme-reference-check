@@ -9,7 +9,7 @@ RUNS ?= 5
 EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY
 
-.PHONY: help setup fmt lint type test test-fast check \
+.PHONY: help setup fmt lint type test test-fast test-model check \
         lint-code lint-tests lint-style lint-structure pii-scan secrets docs slice-check mutation \
         route regcheck verify eval label-check test-hash ai-inventory demo-check \
         worklog-start worklog-add worklog-status worklog
@@ -36,6 +36,9 @@ test: ## Offline tests with a coverage gate; no sockets, no model keys
 
 test-fast: ## Offline tests, stop at the first failure, no coverage
 	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q
+
+test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
+	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
 
 check: lint lint-code lint-tests lint-style lint-structure type test pii-scan secrets docs ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
