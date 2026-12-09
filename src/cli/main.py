@@ -9,7 +9,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from audit import DEFAULT_PATH, AuditKeyMissing, audit_key, write_line
+from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, audit_key, write_line
 from bundle import BadBundle
 from cli.trail import check_line, failure_line
 from config import MODELS_PATH, ConfigError
@@ -21,6 +21,7 @@ from rules import CHECKLIST_PATH
 EXIT_OK = 0
 EXIT_BAD_INPUT = 2
 DEFAULT_USER = "cli-user"
+INTERNAL_ERROR = "error"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -60,13 +61,16 @@ def main(
     started = time.monotonic()
     client_factory = factory or real_factory(environ)
     deps = Deps(client_factory, checklist=args.checklist, models=args.models, time_limit_s=time_limit_s)
+    line: AuditLine | None = None
     try:
         checked = run_check(args.bundle, deps)
+        text = render(checked.output)
+        line = check_line(checked, key, args.user, text, _ms(started), _now())
     except (BadBundle, ConfigError) as error:
-        write_line(failure_line(error.code, key, args.user, _ms(started), _now()), args.audit)
+        line = failure_line(error.code, key, args.user, _ms(started), _now())
         out(json.dumps({"error_code": error.code}))
         return EXIT_BAD_INPUT
-    text = render(checked.output)
-    write_line(check_line(checked, key, args.user, text, _ms(started), _now()), args.audit)
+    finally:
+        write_line(line or failure_line(INTERNAL_ERROR, key, args.user, _ms(started), _now()), args.audit)
     out(text)
     return EXIT_OK

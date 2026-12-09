@@ -17,6 +17,7 @@ gateway_factory = "src/gateway/clients.py"
 gateway_client = "src/gateway/door.py"
 tracing = "src/gateway/clients.py"
 audit = "src/audit/line.py"
+audit_call = "write_line"
 models = "models.yaml"
 models_loader = "config:load_models"
 loader_paths = ["src"]
