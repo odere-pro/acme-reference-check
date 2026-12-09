@@ -18,7 +18,8 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 
 | File | What it holds |
 |---|---|
-| `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line and the exit codes |
+| `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line, the exit codes and the HTTP status codes |
+| `usage.md` | The guide for users: what the service does, the CLI and the API |
 | `test-plan.md` | Where each test lives, one outcome test for each Must, the failure paths and the golden test |
 | `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |
 | `guardrails.md` | The 8 guardrails, each with a command, an exit code and a measured baseline |
@@ -26,7 +27,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 | `reg-review.md` | The written answers to the regulation rules that a person must review, with file and line cites |
 | `mutation.md` | The generated mutation score of validate, merge and rules, from `make mutation` |
 | `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
-| `adr/` | The decision records 0001 to 0003 |
+| `adr/` | The decision records 0001 to 0004 |
 | `presentation/` | The 12 slides and the demo script of the talk |
 | `history/` | The records of the build: stage trail, plan, times, hours, core trace and work log |
 | `reviews/` | The agent review of the validate diffs. An agent review is not the review of a person |

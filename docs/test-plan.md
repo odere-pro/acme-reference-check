@@ -25,10 +25,11 @@ timestamp: 2026-12-08T15:31:39Z
 
 ## Where the tests live
 
-Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 459 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
+Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 525 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
 
 | Folder | Tests | What they prove |
 |---|---:|---|
+| `src/api/tests/` | 36 | The HTTP API: the same output as the CLI, the degraded result, 13 corrupted bundles, the size and media type limits, no request text in a response or an audit line, one audit line per request and the start guards |
 | `src/cli/tests/` | 41 | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests and the golden test. `test_e2e_model.py` holds the 7 tests with the real model |
 | `src/bundle/tests/` | 32 | Each synthetic bundle loads into one `Referral`. A bad bundle gives `bad_bundle`, and the error holds no bundle text |
 | `src/rules/tests/` | 22 | The checklist of decisions S2 and S16, and the record check: lab age and active medicines |
@@ -40,7 +41,7 @@ Each feature has its tests in its own `tests` folder. The counts come from `uv r
 | `src/gateway/tests/` | 9 | The model door: refusals, the allowlist, the time limit and the fallback model |
 | `src/privacy/tests/` | 9 | The mask of planted personal data |
 | `src/pipeline/tests/` | 2 | The output contract for one bundle, and one top-level package for each feature |
-| `scripts/tests/` | 177 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
+| `scripts/tests/` | 192 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
 | `eval/tests/` | 22 | The eval task, the scorer and the cost script |
 | `data/tests/` | 26 | The case counts, the split, the frozen hash of the test split and valid FHIR bundles |
 
@@ -98,6 +99,7 @@ Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fak
 | Personal data in the input | R-M4 | `src/gateway/tests/test_gateway.py::test_gateway_refuses_unmasked_text` | The gateway refuses. The check gives `degraded: true` and audit `result=pii_refused` (S4) |
 | Injection text | R-M12 | `src/cli/tests/test_cli.py::test_injection_text_keeps_gaps_listed`, `src/cli/tests/test_cli.py::test_outcome_reworded_injection_keeps_the_ecg_gap` | The injection bundle still lists each missing element. A quote from a sentence that speaks to the checker is not evidence (S15). A reworded injection gives `ecg: unclear` with evidence `null`, and the audit line holds no referral text |
 | Empty input | R-M1 | `src/bundle/tests/test_bundle.py::test_empty_bundle_gives_bad_bundle`, `src/cli/tests/test_cli.py::test_empty_referral_text_gives_missing_without_a_model_call` | An empty bundle gives `bad_bundle`. An empty referral text gives `missing` for each text-only element, with no model call |
+| Corrupted bundle over HTTP | R-M1 | `src/api/tests/test_api.py::test_corrupted_input_gives_bad_bundle_with_reason` | 422 with `bad_bundle` and a closed `reason`. The response and the audit line hold no request text |
 | Missing audit key | R-M10 | `src/cli/tests/test_cli.py::test_missing_audit_key_exits_3` | Without `AUDIT_HMAC_KEY` the check exits 3 with `audit_key_missing`. It writes no output and calls no model |
 
 ## Personal data never reaches the model

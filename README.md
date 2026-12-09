@@ -68,6 +68,16 @@ The command reads `models.yaml` from the current folder. From another folder, it
 
 For the demo steps, see [docs/presentation/demo.md](docs/presentation/demo.md).
 
+## Run the API
+
+The API is for tests on this computer. It binds to 127.0.0.1 and uses the local model only. It has no login: see [src/api/TODO.md](src/api/TODO.md).
+
+1. Set the audit key, as for the check.
+2. Start the server: `make api`.
+3. Open Swagger at `127.0.0.1:8000/docs`, and send a bundle to `POST /v1/check`.
+
+The guide [docs/usage.md](docs/usage.md) has the details of the CLI and the API.
+
 ## Folders
 
 | Path | What it holds |

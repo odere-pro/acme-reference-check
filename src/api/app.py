@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from api.examples import EXAMPLES_DIR, request_body
 from api.guard import refuse_remote
 from api.intake import Refused, check_length, check_media_type, decode, read
 from audit import DEFAULT_PATH, AuditLine, audit_key, write_line
@@ -96,6 +97,7 @@ def create_app(
     env: Mapping[str, str] | None = None,
     models: Path = MODELS_PATH,
     audit: Path = DEFAULT_PATH,
+    examples: Path = EXAMPLES_DIR,
 ) -> FastAPI:
     environ = os.environ if env is None else env
     key = audit_key(environ)
@@ -109,7 +111,7 @@ def create_app(
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.post("/v1/check", response_model=None)
+    @app.post("/v1/check", response_model=None, openapi_extra=request_body(examples))
     async def check_referral(request: Request) -> Response:
         return await checker(request)
 

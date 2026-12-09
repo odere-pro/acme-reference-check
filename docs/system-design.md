@@ -22,6 +22,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 | Package | Folder | What it does | Imports from |
 |---|---|---|---|
 | `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract. `trail.py` builds the audit line | `audit`, `bundle`, `config`, `extract`, `gateway`, `merge`, `privacy`, `rules`, `validate` |
+| `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)) | `audit`, `bundle`, `config`, `gateway`, `pipeline`, `rules` |
 | `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `extract`, `gateway`, `pipeline`, `rules` |
 | `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `privacy` |
 | `rules` | `src/rules/` | The checklist rules and the record check. The checklist is `src/rules/checklists/cardiology.yaml` | `bundle`, `config` |
@@ -34,7 +35,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 | `config` | `src/config/` | The closed schemas and the loaders of the checklist and `models.yaml` | None |
 
 - `pyproject.toml` maps the command `refgap` to `cli.main:main`. The command `python -m cli` runs the same `main`.
-- Only an entry point (`cli`) imports `pipeline`, and no feature imports an entry point. The imports have no cycle.
+- Only an entry point (`cli` or `api`) imports `pipeline`, and no feature imports an entry point. The imports have no cycle.
 - The prompt and the checklist load from the folder of their module. `models.yaml` and `out/audit.jsonl` are relative to the current folder.
 
 ## Pipeline
@@ -169,6 +170,21 @@ The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A fail
 | 0 | A result. It can have `degraded: true` |
 | 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist |
 | 3 | `audit_key_missing` |
+
+## HTTP status codes
+
+The API in `src/api/` gives the same output as the CLI. A status code takes the place of the exit code.
+
+| Status | Body |
+|---:|---|
+| 200 | The result. It can have `degraded: true` |
+| 413 | `{"error_code": "body_too_large"}`: the body is over 1 MiB |
+| 415 | `{"error_code": "unsupported_media_type"}`: the media type is not `application/fhir+json` or `application/json` |
+| 422 | `{"error_code": "bad_bundle", "reason": ...}`. The reason is `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
+| 500 | `{"error_code": "error"}` |
+
+- The server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
+- Each request writes one audit line with the user `api-user`. A refused request writes `result=bad_bundle`.
 
 ## Data rules
 

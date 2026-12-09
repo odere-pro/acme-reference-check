@@ -269,6 +269,18 @@ def test_health_calls_no_model(tmp_path: Path) -> None:
     assert audit_lines(tmp_path) == []
 
 
+@pytest.mark.req("R-M8")
+def test_swagger_lists_the_check_with_examples(tmp_path: Path) -> None:
+    api = client(tmp_path)
+    schema = api.get("/openapi.json").json()
+    content = schema["paths"]["/v1/check"]["post"]["requestBody"]["content"]
+    assert {"bundle-08", "bundle-06", "bundle-19", "no-patient", "two-service-requests"} <= set(
+        content[FHIR]["examples"]
+    )
+    assert set(content["text/plain"]["examples"]) == {"hl7-v2"}
+    assert api.get("/docs").status_code == 200
+
+
 @pytest.mark.req("R-M10")
 def test_server_does_not_start_without_the_audit_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("AUDIT_HMAC_KEY", raising=False)
