@@ -6,19 +6,54 @@ timestamp: 2026-12-08T21:06:42Z
 
 # Regulations result
 
-**Bottom line:** `make regcheck REG=all` checks 11 regulations. Now it gives 31 PASS rows, 18 rows for a person to review (REVIEW), 7 skipped rows (SKIP) and no FAIL row. At stage 9 it gave 30 PASS rows and 10 FAIL rows: one rule, MDR-03, on the stage trail records. The REVIEW rows are questions that a person must answer. This result is not a regulatory decision. Confirm with QA/RA.
+**Bottom line:** `make regcheck REG=all` checks 11 regulations. On commit `5f548b0` it gives 31 PASS rows, 18 rows for a person to review (REVIEW), 7 skipped rows (SKIP) and no FAIL row. This result is not a regulatory decision. Confirm with QA/RA.
 
 | Field | Value |
 |---|---|
 | Command | `make regcheck REG=all` |
-| Exit code | 0. The stage in `spec/regulations.yaml` is `scaffold`, thus a FAIL row is reported and does not stop the gate |
-| Measured on | `main` after S8-evidence merged, 2026-12-08 |
-| Log | `out/gate-regcheck-all.log` |
+| Exit code | 0 |
+| Measured on | Commit `5f548b0`, 2026-12-09, in a checkout with no session worktree under `.claude/worktrees/` |
+| Counts line | `regcheck: PASS 31, REVIEW 18, SKIP 7; no violations found by these 31 checks.` |
 | Next file | [docs/presentation/slides.md](presentation/slides.md), slide 9 |
 
 ## Counts per regulation
 
-The table is the stage 9 record. Now only the MDR row is different: 3 PASS, 0 FAIL and 2 REVIEW.
+| Regulation | Rule prefix | PASS | WARN | FAIL | REVIEW | ANSWERED | SKIP |
+|---|---|---:|---:|---:|---:|---:|---:|
+| GDPR | GDPR | 10 | 0 | 0 | 2 | 0 | 0 |
+| Patient data act (PDL) | PDL | 2 | 0 | 0 | 1 | 0 | 1 |
+| EU AI Act | AIA | 2 | 0 | 0 | 1 | 0 | 3 |
+| European health data space (EHDS) | EHDS | 0 | 0 | 0 | 2 | 0 | 1 |
+| HSLF-FS 2016:40 | HSLF | 2 | 0 | 0 | 2 | 0 | 1 |
+| IEC 62366 (usability) | IEC62366 | 2 | 0 | 0 | 2 | 0 | 0 |
+| ISO 14971 (risk) | ISO14971 | 2 | 0 | 0 | 2 | 0 | 0 |
+| MDR | MDR | 3 | 0 | 0 | 2 | 0 | 0 |
+| NIS2 | NIS2 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Public access and secrecy act (OSL) | OSL | 2 | 0 | 0 | 1 | 0 | 0 |
+| OWASP top 10 for LLM apps | OWASP | 4 | 0 | 0 | 2 | 0 | 0 |
+| **Sum** | | **31** | **0** | **0** | **18** | **0** | **7** |
+
+## The 7 SKIP rows
+
+The stage in `spec/regulations.yaml` is `scaffold`. At this stage the kit skips 7 rules:
+
+| Rule | Why the kit skips it |
+|---|---|
+| SKIP PDL-01 | Every patient read writes an AuditEvent: a rule for a later stage |
+| SKIP AIA-01 | Findings carry `source='ai'`: a rule for a later stage |
+| SKIP AIA-03 | Eval thresholds once the build starts: a rule for a later stage |
+| SKIP AIA-04 | Each AI use writes an AuditEvent: a rule for a later stage |
+| SKIP EHDS-01 | Read FHIR with `fhir.resources`: a rule for a later stage |
+| SKIP NIS2-01 | A degraded path exists: a rule for a later stage |
+| SKIP HSLF-02 | The audit call sits in a `finally` block: the kit finds no app code at this stage |
+
+## Session worktrees
+
+A checkout that holds a session worktree under `.claude/worktrees/` gives 3 GDPR-10 FAIL rows, one for each import in the copy of `src/gateway/clients.py`. The rows are on the copy, not on the product code. Run the check in a checkout with no session worktree.
+
+## The stage 9 record
+
+At stage 9, the check gave 30 PASS rows and 10 FAIL rows. The table keeps that record.
 
 | Regulation | Rule prefix | PASS | WARN | FAIL | REVIEW | ANSWERED | SKIP |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -35,7 +70,7 @@ The table is the stage 9 record. Now only the MDR row is different: 3 PASS, 0 FA
 | OWASP top 10 for LLM apps | OWASP | 4 | 0 | 0 | 2 | 0 | 0 |
 | **Sum** | | **30** | **0** | **10** | **18** | **0** | **7** |
 
-## The FAIL rows
+### The FAIL rows of stage 9
 
 - **Rule.** MDR-03: a prompt file needs a version `@vN` in its name (IEC 62304 section 8).
 - **Files.** 10 files in the old folder docs/prompts: 00-rules.md, README.md and stage-01.md to stage-08.md.

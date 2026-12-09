@@ -116,8 +116,8 @@ Notes: The cost number is a lower bound, because the gateway gives no token coun
 Source: `docs/regulations-result.md`
 Time: 2 min
 
-- 11 regulations: 30 PASS, 10 FAIL, 18 for a person to review (REVIEW), 7 skipped (SKIP), 0 WARN.
-- All 10 FAIL rows were MDR-03 on the stage trail records, not on the product prompt. After the records moved, no FAIL row is left.
+- 11 regulations: 31 PASS, 0 FAIL, 18 for a person to review (REVIEW), 7 skipped (SKIP), 0 WARN.
+- At stage 9, 10 FAIL rows were MDR-03 on the stage trail records. After the records moved, no FAIL row is left.
 - The 18 REVIEW rows need a person and a written answer. Confirm with QA/RA.
 
 Notes: The checks read the code and the configuration. They do not prove that the product meets a regulation. The pack sets `medical_purpose: false`, and that is an assumption. QA/RA decides the MDR status before a release.

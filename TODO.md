@@ -13,7 +13,7 @@ timestamp: 2026-12-09T09:59:52Z
 | Align the package version with the release tag | `pyproject.toml` has `version = "0.1.0"`, and the release tag is `v1.0.0` | owner |
 | Get a review from a person | No person reviewed a change. `docs/history/stages.md` lines 184 and 240 record no reviewer verdict on the PRs | owner |
 | Add a GitHub gate for the merge rule | GitHub refused the branch rule on `main` (`docs/github-setup.md` line 9). No GitHub setting stops a merge that breaks the merge rule in `CONTRIBUTING.md` | owner |
-| Gate a FAIL row of the regulation checks | `spec/regulations.yaml` has `stage: scaffold`. At that stage, the `regcheck` target in the `Makefile` exits 0 on a FAIL row. Today the checks find no FAIL row | owner |
+| Gate a FAIL row of the regulation checks | `spec/regulations.yaml` has `stage: scaffold`. At that stage, the `regcheck` target in the `Makefile` exits 0 on a FAIL row. | owner |
 | Turn on STE level 2 | `devkit.toml` has `ste_level = 1`. Level 2 adds a vocabulary rule, and the installed kit does not ship the vocabulary folder skills/ste/references | owner |
 | Remove the old paths from the comments of `models.yaml` | Lines 2 and 3 of `models.yaml` name shared/src/caseshared/gateway/config.py and spec/09-tech-stack.md. Neither file exists. `spec/regulation-profile.yaml` cites `models.yaml:207`, so a removed line moves that pointer | owner |
 | Block the style lint opt-out | A hand-written Markdown file with a `lint-style: off` line passes `make check`. Rule 14 allows the line only in `docs/history/ai-work-log.md`. No gate checks it. A check in `scripts/structure_lint.py` can close it | owner |
