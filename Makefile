@@ -40,7 +40,7 @@ test-fast: ## Offline tests, stop at the first failure, no coverage
 test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
 
-check: lint lint-code lint-tests lint-style lint-structure type test pii-scan secrets docs ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-structure type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
 lint-code: ## Kit lint: no comments in Python code; no comment line other than the shebang in a tracked shell file

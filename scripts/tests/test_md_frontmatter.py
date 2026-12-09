@@ -43,6 +43,10 @@ def test_exempt_file_needs_no_block(tmp_path: Path) -> None:
     assert problems(tmp_path, "## What\n", ".github/pull_request_template.md") == []
 
 
+def test_generated_ai_inventory_needs_no_block(tmp_path: Path) -> None:
+    assert problems(tmp_path, "# AI inventory\n", "docs/ai-inventory.md") == []
+
+
 def test_other_file_under_the_github_folder_is_not_exempt(tmp_path: Path) -> None:
     assert problems(tmp_path, "## What\n", ".github/other.md") != []
 

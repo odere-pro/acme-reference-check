@@ -68,12 +68,11 @@ This run has real PRs and CI. Thus these signals are measured with `gh`.
 - **No PR has a reviewer verdict.** The reviewer agents were not available in this run. The owner merged each PR after a green CI. This is the largest gap.
 - **The slice rule holds for code, but not for all PRs.** `slice-check` counts production lines only. The large PRs hold data, eval results or docs.
 - **CI never failed.** Each PR ran `make check` before the push. A CI failure rate of 0 can also mean that CI checks too little. The mutation score answers this question: 258 of 272 mutants fail a test (94.9 %).
-- **The one model door holds.** No call site is outside the gateway. The inventory file is still open work.
+- **The one model door holds.** No call site is outside the gateway. The inventory file `docs/ai-inventory.md` is in Git, and `make check` compares it with the code.
 
 ### Open items
 
 - Kill the 14 surviving mutants. The `TODO.md` file of each module lists them.
-- Run `make ai-inventory WRITE=1` and keep the inventory file docs/ai-inventory.md in Git.
 - A person gives the reviewer verdict of each PR before the release.
 - The owner approves the intent of the 11 Musts.
 
@@ -101,6 +100,6 @@ Each situation has the actions ("do") and the signal that shows that the actions
 
 ### Li: gateway bypass
 
-- **Do:** treat it as an incident. Stop the calls. Find out what data was sent. Tell information security. Move the tool behind the gateway. Find the friction that caused the bypass and fix it.
+- **Do:** treat it as an incident. Stop the calls. Find out what data was sent. Tell information security, and assess the breach with the data protection officer within 72 h, the GDPR limit to tell the authority. Move the tool behind the gateway. Find the friction that caused the bypass and fix it.
 - **Worked if:** the inventory shows 0 call sites outside the gateway. The incident has a written record. Li uses the gateway for the next tool without a bypass.
-- **Baseline here:** 0 call sites outside the gateway (`out/gate-ai-inventory.log`).
+- **Baseline here:** 0 call sites outside the gateway (`out/gate-ai-inventory.log`). `src/gateway/tests/test_one_door.py` fails on a model library or a URL outside `src/gateway/`, and `make check` runs `make ai-inventory`.

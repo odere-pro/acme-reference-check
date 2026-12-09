@@ -26,7 +26,7 @@ from devkit_lints import lint_style, resolve_root
 from devkit_lints.changed_files import BaseError
 from devkit_lints.changed_files import git as run_git
 
-EXEMPT = frozenset({".github/pull_request_template.md"})
+EXEMPT = frozenset({".github/pull_request_template.md", "docs/ai-inventory.md"})
 KEYS = ("description", "tags", "timestamp")
 MAX_DESCRIPTION = 200
 MAX_TAGS = 5

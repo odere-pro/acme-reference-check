@@ -151,6 +151,6 @@ Time: 3 min
 
 - Jesper and Fatima: a private talk and pairing on smaller PRs. Fatima owns the acceptance criteria, the eval sets and mutation tests.
 - Oskar: list the live prototypes, pause each with real data, and add a light gate before customers.
-- Li: treat the gateway bypass as an incident, move the tool behind the gateway, and fix the friction.
+- Li: treat the gateway bypass as an incident, assess it with the data protection officer within 72 h, and move the tool behind the gateway.
 
 Notes: Each situation has a "worked if" signal that a team can measure. PR size, review rounds and CI failures come from `gh`. Trust in the tools needs the team, for example a survey. The baseline of this repo is the start point.
