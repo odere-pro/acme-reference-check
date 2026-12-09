@@ -48,6 +48,7 @@ build-backend = "hatchling.build"
 packages = [
     "src/audit",
     "src/kernel",
+    "src/observe",
     "src/privacy",
 ]
 exclude = ["**/tests/**", "**/AGENTS.md", "**/TODO.md"]
@@ -115,7 +116,7 @@ pytest_add_cli_args_test_selection = ["src/validate/tests", "src/merge/tests", "
 
 [tool.importlinter]
 include_external_packages = true
-root_packages = ["audit", "kernel", "privacy"]
+root_packages = ["audit", "kernel", "observe", "privacy"]
 
 [[tool.importlinter.contracts]]
 name = "ADR 0003: the core does not import the entry points, pipeline, the model clients or the FHIR reader"
