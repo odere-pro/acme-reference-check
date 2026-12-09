@@ -70,6 +70,46 @@ make demo-check
 - Model against the rules-only baseline: `pass_k` 0.950 against 0.000. Recall on missing elements: 65 of 65 against 55 of 65.
 - One miss stays open: case-20 has the Swedish short form of "electrocardiogram (EKG) with no remarks". The model reads it as "not done".
 
+## Questions and answers
+
+These are the 5 answers for the panel. Each answer is about 1 min. Drafted with AI from the repo. The owner reads them and changes what does not sound right.
+
+### Why these 4 elements?
+
+The brief names 3 reasons why a referral comes back: the current medication, the test results and the question for the specialist `[Brief]`. The checklist has these 3 as `current_medication`, `recent_labs` and `clinical_question`. It adds `ecg`, because a referral to cardiology for chest pain needs an ECG result. The 4 elements, the lab age of 90 days and the 8 lab codes (LOINC) are the rehearsal guess of decision S2. No clinic has confirmed them.
+
+### How would you check the checklist with a clinic?
+
+Take the referrals that one cardiology clinic sent back in one month. Tag the reason for each return. Compare the reasons with the 4 elements, and add or remove an element from the data. Then the clinic owns and signs its checklist file, and the schema check of R-M2 still reads it. The eval then needs labelled cases for that checklist.
+
+### Why is the "?" rule a weak signal?
+
+The rule fixed one dev case, case-06, where "Please assess." came back `present`. A real question can come without a "?", such as "Bedömning önskas". Then the rule shows `unclear` for a question that is there. The error has a safe direction: the GP sees a flag, and no gap is hidden. The next step is a labelled Swedish case without a "?".
+
+### Why are the labels unchecked?
+
+The owner wrote the 20 cases and their labels in the timed build. No second person labelled them, so there is no kappa. Each case has the tag `unchecked`, and slide 3 says so. The next step is a second labeller, ideally a GP or a cardiologist, and a kappa value before the eval decides a release.
+
+### Why does the check never block the send?
+
+The GP decides, not the tool. A block on a false alarm delays the care of the patient, and that is the harm that the check must reduce. If the model is down or slow, the check gives the rules-only result with `degraded: true` and exit 0. A tool that only lists gaps also keeps the purpose administrative, and QA/RA confirms the MDR status.
+
+## Time per part
+
+Code counts the spoken words of each part at 130 words per minute. A part holds the bullets and the notes of its slides and the answers above that belong to it. Part 2 also holds the "What to say" lines of the demo.
+
+| Part | Slides | Words | Spoken (min) | Target (min) | Gap (min) |
+|---|---|---:|---:|---:|---:|
+| 1 | 1 | 287 | 2.2 | 3 | -0.8 |
+| 2 | 2 to 6 | 916 | 7.0 | 10 | -3.0 |
+| 3 | 7 to 9 | 448 | 3.4 | 7 | -3.6 |
+| 4 | 10 | 136 | 1.0 | 4 | -3.0 |
+| 5 | 11 to 12 | 220 | 1.7 | 6 | -4.3 |
+
+- **Runs over:** no part. Nothing is cut.
+- **Within 1 min of the target:** part 1 only. Parts 2 to 5 are 3.0 to 4.3 min short.
+- **What fills the gap:** the demo commands of part 2 take time to run. The other gaps are for the words of the owner, the second human step of the plan. The agent does not write the talk of the owner.
+
 ## How `make demo-check` works
 
 - The script runs the check CLI in Python with a fake model. The fake model reads the masked text and gives a status and a quote from fixed word rules.
