@@ -1,0 +1,32 @@
+---
+description: "The local HTTP API with Swagger: one check per request, codes-only errors and one audit line per request."
+tags: [agents, api]
+timestamp: 2026-12-09T22:43:07Z
+---
+
+# api
+
+**Bottom line:** `api` serves the check over HTTP on 127.0.0.1, for tests on this computer. `POST /v1/check` takes one FHIR R4 Bundle and returns the same JSON as `refgap check`.
+
+## Why
+
+The CLI will not be deployed. An EHR calls a service. The owner tests the service from Swagger, sends many requests and sends corrupted bundles. It serves R-M1, R-M8 and R-M10, and the architecture decision record (ADR) [ADR 0004](../../docs/adr/0004-local-http-api.md).
+
+## How
+
+| File | What it holds |
+|---|---|
+| `app.py` | `create_app`, the routes, the code-only error handlers and the audit line of each request |
+| `intake.py` | The media type, the size limit `MAX_BODY_BYTES` and the closed `reason` of a bad bundle |
+| `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route |
+| `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
+| `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000 |
+
+- **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route (exit 2, `remote_route_refused`).
+- **Status codes:** 200 for a result, also with `degraded: true`. 413 `body_too_large`, 415 `unsupported_media_type`, 422 `bad_bundle` with a `reason`, 500 `error`.
+- **Reasons:** `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient`, `no_authored_on`.
+- **Rules:** a response holds codes only, never request text. Do not use the FastAPI default 422 handler, because it echoes the input. Each request writes one audit line, in a `finally` block.
+- **Rules:** do not import `httpx` and do not write a URL in this folder. The one-door test scans for both.
+- **Run:** `make api`, then open Swagger at `127.0.0.1:8000/docs`.
+- **Tests:** `src/api/tests/test_api.py` uses a fake model and `fastapi.testclient`.
+- **Docs:** [docs/usage.md](../../docs/usage.md), [TODO.md](TODO.md) for the open security items.

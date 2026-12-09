@@ -11,7 +11,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 
 .PHONY: help setup fmt lint type test test-fast test-model check \
         lint-code lint-tests lint-style lint-structure pii-scan secrets docs slice-check mutation \
-        route regcheck verify eval label-check test-hash ai-inventory demo-check \
+        route regcheck verify eval label-check test-hash ai-inventory demo-check api \
         worklog-start worklog-add worklog-status worklog site bundle
 
 help: ## List targets
@@ -110,6 +110,9 @@ test-hash: ## Check eval/test.sha256 against the digest of the test split
 	f = Path('$(APP)/eval/test.sha256').read_text(encoding='utf-8').strip(); \
 	d = held_out_digest(load_cases(Path('$(APP)/eval')).cases); \
 	print('eval/test.sha256: OK' if d == f else 'eval/test.sha256: FAILED ' + d); raise SystemExit(d != f)"
+
+api: ## Start the local test API with Swagger on 127.0.0.1:8000 (needs AUDIT_HMAC_KEY and Ollama)
+	uv run refgap-api
 
 demo-check: ## Run the 5 demo steps of docs/presentation/demo.md with a fake model; exit 0 when all pass
 	bash scripts/demo_check.sh

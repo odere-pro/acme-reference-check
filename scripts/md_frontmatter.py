@@ -68,6 +68,7 @@ TAGS = frozenset(
         "src",
         "pipeline",
         "cli",
+        "api",
         "bundle",
         "privacy",
         "config",

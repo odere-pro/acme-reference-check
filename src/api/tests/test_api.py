@@ -1,0 +1,287 @@
+import json
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import pytest
+import uvicorn
+from fastapi.testclient import TestClient
+
+import api.main
+from api import MAX_BODY_BYTES, RemoteRouteRefused, create_app
+from audit import AUDIT_FIELDS, AuditKeyMissing
+from cli import main as cli_main
+from config import ModelEntry, Route
+from gateway import ModelClient
+from pipeline import Output
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+SYNTHETIC = ROOT / "data" / "synthetic"
+MODELS = ROOT / "models.yaml"
+PRODUCTION = ROOT / "models.production.yaml"
+KEY = "test-key-not-a-secret"
+ENV = {"AUDIT_HMAC_KEY": KEY}
+FHIR = "application/fhir+json"
+PRODUCT_LABELS = {"cardiology"}
+NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
+
+
+def answer_missing(prompt: str) -> str:
+    return json.dumps({"items": [{"element": name, "status": "missing", "quote": None} for name in NAMES]})
+
+
+def answer_down(prompt: str) -> str:
+    raise RuntimeError("down")
+
+
+@dataclass
+class Fake:
+    host: str
+    reply: Callable[[str], str]
+
+    def complete(self, text: str) -> str:
+        return self.reply(text)
+
+
+@dataclass
+class FakeFactory:
+    reply: Callable[[str], str] = answer_missing
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        return Fake(route.host, self.reply)
+
+
+class BrokenFactory:
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        raise KeyError(name)
+
+
+def client(tmp_path: Path, factory: Any = None) -> TestClient:
+    app = create_app(factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl")
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def raw(number: int) -> str:
+    return (SYNTHETIC / f"bundle-{number:02d}.json").read_text(encoding="utf-8")
+
+
+def data(number: int) -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads(raw(number))
+    return loaded
+
+
+def post(api: TestClient, body: str | bytes, media: str = FHIR) -> Any:
+    content = body.encode("utf-8") if isinstance(body, str) else body
+    return api.post("/v1/check", content=content, headers={"content-type": media})
+
+
+def audit_lines(tmp_path: Path) -> list[dict[str, Any]]:
+    path = tmp_path / "audit.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
+def without(kind: str) -> str:
+    bundle = data(8)
+    return json.dumps({**bundle, "entry": [e for e in bundle["entry"] if e["resource"]["resourceType"] != kind]})
+
+
+def twice(kind: str) -> str:
+    bundle = data(8)
+    extra = [e for e in bundle["entry"] if e["resource"]["resourceType"] == kind]
+    return json.dumps({**bundle, "entry": bundle["entry"] + extra})
+
+
+def no_authored_on() -> str:
+    bundle = data(8)
+    for entry in bundle["entry"]:
+        entry["resource"].pop("authoredOn", None)
+    return json.dumps(bundle)
+
+
+def bad_date() -> str:
+    bundle = data(8)
+    bundle["entry"][0]["resource"]["authoredOn"] = "not a date"
+    return json.dumps(bundle)
+
+
+def referral_words() -> set[str]:
+    request = next(e["resource"] for e in data(8)["entry"] if e["resource"]["resourceType"] == "ServiceRequest")
+    text = " ".join(note["text"] for note in request["note"])
+    return {word for word in re.findall(r"[A-Za-z]{6,}", text)} - PRODUCT_LABELS
+
+
+CORRUPTED = [
+    ("", "not_json"),
+    ("not json", "not_json"),
+    (raw(8)[:200], "not_json"),
+    ("MSH|^~\\&|LAB|ACME|||20261201||ORU^R01|1|P|2.5", "not_json"),
+    ("[]", "not_fhir_bundle"),
+    ('{"resourceType": "Patient", "id": "p1"}', "not_fhir_bundle"),
+    (bad_date(), "not_fhir_bundle"),
+    (json.dumps({"resourceType": "Bundle", "type": "collection", "entry": []}), "not_one_service_request"),
+    (without("ServiceRequest"), "not_one_service_request"),
+    (twice("ServiceRequest"), "not_one_service_request"),
+    (without("Patient"), "not_one_patient"),
+    (twice("Patient"), "not_one_patient"),
+    (no_authored_on(), "no_authored_on"),
+]
+
+
+@pytest.mark.req("R-M8")
+def test_outcome_check_returns_the_cli_output(tmp_path: Path) -> None:
+    response = post(client(tmp_path), raw(8))
+    printed: list[str] = []
+    code = cli_main(
+        ["check", str(SYNTHETIC / "bundle-08.json"), "--audit", str(tmp_path / "cli.jsonl")],
+        factory=FakeFactory(),
+        out=printed.append,
+        env=ENV,
+    )
+    assert response.status_code == 200
+    assert code == 0
+    assert response.text == printed[-1]
+    assert Output.model_validate_json(response.text).degraded is False
+
+
+@pytest.mark.req("R-M8")
+def test_plain_json_media_type_is_accepted(tmp_path: Path) -> None:
+    response = post(client(tmp_path), raw(8), "application/json; charset=utf-8")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith(FHIR)
+
+
+@pytest.mark.req("R-M8")
+def test_response_has_timing_and_request_id_headers(tmp_path: Path) -> None:
+    response = post(client(tmp_path), raw(8))
+    assert re.fullmatch(r"check;dur=\d+", response.headers["server-timing"])
+    assert re.fullmatch(r"[0-9a-f]{32}", response.headers["x-request-id"])
+
+
+@pytest.mark.req("R-M9")
+def test_model_down_gives_degraded_result(tmp_path: Path) -> None:
+    response = post(client(tmp_path, FakeFactory(answer_down)), raw(8))
+    output = response.json()
+    assert response.status_code == 200
+    assert output["degraded"] is True
+    assert output["versions"]["model"] == "none"
+    assert audit_lines(tmp_path)[-1]["route"] == "rules_only"
+
+
+@pytest.mark.req("R-M1")
+@pytest.mark.parametrize(("body", "reason"), CORRUPTED)
+def test_corrupted_input_gives_bad_bundle_with_reason(tmp_path: Path, body: str, reason: str) -> None:
+    response = post(client(tmp_path), body)
+    assert response.status_code == 422
+    assert response.json() == {"error_code": "bad_bundle", "reason": reason}
+    assert audit_lines(tmp_path)[-1]["result"] == "bad_bundle"
+
+
+@pytest.mark.req("R-M1")
+def test_bytes_that_are_not_utf8_give_not_json(tmp_path: Path) -> None:
+    response = post(client(tmp_path), b"\xff\xfe\x00{")
+    assert response.json() == {"error_code": "bad_bundle", "reason": "not_json"}
+
+
+@pytest.mark.req("R-M1")
+@pytest.mark.parametrize("media", ["text/plain", "application/xml", "application/hl7-v2", ""])
+def test_other_media_types_are_refused(tmp_path: Path, media: str) -> None:
+    response = post(client(tmp_path), raw(8), media)
+    assert response.status_code == 415
+    assert response.json() == {"error_code": "unsupported_media_type"}
+
+
+@pytest.mark.req("R-M1")
+def test_body_over_the_limit_is_refused(tmp_path: Path) -> None:
+    response = post(client(tmp_path), b" " * (MAX_BODY_BYTES + 1))
+    assert response.status_code == 413
+    assert response.json() == {"error_code": "body_too_large"}
+
+
+@pytest.mark.req("R-M10")
+@pytest.mark.parametrize("body", [raw(8), without("Patient"), raw(8)[:200]])
+def test_responses_and_audit_hold_no_referral_text(tmp_path: Path, body: str) -> None:
+    api = client(tmp_path)
+    refused = post(api, body)
+    wrong_type = post(api, body, "text/plain")
+    logged = (tmp_path / "audit.jsonl").read_text(encoding="utf-8")
+    texts = [wrong_type.text, logged] + ([] if refused.status_code == 200 else [refused.text])
+    assert not any(word in text for word in referral_words() for text in texts)
+
+
+@pytest.mark.req("R-M10")
+def test_each_request_writes_one_audit_line(tmp_path: Path) -> None:
+    api = client(tmp_path)
+    post(api, raw(8))
+    post(api, "not json")
+    post(api, raw(8), "text/plain")
+    post(api, b" " * (MAX_BODY_BYTES + 1))
+    lines = audit_lines(tmp_path)
+    assert [line["result"] for line in lines] == ["ok", "bad_bundle", "bad_bundle", "bad_bundle"]
+    assert all(tuple(line) == AUDIT_FIELDS for line in lines)
+    assert {line["user"] for line in lines} == {"api-user"}
+
+
+@pytest.mark.req("R-M10")
+def test_unexpected_error_gives_a_code_and_one_audit_line(tmp_path: Path) -> None:
+    response = post(client(tmp_path, BrokenFactory()), raw(8))
+    assert response.status_code == 500
+    assert response.json() == {"error_code": "error"}
+    assert [line["result"] for line in audit_lines(tmp_path)] == ["error"]
+
+
+@pytest.mark.req("R-M10")
+def test_wrong_method_gives_a_code_only(tmp_path: Path) -> None:
+    response = client(tmp_path).get("/v1/check")
+    assert response.status_code == 405
+    assert response.json() == {"error_code": "method_not_allowed"}
+
+
+@pytest.mark.req("R-M10")
+def test_api_does_not_start_without_the_audit_key(tmp_path: Path) -> None:
+    with pytest.raises(AuditKeyMissing):
+        create_app(FakeFactory(), env={}, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M4")
+def test_api_does_not_start_on_a_remote_model_route(tmp_path: Path) -> None:
+    with pytest.raises(RemoteRouteRefused):
+        create_app(FakeFactory(), env=ENV, models=PRODUCTION, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M4")
+def test_api_does_not_start_on_an_openrouter_primary(tmp_path: Path) -> None:
+    text = MODELS.read_text(encoding="utf-8")
+    primary = re.search(r"primary: (local/\S+)", text)
+    assert primary is not None
+    remote = tmp_path / "models.yaml"
+    remote.write_text(text.replace(primary.group(0), "primary: openrouter/gemma-4-31b", 1), encoding="utf-8")
+    with pytest.raises(RemoteRouteRefused):
+        create_app(FakeFactory(), env=ENV, models=remote, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M8")
+def test_health_calls_no_model(tmp_path: Path) -> None:
+    response = client(tmp_path, BrokenFactory()).get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert audit_lines(tmp_path) == []
+
+
+@pytest.mark.req("R-M10")
+def test_server_does_not_start_without_the_audit_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AUDIT_HMAC_KEY", raising=False)
+    with pytest.raises(SystemExit) as stopped:
+        api.main.main()
+    assert stopped.value.code == 3
+
+
+@pytest.mark.req("R-M4")
+def test_server_binds_to_the_loopback_host_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, Any] = {}
+    monkeypatch.setattr(api.main, "build", lambda: "app")
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: seen.update(kwargs))
+    api.main.main()
+    assert seen["host"] == "127.0.0.1"
+    assert seen["port"] == 8000
