@@ -91,7 +91,7 @@ verify: ## Kit acceptance trace: requirement to test to status. STRICT=1 fails o
 	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
 
 eval: ## Kit eval, opt-in, uses tokens: make eval TASK=<mod:fn> BASELINE=<mod:fn> SCORER=<mod:fn> NOTES=<mod:fn> RUNS=5
-	PYTHONPATH=eval $(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --runs $(RUNS) --warm-up \
+	EVAL_COMMIT=$$(git rev-parse --short HEAD) PYTHONPATH=eval $(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --runs $(RUNS) --warm-up \
 	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) \
 	  $(if $(CHAIN),--chain $(CHAIN),--model $(EVAL_MODEL) --route $(firstword $(subst /, ,$(EVAL_MODEL)))) \
 	  --models $(or $(MODELS),models.yaml)

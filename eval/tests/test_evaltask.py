@@ -253,6 +253,8 @@ def test_notes_count_degraded_calls_and_tag_passes() -> None:
     lines = notes.app_notes(_report(runs), cases)
     assert "Degraded model calls: 1 of 2." in lines
     assert "Findings with the expected source: 4 of 4." in lines
+    assert any(re.fullmatch(r"Code hash: [0-9a-f]{64}\.", line) for line in lines)
+    assert any(line.startswith("Commit: ") for line in lines)
     assert "Evidence quotes found in the referral text: 0 of 0." in lines
     assert "Tag complete: 1 of 1 case-runs pass." in lines
     assert "Tag missing: 0 of 1 case-runs pass." in lines
