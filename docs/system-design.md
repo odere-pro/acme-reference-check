@@ -95,20 +95,36 @@ The source of each finding is `rule`, `ehr` or `ai` (R-M8). A finding with sourc
 
 ## Model call
 
-The extract step makes one call through the gateway with PydanticAI:
+The extract step calls `Gateway.call` in `src/gateway/door.py`. The gateway calls the model through `AgentClient` in `src/gateway/clients.py`, which wraps a PydanticAI `Agent`:
 
 ```python
 Agent(
-    FallbackModel(primary, backup),
-    output_type=NativeOutput(Result),
-    retries=2,
-    model_settings={"temperature": 0, "openai_reasoning_effort": "none"},
-    instrument=InstrumentationSettings(include_content=False),
+    OpenAIChatModel(entry.id, provider=_provider(route, env)),
+    output_type=str,
+    model_settings={**entry.settings, "temperature": 0},
+    capabilities=[Instrumentation(InstrumentationSettings(include_content=False))],
 )
 ```
 
-- `primary` and `backup` come from `roles.extract` in `models.yaml`. The code names no model. The default is `local/gemma4:e4b-mlx`.
-- `Result` is a closed schema: one item per checklist element with `element`, `status` and `quote`. Code drops an element that is not on the checklist (S5).
+- The model returns text. `parse` in `src/extract/step.py` checks the text against the closed schema `Answer`. Code drops an element that is not on the checklist (S5).
+- `Answer` holds one item per checklist element with `element`, `status` and `quote`.
+- The settings of each model come from `models.yaml`, for example `openai_reasoning_effort: none`. The code names no model.
+
+### Model fallback
+
+The fallback has 2 loops. One deadline of 10 s covers both loops (ADR 0002).
+
+| Loop | Where | What it does |
+|---|---|---|
+| Retry on a bad answer | `extract` in `src/extract/step.py` | A reply that breaks the schema starts a new gateway call. The step makes at most 3 calls (`RETRIES = 2`) |
+| Next model on an error | `Gateway.call` in `src/gateway/door.py` | A model error starts the next model of the chain, with the time that is left |
+
+- `refgap check` passes no chain. `role_models("extract")` then gives only `roles.extract.primary`, which is `local/gemma4:e4b-mlx`. For the GP, the fallback is 1 model, then the rules-only result.
+- A named chain, such as `roles.extract.chains."1"` in `models.yaml`, gives a list of models. Only a caller that names the chain uses it.
+- A time-out, a refusal of the host or a refusal of personal data stops the step. The gateway does not try the next model.
+- The gateway does not read `switch_after_s`. A slow model uses the full deadline. [src/gateway/TODO.md](../src/gateway/TODO.md) has the open item.
+- Each new extract call starts the chain again at its first model.
+- When all calls fail, the step raises `ExtractFailed`, and the check gives the rules-only result.
 - The time limit of the whole model step is 10 s (ADR 0002).
 - Traces have `include_content=False`. A trace holds no prompt text and no answer text (R-M10, the public access and secrecy act (OSL)).
 - The model has no tools. It reads untrusted text (OWASP top 10 for large language model (LLM) apps).

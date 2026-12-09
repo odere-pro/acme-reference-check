@@ -10,4 +10,4 @@ timestamp: 2026-12-09T09:59:52Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Correct the fallback text | `AGENTS.md` line 27 says that the gateway tries the next model of the chain. `extract` in `src/extract/step.py` line 93 passes no `chain`, so `role_models` gives the primary model only. A `GatewayTimeout` never starts a next model | owner |
+| Use or remove `switch_after_s` | `models.yaml` sets `switch_after_s` for chains `"1"` and `"2"`. `src/config/schema.py` line 59 reads the field, but `Gateway.call` in `door.py` never uses it. A slow first model uses the full 10 s deadline | owner |
