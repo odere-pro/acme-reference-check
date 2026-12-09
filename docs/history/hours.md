@@ -59,11 +59,12 @@ The Measured column comes from the time logger, `scripts/timelog.py`. The span c
 | 7 | Core checks | 45 | 2.1 | 43.4 |
 | 8 | Eval and one fix | 30 | 19.9 | 19.9 |
 | 9 | Architecture, guardrails, slides, demo | 30 | 22.5 | 22.5 |
-| 10 | Log, hours, release | 15 | 19.0 | 19.0 |
+| 10 | Log, hours, release | 15 | 23.2 | 23.2 |
 
 - Stages 1 to 4 have times from the runner file `PROGRESS.md`. `timelog.py import-progress` copied them.
 - The Measured value of stages 6 and 7 is the last run of the stage only. The runner started these stages again after a failed acceptance command. The span column shows the full time with the restarts.
 - Stage 0 has no time, because the time logger did not exist then.
+- Stage 10 has 2 `stage-end` rows, at 21:39 and at 21:43. This table uses the last row, as `docs/history/timetable.md` does. An older copy of this table used the first row and gave 19.0 min.
 
 ## Total development time, with the work after the run
 
@@ -101,4 +102,5 @@ This work is not part of the timed build. It is the work of the criteria plan, a
 
 | Part | Active (min) | Command |
 |---|---:|---|
+| The injection fix of 2026-12-09, 3 commits | Not measured | The session logs are not on this machine. Nobody guessed a value |
 | The cards of the criteria plan | Open. The last card writes the value | `scripts/session_time.py` on the session logs of the plan |
