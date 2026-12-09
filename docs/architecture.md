@@ -17,6 +17,56 @@ timestamp: 2026-12-08T21:06:42Z
 | Lint | `uv run python scripts/spec_lint.py --sources docs/architecture.md` |
 | Next file | [docs/presentation/slides.md](presentation/slides.md), slides 7 and 8 |
 
+## Target product
+
+The target product is a check service that the EHR calls when the GP signs a draft referral. The service reads the record with the token of the GP. Only masked text leaves the service, and only through the AI Gateway. Each part with the tag `[Assumption]` needs a decision by Acme.
+
+```mermaid
+flowchart LR
+    GP["GP in the EHR: signs a draft referral"] --> HOOK["Sign hook: CDS Hooks order-sign [Assumption]"]
+    HOOK --> SVC["Check service"]
+    SVC -->|"FHIR R4 read with the GP token"| FHIR["EHR FHIR API: ServiceRequest, Patient, Observation, MedicationStatement, Condition, DocumentReference"]
+    FHIR --> SVC
+    SVC --> MASK["Mask: personal data stops here"]
+    MASK -->|"masked text only"| AIG["AI Gateway: the only exit to a model"]
+    AIG --> LLM["Model"]
+    LLM --> AIG
+    AIG --> MERGE["Merge: code decides each status"]
+    SVC --> MERGE
+    MERGE --> CARD["Findings card next to the draft"]
+    CARD --> GP
+    LAB["Lab system"] -->|"HL7 v2 ORU^R01"| ENG["integration engine"]
+    ENG -->|"FHIR Observation"| FHIR
+    SVC -.-> AUD["Audit line: IDs, codes, counts, hashes"]
+    FHIR -.-> AE["EHR AuditEvent for each read"]
+    AUD -.-> MON["Monitoring: counts only"]
+```
+
+| Component | Job | Built in this prototype |
+|---|---|---|
+| Sign hook | The EHR calls the service when the GP signs the draft. The GP can always send | No. The CLI reads a file |
+| Check service | Reads the record, runs the rules, the mask, the model step and the merge | Yes, as the CLI `refgap check` |
+| FHIR reads | Reads 6 resource types with the token of the GP. No standing read of all patients | No. The adapter reads a synthetic bundle |
+| Mask | Replaces name, personnummer, phone and address before the gateway | Yes, `src/privacy/mask.py` |
+| AI Gateway | The only exit to a model. It checks the host, the key and the retention | Partly. `src/gateway/door.py` is the one door. `models.production.yaml` names the AI Gateway route |
+| Findings card | Shows each gap with its evidence next to the draft. It never blocks the send | No. The CLI prints JSON |
+
+### Latency budget
+
+The budget sums to 1.98 s, under the target of 2 s. Each value is an estimate, except the model step.
+
+| Step | Budget (s) | Basis |
+|---|---:|---|
+| Sign hook to the service | 0.05 | `[Estimate]` one call in the same network |
+| FHIR reads, 6 resource types in parallel | 0.30 | `[Estimate]` |
+| Rules, record check and mask | 0.02 | `[Estimate]` code only, no network |
+| AI Gateway and model call | 1.50 | Measured p95 on the local model, warm: 0.857 s in run 2 and 1.723 s in run 3 (`eval/RESULTS.md`). Run 3 is over this budget. The gateway hop adds `[Estimate]` |
+| Quote check and merge | 0.01 | `[Estimate]` code only |
+| Findings card to the EHR | 0.10 | `[Estimate]` |
+| **Sum** | **1.98** | Target 2 s or less |
+
+The model step decides the budget. Run 3 on a laptop is over the budget of the step. Thus the target product needs a model server or a hosted route with a measured p95 of 1.5 s or less.
+
 ## Diagram
 
 The solid arrows are the normal path. The dotted arrows are the fallback path. In the boxes from `bundle` to `audit`, the word before the colon is the feature folder in `src/`. The code that joins the steps and gives the fallback is in `src/pipeline/wiring.py`.

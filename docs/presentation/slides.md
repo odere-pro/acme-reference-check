@@ -94,11 +94,11 @@ Notes: The repo has no real patient data. The PII scan finds 0 strings outside t
 Source: `docs/architecture.md`, `docs/adr/0001-rules-decide-model-extracts.md`
 Time: 3 min
 
-- Adapter, rules, record check, mask, gateway, model, quote check, merge, output and audit line.
+- Target product: the EHR sign hook calls the check service. The service reads FHIR R4 with the GP token, and HL7 v2 labs come through an integration engine.
 - Personal data stops at the mask. Only masked text goes through the one gateway.
 - Architecture decision record (ADR) 0001: rules decide, the model only extracts. Code sets `conflict` and `outdated`.
 
-Notes: The EHR calls the service through FHIR R4, and HL7 v2 labs come through an integration engine. These integration rows are assumptions. The audit line holds IDs, codes, counts, hashes and times, never text. The prompt version and the model name are in each output.
+Notes: The prototype builds the pipeline from the adapter to the audit line, and the sign hook and the FHIR reads are assumptions. The latency budget sums to 1.98 s, and the model step has 1.5 s of it. The audit line holds IDs, codes, counts, hashes and times, never text. The prompt version and the model name are in each output.
 
 ## Slide 8: NFRs and changed assumptions
 
