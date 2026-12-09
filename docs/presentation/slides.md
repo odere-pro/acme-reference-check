@@ -124,10 +124,10 @@ Notes: The checks read the code and the configuration. They do not prove that th
 
 ## Slide 10: Pods, PRs, work log, what I did not delegate
 
-Source: `docs/history/timetable.md`, `docs/history/hours.md`, `docs/history/plan.md`, `docs/history/stages.md`, `docs/guardrails.md`
+Source: `docs/history/tools.md`, `docs/history/timetable.md`, `docs/history/hours.md`, `docs/history/plan.md`, `docs/history/stages.md`, `docs/guardrails.md`
 Time: 4 min
 
-- Role agents build each card on its own branch. Cards that share no file run in parallel pods.
+- One Claude Code session per stage built each card, test first, on its own branch. No role agent was available.
 - Merged PRs: 28, CI runs: 60, CI failures: 0 (Measured PR signals). The stop points were missed: 3 extras cut.
 - Not delegated: the thresholds, the labels, the intended purpose and the release. They stay with the owner.
 
