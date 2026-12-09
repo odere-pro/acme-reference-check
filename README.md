@@ -79,6 +79,10 @@ For the demo steps, see [docs/presentation/demo.md](docs/presentation/demo.md).
 | `docs/` | The design, the test plan, the decision records, the presentation, the records of the build and the stage prompts |
 | `scripts/` | The tools that check the docs and the folder structure, and the time tools |
 
+## Hours
+
+The timed build has a reported total 177 min, in the box of about 3 hours. The work after the first review is on its own line. [docs/history/hours.md](docs/history/hours.md) has each number and its command.
+
 ## Links
 
 - [AGENTS.md](AGENTS.md): the hard rules for each agent and each person.

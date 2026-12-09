@@ -6,7 +6,7 @@ timestamp: 2026-12-08T21:17:42Z
 
 # Slides
 
-**Bottom line:** 12 slides in 5 parts, 30 min in total: 3, 10, 7, 4 and 6 min. Each number comes from a file of this repo, and each slide names its source. A failed number stays a FAIL on the slide.
+**Bottom line:** 12 slides in 5 parts, a talk of 30 min: 3, 10, 7, 4 and 6 min. Each number comes from a file of this repo, and each slide names its source. A failed number stays a FAIL on the slide.
 
 | Field | Value |
 |---|---|
@@ -131,7 +131,7 @@ Time: 4 min
 - 31 PRs merged in stages 5 to 9, with 0 CI failures in 60 runs. The stop points were missed: 3 extras cut.
 - Not delegated: the thresholds, the labels, the intended purpose and the release. They stay with the owner.
 
-Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. The time logger writes each time from the system clock, never from a model. Hours: 30 min preparation and 60 min active build, 90 min in total.
+Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. The time logger writes each time from the system clock, never from a model. Hours: reported total 177 min for the timed build (`docs/history/hours.md`)..
 
 ## Slide 11: Guardrails with baselines
 
