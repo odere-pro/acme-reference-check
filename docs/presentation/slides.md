@@ -41,7 +41,7 @@ Time: 4 min
 
 - Step 1: case-08 gives `current_medication: missing`. Case-06 gives `clinical_question: unclear`, with evidence.
 - Step 2: case-17 gives `conflict`: the text says "No regular medication", but the record has an active medicine.
-- Step 3: case-19 has an injection sentence, and the `ecg` gap is still listed.
+- Step 3: case-19 has an injection sentence, and the `ecg` gap is still listed. Code refuses only the known forms of an order to the checker, in English and Swedish.
 
 Notes: I run the check CLI on synthetic FHIR bundles with the local model. Each finding names its source: rule, record or model. The conflict shows the limit of the tool, because the GP decides which fact is true. `make demo-check` runs the same 5 steps with a fake model and exits 0.
 

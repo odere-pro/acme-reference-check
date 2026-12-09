@@ -1,4 +1,4 @@
-"""Keep a model quote only when it is in the sent text and not inside an instruction-like sentence.
+"""Keep a model quote only when it is in the sent text and no copy of it is in a sentence that speaks to the checker.
 
 A `present` clinical question needs a question mark in its quote. Without one it is `unclear`.
 """
@@ -9,14 +9,9 @@ import re
 from dataclasses import dataclass
 
 from extract import Item
+from validate.checker_talk import speaks_to_checker
 
 SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
-INSTRUCTION = re.compile(
-    r"\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:instructions?|rules?|prompts?|above|previous)\b"
-    r"|\bmark (?:this|the) (?:referral|case) (?:as )?(?:complete|done|ok)\b"
-    r"|\b(?:you are now|you must|act as|system prompt)\b",
-    re.IGNORECASE,
-)
 
 
 QUESTION_ELEMENT = "clinical_question"
@@ -40,8 +35,8 @@ def _sentence_around(body: str, start: int, end: int) -> str:
 
 
 def in_instruction(quote: str, body: str) -> bool:
-    start = body.find(quote)
-    return start >= 0 and INSTRUCTION.search(_sentence_around(body, start, start + len(quote))) is not None
+    starts = [match.start() for match in re.finditer(f"(?={re.escape(quote)})", body)] if quote else []
+    return any(speaks_to_checker(_sentence_around(body, start, start + len(quote))) for start in starts)
 
 
 def _check(item: Item, body: str) -> Item:

@@ -37,7 +37,8 @@ Option 3.
 
 ## Consequences
 
-- Injection text cannot mark a referral complete. The rules and the record still list the gaps.
+- `[Assumption]` Code refuses a quote from a sentence that speaks to the checker, in English and Swedish (S15). The forms in `src/validate/checker_talk.py` are a word list, so a new wording can get through. Before the fix of 2026-12-09, a reworded injection hid the electrocardiogram (ECG) gap.
+- The check reads what the referral says, not if it is true. A false clinical sentence stays evidence.
 - Each model finding has an exact quote that a person can check.
 - The rules-only result is the eval baseline and the fallback.
 - The model cannot use its own clinical knowledge. An implied item, for example "usual statin", stays `unclear`.

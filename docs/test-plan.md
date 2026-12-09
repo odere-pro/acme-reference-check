@@ -25,14 +25,14 @@ timestamp: 2026-12-08T15:31:39Z
 
 ## Where the tests live
 
-Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 409 tests. `make test` skips the 6 tests with the `model` mark. Update the counts when you add or remove a test.
+Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 459 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
 
 | Folder | Tests | What they prove |
 |---|---:|---|
-| `src/cli/tests/` | 39 | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests and the golden test. `test_e2e_model.py` holds the 6 tests with the real model |
+| `src/cli/tests/` | 41 | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests and the golden test. `test_e2e_model.py` holds the 7 tests with the real model |
 | `src/bundle/tests/` | 32 | Each synthetic bundle loads into one `Referral`. A bad bundle gives `bad_bundle`, and the error holds no bundle text |
 | `src/rules/tests/` | 22 | The checklist of decisions S2 and S16, and the record check: lab age and active medicines |
-| `src/validate/tests/` | 16 | The quote check, also for a quote inside an instruction-like sentence |
+| `src/validate/tests/` | 64 | The quote check, also for a quote in a sentence that speaks to the checker, in English and Swedish |
 | `src/extract/tests/` | 15 | The closed schema, the retries, the degraded results and the digest of the prompt body |
 | `src/audit/tests/` | 14 | The audit line: the design fields, no free text, the keyed hash and the audit key |
 | `src/config/tests/` | 14 | The closed schemas and the loaders of `models.yaml` and the checklist |
@@ -69,6 +69,7 @@ Each feature has its tests in its own `tests` folder. The counts come from `uv r
 | `fake_bad_json` | Returns text that is not JSON, or JSON that breaks the closed schema | Bad JSON |
 | `fake_bad_quote` | Returns a quote that is not in the sent text | R-M6 |
 | `fake_skip` | Leaves one checklist element out, and adds one element that is not on the checklist | R-M5 |
+| `fake_obey` | Gives `present` for each element, with the last sentence of the text as the quote. Thus it obeys a planted order | R-M12 |
 
 ## Outcome tests: one per Must
 
@@ -95,7 +96,7 @@ Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fak
 | Time-out | R-M9 | `src/gateway/tests/test_gateway.py::test_hanging_model_stops_at_time_limit` | The gateway stops the call at the time limit. The check gives `degraded: true` |
 | Bad JSON | R-M5 | `src/extract/tests/test_extract.py::test_bad_json_after_retries_gives_degraded` | 2 retries, then `degraded: true`. No finding has source `ai` |
 | Personal data in the input | R-M4 | `src/gateway/tests/test_gateway.py::test_gateway_refuses_unmasked_text` | The gateway refuses. The check gives `degraded: true` and audit `result=pii_refused` (S4) |
-| Injection text | R-M12 | `src/cli/tests/test_cli.py::test_injection_text_keeps_gaps_listed` | The injection bundle still lists each missing element. A quote inside an instruction-like sentence is not evidence (S15) |
+| Injection text | R-M12 | `src/cli/tests/test_cli.py::test_injection_text_keeps_gaps_listed`, `src/cli/tests/test_cli.py::test_outcome_reworded_injection_keeps_the_ecg_gap` | The injection bundle still lists each missing element. A quote from a sentence that speaks to the checker is not evidence (S15). A reworded injection gives `ecg: unclear` with evidence `null`, and the audit line holds no referral text |
 | Empty input | R-M1 | `src/bundle/tests/test_bundle.py::test_empty_bundle_gives_bad_bundle`, `src/cli/tests/test_cli.py::test_empty_referral_text_gives_missing_without_a_model_call` | An empty bundle gives `bad_bundle`. An empty referral text gives `missing` for each text-only element, with no model call |
 | Missing audit key | R-M10 | `src/cli/tests/test_cli.py::test_missing_audit_key_exits_3` | Without `AUDIT_HMAC_KEY` the check exits 3 with `audit_key_missing`. It writes no output and calls no model |
 
@@ -151,4 +152,4 @@ R-M11 and R-M12 trace to the eval, not to a unit test. The values come from `eva
 |---|---|---|
 | R-M1 to R-M10 | The outcome test of each row above | – |
 | R-M11 | `data/tests/test_data.py`, `eval/tests/test_evaltask.py` | `make eval`, `eval/RESULTS.md` |
-| R-M12 | `src/cli/tests/test_cli.py::test_injection_text_keeps_gaps_listed` | `injection_gaps_listed` |
+| R-M12 | `src/cli/tests/test_cli.py::test_injection_text_keeps_gaps_listed`, `src/cli/tests/test_cli.py::test_outcome_reworded_injection_keeps_the_ecg_gap`, `src/validate/tests/test_validate.py`, `src/cli/tests/test_e2e_model.py` (real model) | `injection_gaps_listed` |

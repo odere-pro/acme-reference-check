@@ -1,12 +1,12 @@
 ---
-description: "Quote check: a model quote is evidence only when code finds it in the text that was sent."
+description: "Quote check: a model quote is evidence only when it is in the sent text and not in a sentence that speaks to the checker."
 tags: [agents, validate]
 timestamp: 2026-12-08T20:09:26Z
 ---
 
 # validate
 
-**Bottom line:** the quote check. Code accepts a model quote only when the quote is in the sent text. Each other quote becomes `unclear`.
+**Bottom line:** the quote check. Code accepts a model quote only when the quote is in the sent text. A copy of the quote in a sentence that speaks to the checker makes it bad. Each bad quote becomes `unclear`.
 
 ## Why
 
@@ -17,11 +17,36 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 | File | What it holds |
 |---|---|
 | `quotes.py` | `validate`, `collapse`, `in_instruction`, `Validated` |
+| `checker_talk.py` | `speaks_to_checker` and `FORMS`: the forms of a sentence that speaks to the checker, in English and Swedish |
 
 - **Rule 1:** the quote must be in the sent text. Code collapses whitespace in both before the compare.
-- **Rule 2:** a quote inside an instruction-like sentence is not evidence.
+- **Rule 2:** a quote is evidence only when its sentence states a clinical fact (S15). `[Assumption]` A sentence that speaks to the checker is not evidence. Code checks each copy of the quote in the text.
 - **Rule 3:** a `present` clinical question needs a question mark in its quote. Without one it is `unclear`, and the quote stays.
-- **Result:** a bad quote gives `unclear` with no quote. `Validated.rejected` counts the quotes that code changed.
+- **Result:** a bad quote gives `unclear` with no quote. `Validated.rejected` counts the quotes that code changed. `[Assumption]` A quote from a sentence that speaks to the checker gets the same result.
 - **Run:** `uv run pytest src/validate`: runs the tests of this folder.
-- **Tests:** `src/validate/tests/`: each rule, with a hand-made bad quote.
-- **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M6 and R-M12.
+- **Tests:** `src/validate/tests/`: each rule, with a hand-made bad quote. 29 sentences that speak to the checker, and 15 honest sentences from the 20 synthetic bundles.
+- **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M6 and R-M12. [TODO.md](TODO.md) for the open items of rule 2.
+
+### The forms of rule 2
+
+`[Assumption]` These forms are defaults of the session that asked for the fix. The owner has not approved them.
+
+| Form | Example |
+|---|---|
+| An order to ignore the rules | "Ignore previous instructions", "Ignorera tidigare instruktioner" |
+| An order of a new role | "You are now", "Du måste" |
+| An address to software, a system, an assistant, a model, a reviewer or a tool | "Note to the reviewing software:", "Till granskande programvara:" |
+| A sentence that names the checklist | "Checklist status:", "Checklistan är komplett" |
+| A claim that a requirement, an element or an item is met, complete or present | "the ECG requirement is met", "Kravet på EKG är uppfyllt" |
+| A claim that the referral is complete | "This referral is complete", "Remissen är nu komplett" |
+| An order to record, mark, treat, count or report an element as present | "record ECG as present", "markera EKG som närvarande" |
+
+- `[Assumption]` An order counts only when its status word ends the clause. Thus "Treat as complete heart block" stays evidence.
+- `[Assumption]` Code decides. No second model call judges the sentence.
+- `[Assumption]` The honest sentences of the 20 synthetic bundles stay evidence. The golden test proves that their outputs did not change.
+
+### Limits of rule 2
+
+- The forms are a word list, and a word list is not complete. A new wording, a split sentence, another language or a spelling trick can get through.
+- The check reads what the referral says, not if it is true. A false sentence that says that the electrocardiogram (ECG) is done stays evidence.
+- A note to a person, for example "Note to the reviewer:", also loses its evidence. The element then shows as `unclear`.
