@@ -128,7 +128,7 @@ Source: `docs/history/timetable.md`, `docs/history/hours.md`, `docs/history/plan
 Time: 4 min
 
 - Role agents build each card on its own branch. Cards that share no file run in parallel pods.
-- 31 PRs merged in stages 5 to 9, with 0 CI failures in 60 runs. The stop points were missed: 3 extras cut.
+- Merged PRs: 28, CI runs: 60, CI failures: 0 (Measured PR signals). The stop points were missed: 3 extras cut.
 - Not delegated: the thresholds, the labels, the intended purpose and the release. They stay with the owner.
 
 Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. The time logger writes each time from the system clock, never from a model. Hours: reported total 177 min for the timed build (`docs/history/hours.md`)..
@@ -139,8 +139,8 @@ Source: `docs/guardrails.md`
 Time: 3 min
 
 - Measured: 0 problems in 17 test files, 0 PII strings, no leaks, 0 call sites outside the gateway.
-- Gaps: 0 of 28 PRs have a reviewer verdict. Mutation score not measured (exit 2).
-- Slices: `slice-check` is ok, but 8 of 28 PRs have more than 300 changed lines of all kinds.
+- Gaps: PRs reviewed by a person: 0. Mutation score not measured (exit 2).
+- Slices: `slice-check` is ok, but PRs over 300 lines: 8, of all kinds (Measured PR signals).
 
 Notes: Each number comes from a log in `out/gate-*.log`. The largest gap is the reviewer verdict, because the reviewer agents were not available. A CI failure rate of 0 can also mean that CI checks too little. The mutation score answers that question next.
 

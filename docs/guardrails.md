@@ -20,14 +20,36 @@ timestamp: 2026-12-08T21:03:43Z
 
 | Guardrail | Check | Command | Exit | Measured baseline | Log |
 |---|---|---|---:|---|---|
-| The author owns each line | Reviewer verdict on each PR. A person owns the release | `gh pr list --state merged` | 0 | 28 merged PRs. 0 of 28 have a review on GitHub. Review rounds: 0 | `out/gate-prs.log` |
-| Small slices | 300 changed lines and 1 requirement per PR | `make slice-check BASE=main REPORT=1` | 0 | `lines=0/300 ids=0/1` on the open work. On GitHub, 8 of 28 PRs have more than 300 changed lines of all kinds. The median is 182.5 and the maximum is 3961 (the S6-data PR, synthetic data) | `out/gate-slice-check.log`, `out/gate-prs.log` |
+| The author owns each line | Reviewer verdict on each PR. A person owns the release | `gh pr list --state merged` | 0 | See the Measured PR signals table: no merged PR has a review on GitHub. Review rounds: 0 | `out/gate-prs.log` |
+| Small slices | 300 changed lines and 1 requirement per PR | `make slice-check BASE=main REPORT=1` | 0 | `lines=0/300 ids=0/1` on the open work. On GitHub, 8 merged PRs have more than 300 changed lines of all kinds (Measured PR signals table). The maximum is 3961, the S6-data PR with synthetic data | `out/gate-slice-check.log`, `out/gate-prs.log` |
 | Tests first, traced | Each Must has a test or an eval threshold | `make verify` | 0 | 12 of 12 Musts have tests. 11 Musts: `intent not approved`. R-M11: `eval failed` (dev split). 3 Shoulds: `not built` | `out/gate-verify.log` |
 | Test quality | Mutation score. Gate 80 %, target 90 % | `make mutation` | 2 | Not measured. `pyproject.toml` has no `[tool.mutmut]` section | `out/gate-mutation.log` |
 | Test determinism | No sleep, network or unseeded random in tests | `make lint-tests` | 0 | 0 problems in 17 test files | `out/gate-lint-tests.log` |
 | One model door | A model call outside the gateway fails | `make ai-inventory`, `gateway-guard` hook | 2 | 0 call sites and 6 chains. 1 problem: the inventory file docs/ai-inventory.md is not written | `out/gate-ai-inventory.log` |
 | No personal data | Hooks and a scan | `make pii-scan`, `make secrets` | 0, 0 | 0 PII-shaped strings outside synthetic data. No leaks found | `out/gate-pii-scan.log`, `out/gate-secrets.log` |
 | Prototype label | Intended purpose and "synthetic data only" in the README | `make regcheck REG=mdr` | 0 | FAIL 10, PASS 2, REVIEW 2. The 10 FAIL rows were MDR-03 on the stage trail records in the old folder docs/prompts. The stage is `scaffold`, thus no gate. The records are now in `docs/history/stages.md`, and the command gives PASS 3, REVIEW 2 and no FAIL | `out/gate-regcheck-mdr.log` |
+
+### Measured PR signals
+
+This table is the one source of the PR and CI counts. It has counts only, no PR numbers. Slides 10 and 11 cite it.
+
+| Signal | Count |
+|---|---:|
+| Merged PRs, total | 28 |
+| Merged PRs in v1.0.0 | 28 |
+| Merged PRs after v1.0.0 | not captured |
+| PRs reviewed by a person | 0 |
+| PRs over 300 lines | 8 |
+| Median changed lines per PR | 182.5 |
+| CI runs | 60 |
+| CI failures | 0 |
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-08T21:58 (UTC+1), before the tag v1.0.0. Thus each merged PR of the capture is in v1.0.0 |
+| Commands | `gh pr list --state merged --limit 100 --json number,title,additions,deletions,changedFiles,reviews` and `gh run list --limit 200 --json conclusion,event,headBranch` |
+| Saved output | `out/prs.json` and `out/runs.json`, outside Git |
+| Limit | The history cut-over removed the old GitHub repo. PRs after the capture are not counted. The new repo has 0 PRs and 1 CI run, with 0 failures |
 
 ### Team signals from GitHub
 
@@ -36,7 +58,7 @@ This run has real PRs and CI. Thus these signals are measured with `gh`.
 | Signal | Value | Command | Log |
 |---|---|---|---|
 | PR size | Median 182.5 changed lines, maximum 3961 | `gh pr list --state merged` | `out/gate-prs.log` |
-| Review rounds | 0 reviews on 28 PRs | `gh pr list --state merged` | `out/gate-prs.log` |
+| Review rounds | 0 reviews (Measured PR signals table) | `gh pr list --state merged` | `out/gate-prs.log` |
 | CI failure rate | 0 of 60 runs = 0.000 | `gh run list` | `out/gate-ci.log` |
 | Trust in the tools | Needs the team | A survey | None |
 | Time to merge for a person | Needs the team | Team PRs | None |
@@ -63,7 +85,7 @@ Each situation has the actions ("do") and the signal that shows that the actions
 
 - **Do:** talk with Jesper in private first. Pair with him on the split of his next PR. Start "explain your PR" for each person, not only for Jesper. Measure PR size and review rounds with `gh`.
 - **Worked if:** his median PR size goes below 300 changed lines in 4 weeks. Review rounds per PR go down. He splits a PR before a person asks him.
-- **Baseline here:** median 182.5 changed lines, 8 of 28 PRs over 300 (`out/gate-prs.log`).
+- **Baseline here:** median 182.5 changed lines, 8 merged PRs over 300 lines (Measured PR signals table).
 
 ### Fatima: test concern
 
