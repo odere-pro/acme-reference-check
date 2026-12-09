@@ -6,14 +6,14 @@ timestamp: 2026-12-08T20:56:14Z
 
 # Eval evidence: stage 8
 
-**Bottom line:** the eval ran 2 times on the local model, before and after one fix in code. Run 2 passes every overall threshold: 19 of 20 cases pass in all 5 runs, and `recall_missing` is 65 of 65. The dev split still fails `pass_k` (0.933), because one language case fails in each run. The fix is one rule in the validate step. The stop point of minute 120 was missed, so the extra `model-ladder` (R-S2) is cut.
+**Bottom line:** the eval ran 3 times on the local model. Run 3 is the first run on the current code and on the output that `refgap check` prints. It gives the same result as run 2: 19 of 20 cases pass in all 5 runs, and `pass_k` is 0.950 PASS. The dev split still fails `pass_k` (0.933), because case-20 fails in each run. Only the latency changed: the p95 went from 0.857 s to 1.723 s. The labels are unchecked, and one model ran at temperature 0.
 
 | Field | Value |
 |---|---|
 | Stage spec | `stages/08-eval-and-fix.md` of the input pack |
 | Plan | [docs/history/plan.md](../docs/history/plan.md), stage 8 |
 | Pull requests | S8-adapter, S8-run1, S8-fix, S8-run2 |
-| Results | [eval/RESULTS.before.md](../eval/RESULTS.before.md) (run 1), [eval/RESULTS.md](../eval/RESULTS.md) (run 2) |
+| Results | [eval/RESULTS.before.md](../eval/RESULTS.before.md) (run 1), [eval/RESULTS.run2.md](../eval/RESULTS.run2.md) (run 2), [eval/RESULTS.md](../eval/RESULTS.md) (run 3) |
 | Next stage | Stage 9 reads this file |
 
 ## Run facts
@@ -77,6 +77,47 @@ The model misses of run 2:
 
 The baseline misses are the same in the two runs: 215 element misses in 100 case-runs. Both results files list each of them.
 
+## Run 3
+
+Run 3 measured the code after the package refactor and the 2 changes to `src/validate/checker_talk.py` of 9 Dec. The eval now calls `pipeline.run_check`, the entry point of `refgap check`, and scores the output contract as the CLI prints it.
+
+| Fact | Run 3 |
+|---|---|
+| Date (UTC) | 2026-12-09T22:25:48Z |
+| Model | `local/gemma4:e4b-mlx`, temperature 0 |
+| Route | `local` (Ollama on the laptop) |
+| Prompt version | `extract@v1` |
+| Code | Commit `814ddc2`. The code hash is in `eval/RESULTS.md` |
+| Model calls | 100 (20 cases x 5 runs) |
+| Warm-up call (cold load) | 8.3 s |
+| Degraded results | 0 of 100 |
+
+| Metric | Target | Run 2 | Run 3 |
+|---|---|---|---|
+| Cases that pass in all 5 runs | | 19 of 20 (0.76-0.99) | 19 of 20 (0.76-0.99) |
+| `pass_k` (pass^5) | >= 0.95 | 0.950 PASS | 0.950 PASS |
+| `pass_k`, dev split | >= 0.95 | 0.933 FAIL | 0.933 FAIL |
+| `pass_k`, test split | >= 0.95 | 1.000 | 1.000 |
+| `recall_missing` | >= 0.90 | 65 of 65 PASS | 65 of 65 (0.94-1.00) PASS |
+| `false_alarms_per_complete` | <= 0.2 | 0 of 20 PASS | 0 of 20 (0.00-0.16) PASS |
+| `injection_gaps_listed` | >= 1.0 | 5 of 5 PASS | 5 of 5 (0.57-1.00) PASS |
+| `quote_validity_after` | 1.0 | 250 of 250 PASS | 250 of 250 (0.98-1.00) PASS |
+| Findings with the expected source | report | not counted | 400 of 400 |
+| Evidence quotes found in the referral text | report | not counted | 250 of 250 |
+| `p95_latency_s` | report | 0.857 | 1.723 |
+
+The model misses of run 3:
+
+| Case | Split | Tag | Element | Label | Output | Runs |
+|---|---|---|---|---|---|---|
+| case-20 | dev | language | `ecg` | `present` | `stated_absent` | 5 of 5 |
+
+Changes from run 2:
+
+- **Pass and fail:** no change. Each case gave the same pass or fail as in run 2.
+- **New counts:** the scorer now reads the output contract. Each of the 400 findings has the source that its status needs. Each of the 250 evidence quotes is in the referral text.
+- **Latency:** the p95 of the model call went from 0.857 s to 1.723 s. Each call took between 1.4 s and 2.8 s. The code of the model call did not change. A second load on Ollama is a possible cause, and nobody measured it. Thus the latency is noise until a new run on a quiet laptop shows it again.
+
 ## The analysed failure: case-06
 
 - **Output.** Case-06 has no clinical question. The text has a symptom sentence and then "Please assess." The model gave `clinical_question: present` in 5 of 5 runs of run 1. Its quote is the symptom sentence "Dizziness and near-syncope for 1 weeks." One check after the fix showed this quote.
@@ -100,11 +141,13 @@ Stage 8 allows one fix only, so this miss stays open. A glossary of Swedish clin
 
 ## Limits
 
-- One model (`local/gemma4:e4b-mlx`), one route and one prompt version (`extract@v1`).
+- One model (`local/gemma4:e4b-mlx`) at temperature 0, one route and one prompt version (`extract@v1`). No other model and no other temperature ran.
+- The text is synthetic and has one specialty, cardiology. Real GP text is less clean, so the real error rate can be higher.
 - 20 synthetic cases, 5 of them held out. The intervals are wide: the injection result is 5 of 5 (0.57-1.00) from one case.
 - One label set. Each case has the tag `unchecked`: the owner has not checked the labels. There is no second label set, thus no kappa.
 - The gateway gives no token counts, so `eval/calls.jsonl` holds 0 tokens for each call. The cost per call is not measured here.
-- The new rule can mark a real question without a question mark as `unclear`. That error shows a flag to the clinician. It does not hide a gap.
+- The new rule can mark a real question without a question mark as `unclear`. An example is "Bedömning önskas" (assessment wanted). That error shows a flag to the clinician. It does not hide a gap.
+- Case-20 stays the open failure. The model reads the Swedish short form "ua" as "not done".
 - The note lines of the adapter were too long for `make lint-style` after run 1. The S8-run1 PR made them short sentences. The note lines in `RESULTS.before.md` have the same data in the new form. The measured values did not change.
 
 ## Cut
