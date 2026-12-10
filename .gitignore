@@ -17,3 +17,4 @@ mutants/
 site/*.html
 site/data/
 site/openapi.json
+site/*.svg
