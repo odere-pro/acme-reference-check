@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from site_data import all_csv
+from site_data import about, all_csv
 
 pytestmark = pytest.mark.req("B-M40")
 
@@ -94,4 +94,15 @@ def test_each_card_row_has_the_minutes_of_its_work_log_row(tables: dict[str, lis
 
 
 def test_the_hours_rows_hold_the_three_parts(tables: dict[str, list[dict[str, str]]]) -> None:
-    assert [r["minutes"] for r in tables["hours"]] == ["555", "177.0", "19.4"]
+    assert [r["minutes"] for r in tables["hours"]] == ["13", "177.0", "19.4"]
+
+
+def test_each_eval_metric_has_a_description_after_its_target(tables: dict[str, list[dict[str, str]]]) -> None:
+    rows = tables["evals"]
+    assert list(rows[0])[2:4] == ["target", "about"]
+    assert all(r["about"] for r in rows)
+
+
+def test_a_metric_without_a_description_stops_the_build() -> None:
+    with pytest.raises(ValueError, match="no description"):
+        about("new_metric")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from html import escape
 
-WIDTH, LABEL_W, RIGHT = 720, 240, 70
+WIDTH, LABEL_W, RIGHT = 760, 280, 70
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 TILES = {
     "pass_k": "Cases right in all 5 runs",
@@ -111,12 +111,6 @@ def timeline(rows: list[Row]) -> str:
     body, height = hbars(data, top, "{1} of {0}", 120)
     keys = legend([("plan", "Planned before the build"), ("done", "Measured by the clock")])
     return keys + svg(height, "Planned and measured minutes for each stage", body)
-
-
-def card_bars(rows: list[Row]) -> str:
-    data = [(r["card"], [(float(r["minutes"]), "done", f"{r['card']}: {duration(float(r['minutes']))}")]) for r in rows]
-    body, height = hbars(data, max(v[0][0] for _, v in data))
-    return svg(height, "Measured minutes for each card", body)
 
 
 def latency(rows: list[Row], target: float, measured: float) -> str:

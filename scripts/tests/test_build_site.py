@@ -174,3 +174,10 @@ def test_each_file_reference_links_to_the_repo_on_github(site: Path) -> None:
             assert not (ROOT / path).is_file(), f"{file}: {path} has no link"
     page = (site / "practices.html").read_text(encoding="utf-8")
     assert "acme-reference-check/blob/main/docs/guardrails.md" in page
+
+
+def test_the_cards_are_a_table_with_a_total_row(site: Path) -> None:
+    page = (site / "built.html").read_text(encoding="utf-8")
+    assert re.search(
+        r"<td><strong>Total</strong></td>\s*<td>30 cards</td>\s*<td><strong>\d+h? ?\d*(min)?</strong></td>", page
+    )

@@ -16,7 +16,7 @@ Each bar is active time: the minutes when a person or an agent worked. Waits for
 
 | Part | Days | What it covered |
 |---|---|---|
-| 1 Before the build, out of the scope | 1 to 9 Dec | The model choice on synthetic data, the skills and their evals, in `hrm-playground` and `agentic-dev-kit` |
+| 1 Before the build, out of the scope | 8 Dec | The kit plugins and the evals of their skills, in `agentic-dev-kit`. A lower limit: only some logs are on this computer |
 | 2 The timed build | 8 Dec | Stages 1 to 10, in a box of 3h: the spec, the code, the tests, the eval and the docs |
 | 3 After the run | 8 and 9 Dec | The checks, the real-model eval, a QA agent and the docs |
 

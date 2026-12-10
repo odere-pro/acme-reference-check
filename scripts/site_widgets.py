@@ -147,6 +147,14 @@ def worklog() -> str:
     return f"<details><summary>Each row of the AI work log</summary>{table}</details>"
 
 
+def card_table(cards: list[dict[str, str]]) -> str:
+    total = sum(int(c["minutes"]) for c in cards)
+    lines = ["| Card | What it did | Minutes |", "|---|---|---|"]
+    lines += [f"| `{c['card']}` | {c['task'].replace('|', '/')} | {c['minutes']} |" for c in cards]
+    lines.append(f"| **Total** | {len(cards)} cards | **{site_charts.duration(total)}** |")
+    return md("\n".join(lines)) + csv_link("cards")
+
+
 def inline(text: str) -> str:
     return md(text, "docs").strip().removeprefix("<p>").removesuffix("</p>")
 
@@ -194,7 +202,7 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "latency": lambda _: latency(csvs),
         "hours": lambda _: chart("hours", site_charts.hours),
         "timeline": lambda _: chart("timeline", site_charts.timeline),
-        "cards": lambda _: chart("cards", site_charts.card_bars),
+        "cards": lambda _: card_table(rows(csvs["cards"])),
         "signals": lambda _: chart("signals", site_charts.bullets),
         "worklog": lambda _: worklog(),
         "faq": lambda _: faq(),

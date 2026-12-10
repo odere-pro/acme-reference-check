@@ -22,7 +22,19 @@ SECTIONS = {
 
 MODEL_FIELDS = ["name", "route", "role", "open_weights", "maker", "jurisdiction", "retention", "usd_in", "usd_out"]
 TIME_FIELDS = ["kind", "id", "name", "planned_min", "measured_min", "span_min"]
-EVAL_FIELDS = ["split", "metric", "target", "status", "model", "hits", "total", "ci_low", "ci_high", "baseline"]
+EVAL_FIELDS = [
+    "split",
+    "metric",
+    "target",
+    "about",
+    "status",
+    "model",
+    "hits",
+    "total",
+    "ci_low",
+    "ci_high",
+    "baseline",
+]
 CASE_FIELDS = ["id", "split", "tag", "elements_not_present"]
 ELEMENTS = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 REVIEW_FIELDS = ["id", "split", "tags", *ELEMENTS, "result", "model_misses", "baseline_misses"]
@@ -30,9 +42,19 @@ KEY_METRICS = ("pass_k", "recall_missing", "false_alarms_per_complete", "p95_lat
 TIMELINE_FIELDS = ["stage", "name", "planned_min", "start", "end", "measured_min"]
 LATENCY_FIELDS = ["step", "budget_s"]
 SIGNAL_FIELDS = ["signal", "value", "target", "unit"]
-CARD_FIELDS = ["card", "minutes"]
+CARD_FIELDS = ["card", "task", "minutes"]
 HOURS_FIELDS = ["part", "minutes"]
+ABOUT = {
+    "recall_missing": "Share of the missing elements that the check finds",
+    "false_alarms_per_complete": "Share of complete referrals where the check shows a gap",
+    "quote_validity_before": "Share of model quotes found in the text, before code drops the bad ones",
+    "quote_validity_after": "Share of quotes in the output found in the text",
+    "pass_k": "Chance that a case passes in all k runs (pass^k)",
+    "injection_gaps_listed": "Share of injection cases where the check still lists each gap",
+    "p95_latency_s": "Time of a model call in seconds, 95th percentile",
+}
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+BEFORE = re.compile(r"show (\d+) min of active time")
 CARD = re.compile(r"^(S\d+-[\w-]+):")
 
 
@@ -112,6 +134,12 @@ def _value(cell: str) -> dict[str, str]:
     return {"model": value, "hits": hits or "", "total": total or "", "ci_low": low or "", "ci_high": high or ""}
 
 
+def about(metric: str) -> str:
+    if metric not in ABOUT:
+        raise ValueError(f"eval metric {metric} has no description in ABOUT")
+    return ABOUT[metric]
+
+
 def eval_rows(results_file: Path) -> list[dict[str, str]]:
     text = results_file.read_text(encoding="utf-8")
     rows = []
@@ -126,6 +154,7 @@ def eval_rows(results_file: Path) -> list[dict[str, str]]:
                     "split": split,
                     "metric": metric,
                     "target": target,
+                    "about": about(metric),
                     "status": status,
                     **_value(value),
                     "baseline": baseline.get(metric, ""),
@@ -140,6 +169,7 @@ def eval_rows(results_file: Path) -> list[dict[str, str]]:
                 "split": split,
                 "metric": f"cases_pass_all_{runs}_runs",
                 "target": "",
+                "about": f"Share of cases with the correct result in all {runs} runs",
                 "status": "REPORT",
                 "model": f"{int(hits) / int(total):.3f}",
                 "hits": hits,
@@ -233,13 +263,17 @@ def card_rows(log_file: Path) -> list[dict[str, str]]:
         item = json.loads(line)
         found = CARD.match(str(item.get("task", "")))
         if item.get("kind") == "row" and found and item.get("minutes") is not None:
-            rows.append({"card": found.group(1), "minutes": str(item["minutes"])})
+            task = str(item["task"])[found.end() :].strip()
+            rows.append({"card": found.group(1), "task": task, "minutes": str(item["minutes"])})
     return rows
 
 
 def hours_rows(hours_file: Path) -> list[dict[str, str]]:
     text = hours_file.read_text(encoding="utf-8")
-    before = table_rows(section(text, "Work before the build, out of the scope"))[-1][-1]
+    found = BEFORE.search(section(text, "Work before the build, out of the scope"))
+    if found is None:
+        raise ValueError("hours.md: no active time before the build")
+    before = found.group(1)
     total = table_rows(section(text, "Total development time, with the work after the run"))[1:3]
     return [
         {"part": "1 Before the build, out of scope", "minutes": before},

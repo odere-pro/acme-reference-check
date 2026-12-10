@@ -48,25 +48,18 @@ Reported total: 177 min for the timed build, stages 1 to 10. Command: `scripts/s
 
 ## Work before the build, out of the scope
 
-Before the timed build, the owner chose the model on synthetic data, and built the skills and their evals. This work took 555 min (9 h 15 min) of active time, from 2026-12-01 to 2026-12-09. It is not part of the box of 180 min. Measured on 2026-12-10.
-
-| Repo | What the work made | Active (min) |
-|---|---|---:|
-| hrm-playground | The benchmark of 21 models on synthetic data, the model chains, the agent team and the skill evals in `claude-evals/` | 546 |
-| agentic-dev-kit | The kit plugins and the evals of their skills | 13 |
-| **Both, overlap counted once** | | **555** |
+Before the timed build, the owner built the kit plugins and the evals of their skills in `agentic-dev-kit`. The logs on this computer show 13 min of active time on 2026-12-08. It is not part of the box of 180 min. Measured on 2026-12-10.
 
 - The method: code adds each gap of 5 min or less between 2 events of the person or the model. A longer gap is a wait.
-- The turn method of the timed build gives 2990 min for the same logs. A loop that waits inside one turn counts as work there. Thus the 5-min method is the reported value for this part.
-- The kit has 42 commits on 2026-12-08, and only 13 min of logs on this computer. The other sessions of the kit have no log here. Thus 555 min is a lower limit.
+- The kit has 42 commits on 2026-12-08, and only 13 min of logs on this computer. The other sessions of the kit have no log here. Thus 13 min is a lower limit.
 
 The command:
 
 ```bash
-uv run python scripts/session_time.py --gap-cap 5 --logs ~/.claude/projects/-Users-<name>-Git-cgm-case-study --logs ~/.claude/projects/-Users-<name>-Git-agentic-dev-kit--claude-worktrees-<name-of-worktree>
+uv run python scripts/session_time.py --gap-cap 5 --logs ~/.claude/projects/-Users-<name>-Git-agentic-dev-kit--claude-worktrees-<name-of-worktree>
 ```
 
-Give one `--logs` for each folder of the 2 repos that has a session log. The repo hrm-playground has the local folder name `cgm-case-study`.
+Give one `--logs` for each folder that has a session log of the kit.
 
 ## Expected against measured
 

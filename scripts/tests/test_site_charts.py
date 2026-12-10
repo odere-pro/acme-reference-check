@@ -29,4 +29,4 @@ def test_each_signal_has_a_bar_and_a_target_mark() -> None:
 
 
 def test_a_time_of_60_min_or_more_shows_in_hours() -> None:
-    assert [duration(m) for m in (19.4, 59, 60, 177, 555)] == ["19.4 min", "59 min", "1h", "2h 57min", "9h 15min"]
+    assert [duration(m) for m in (19.4, 59, 60, 177, 600)] == ["19.4 min", "59 min", "1h", "2h 57min", "10h"]
