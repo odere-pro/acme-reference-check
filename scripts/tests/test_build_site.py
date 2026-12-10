@@ -1,3 +1,4 @@
+import html
 import json
 import re
 import subprocess
@@ -5,8 +6,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
-from build_site import PARTS, build, prose, read
+from build_site import PARTS, build, prose, read, repo_url
 from site_data import all_csv
+from site_widgets import card_table
 
 pytestmark = pytest.mark.req("B-M40")
 
@@ -240,20 +242,9 @@ def test_the_practices_part_has_the_dx_page_and_the_faq_is_part_7(site: Path) ->
     assert re.search(r'<p class="q"><b>Q1:</b>.*?</p><p class="a"><b>A1:</b>', page)
 
 
-def test_only_the_full_work_log_is_collapsed(site: Path) -> None:
-    folds = {name: chunk.count("<details") for name, chunk in parts(site).items()}
-    assert folds == {
-        "index": 0,
-        "try": 0,
-        "architecture": 0,
-        "built": 1,
-        "practices": 0,
-        "docs": 0,
-        "faq": 0,
-        "data": 0,
-        "next": 0,
-    }
-    assert "<summary>Each row of the AI work log</summary>" in part(site, "built")
+def test_no_part_has_a_collapsed_section(site: Path) -> None:
+    assert {name: chunk.count("<details") for name, chunk in parts(site).items() if "<details" in chunk} == {}
+    assert "The full AI work log" not in part(site, "built")
 
 
 def test_each_file_reference_links_to_the_repo_on_github(site: Path) -> None:
@@ -264,11 +255,25 @@ def test_each_file_reference_links_to_the_repo_on_github(site: Path) -> None:
     assert "acme-reference-check/blob/main/docs/guardrails.md" in part(site, "faq")
 
 
-def test_the_cards_are_a_table_with_a_total_row(site: Path) -> None:
+def test_the_cards_are_the_work_log_template_with_a_total_row(site: Path) -> None:
     page = part(site, "built")
-    assert re.search(
-        r"<td><strong>Total</strong></td>\s*<td>30 cards</td>\s*<td><strong>\d+h? ?\d*(min)?</strong></td>", page
-    )
+    head = ["#", "What I was trying to do", "Tool", "What I asked / gave it", "What I got"]
+    head += ["What I kept, changed or rejected, and why", "Time to first end"]
+    assert re.search(r"\s*".join(f"<th>{html.escape(h)}</th>" for h in head), page)
+    assert re.search(r"<td>1</td>\s*<td><code>S6-data</code> Copy the pack data</td>", page)
+    assert re.search(r'<a href="[^"]+docs/stage-prompts/stage-06\.md"[^>]*>Stage 6, step 2</a>', page)
+    assert "<td>Kept: The eval needs the data first</td>" in page
+    assert re.search(rf'26 tests \(<a href="{re.escape(repo_url())}/commit/[0-9a-f]{{7,}}"', page)
+    assert "<td>3 min + re-run</td>" in page
+    assert re.search(r"<code>S8-adapter</code>.*?<td>6 min</td>", page, re.S)
+    label = r"<td></td>\s*<td><strong>Lower limit: the 30 cards, stages 6 to 10</strong></td>"
+    total = label + r"(\s*<td></td>){4}\s*<td><strong>\d+h? ?\d*(min)?</strong></td>"
+    assert re.search(total, page)
+
+
+def test_an_empty_card_list_stops_the_build() -> None:
+    with pytest.raises(ValueError, match="no card rows"):
+        card_table([])
 
 
 def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:

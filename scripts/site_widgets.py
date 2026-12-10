@@ -13,7 +13,7 @@ from typing import Any
 
 import site_charts
 import yaml
-from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, link, md, part_of, read
+from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, link, md, part_of, read, repo_url
 from site_code import colour_shell
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
@@ -148,12 +148,6 @@ def latency(csvs: dict[str, str]) -> str:
     return site_charts.latency(rows(csvs["latency"]), float(target.group(1)), float(p95)) + csv_link("latency")
 
 
-def worklog() -> str:
-    log = read("docs/history/ai-work-log.md")
-    table = md(log[log.index("| #") : log.index("\n## Where AI was wrong")], "docs/history")
-    return f"<details><summary>Each row of the AI work log</summary>{table}</details>"
-
-
 MODEL_COLUMNS = (
     ("name", "Model", "name"),
     ("route", "Route", ""),
@@ -198,12 +192,39 @@ def model_lists(models: list[dict[str, str]]) -> str:
     )
 
 
+WORKLOG_HEAD = (
+    "| # | What I was trying to do | Tool | What I asked / gave it | What I got "
+    "| What I kept, changed or rejected, and why | Time to first end |"
+)
+
+
+def cell(text: str) -> str:
+    return text.replace("|", "/")
+
+
+def card_line(number: int, c: dict[str, str]) -> str:
+    stage = stage_of(c)
+    label = f"Stage {stage}, step {c['step']}" if c["step"] else f"Stage {stage}"
+    commit = f"[`{c['commit']}`]({repo_url()}/commit/{c['commit']})"
+    cells = [str(number), f"`{c['card']}` {cell(c['do'])}", c["tool"], f"[{label}]({c['prompt']})"]
+    cells += [f"{cell(c['got'])} ({commit})", f"{c['decision'].capitalize()}: {cell(c['why'])}"]
+    time = f"{c['minutes']} min" + (" + re-run" if c["rerun"] else "")
+    return "| " + " | ".join([*cells, time]) + " |"
+
+
+def stage_of(card: dict[str, str]) -> int:
+    return int(card["prompt"][6:8])
+
+
 def card_table(cards: list[dict[str, str]]) -> str:
+    if not cards:
+        raise ValueError("work-log.jsonl: no card rows")
     total = sum(int(c["minutes"]) for c in cards)
-    lines = ["| Card | What it did | Minutes |", "|---|---|---|"]
-    lines += [f"| `{c['card']}` | {c['task'].replace('|', '/')} | {c['minutes']} |" for c in cards]
-    lines.append(f"| **Total** | {len(cards)} cards | **{site_charts.duration(total)}** |")
-    return md("\n".join(lines)) + csv_link("cards")
+    lines = [WORKLOG_HEAD, "|---|---|---|---|---|---|---|"]
+    lines += [card_line(n, c) for n, c in enumerate(cards, 1)]
+    scope = f"Lower limit: the {len(cards)} cards, stages {stage_of(cards[0])} to {stage_of(cards[-1])}"
+    lines.append(f"| | **{scope}** | | | | | **{site_charts.duration(total)}** |")
+    return md("\n".join(lines), "docs/stage-prompts") + csv_link("cards")
 
 
 def inline(text: str) -> str:
@@ -329,7 +350,6 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "timeline": lambda _: chart("timeline", site_charts.timeline),
         "cards": lambda _: card_table(rows(csvs["cards"])),
         "signals": lambda _: chart("signals", site_charts.bullets),
-        "worklog": lambda _: worklog(),
         "faq": lambda _: faq(),
         "todos": lambda _: todos(),
     }

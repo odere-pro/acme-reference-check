@@ -30,7 +30,11 @@ Each stage of the timed build has 2 bars.
 
 {{timeline}}
 
-### Minutes for each card
+### AI work log for each card
+
+The time of a card goes from the end of the card before it to the first end of the card. Thus each time is a lower limit. It does not count the parallel agent time, the merges, the CI waits or the rounds after the first end.
+
+Stages 6 and 7 ran again after a failed check. The cards that ended before the re-run show "+ re-run". Nobody measured the time of the re-run. The measured total of the build is in the Hours chart.
 
 {{cards}}
 
@@ -55,7 +59,3 @@ Each stage of the timed build has 2 bars.
 - **Write a time:** a script reads each time from the clock.
 - **Everything else was allowed:** the timeline was short, so AI did all other work.
 - **Guardrails instead of bans:** hooks, skills, lints and the harness kept the security and the regulations. They blocked PII, secrets and model calls outside the gateway.
-
-## The full AI work log
-
-{{worklog}}

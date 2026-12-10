@@ -1,0 +1,30 @@
+S6-data: {do: Copy the pack data, got: 20 bundles and the eval files; 26 tests, why: The eval needs the data first}
+S6-mask: {do: Mask personal data, got: A mask and an unmasked-text check; 8 tests, why: Personal data stops before the gateway}
+S6-audit: {do: Write one audit line per check, got: A content-free audit line with a key check; 14 tests, why: The regulations need the audit early}
+S6-config: {do: Load the model config, got: Closed schemas for models.yaml; 14 tests, why: Models come only from models.yaml}
+S6-gateway: {do: Build the one model door, got: A gateway with refusals and a 10 s limit; 9 tests, why: Only masked text goes to a model}
+S6-trace: {do: Fix the spec trace, got: make verify traces R-M1 to R-M12, why: Each requirement needs a trace}
+S6-hash: {do: Check the frozen test split, got: make test-hash prints OK, why: The test split must not change}
+S7-bundle: {do: Read a FHIR bundle, got: One Referral or bad_bundle; 32 tests, why: Each later step needs one Referral}
+S7-rules: {do: Load the checklist rules, got: Rules in checklist order; 9 tests, why: Code decides the needed elements}
+S7-extract: {do: Add the model step, got: A closed-schema step with 2 retries; 12 tests, why: The model only finds text}
+S7-record: {do: Check the record in code, got: Active medicines and lab age; 12 tests, why: Code decides outdated}
+S7-validate: {do: Check each quote in code, got: Bad quotes become unclear; 13 tests, why: The model cannot add evidence}
+S7-merge: {do: Merge text and record, got: One finding per element; 12 tests, why: The record wins for facts}
+S7-cli: {do: Build the CLI, got: refgap check with the output contract; 7 tests, why: Later steps need the contract}
+S7-fallback: {do: Add the rules-only fallback, got: degraded true when the model fails; 10 tests, why: The check never blocks the send}
+S7-audit-wire: {do: Connect the audit line to the CLI, got: One audit line per check; 7 tests, why: Each check needs a content-free log}
+S7-outcome: {do: Add the CLI outcome tests, got: 8 outcome tests pass, why: Each Must needs an outcome test}
+S7-regcheck: {do: Clear the regcheck FAIL rows, got: FAIL 15 to 0, why: Stage 7 ends with no FAIL}
+S7-trace: {do: Write the core trace, got: core-trace.md; 288 tests, why: Stage 8 reads the trace}
+S8-adapter: {do: Build the eval adapter, got: make eval with a baseline and a scorer; 14 tests, why: The eval needs the CLI check}
+S8-run1: {do: Run the eval once, got: 18 of 20 cases pass; pass_k 0.900 fails, why: The run shows the failure}
+S8-fix: {do: Fix the case-06 miss, got: A question rule in code; 3 tests, why: Code can check the miss}
+S8-run2: {do: Run the eval again, got: 19 of 20 cases pass; pass_k 0.950, why: The run measures the fix}
+S8-evidence: {do: Write the evidence page, got: eval/evidence.md, why: Stage 9 reads the evidence}
+S9-guard: {do: Write the guardrails, got: 8 measured guardrails, why: Each guardrail needs a measurement}
+S9-arch: {do: Write the architecture, got: architecture.md with measured NFRs, why: Each number needs a source file}
+S9-demo: {do: Write the demo, got: 5 demo steps and make demo-check, why: The demo must work without a model}
+S9-slides: {do: Write the slides, got: 12 slides and a deck lint, why: Each number needs a source file}
+S10-log: {do: Write the work log and hours, got: ai-work-log.md and hours.md, why: The brief asks for both}
+S10-release: {do: Release v1.0.0, got: CHANGELOG.md; the public-repo checks pass, why: The brief asks for a public repo}
