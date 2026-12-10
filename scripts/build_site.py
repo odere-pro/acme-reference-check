@@ -40,6 +40,7 @@ PARTS = [
 ]
 OLD_PAGES = ("try.html", "architecture.html", "built.html", "practices.html", "docs.html", "faq.html")
 WORDS_PER_MIN = 200
+TALK_MINUTES = {"index": 3, "try": 10, "architecture": 7, "built": 4, "practices": 6}
 BRANCH = "main"
 CODE = re.compile(r"(?<!\">)<code>([\w./@-]*[./][\w./@-]*)</code>(?!</a>)")
 BOTTOM_LINE = "<strong>Bottom line:</strong> "
@@ -146,7 +147,7 @@ def render(name: str, label: str, widgets: Widgets) -> Page:
     def expand(match: re.Match[str]) -> str:
         return widgets[match.group(1)]((match.group(2) or "").strip())
 
-    return Page(name, label, title, lead, WIDGET.sub(expand, body), read_minutes(source))
+    return Page(name, label, title, lead, WIDGET.sub(expand, body), TALK_MINUTES.get(name, read_minutes(source)))
 
 
 def build(out: Path) -> list[Path]:

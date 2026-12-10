@@ -322,3 +322,15 @@ def test_next_steps_collect_each_todo_file_and_each_item(site: Path) -> None:
     assert sum(map(bool, rows.values())) >= len(folders) - 1
     text = part(site, "next")
     assert text.count("<tr>") - text.count("<thead>") == sum(len(r) for r in rows.values())
+
+
+def test_the_brief_parts_show_the_talk_minutes_of_the_brief(site: Path) -> None:
+    text = page(site)
+    for number, label, minutes in (
+        (1, "Idea", 3),
+        (2, "Run and test", 10),
+        (3, "Architecture", 7),
+        (4, "How I built it", 4),
+        (5, "Practices", 6),
+    ):
+        assert f'data-part="{number}">{number} {label} · {minutes} min</a>' in text
