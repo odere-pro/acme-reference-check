@@ -114,4 +114,8 @@ This work is not part of the timed build. It is the work of the criteria plan, a
 | Part | Active (min) | Command |
 |---|---:|---|
 | The injection fix of 2026-12-09, 3 commits | Not measured | The session logs are not on this machine. Nobody guessed a value |
-| The cards of the criteria plan | Open. The last card writes the value | `scripts/session_time.py` on the session logs of the plan |
+| The cards of the criteria plan: plan and Wave 1 | 22.4 | `scripts/session_time.py --logs <logs>/...-worktrees-interesting-bartik-c43c33` |
+| The cards of the criteria plan: a side session on 2026-12-09, 22:14 to 22:51 UTC | 30.8 | `scripts/session_time.py --logs <logs>/...-worktrees-eager-morse-b00d76` |
+| The cards of the criteria plan: a check of the EVAL-6 branch | 0.4 | `scripts/session_time.py --logs <logs>/...-worktrees-distracted-hertz-93d568` |
+| The cards of the criteria plan: EVAL-6 to DEL-6, the merge and the site fix | 36.8 | `scripts/session_time.py --logs <logs>/...-worktrees-trusting-zhukovsky-1e7a7d` |
+| **Total of the criteria plan** | **90.4** | The sum of the 4 rows above. The waits for a person are not in the total |
