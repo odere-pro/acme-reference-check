@@ -83,3 +83,10 @@ def test_no_page_shows_a_comment_or_frontmatter(site: Path) -> None:
         page = (site / file).read_text(encoding="utf-8")
         assert "lint-style: off" not in page
         assert "timestamp:" not in page
+
+
+def test_the_guide_tab_covers_the_cli_the_api_and_the_kit(site: Path) -> None:
+    page = (site / "guide.html").read_text(encoding="utf-8")
+    assert "refgap check" in page
+    assert "/v1/check" in page
+    assert 'odere-pro/agentic-dev-kit"' in page

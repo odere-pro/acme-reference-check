@@ -19,6 +19,7 @@ PART_ROW = re.compile(r"^\| (\d) (.+?) \| (\d+)(?: to (\d+)| and (\d+))? \| (\d+
 TABS = [
     ("index.html", "Get started"),
     ("presentation.html", "Presentation"),
+    ("guide.html", "Guide"),
     ("design.html", "System design"),
     ("worklog.html", "Work log"),
     ("evals.html", "Evals and models"),
@@ -154,6 +155,7 @@ def build(out: Path) -> list[Path]:
     bodies = {
         "index.html": get_started(csvs),
         "presentation.html": presentation(),
+        "guide.html": md(read("docs/usage.md")),
         "design.html": design(),
         "worklog.html": worklog(csvs),
         "evals.html": evals(csvs),

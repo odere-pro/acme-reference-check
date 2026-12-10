@@ -19,7 +19,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 | File | What it holds |
 |---|---|
 | `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line, the exit codes and the HTTP status codes |
-| `usage.md` | The guide for users: what the service does, the CLI and the API |
+| `usage.md` | The guide for users: what the service does, the CLI, the API and the kit that built it. The site shows it as the Guide tab |
 | `test-plan.md` | Where each test lives, one outcome test for each Must, the failure paths and the golden test |
 | `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |
 | `guardrails.md` | The 8 guardrails, each with a command, an exit code and a measured baseline |

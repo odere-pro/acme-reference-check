@@ -1,5 +1,5 @@
 ---
-description: "The guide for users: what the referral check does, and how to run the CLI and the API."
+description: "The guide for users: what the check does, how to run the CLI and the API, and how the kit plugins helped to build it."
 tags: [docs, api, cli]
 timestamp: 2026-12-09T22:43:07Z
 ---
@@ -93,3 +93,28 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
 - Each request writes one line to `out/audit.jsonl`, with the same `request_id`.
 - The local model runs one call at a time. Parallel requests wait, and a request that waits more than 10 s gets the degraded result.
+
+## How the kit helped to build it
+
+The project used the plugins of the **agentic-dev-kit** marketplace, tag `v0.3.0`: [github.com/odere-pro/agentic-dev-kit](https://github.com/odere-pro/agentic-dev-kit). `.claude/settings.json` turns on 7 plugins: `house-rules`, `reg-check`, `pii-guard`, `eval-kit`, `work-log`, `gateway-guard` and `team-build`.
+
+| Plugin | What it gave | Effect on the work | Evidence |
+|---|---|---|---|
+| `house-rules` | The hard rules, the STE lint, the test lints, `slice-check` and the reviewer and tester agents | The rules applied from the first card. No stage wrote its own lint or its own review rules | `Makefile` targets `lint-style`, `lint-tests`, `slice-check`; [CONTRIBUTING.md](../CONTRIBUTING.md) |
+| `reg-check` | One check per regulation, for 11 declared regulations, and a compliance agent | `make regcheck REG=all` gives 31 PASS rows, 18 answered review rows and 7 SKIP rows, with no FAIL row. A review row names the question that a person must answer | [docs/regulations-result.md](regulations-result.md), [spec/regulations.yaml](../spec/regulations.yaml) |
+| `pii-guard` | Hooks and a scan for personal data | The hooks stop personal data before it reaches a log, a commit or the agent. The scan finds 0 PII-shaped strings outside synthetic data | `make pii-scan`, [docs/guardrails.md](guardrails.md) |
+| `gateway-guard` | A hook that stops a model call outside `src/gateway` | One model door without a review of each import. The AI inventory finds 0 call sites outside the gateway | `make ai-inventory`, [docs/guardrails.md](guardrails.md) |
+| `eval-kit` | The eval runner, the label check and the frozen test split | One command runs the 20 cases 5 times against a rules-only baseline | `make eval`, [eval/RESULTS.md](../eval/RESULTS.md) |
+| `work-log` | The work-log rows and the time tools | The hours come from commands, not from memory | [docs/history/hours.md](history/hours.md) |
+| `team-build` | Role agents and a task-file runner | Planned cards for each role. The stage sessions did not have the role agents | [docs/history/tools.md](history/tools.md) |
+
+**Time.** The timed build took 177 min, inside a box of 180 min (`docs/history/hours.md`). The kit gave the gates, the rules and the checks as ready parts, so the build time went to the product.
+
+**Developer experience (DX).**
+
+- One command, `make check`, runs each gate before each commit.
+- A gate fails with a file, a line and a rule ID, not with a vague message.
+- A hook stops a mistake at the moment it happens, for example a read of `.env` or a call outside the gateway.
+- The rules live in plugins, so a new repo gets the same rules from one line in `.claude/settings.json`.
+
+**Limits.** Nobody measured a build without the kit, so the time that the kit saved is not a number. No pull request had a review by a person ([docs/guardrails.md](guardrails.md)). The kit checks the rules, but it does not take the place of that review.
