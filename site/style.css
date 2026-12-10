@@ -209,7 +209,7 @@ td:is(.good, .bad) .badge { background: none; padding: 0; }
 .viz .s1, .key.s1 { fill: var(--s1); background: var(--s1); } .viz .s2, .key.s2 { fill: var(--s2); background: var(--s2); }
 .viz .s3, .key.s3 { fill: var(--s3); background: var(--s3); } .viz .s4, .key.s4 { fill: var(--s4); background: var(--s4); }
 .viz .s5, .key.s5 { fill: var(--s5); background: var(--s5); } .viz .s6, .key.s6 { fill: var(--s6); background: var(--s6); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 4px 0; font: 12px var(--mono); color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 4px 0 var(--sp-3); font: 12px var(--mono); color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 1px; }
 

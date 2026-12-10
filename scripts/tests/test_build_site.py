@@ -21,7 +21,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 NAMES = ("Anna", "Jesper", "Fatima", "Oskar", "Li")
 BRIEF_WORDS = {
-    "index": ("riskiest assumption", "core problem", "Why this idea"),
+    "index": ("How the prototype tests the idea", "core problem", "what the GP gets", "Why this idea"),
     "try": ("install uv ollama gitleaks", "pull gemma4", "refgap check", "Review the synthetic data"),
     "architecture": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor", 'id="figure-data-flow"'),
     "built": ("Timeline", "Where AI was wrong", "What I did not let AI do", "Tools", "out of the scope"),

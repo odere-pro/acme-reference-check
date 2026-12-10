@@ -1,5 +1,5 @@
 ---
-description: "The site page of the idea: why this idea, the core problem, the riskiest assumption and how the prototype tests it."
+description: "The site page of the idea: why this idea, the core problem, what the GP gets and how the prototype tests the idea."
 tags: [presentation]
 timestamp: 2026-12-10T15:00:00Z
 ---
@@ -15,13 +15,6 @@ A check in the referral form of the GP. It lists the missing information before 
 3. A card shows each missing or unclear item, with the text that proves it.
 4. The GP adds the item, or sends the referral as it is.
 
-## What the GP gets
-
-- Fewer referrals sent back. The patient does not wait weeks for a second send.
-- Each item points to the text or the record value behind it. The GP does not search.
-- The card comes in about 2 s, inside the normal sign step.
-- The GP decides. The check never blocks the send.
-
 ## The prototype results
 
 20 synthetic referrals, each read 5 times by a local model. "Rules alone" is the same check without the model.
@@ -35,7 +28,7 @@ A check in the referral form of the GP. It lists the missing information before 
 - Each element has a label, so an eval can measure the check.
 - When the model fails, the rules still list the gaps. The check never blocks the send.
 
-## The core problem
+## The core problem and what the GP gets
 
 The check must tell "not written" from "stated absent" in free text.
 
@@ -48,15 +41,19 @@ The check must tell "not written" from "stated absent" in free text.
 
 {{legend}}
 
-- A model can read this text, but it can be wrong and it cannot prove its answer.
-- Thus the model gives only a status and an exact quote.
+A model can read this text, but it can be wrong. It also cannot prove its answer. Thus the check splits the work:
+
+- The model gives only a status and an exact quote.
 - Code checks the quote and decides each fact from the record.
 
-## The riskiest assumption
+With this split, the GP gets 4 things:
 
-A local model can tell `stated_absent`, `missing` and `unclear` apart, with a quote that is in the text.
+- **Proof:** each item points to the text or the record value behind it. The GP does not search.
+- **Fewer returns:** fewer referrals come back, so the patient does not wait weeks for a second send.
+- **Speed:** the card comes in about 2 s, inside the normal sign step.
+- **Control:** the GP decides. The check never blocks the send.
 
-## How the prototype tests it
+## How the prototype tests the idea
 
 - 20 synthetic referrals with labels: 15 to tune the prompt, 5 held out for the test.
 - Each case runs 5 times on the local model, and once with rules alone.
