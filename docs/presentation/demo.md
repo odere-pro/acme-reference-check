@@ -119,6 +119,21 @@ Code counts the spoken words of each part at 130 words per minute. A part holds 
 - **Within 1 min of the target:** part 1 only. Parts 2 to 5 are 3.0 to 4.3 min short.
 - **What fills the gap:** the demo commands of part 2 take time to run. The other gaps are for the words of the owner, the second human step of the plan. The agent does not write the talk of the owner.
 
+## Dry run in a fresh clone
+
+On 2026-12-10, a fresh clone of branch `card/DEL-5` in a scratch folder followed only the steps of the Get started tab. Each command exited 0.
+
+| Step | Command | Exit | Result |
+|---|---|---:|---|
+| 1 | `make setup` | 0 | The tools and the kit installed |
+| 2 | `make check` | 0 | `regcheck: ANSWERED 18, PASS 31, SKIP 7; no violations found by these 31 checks.` |
+| 3 | `export AUDIT_HMAC_KEY=...`, then `uv run refgap check data/synthetic/bundle-08.json` | 0 | 4 findings, `degraded: false`, with Ollama on |
+| 4 | `make demo-check` | 0 | `demo-check: 5 of 5 steps ok` |
+| 5 | `make site` | 0 | 5 pages, the 4 CSV files and the demo panels |
+
+- **Missing step:** the Get started tab did not list `make site`. The Quick start of `README.md` now lists it.
+- **Not checked:** the published link. GitHub Pages runs only after the first push, and the push waits for the owner.
+
 ## How `make demo-check` works
 
 - The script runs the check CLI in Python with a fake model. The fake model reads the masked text and gives a status and a quote from fixed word rules.

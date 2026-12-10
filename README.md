@@ -35,7 +35,7 @@ make setup
 make check
 ```
 
-`make check` runs the code lints, the structure lint, the STE lint, the type check, the offline tests, the PII scan and the secret scan. It also runs the spec linter, the frontmatter check and the regulation checks. The lints come from the `agentic-dev-kit` at tag `v0.3.0`. Run `make help` for the other targets.
+`make check` runs the code lints, the structure lint, the STE lint, the type check, the offline tests, the PII scan and the secret scan. It also runs the spec linter, the frontmatter check and the regulation checks. The lints come from the `agentic-dev-kit` at tag `v0.3.0`. Run `make site` to build the presentation site into `site/`. Run `make help` for the other targets.
 
 ## Run the check
 
