@@ -30,7 +30,7 @@ make demo-check
 
 ## Demo backup
 
-`scripts/demo_live.sh` warms the local model and runs steps 1 to 5 with Ollama on. For step 4 it points the check at a closed port, so Ollama can stay on. It saves the output of each step in `site/demo/step-1.txt` to `step-5.txt`. The Presentation tab of the site shows each file as a terminal panel. If the live demo fails on the day, show these panels.
+`scripts/demo_live.sh` warms the local model and runs steps 1 to 5 with Ollama on. For step 4 it points the check at a closed port, so Ollama can stay on. It saves the output of each step in `site/demo/step-1.txt` to `step-5.txt`. Tab 2 of the site, "Run and test", shows each file as a terminal panel. If the live demo fails on the day, show these panels.
 
 ```bash
 scripts/demo_live.sh
