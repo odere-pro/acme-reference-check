@@ -63,9 +63,34 @@ uv run refgap check data/synthetic/bundle-08.json
 | The check ran | 0 | The findings JSON |
 | The model is down or slow | 0 | `degraded: true` |
 | The bundle is not valid or not found | 2 | `{"error_code": "bad_bundle"}` |
+| A chain step has no key | 2 | `{"error_code": "key_missing"}` |
+| The chain does not exist | 2 | `{"error_code": "bad_config"}` |
 | `AUDIT_HMAC_KEY` is not set | 3 | `audit_key_missing` |
+| The audit line cannot be written | 4 | `audit_write_failed` on stderr, no result |
 
-The options are `--checklist`, `--models`, `--audit` and `--user`. Run the command from the repo root, because it reads `models.yaml` from the current folder.
+The options are `--checklist`, `--models`, `--audit`, `--user` and `--chain`. Run the command from the repo root, because it reads `models.yaml` from the current folder. To change the model or use a fallback chain, read [guide-models.md](guide-models.md).
+
+## Environment variables
+
+| Variable | What it does | Default |
+|---|---|---|
+| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required | None: the app does not start |
+| `REFGAP_CHAIN` | The fallback chain of `models.yaml`, for example `1` | None: the primary model only |
+| `ROUTER_API_KEY` | The OpenRouter key. Required for a chain with OpenRouter steps | None |
+| `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error` | `info` |
+| `REFGAP_TRACE` | `console` prints each trace span to stderr | Off |
+
+## Logs and traces
+
+- **Log:** one JSON line for each event on stderr. The output stays alone on stdout.
+- **Content:** a log line holds names, IDs, codes, counts and times. It never holds referral text or record text.
+- **Events:** `app_start`, `model_call`, `model_switch`, `check_done` and `audit_write_failed`.
+- **One check ID:** the `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. The output `request_id` is the ID of the ServiceRequest in the bundle.
+- **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model step, without the prompt or the answer. No export to a backend exists yet ([src/observe/TODO.md](../src/observe/TODO.md)).
+
+```bash
+REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.log
+```
 
 ## Use the API
 
@@ -98,9 +123,10 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 | 415 | `unsupported_media_type`: use `application/fhir+json` or `application/json`. HL7 v2 text is refused |
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 500 | `error` |
+| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result |
 
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
-- Each request writes one line to `out/audit.jsonl`, with the same `request_id`.
+- Each request writes one line to `out/audit.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
 - The local model runs one call at a time. Parallel requests wait, and a request that waits more than 10 s gets the degraded result.
 
 ## How the kit helped to build it

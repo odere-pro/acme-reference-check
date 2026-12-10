@@ -75,7 +75,9 @@ The workflows are in `.github/workflows/ci.yml` and `.github/workflows/pages.yml
 
 ### Monitor
 
-- Counts from the audit line only: degraded rate, route, failure codes, latency p95.
+- Counts from the audit line only: degraded rate, route, latency p95 and one code for each fault (`time_out`, `model_error`, `bad_schema`).
+- One random check ID joins the header, the audit line and the log.
+- The log and the trace spans hold codes and times only. Spans print to the console today. An export with the OpenTelemetry protocol (OTLP) is an open item.
 - A daily probe of 5 golden cases through the gateway.
 - One flag turns the model step off. The rules-only result stays.
 

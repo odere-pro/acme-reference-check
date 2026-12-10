@@ -39,6 +39,18 @@ timestamp: 2026-12-10T13:00:00Z
 | No comments in code | A comment can go out of date and mislead the next agent. Names, tests and the `TODO.md` hold that text | Hard rule 12, `make lint-code` |
 | Real-model tests are opt-in | `make check` stays fast and free. The real model runs only in `make eval` and `make test-model` | Hard rule 7 |
 
+## Observability practices
+
+| Practice | Why | Evidence |
+|---|---|---|
+| Logs with codes only | A log line travels to screens and other systems. It holds names, IDs, codes, counts and times, never referral text | `src/observe/log.py`, `LogFieldError` |
+| One check ID | The `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. One search finds each record of a check | `src/pipeline/trail.py` |
+| One code for each fault | The audit tells a slow model (`time_out`) from a down model (`model_error`) and a bad answer (`bad_schema`) | `src/audit/AGENTS.md` |
+| A log event for each model step | `model_call` and `model_switch` show which model answered, how long it took and why the chain moved on | `src/gateway/door.py` |
+| Traces without content | `REFGAP_TRACE=console` prints spans with the model, the route and the outcome, never the prompt | `src/observe/trace.py` |
+| Fail closed on the audit | A check whose audit line cannot be written gives no result: exit 4 or HTTP 503 | `write_line`, `AuditWriteFailed` |
+| Fail fast on the start | A missing key, an unknown chain or a bad log level stops the start with a code, before any model call | `preflight` in `src/pipeline/wiring.py` |
+
 ## How the rules are enforced
 
 The rules have 4 layers. Each layer stops a fault earlier and cheaper than the next layer.
@@ -62,6 +74,8 @@ The rules have 4 layers. Each layer stops a fault earlier and cheaper than the n
 | Question | Command |
 |---|---|
 | Is my change safe to commit? | `make check` |
+| How do I change the model or the chain? | `docs/guide-models.md`, then `make eval` |
+| Which model answered, and why did it switch? | `REFGAP_LOG_LEVEL=info uv run refgap check <bundle>` |
 | Do the demo steps still work? | `make demo-check` |
 | Is each requirement traced to a test? | `make verify` |
 | Is my change small enough? | `make slice-check BASE=main REPORT=1` |

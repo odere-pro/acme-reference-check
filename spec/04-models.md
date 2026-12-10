@@ -46,11 +46,13 @@ The rules-only result is always the last step. It has `degraded: true` and never
 
 | Chain | How to start it | Step 1 (switch time) | Step 2 (switch time) | Step 3 | Last |
 |---|---|---|---|---|---|
-| Default | No `CHAIN` | `local/gemma4:e4b-mlx` (10 s) | – | – | Rules only, `degraded: true` |
-| `1` | `CHAIN=1` | `openrouter/deepseek-v4-flash` (4 s) | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `local/gemma4:e4b-mlx` | Rules only, `degraded: true` |
-| `2` | `CHAIN=2` | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `openrouter/mistral-small-3.2-24b` (3 s) | `local/gemma4:e4b-mlx` | Rules only, `degraded: true` |
+| Default | No chain | `local/gemma4:e4b-mlx` (10 s) | – | – | Rules only, `degraded: true` |
+| `1` | `--chain 1` or `REFGAP_CHAIN=1` | `openrouter/deepseek-v4-flash` (4 s) | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `local/gemma4:e4b-mlx` | Rules only, `degraded: true` |
+| `2` | `--chain 2` or `REFGAP_CHAIN=2` | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `openrouter/mistral-small-3.2-24b` (3 s) | `local/gemma4:e4b-mlx` | Rules only, `degraded: true` |
 
-- The switch times come from `roles.extract.chains` in `models.yaml`.
+- The switch times come from `roles.extract.chains` in `models.yaml`. The gateway stops each step at its switch time.
+- The CLI runs each chain. The API refuses a chain with an OpenRouter step, because the API uses local models only (ADR 0004).
+- [docs/guide-models.md](../docs/guide-models.md) tells how to change the model and run a chain.
 - Chain 2 holds Mistral. Thus chain 2 sends the schema in the prompt, not as native JSON-schema output.
 - In the evals of 2026-12-08, step 1 answered every call. Steps 2 and 3 did not run. Tests must cover them with failed and slow calls.
 

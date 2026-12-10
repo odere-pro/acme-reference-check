@@ -44,6 +44,11 @@ Five guardrails let the team use AI tools, and keep each change small, tested an
 - A `TODO.md` in each folder collects the next improvements, with their evidence.
 - No comments in code. A comment can go out of date and mislead the next agent. Names, tests and the `TODO.md` hold that text.
 
+### Observability
+
+- Logs and traces with codes only, never referral text.
+- One random check ID across the header, the audit line and the log. A failed audit write gives no result.
+
 ### How the rules are enforced
 
 - Hooks block a bad edit before it lands.

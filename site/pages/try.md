@@ -64,6 +64,22 @@ The 2 chains also pass, but their steps do not pass alone.
 
 {{models}}
 
+### Change the model
+
+- **Local:** pull the model with Ollama, then set `roles.extract.primary` in `models.yaml`.
+- **OpenRouter:** set `ROUTER_API_KEY` in your shell, then run `refgap check <bundle> --chain 1`. The CLI only, on synthetic data only. The API refuses a chain with a cloud step.
+- After each change, run `make eval`. The output field `versions.model` names the model that answered.
+
+### Fallback
+
+Each step of a chain answers in turn. An error, a time-out at its switch time or a bad schema starts the next step. One limit of 10 s covers the whole check. When each step fails, the check gives the rules-only result with `degraded: true`, and the send is never blocked.
+
+| Variable | What it does |
+|---|---|
+| `REFGAP_CHAIN` | The chain of `models.yaml`, for example `1`. Default: the primary model only |
+| `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error`. One JSON line for each event on stderr |
+| `REFGAP_TRACE` | `console` prints the trace spans, without the prompt or the answer |
+
 ## Run
 
 ```bash
@@ -113,6 +129,7 @@ Each square is one labelled case of the last eval run. Select a filter, or selec
 ## Read more
 
 - [The usage guide](../../docs/usage.md)
+- [Change the model and use the fallback](../../docs/guide-models.md)
 - [The test plan](../../docs/test-plan.md)
 - [The security items of the API](../../src/api/TODO.md)
 - [The saved demo output with the local model](../demo)

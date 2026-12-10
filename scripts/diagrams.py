@@ -250,7 +250,7 @@ FALLBACK_LANES = (
     ("EHR", "GP signs", "ehr"),
     ("Check service", "rules first", "svc"),
     ("AI Gateway", "10 s limit", "ai"),
-    ("Model", "local or hosted", "ai"),
+    ("Model", "each chain step", "ai"),
 )
 FALLBACK = (
     Message(0, 1, "sign: check the draft"),

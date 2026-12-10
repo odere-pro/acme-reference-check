@@ -22,6 +22,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 | `usage.md` | The guide for users: what the service does, how to test it, the CLI and the API. The site shows its test table and its API part |
 | `framing.md` | Part 1 in full: the idea, the core technical problem and the riskiest assumption. `site/pages/index.md` is the short version |
 | `diagrams/*.svg` | The diagrams, written by `make diagrams` from `scripts/diagrams.py`. Do not edit an SVG file. Edit the spec in the script |
+| `guide-models.md` | How to change the model to a local or an OpenRouter model, how the fallback chain works and how to see which model answered |
 | `dx.md` | The developer experience (DX) best practices and how the rules are enforced. The site shows a short version |
 | `faq.md` | The questions of 5 roles with short answers and sources. The site tab 5 |
 | `author.md` | The 3 links of the author that each page of the site shows |

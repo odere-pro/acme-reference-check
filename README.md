@@ -76,7 +76,7 @@ The API is for tests on this computer. It binds to 127.0.0.1 and uses the local 
 2. Start the server: `make api`.
 3. Open Swagger at `127.0.0.1:8000/docs`, and send a bundle to `POST /v1/check`.
 
-The guide [docs/usage.md](docs/usage.md) has the details of the CLI and the API.
+The guide [docs/usage.md](docs/usage.md) has the details of the CLI, the API, the logs and the traces. The guide [docs/guide-models.md](docs/guide-models.md) tells how to change the model and how the fallback works.
 
 ## Folders
 

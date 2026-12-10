@@ -103,13 +103,12 @@ The fallback has 2 loops. One deadline of 10 s covers both loops (ADR 0002).
 | Loop | Where | What it does |
 |---|---|---|
 | Retry on a bad answer | `extract` in `src/extract/step.py` | A reply that breaks the schema starts a new gateway call. The step makes at most 3 calls (`RETRIES = 2`) |
-| Next model on an error | `Gateway.call` in `src/gateway/door.py` | A model error starts the next model of the chain, with the time that is left |
+| Next model on a fault | `Gateway.call` in `src/gateway/door.py` | An error, a step time-out or a bad schema starts the next model of the chain |
 
-- `refgap check` passes no chain. `role_models("extract")` then gives only `roles.extract.primary`, which is `local/gemma4:e4b-mlx`. For the GP, the fallback is 1 model, then the rules-only result.
-- A named chain, such as `roles.extract.chains."1"` in `models.yaml`, gives a list of models. Only a caller that names the chain uses it.
-- A time-out, a refusal of the host or a refusal of personal data stops the step. The gateway does not try the next model.
-- The gateway does not read `switch_after_s`. A slow model uses the full deadline. [src/gateway/TODO.md](../src/gateway/TODO.md) has the open item.
-- Each new extract call starts the chain again at its first model.
+- Without a chain, `role_models("extract")` gives only `roles.extract.primary`, which is `local/gemma4:e4b-mlx`. The fallback is 1 model with 2 retries, then the rules-only result.
+- With a chain (`--chain 1` or `REFGAP_CHAIN=1`), each step stops at its `switch_after_s` time. The last step gets the time that is left. A bad schema moves to the next step, not to a retry.
+- A refusal of the host or of personal data stops the step. The gateway does not try the next model.
+- The API refuses a chain with a step that is not local. [guide-models.md](guide-models.md) tells how to choose a model and a chain.
 - When all calls fail, the step raises `ExtractFailed`, and the check gives the rules-only result.
 - The time limit of the whole model step is 10 s (ADR 0002).
 - Traces have `include_content=False`. A trace holds no prompt text and no answer text (R-M10, the public access and secrecy act (OSL)).
