@@ -28,11 +28,13 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="refgap", description="List what a draft referral misses.")
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("check", help="check one FHIR bundle")
-    check.add_argument("bundle", type=Path)
-    check.add_argument("--checklist", type=Path, default=CHECKLIST_PATH)
-    check.add_argument("--models", type=Path, default=MODELS_PATH)
-    check.add_argument("--audit", type=Path, default=DEFAULT_PATH)
-    check.add_argument("--user", default=DEFAULT_USER)
+    check.add_argument("bundle", type=Path, help="the FHIR R4 bundle file of one draft referral")
+    check.add_argument(
+        "--checklist", type=Path, default=CHECKLIST_PATH, help="the checklist YAML of the receiving unit"
+    )
+    check.add_argument("--models", type=Path, default=MODELS_PATH, help="the models file with the routes and roles")
+    check.add_argument("--audit", type=Path, default=DEFAULT_PATH, help="the audit log, one JSON line per check")
+    check.add_argument("--user", default=DEFAULT_USER, help="the user ID in the audit line")
     return parser
 
 

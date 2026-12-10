@@ -40,35 +40,6 @@ function renderTable(rows) {
   return table;
 }
 
-function minutesBetween(a, b) {
-  return (new Date(b) - new Date(a)) / 60000;
-}
-
-function renderTimeline(rows) {
-  const head = rows[0], data = rows.slice(1);
-  const at = (name) => head.indexOf(name);
-  const max = Math.max(...data.map((r) => Math.max(+r[at("planned_min")], +r[at("measured_min")])), 1);
-  const box = el("div", undefined, "timeline");
-  data.forEach((r, i) => {
-    if (i > 0) {
-      const pause = minutesBetween(data[i - 1][at("end")], r[at("start")]);
-      if (pause > 30) box.appendChild(el("div", "Pause of " + Math.round(pause) + " min between the stages", "pause"));
-    }
-    const line = el("div", undefined, "step");
-    const time = r[at("start")].slice(11, 16) + " to " + r[at("end")].slice(11, 16);
-    const track = el("div", undefined, "track");
-    const planned = el("span", undefined, "planned");
-    const measured = el("span", undefined, "measured");
-    planned.style.width = (100 * r[at("planned_min")] / max) + "%";
-    measured.style.width = (100 * r[at("measured_min")] / max) + "%";
-    track.append(planned, measured);
-    line.append(el("span", time, "when"), el("span", r[at("stage")] + " " + r[at("name")], "what"), track,
-      el("span", r[at("measured_min")] + " of " + r[at("planned_min")] + " min", "mins"));
-    box.appendChild(line);
-  });
-  return box;
-}
-
 function renderReview(rows) {
   const head = rows[0], data = rows.slice(1);
   const at = (name) => head.indexOf(name);
@@ -128,33 +99,20 @@ function renderReview(rows) {
 for (const block of document.querySelectorAll("div.csv")) {
   const rows = parseCsv(document.getElementById("csv-" + block.dataset.csv).textContent);
   if (block.dataset.chart === "review") block.appendChild(renderReview(rows));
-  else if (block.dataset.chart === "timeline") {
-    const more = el("details");
-    more.append(el("summary", "The times as a table"), renderTable(rows));
-    block.append(renderTimeline(rows), more);
-  }
   else block.appendChild(renderTable(rows));
 }
 
-document.querySelectorAll(".talk").forEach((card, n) => {
-  const slides = [...card.querySelectorAll(".slide")];
-  if (!slides.length) return;
-  let index = 0;
-  const show = (i) => {
-    index = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach((s, k) => s.classList.toggle("current", k === index));
-    card.querySelector(".counter").textContent = slides[index].dataset.part;
-    card.querySelector(".prev").disabled = index === 0;
-    card.querySelector(".next").disabled = index === slides.length - 1;
+for (const pre of document.querySelectorAll("main pre:not(.csv):not(.terminal)")) {
+  const button = el("button", "Copy", "copy");
+  button.type = "button";
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent.replace(/Copy(ied)?$/, "").trim());
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Select the text";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 1500);
   };
-  card.querySelector(".prev").onclick = () => show(index - 1);
-  card.querySelector(".next").onclick = () => show(index + 1);
-  if (n === 0) {
-    document.addEventListener("keydown", (e) => {
-      if (e.target.closest && e.target.closest("input, textarea, tr")) return;
-      if (e.key === "ArrowRight") show(index + 1);
-      if (e.key === "ArrowLeft") show(index - 1);
-    });
-  }
-  show(0);
-});
+  pre.appendChild(button);
+}
