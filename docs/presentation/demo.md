@@ -19,13 +19,22 @@ timestamp: 2026-12-08T21:07:53Z
 
 ## Before the talk
 
-1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 5.8 s in eval run 2. A warm call took 0.857 s at p95.
+1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 8.3 s in eval run 3. A warm call took 1.723 s at p95.
 2. Set the audit key in the shell: `export AUDIT_HMAC_KEY=demo-key-not-a-secret`. Without the key the check exits 3.
 3. Run `make demo-check`. It must print `demo-check: 5 of 5 steps ok`.
 
 ```bash
 uv run refgap check data/synthetic/bundle-01.json > /dev/null
 make demo-check
+```
+
+## Demo backup
+
+`scripts/demo_live.sh` warms the local model and runs steps 1 to 5 with Ollama on. For step 4 it points the check at a closed port, so Ollama can stay on. It saves the output of each step in `site/demo/step-1.txt` to `step-5.txt`. The Presentation tab of the site shows each file as a terminal panel. If the live demo fails on the day, show these panels.
+
+```bash
+scripts/demo_live.sh
+make site
 ```
 
 ## Steps
