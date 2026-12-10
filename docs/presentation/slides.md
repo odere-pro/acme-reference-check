@@ -133,16 +133,23 @@ Time: 4 min
 
 Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. Hours: reported total 177 min for the timed build, the second of 2 builds, with the main session and the agents. The first prototype, the setup and the work after the first review are not in the hours (`docs/history/hours.md`).
 
-## Slide 11: Guardrails with baselines
+## Slide 11: How we know the practices work
 
 Source: `docs/guardrails.md`
 Time: 3 min
 
-- Measured: 0 problems in 17 test files, 0 PII strings, no leaks, 0 call sites outside the gateway.
-- Mutation score: 94.9 %, 258 of 272 mutants killed, gate 80 %. Gap: PRs reviewed by a person: 0.
-- Slices: `slice-check` is ok, but PRs over 300 lines: 8, of all kinds (Measured PR signals).
+| Signal | Worked if | Baseline | Command | Review |
+|---|---|---|---|---|
+| Jesper: PR size | Median below 300 lines | Median 182.5. PRs over 300 lines: 8 | `gh pr list` | Week 4 |
+| Reviewer gate | Each PR reviewed by a person | PRs reviewed by a person: 0 | `gh pr list` | Week 4 |
+| Fatima: test quality | Mutation score 80 % or more | 94.9 %, 258 of 272 | `make mutation` | Each release |
+| Oskar: prototypes | No real data without a decision | Synthetic only, 0 PII strings | `make pii-scan` | Week 1 |
+| Li's tool that bypasses the AI Gateway | 0 call sites outside the gateway | 0 call sites | `make ai-inventory` | Each merge |
 
-Notes: Each number comes from a log in `out/gate-*.log`. The largest gap is the reviewer verdict, because the reviewer agents were not available. A CI failure rate of 0 can also mean that CI checks too little. The mutation score of 94.9 % shows that the tests catch most changes to the decision code.
+- Measured today: 0 PII strings, no leaks, 0 call sites outside the gateway, mutation score 94.9 %.
+- The largest gap: PRs reviewed by a person: 0. The review dates are assumptions.
+
+Notes: Each baseline comes from a command, and the guardrails file holds the logs. The reviewer verdict is the largest gap, because no reviewer agent was available. A CI failure rate of 0 can also mean that CI checks too little, and the mutation score answers that. A person reviews each signal on its date.
 
 ## Slide 12: Team: Jesper, Fatima, Oskar, Li
 

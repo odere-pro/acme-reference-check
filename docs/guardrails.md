@@ -80,6 +80,18 @@ This run has real PRs and CI. Thus these signals are measured with `gh`.
 
 Each situation has the actions ("do") and the signal that shows that the actions worked ("worked if").
 
+### How we know the practices work
+
+Each row is one "worked if" signal of a team situation below. The baseline is the value of this repo today. A person reviews each signal on its review date. The review dates are `[Assumption]`.
+
+| Signal | Worked if | Baseline here | Command | Review date |
+|---|---|---|---|---|
+| Jesper: PR size | Median PR below 300 changed lines | Median 182.5 changed lines. PRs over 300 lines: 8 | `gh pr list --state merged --json additions,deletions` | Week 4 |
+| Reviewer gate | Each merged PR has a review by a person | PRs reviewed by a person: 0 | `gh pr list --state merged --json reviews` | Week 4 |
+| Fatima: test quality | Mutation score of validate, merge and rules 80 % or more | 94.9 %, 258 of 272 mutants killed | `make mutation` | Each release |
+| Oskar: prototypes at customers | No prototype with real data runs without a decision | This prototype: synthetic data only, 0 PII strings | `make pii-scan`, `make regcheck REG=mdr` | Week 1 |
+| Li's tool that bypasses the AI Gateway | 0 model call sites outside the gateway | 0 call sites outside the gateway | `make ai-inventory`, `src/gateway/tests/test_one_door.py` | Each merge, in `make check` |
+
 ### Jesper: large PRs
 
 - **Do:** talk with Jesper in private first. Pair with him on the split of his next PR. Start "explain your PR" for each person, not only for Jesper. Measure PR size and review rounds with `gh`.
