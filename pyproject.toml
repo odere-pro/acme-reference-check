@@ -68,6 +68,7 @@ max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
+"scripts/site_bundle.py" = ["S603", "S607"]
 
 [tool.mypy]
 strict = true

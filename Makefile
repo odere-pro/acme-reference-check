@@ -12,7 +12,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-fast test-model check \
         lint-code lint-tests lint-style lint-structure pii-scan secrets docs slice-check mutation \
         route regcheck verify eval label-check test-hash ai-inventory demo-check \
-        worklog-start worklog-add worklog-status worklog site
+        worklog-start worklog-add worklog-status worklog site bundle
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -135,3 +135,6 @@ worklog: ## Render the AI work log of the app
 
 site: ## Build the presentation site into site/ from the repo files
 	$(UV) python scripts/build_site.py
+
+bundle: ## Zip the repo at REF (default HEAD) with the built site into out/bundle.zip: make bundle REF=v1.1.0
+	$(UV) python scripts/site_bundle.py --ref $(or $(REF),HEAD)
