@@ -41,7 +41,10 @@ Reported total: 177 min for the timed build, stages 1 to 10. Command: `scripts/s
 | Wall clock of the build at the start of stage 10 | 346 | The Clock column of the last `stage-start 10` row in `docs/history/timetable.md` |
 
 - The wall clock of the build is 346 min. It counts the stop of about 4 hours between the first and the second start of stage 6. The stop points use the wall clock. Thus the runner cut the page, the model ladder and the second specialty.
-- The sum of the work-log minutes is 16 min, because only 6 rows have minutes. The other rows have no minutes, because nobody measured them. Nobody guessed them.
+- At the end of the run, only 6 rows of the work log had minutes, a sum of 16 min. Nobody guessed the other rows.
+- On 2026-12-10, `scripts/worklog_minutes.py` measured 24 more rows from the clock. A card ends at its `card-end` event in `docs/history/timetable.md`, or else at the time of its merge commit. A card starts at the end of the card before it, or at the last stage start. For the 6 rows with minutes, the clock gives the same values.
+- Now 30 of 36 rows have minutes, a sum of 114 min. The 6 rows without minutes are the records of AI errors of card `ENGI-4`, from 2026-12-09. They are findings, not timed work.
+- The "Hours" part of `docs/history/ai-work-log.md` comes from the kit and is not a source. Its build line counts the session logs from the start of the clock to the day of the render, because nobody stopped the clock. The reported total is in "The timed build" above.
 
 ## Expected against measured
 
