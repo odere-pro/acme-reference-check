@@ -22,6 +22,6 @@ A user needs one command and an audit record that holds no content. It serves R-
 
 - **Exit codes:** 0 for a result. 2 for a bad bundle or a bad config; stdout has `{"error_code": ...}`. 3 when the audit key is missing.
 - **Rules:** an audit line holds IDs, codes, counts, hashes and times. It holds no free text.
-- **Run:** `uv run refgap check <bundle>`: options `--checklist`, `--models`, `--audit` and `--user`.
+- **Run:** `uv run refgap check <bundle>`: options `--checklist`, `--models`, `--audit` and `--user`. `make run BUNDLE=<bundle>` runs the same check with the default options.
 - **Tests:** `src/cli/tests/test_cli.py` uses a fake model. `src/cli/tests/test_e2e_model.py` starts the command as a subprocess with the real local model and compares each finding with `eval/cases.yaml`. Run it with `make test-model`. `make test` skips it.
 - **Docs:** `spec/02-compiled-spec.md`, `docs/guardrails.md`.
