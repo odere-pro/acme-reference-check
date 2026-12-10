@@ -301,6 +301,7 @@ def hours_rows(hours_file: Path) -> list[dict[str, str]]:
         {"part": "1 Before the build, out of scope", "minutes": before},
         {"part": "2 The timed build", "minutes": total[0][1]},
         {"part": "3 After the run", "minutes": total[1][1]},
+        {"part": "4 The presentation", "minutes": table_rows(section(text, "The presentation and the site"))[1][1]},
     ]
 
 

@@ -15,6 +15,14 @@ timestamp: 2026-12-08T21:33:57Z
 | Box of the timed build | 180 min |
 | Record rule | Each value comes from a command. The minutes in the work-log rows are card effort and are not part of the total |
 
+## The presentation and the site
+
+The owner gives this time. No command measured it.
+
+| Line | Active (min) |
+|---|---:|
+| The presentation and the site | 60 |
+
 ## The timed build
 
 Reported total: 177 min for the timed build, stages 1 to 10. Command: `scripts/session_time.py --split 2026-12-08T21:44:00Z`, row "The run".

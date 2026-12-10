@@ -93,8 +93,8 @@ def test_each_card_row_has_the_minutes_of_its_work_log_row(tables: dict[str, lis
     assert all(int(r["minutes"]) > 0 for r in tables["cards"])
 
 
-def test_the_hours_rows_hold_the_three_parts(tables: dict[str, list[dict[str, str]]]) -> None:
-    assert [r["minutes"] for r in tables["hours"]] == ["13", "177.0", "19.4"]
+def test_the_hours_rows_hold_the_four_parts(tables: dict[str, list[dict[str, str]]]) -> None:
+    assert [r["minutes"] for r in tables["hours"]] == ["13", "177.0", "19.4", "60"]
 
 
 def test_each_eval_metric_has_a_description_after_its_target(tables: dict[str, list[dict[str, str]]]) -> None:

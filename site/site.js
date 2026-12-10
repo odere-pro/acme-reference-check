@@ -116,3 +116,85 @@ for (const pre of document.querySelectorAll("main pre:not(.csv):not(.terminal)")
   };
   pre.appendChild(button);
 }
+
+const root = document.documentElement;
+const lightQuery = matchMedia("(prefers-color-scheme: light)");
+
+function currentMode() {
+  return root.dataset.theme || (lightQuery.matches ? "light" : "dark");
+}
+
+function paintMode() {
+  const button = document.getElementById("mode");
+  if (!button) return;
+  const mode = currentMode();
+  button.textContent = mode === "dark" ? "◐ Dark" : "◑ Light";
+  button.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+
+function switchMode() {
+  const next = currentMode() === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch { }
+  paintMode();
+}
+
+function lastAbove(nodes, line) {
+  let found = nodes[0];
+  for (const node of nodes) if (node.getBoundingClientRect().top <= line) found = node;
+  return found;
+}
+
+function startSpy() {
+  const parts = [...document.querySelectorAll("main .part")];
+  if (!parts.length) return;
+  const partLinks = [...document.querySelectorAll(".parts a[data-part]")];
+  const tocs = [...document.querySelectorAll(".outline .toc")];
+  const bar = document.querySelector("#progress span");
+  const progress = document.getElementById("progress");
+  const percentText = document.getElementById("percent");
+  const counter = document.getElementById("counter");
+  let shown = "";
+  const update = () => {
+    const line = window.innerHeight * 0.3;
+    const part = lastAbove(parts, line);
+    const number = part.dataset.part;
+    const sections = [...part.querySelectorAll(":scope > .section")];
+    const section = sections.length && sections[0].getBoundingClientRect().top <= line ? lastAbove(sections, line) : null;
+    partLinks.forEach((a) => a.toggleAttribute("aria-current", a.dataset.part === number));
+    tocs.forEach((toc) => toc.classList.toggle("current", toc.dataset.part === number));
+    for (const a of document.querySelectorAll(".outline .toc a")) {
+      a.toggleAttribute("aria-current", section !== null && a.getAttribute("href") === "#" + section.id);
+    }
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    const percent = room > 0 ? Math.min(100, Math.round((100 * window.scrollY) / room)) : 100;
+    bar.style.clipPath = "inset(0 " + (100 - percent) + "% 0 0)";
+    progress.setAttribute("aria-valuenow", String(percent));
+    percentText.textContent = percent + "%";
+    counter.textContent = "Part " + number + " of " + parts.length;
+    const id = section ? section.id : part.id;
+    if (id !== shown && window.scrollY > 0) {
+      shown = id;
+      history.replaceState(null, "", "#" + id);
+    }
+  };
+  let queued = false;
+  addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }, { passive: true });
+  addEventListener("resize", update);
+  addEventListener("hashchange", update);
+  update();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
+  if (e.key === "t" || e.key === "T") switchMode();
+});
+const modeButton = document.getElementById("mode");
+if (modeButton) modeButton.onclick = switchMode;
+lightQuery.addEventListener("change", paintMode);
+paintMode();
+startSpy();

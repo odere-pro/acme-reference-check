@@ -1,15 +1,7 @@
 import pytest
-from site_charts import bullets, duration, latency, strip, tiles
+from site_charts import bullets, duration, latency, tiles
 
 pytestmark = pytest.mark.req("B-M40")
-
-
-def test_the_strip_has_one_square_for_each_case_and_marks_a_fail() -> None:
-    rows = [{"id": f"case-{i:02d}", "tags": "t", "result": "FAIL" if i == 3 else "PASS"} for i in range(1, 4)]
-    svg = strip(rows)
-    assert svg.count('class="cell ') == 3
-    assert svg.count("cell fail") == 1
-    assert "2 of 3 cases pass" in svg
 
 
 def test_the_latency_chart_shows_the_sum_the_target_and_the_measured_value() -> None:

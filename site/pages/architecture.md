@@ -85,8 +85,18 @@ The workflows are in `.github/workflows/ci.yml` and `.github/workflows/pages.yml
 
 {{diagram: ai-unavailable}}
 
-## Read more
+### Model fallback
 
-- [The architecture in full](../../docs/architecture.md)
-- [The system design](../../docs/system-design.md)
-- [ADR 0002: the time limit of 10 s](../../docs/adr/0002-model-time-limit-10s.md)
+The gateway tries the models of a chain in order. `models.yaml` sets each chain.
+
+| Step | Chain 1 (switch time) | Chain 2 (switch time) |
+|---|---|---|
+| 1 | `openrouter/deepseek-v4-flash` (4 s) | `openrouter/gemma-4-26b-a4b-parasail` (3 s) |
+| 2 | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `openrouter/mistral-small-3.2-24b` (3 s) |
+| 3 | `local/gemma4:e4b-mlx` | `local/gemma4:e4b-mlx` |
+| Last | Rules only, `degraded: true` | Rules only, `degraded: true` |
+
+- The next model starts on an error, a time-out at the switch time of the step or a bad schema. The full check has a limit of 10 s.
+- When each model fails, code gives the rules-only result. The GP still sees the gaps that code finds.
+- The CLI runs a chain with `--chain 1` or `REFGAP_CHAIN=1`. Without a chain, the check uses the primary model only. The API refuses a chain with a cloud step.
+- The audit line and the `model_switch` log event name the fault code of each switch.

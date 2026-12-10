@@ -14,6 +14,7 @@ from typing import Any
 import site_charts
 import yaml
 from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, md, part_of, read
+from site_code import colour_shell
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
 MAKE_TARGET = re.compile(r"^([\w-]+):.*?## (.+)$", re.M)
@@ -24,6 +25,8 @@ RETENTION = (
     "`local` means that the data never leaves this computer."
 )
 SVG_TITLE = re.compile(r"<title>(.*?)</title>")
+SVG_ID = re.compile(r'\b(id)="([\w-]+)"')
+SVG_REF = re.compile(r"url\(#([\w-]+)\)")
 QA = re.compile(r"^\*\*(.+?)\*\*\n(.+?)(?=\n\n|\Z)", re.M | re.S)
 
 
@@ -32,7 +35,7 @@ def rows(text: str) -> list[dict[str, str]]:
 
 
 def code(text: str) -> str:
-    return f"<pre><code>{html.escape(text)}</code></pre>"
+    return colour_shell(f'<pre><code class="language-bash">{html.escape(text)}</code></pre>')
 
 
 def masked_note(case_id: str, bundle: str) -> str:
@@ -116,9 +119,12 @@ def pulls() -> str:
 
 
 def figure(name: str) -> str:
-    title = SVG_TITLE.search((ROOT / "docs" / "diagrams" / f"{name}.svg").read_text(encoding="utf-8"))
+    svg = (ROOT / "docs" / "diagrams" / f"{name}.svg").read_text(encoding="utf-8").strip()
+    title = SVG_TITLE.search(svg)
     alt = html.escape(title.group(1) if title else name)
-    return f'<figure><img src="{name}.svg" alt="{alt}"><figcaption>{alt}</figcaption></figure>'
+    svg = SVG_ID.sub(lambda m: f'{m[1]}="{name}-{m[2]}"', svg)
+    svg = SVG_REF.sub(lambda m: f"url(#{name}-{m[1]})", svg)
+    return f'<figure class="diagram" id="figure-{name}">{svg}<figcaption>{alt}</figcaption></figure>'
 
 
 def nfr() -> str:
@@ -148,16 +154,46 @@ def worklog() -> str:
     return f"<details><summary>Each row of the AI work log</summary>{table}</details>"
 
 
+MODEL_COLUMNS = (
+    ("name", "Model", "name"),
+    ("route", "Route", ""),
+    ("role", "Role", ""),
+    ("open_weights", "Open weights", ""),
+    ("maker", "Maker", ""),
+    ("retention", "Retention", ""),
+    ("usd_in", "USD in / 1M", "num"),
+    ("usd_out", "USD out / 1M", "num"),
+    ("why", "Why", "why"),
+)
+RESULT_BADGE = {"Pass": "PASS", "Fail": "FAIL", "Too slow": "REVIEW", "Not measured": "SKIP"}
+
+
+def model_cell(key: str, value: str, kind: str) -> str:
+    text = html.escape(value)
+    if kind == "name":
+        return f'<td class="name"><code>{text}</code></td>'
+    if key == "result":
+        return f'<td><span class="badge {RESULT_BADGE.get(value, "SKIP")}">{text}</span></td>'
+    return f'<td class="{kind}">{text}</td>' if kind else f"<td>{text}</td>"
+
+
+def model_table(models: list[dict[str, str]], columns: tuple[tuple[str, str, str], ...]) -> str:
+    head = "".join(f'<th class="{kind}">{label}</th>' if kind else f"<th>{label}</th>" for _, label, kind in columns)
+    body = "".join(
+        "<tr>" + "".join(model_cell(key, m[key], kind) for key, _, kind in columns) + "</tr>" for m in models
+    )
+    return f'<table class="models"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
 def model_lists(models: list[dict[str, str]]) -> str:
-    shown = ["name", "route", "role", "open_weights", "maker", "retention", "usd_in", "usd_out", "why"]
-    lines = ["| " + " | ".join(shown) + " |", "|" + "---|" * len(shown)]
-    lines += ["| " + " | ".join(m[k] for k in shown) + " |" for m in models if m["result"] == "Pass"]
+    passed = [m for m in models if m["result"] == "Pass"]
     failed = sorted((m for m in models if m["result"] != "Pass"), key=lambda m: RESULT_ORDER.index(m["result"]))
-    others = [f"- `{m['name']}`: **{m['result']}**. {m['why']}." for m in failed]
+    failed_columns = (("name", "Model", "name"), ("result", "Result", ""), ("why", "Why", "why"))
     return (
-        md("\n".join(lines))
+        model_table(passed, MODEL_COLUMNS)
         + md(RETENTION)
-        + md("### Models that do not pass\n\n" + "\n".join(others))
+        + "<h3>Models that do not pass</h3>"
+        + model_table(failed, failed_columns)
         + csv_link("models")
     )
 
@@ -174,12 +210,83 @@ def inline(text: str) -> str:
     return md(text, "docs").strip().removeprefix("<p>").removesuffix("</p>")
 
 
+EVAL_CUT = frozenset(
+    (
+        "Run facts",
+        "Run 3",
+        "The analysed failure: case-06",
+        "Spread between the two runs",
+        "The miss that stays: case-20",
+        "Cut",
+        "Open items",
+        "Every miss",
+        "Acceptance commands",
+    )
+)
+VERDICT_CELL = re.compile(r"<td>([^<]*?) (PASS|FAIL)</td>")
+
+
+def without_sections(text: str, titles: frozenset[str]) -> str:
+    head, *sections = text.split("\n## ")
+    kept = [s for s in sections if s.split("\n", 1)[0].strip() not in titles]
+    return "\n## ".join([head, *kept])
+
+
+def mark_verdicts(rendered: str) -> str:
+    def cell(match: re.Match[str]) -> str:
+        tone = "good" if match[2] == "PASS" else "bad"
+        return f'<td class="{tone}">{match[1]} <span class="badge {match[2]}">{match[2]}</span></td>'
+
+    return VERDICT_CELL.sub(cell, rendered)
+
+
+def eval_evidence() -> str:
+    text = without_sections(body_of(read("eval/evidence.md")), EVAL_CUT)
+    text = re.sub(r"\nBy split, in run 2:.*?(?=\n## |\Z)", "\n", text, flags=re.S)
+    return mark_verdicts(md(one_level_down(text), "eval"))
+
+
+TODO_GROUPS = (
+    ("The project", ("", "spec", "docs", "docs/stage-prompts")),
+    ("The code", ("src", "src/api", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
+    (
+        "More code",
+        ("src/gateway", "src/merge", "src/observe", "src/pipeline", "src/privacy", "src/rules", "src/validate"),
+    ),
+    ("Data and eval", ("data", "eval")),
+)
+
+
+def todo_rows(folder: str) -> list[tuple[str, str]]:
+    text = read(f"{folder}/TODO.md" if folder else "TODO.md")
+    rows = [line.strip().strip("|").split(" | ") for line in text.splitlines() if line.startswith("| ")]
+    return [(r[0].strip(), r[1].strip()) for r in rows[1:] if len(r) >= 2]
+
+
+def todo_table(folder: str) -> str:
+    rows = todo_rows(folder)
+    if not rows:
+        return ""
+    lines = ["| Item | Why it is open |", "|---|---|", *(f"| {item} | {why} |" for item, why in rows)]
+    return f"<h3>{html.escape(folder or 'Root')} · {len(rows)}</h3>" + md("\n".join(lines), folder or ".")
+
+
+def todos() -> str:
+    return "".join(
+        f"<h2>{title}</h2>" + "".join(todo_table(folder) for folder in folders) for title, folders in TODO_GROUPS
+    )
+
+
+def one_level_down(text: str) -> str:
+    return re.sub(r"^(#{2,5}) ", r"#\1 ", text, flags=re.M)
+
+
 def faq() -> str:
     _, *groups = read("docs/faq.md").split("\n## ")
     out, number = [], 0
     for group in groups:
         role, body = group.split("\n", 1)
-        out.append(f"<h3>{html.escape(role)}</h3>")
+        out.append(f"<h2>{html.escape(role)}</h2>")
         for question, answer in QA.findall(body):
             number += 1
             out.append(
@@ -209,9 +316,8 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "make": lambda _: make_targets(),
         "openapi": lambda _: openapi_part(schema),
         "api": lambda _: md(after_heading(part_of(usage, "Use the API")), "docs"),
-        "strip": lambda _: site_charts.strip(rows(csvs["review"])),
         "review": lambda _: review(csvs["review"]),
-        "evals": lambda _: csv_block("evals", csvs["evals"]) + md(body_of(read("eval/evidence.md")), "eval"),
+        "evals": lambda _: csv_block("evals", csvs["evals"]) + eval_evidence(),
         "diagram": figure,
         "nfr": lambda _: nfr(),
         "latency": lambda _: latency(csvs),
@@ -221,4 +327,5 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "signals": lambda _: chart("signals", site_charts.bullets),
         "worklog": lambda _: worklog(),
         "faq": lambda _: faq(),
+        "todos": lambda _: todos(),
     }

@@ -1,12 +1,12 @@
 ---
-description: "The short source page of each site tab, and the rules for its text and its {{name}} lines."
+description: "The short source text of each part of the one site page, and the rules for its text and its {{name}} lines."
 tags: [agents, presentation]
 timestamp: 2026-12-10T15:00:00Z
 ---
 
 # site/pages
 
-**Bottom line:** each file here is the text of one site tab. Keep it short: 450 words of prose or less. A chart, a table or a diagram comes from a `{{name}}` line, never from a number in the text.
+**Bottom line:** each file here is the text of one part of the site page. `PARTS` in `scripts/build_site.py` sets their order. Keep it short: 450 words of prose or less. A chart, a table or a diagram comes from a `{{name}}` line, never from a number in the text.
 
 ## Why
 
@@ -14,8 +14,8 @@ A reader of the site reads for a few minutes. The long docs in `docs/` stay the 
 
 ## How
 
-- **Shape:** a title, one lead sentence, the sections, then "Read more". Do not write a "Bottom line" label or a talk-point card here.
+- **Shape:** a title, one lead sentence, then the sections. Put each "Read more" link in `docs.md`, under the `###` heading of its part. Do not write a "Bottom line" label or a talk-point card here.
 - **Parts:** a line `{{name}}` becomes one part from `scripts/site_widgets.py`, for example `{{tiles}}`, `{{latency}}` or `{{diagram: data-flow}}`.
-- **No folds:** do not hide text in a collapsed part. Use a `###` heading, or link to the full doc. The one exception is the full AI work log on the build page.
+- **No folds:** do not hide text in a collapsed part. Use a `###` heading, or link to the full doc. The one exception is the full AI work log in the build part.
 - **Links:** write a link to a repo file relative to this folder. The build links it, and each path in code style that names a repo file, to GitHub. A link to a file that does not exist stops the build.
-- **Check:** `uv run pytest scripts/tests/test_build_site.py -q` counts the prose words and checks each tab.
+- **Check:** `uv run pytest scripts/tests/test_build_site.py -q` counts the prose words and checks each part.

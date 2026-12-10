@@ -1,5 +1,5 @@
 ---
-description: "The site page to run and test: install, run, the test commands, the CLI and API reference, and the review of the synthetic data."
+description: "The site part to run and test: install the tools and run the check with the CLI and the API."
 tags: [presentation, runbook]
 timestamp: 2026-12-10T15:00:00Z
 ---
@@ -70,66 +70,47 @@ The 2 chains also pass, but their steps do not pass alone.
 - **OpenRouter:** set `ROUTER_API_KEY` in your shell, then run `refgap check <bundle> --chain 1`. The CLI only, on synthetic data only. The API refuses a chain with a cloud step.
 - After each change, run `make eval`. The output field `versions.model` names the model that answered.
 
-### Fallback
-
-Each step of a chain answers in turn. An error, a time-out at its switch time or a bad schema starts the next step. One limit of 10 s covers the whole check. When each step fails, the check gives the rules-only result with `degraded: true`, and the send is never blocked.
-
-| Variable | What it does |
-|---|---|
-| `REFGAP_CHAIN` | The chain of `models.yaml`, for example `1`. Default: the primary model only |
-| `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error`. One JSON line for each event on stderr |
-| `REFGAP_TRACE` | `console` prints the trace spans, without the prompt or the answer |
+The architecture part shows how the fallback chain works.
 
 ## Run
+
+### Check one referral with the CLI
 
 ```bash
 uv run refgap check data/synthetic/bundle-08.json
 ```
 
+The command writes the result as JSON. Each gap has its element, its status and the quote that proves it.
+
+### Start the API server
+
+The server binds to `127.0.0.1:8000`, uses the local model only and has no login. Do not expose it to a network.
+
+Use the shell where you set the audit key in step 4 of Install:
+
 ```bash
 make api
 ```
 
-Then open Swagger at `127.0.0.1:8000/docs`, select "Try it out" and pick an example bundle.
+Keep this shell open. Stop the server with Ctrl + C.
 
-## Test
+### Send a referral in Swagger
 
-{{tests}}
+1. Open [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) in the browser.
+2. Open `POST /v1/check` and select "Try it out".
+3. Pick an example: 3 synthetic bundles and 2 corrupted bundles.
+4. Select "Execute". The response body is the same JSON as the CLI output.
 
-## CLI reference
+### Send a referral with curl
 
-{{cli}}
+Use a second shell while the server runs:
 
-### Each make target
+```bash
+curl -s -X POST 127.0.0.1:8000/v1/check -H 'content-type: application/fhir+json' --data-binary @data/synthetic/bundle-08.json
+```
 
-{{make}}
+```bash
+curl -s 127.0.0.1:8000/health
+```
 
-## API reference
-
-The API is for tests on this computer only. It binds to 127.0.0.1, uses the local model only and has no login.
-
-{{openapi}}
-
-### Status codes, headers and the audit line
-
-{{api}}
-
-## Review the synthetic data
-
-Each square is one labelled case of the last eval run. Select a filter, or select a row to see the masked referral and the record.
-
-{{strip}}
-
-{{review}}
-
-### Each eval metric
-
-{{evals}}
-
-## Read more
-
-- [The usage guide](../../docs/usage.md)
-- [Change the model and use the fallback](../../docs/guide-models.md)
-- [The test plan](../../docs/test-plan.md)
-- [The security items of the API](../../src/api/TODO.md)
-- [The saved demo output with the local model](../demo)
+The first command checks one bundle. The second command tells that the server runs. It calls no model.
