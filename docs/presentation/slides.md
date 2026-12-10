@@ -116,8 +116,8 @@ Notes: The cost is an estimate, because the gateway gives no token counts. The p
 Source: `docs/regulations-result.md`, `docs/reg-review.md`
 Time: 2 min
 
-- 11 regulations: 28 PASS, 3 FAIL, 7 skipped (SKIP), 0 WARN. The 18 rows for a person to review (REVIEW) have a written answer (ANSWERED).
-- The 3 FAIL rows are one false positive: the host rule reads the scalable vector graphics (SVG) namespace in `scripts/diagrams.py` as an endpoint. At stage 9, 10 FAIL rows were MDR-03, and the move of the records closed them.
+- 11 regulations: 31 PASS, 0 FAIL, 7 skipped (SKIP), 0 WARN. The 18 rows for a person to review (REVIEW) have a written answer (ANSWERED).
+- The scalable vector graphics (SVG) namespace host is in `allowed_hosts` as a namespace, not a supplier. At stage 9, 10 FAIL rows were MDR-03, and the move of the records closed them.
 - 9 answers cite the code. 9 say "Not decided. Gate before real data. Owner: QA/RA". The stage stays scaffold: at stage build, the 2 AuditEvent rules fail (PDL-01 and the AI Act rule 4).
 
 Notes: The checks read the code and the configuration. They do not prove that the product meets a regulation. The pack sets `medical_purpose: false`, and that is an assumption. QA/RA decides the MDR status before a release.

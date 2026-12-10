@@ -6,14 +6,14 @@ timestamp: 2026-12-08T21:06:42Z
 
 # Regulations result
 
-**Bottom line:** `make regcheck REG=all` checks 11 regulations. With the complete answers file, it gives 28 PASS rows, 3 FAIL rows, 18 answered review rows (ANSWERED) and 7 skipped rows (SKIP). The 3 FAIL rows are one false positive on the scalable vector graphics (SVG) namespace, and the kit has no exemption for it. This result is not a regulatory decision. Confirm with QA/RA.
+**Bottom line:** `make regcheck REG=all` checks 11 regulations. With the complete answers file, it gives 31 PASS rows, 18 answered review rows (ANSWERED) and 7 skipped rows (SKIP). It gives no FAIL row. The scalable vector graphics (SVG) namespace host is in `allowed_hosts` as a namespace, not as a supplier. This result is not a regulatory decision. Confirm with QA/RA.
 
 | Field | Value |
 |---|---|
 | Command | `make regcheck REG=all` |
 | Exit code | 0 |
-| Measured on | `make check` on 2026-12-10, after the site scripts of 10 Dec, in a session worktree. The run checks only its own checkout |
-| Counts line | `regcheck: ANSWERED 18, FAIL 3, PASS 28, SKIP 7; 3 violations found.` |
+| Measured on | `make check` on 2026-12-10, after the namespace entry in `devkit.toml`, in a session worktree. The run checks only its own checkout |
+| Counts line | `regcheck: ANSWERED 18, PASS 31, SKIP 7; no violations found by these 31 checks.` |
 | Answers | [reg-review.md](reg-review.md) |
 | Next file | [docs/presentation/slides.md](presentation/slides.md), slide 9 |
 
@@ -21,29 +21,30 @@ timestamp: 2026-12-08T21:06:42Z
 
 | Regulation | Rule prefix | PASS | WARN | FAIL | REVIEW | ANSWERED | SKIP |
 |---|---|---:|---:|---:|---:|---:|---:|
-| GDPR | GDPR | 9 | 0 | 1 | 0 | 2 | 0 |
+| GDPR | GDPR | 10 | 0 | 0 | 0 | 2 | 0 |
 | Patient data act (PDL) | PDL | 2 | 0 | 0 | 0 | 1 | 1 |
-| EU AI Act | AIA | 1 | 0 | 1 | 0 | 1 | 3 |
+| EU AI Act | AIA | 2 | 0 | 0 | 0 | 1 | 3 |
 | European health data space (EHDS) | EHDS | 0 | 0 | 0 | 0 | 2 | 1 |
 | HSLF-FS 2016:40 | HSLF | 2 | 0 | 0 | 0 | 2 | 1 |
 | IEC 62366 (usability) | IEC62366 | 2 | 0 | 0 | 0 | 2 | 0 |
 | ISO 14971 (risk) | ISO14971 | 2 | 0 | 0 | 0 | 2 | 0 |
 | MDR | MDR | 3 | 0 | 0 | 0 | 2 | 0 |
-| NIS2 | NIS2 | 1 | 0 | 1 | 0 | 1 | 1 |
+| NIS2 | NIS2 | 2 | 0 | 0 | 0 | 1 | 1 |
 | Public access and secrecy act (OSL) | OSL | 2 | 0 | 0 | 0 | 1 | 0 |
 | OWASP top 10 for LLM apps | OWASP | 4 | 0 | 0 | 0 | 2 | 0 |
-| **Sum** | | **28** | **0** | **3** | **0** | **18** | **7** |
+| **Sum** | | **31** | **0** | **0** | **0** | **18** | **7** |
 
-## The 3 FAIL rows
+## The W3C host in `allowed_hosts`
 
-`GDPR-06`, `NIS2-03` and `AIA-05` fail on one line: `scripts/diagrams.py:14`, the `NS` string with the SVG namespace of the W3C.
+On 10 Dec 2026, `GDPR-06`, `NIS2-03` and `AIA-05` gave FAIL on one line: `scripts/diagrams.py:14`, the `NS` string with the SVG namespace of the W3C.
 
 - Each diagram file must declare this namespace. The code never calls its host.
 - The host rule of the kit flags each URL text in a `.py` file. The kit has no exemption for one line.
-- The repo keeps the rows as FAIL. It does not add the W3C host to `allowed_hosts`, because that list names the approved suppliers.
-- Next step: report the false positive to the kit owner. The kit can skip XML namespace strings.
+- `devkit.toml` now lists `www.w3.org` in `allowed_hosts`. The entry is a namespace, not a supplier. No personal data and no model call goes to this host.
+- The gateway does not read this list. The model hosts come from the routes in `models.yaml`.
+- Next step: report the false positive to the kit owner. When the kit skips XML namespace strings, remove the entry.
 
-On 10 Dec 2026 the site scripts also gave 10 `OSL-02` rows. The fix moved each variable out of the raise message.
+On the same day, the site scripts also gave 10 `OSL-02` rows. The fix moved each variable out of the raise message.
 
 ## The 7 SKIP rows
 
