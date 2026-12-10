@@ -168,5 +168,6 @@ def test_each_model_has_a_benchmark_result_and_a_reason(tables: dict[str, list[d
 def test_a_model_without_a_benchmark_result_stops_the_build(tmp_path: Path) -> None:
     models = tmp_path / "models.yaml"
     models.write_text("models:\n  local/new:\n    route: local\n    heritage: {}\nroles: {}\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="no benchmark result for local/new"):
+    with pytest.raises(ValueError, match="no benchmark result") as error:
         model_rows(models, ROOT / "spec" / "04-models.md")
+    assert error.value.args[1] == "local/new"

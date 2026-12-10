@@ -171,7 +171,7 @@ LANE_TOP, HEAD_H, ROW_H, LABEL_GAP = 20, 62, 42, 8
 def checked(boxes: tuple[Box, ...] | list[Box], body: list[str]) -> list[str]:
     for box in boxes:
         if padding(box) < PAD:
-            raise ValueError(f"{box.title}: {padding(box):.1f} px of padding, the minimum is {PAD}")
+            raise ValueError("too little padding in the box", box.title, round(padding(box), 1), PAD)
     return body
 
 
@@ -186,7 +186,7 @@ def message_svg(step: Message, xs: list[float], y: float) -> tuple[str, str]:
     x1, x2 = xs[step.src], xs[step.dst]
     width = text_width(step.label, LINE_SIZE)
     if width > abs(x2 - x1) - 2 * LABEL_GAP:
-        raise ValueError(f"{step.label}: the label is wider than the space between its lanes")
+        raise ValueError("the label is wider than the space between its lanes", step.label)
     end = x2 - 3 if x2 > x1 else x2 + 3
     mid, color = (x1 + x2) / 2, RED if step.red else INK
     label = (
