@@ -41,11 +41,7 @@ make check
 
 You need Ollama with the model `gemma4:e4b-mlx`. The route and the model come from `models.yaml`.
 
-1. Set the audit key. The tool signs each audit line with it.
-
-   ```bash
-   export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
-   ```
+1. Set up the project once: copy `.env.example` to `.env`, put the audit key in it and run `direnv allow`. The steps are in [docs/usage.md](docs/usage.md#set-up-the-project). The tool signs each audit line with the key.
 
 2. Check one bundle. Use the `make` target or the CLI. Both do the same check.
 
@@ -75,7 +71,7 @@ For the demo steps, see [docs/presentation/demo.md](docs/presentation/demo.md).
 
 The API is for tests on this computer. It binds to 127.0.0.1 and uses the local model only. It has no login: see [src/api/TODO.md](src/api/TODO.md).
 
-1. Set the audit key, as for the check.
+1. Set up the project, as for the check. `direnv` then loads the audit key in each new terminal.
 2. Start the server: `make api`.
 3. Open Swagger at `127.0.0.1:8000/docs`, and send a bundle to `POST /v1/check`.
 

@@ -31,15 +31,48 @@ About 1 in 5 referrals from GPs to specialist clinics comes back because informa
 - When the model is down or slow, the service gives the rules-only result with `degraded: true`. It never blocks the send.
 - The service does not suggest a diagnosis, a test, an urgency or a treatment. The GP decides.
 
-## Before you start
+## Set up the project
+
+Do these steps once. After them, each new terminal in the repo folder loads the variables of `.env`.
 
 1. Install `uv` and `make`. Run `make setup` in the repo root.
 2. Start Ollama with the model `gemma4:e4b-mlx`.
-3. Set the audit key. The service signs each audit line with it, and it does not run without it.
+3. Copy the example file. Each variable in it has a comment that tells where its value comes from.
 
-```bash
-export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
-```
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Put a new audit key in `.env`. The service signs each audit line with it, and it does not run without it.
+
+   ```bash
+   sed -i '' "s/^AUDIT_HMAC_KEY=.*/AUDIT_HMAC_KEY=$(openssl rand -hex 32)/" .env
+   ```
+
+5. If `direnv` is not on your computer, install it and add its hook to `~/.zshrc`. Then open a new terminal.
+
+   ```bash
+   brew install direnv
+   ```
+
+   ```bash
+   echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc
+   ```
+
+6. Let `direnv` load the `.envrc` file of the repo. Do this again after each change to `.envrc`.
+
+   ```bash
+   direnv allow
+   ```
+
+7. Make sure that the key is loaded. The command prints `set`.
+
+   ```bash
+   echo ${AUDIT_HMAC_KEY:+set}
+   ```
+
+- Do not commit `.env`. It holds your keys, and Git ignores it.
+- Keep the audit key fixed. A new key gives new patient hashes, so audit lines of different runs do not match.
 
 ## Test it
 
@@ -72,11 +105,14 @@ The options are `--checklist`, `--models`, `--audit`, `--user` and `--chain`. Ru
 
 ## Environment variables
 
+Set these variables in `.env`. The file `.env.example` lists each one with its source.
+
 | Variable | What it does | Default |
 |---|---|---|
 | `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required | None: the app does not start |
 | `REFGAP_CHAIN` | The fallback chain of `models.yaml`, for example `1` | None: the primary model only |
 | `ROUTER_API_KEY` | The OpenRouter key. Required for a chain with OpenRouter steps | None |
+| `AI_GATEWAY_API_KEY` | The company AI Gateway key. Required only with `models.production.yaml` | None |
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error` | `info` |
 | `REFGAP_TRACE` | `console` prints each trace span to stderr | Off |
 
