@@ -1,5 +1,5 @@
 import pytest
-from site_charts import bullets, latency, strip, tiles
+from site_charts import bullets, duration, latency, strip, tiles
 
 pytestmark = pytest.mark.req("B-M40")
 
@@ -26,3 +26,7 @@ def test_a_tile_shows_the_model_value_next_to_the_rules_only_value() -> None:
 def test_each_signal_has_a_bar_and_a_target_mark() -> None:
     svg = bullets([{"signal": "PR size", "value": "182.5", "target": "300", "unit": "lines"}])
     assert svg.count('class="target"') == 1 and "182.5 lines" in svg
+
+
+def test_a_time_of_60_min_or_more_shows_in_hours() -> None:
+    assert [duration(m) for m in (19.4, 59, 60, 177, 555)] == ["19.4 min", "59 min", "1h", "2h 57min", "9h 15min"]

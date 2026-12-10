@@ -92,6 +92,10 @@ figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .status-legend { gap: 6px; }
 main ul, main ol { padding-left: 22px; }
+.qa { margin: 0 0 18px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 6px 6px 0; }
+.qa p { margin: 0; }
+.qa .q { font-weight: 600; }
+.qa .a { margin-top: 6px; }
 main li { margin: 2px 0; }
 footer { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; max-width: 1100px; margin: 0 auto; padding: 16px 20px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer .author { margin-left: 0; }

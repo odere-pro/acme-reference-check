@@ -11,7 +11,7 @@ timestamp: 2026-12-10T13:00:00Z
 ## Engineering manager (EM)
 
 **How long did the build take?**
-The timed build took 177 min, in a box of 180 min. Before it, the model choice on synthetic data and the skills with their evals took 555 min, out of the scope. Source: `docs/history/hours.md`.
+The timed build took 2h 57min of active time, in a box of 3h. Before it, the model choice on synthetic data and the skills with their evals took 9h 15min, out of the scope. Source: `docs/history/hours.md`.
 
 **Can the team keep this up without the author?**
 Yes, for the rules: `make check` enforces them, and each folder has an `AGENTS.md`. No, for the reviews: no PR has a review by a person yet. Source: `docs/guardrails.md`.

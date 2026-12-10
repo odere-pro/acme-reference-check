@@ -263,8 +263,49 @@ FALLBACK = (
     Message(1, 0, "findings card"),
     Note(0, "GP can still send", ("the send is never blocked",), "ehr"),
 )
+PIPELINE = (
+    Box(40, 86, 260, 86, "Each commit", ("make check: the one gate", "the same command as CI")),
+    Box(
+        40,
+        230,
+        260,
+        128,
+        "Owner only, not in CI",
+        ("make eval: real model, 5 runs", "make test-model: real model", "make mutation: slow"),
+        "ai",
+    ),
+    Box(380, 86, 340, 86, "ci / check", ("make check: lint, types, tests", "fake model, no network, no keys")),
+    Box(380, 196, 340, 86, "ci / privacy", ("make pii-scan and gitleaks", "no .env and no .docx in git")),
+    Box(800, 86, 330, 64, "Squash merge to main", ("CI green and a person approves",), "ehr"),
+    Box(800, 176, 330, 86, "pages workflow", ("runs ci again, then make site", "and make pii-scan on the site"), "ehr"),
+    Box(800, 288, 330, 64, "GitHub Pages", ("this site",), "ext"),
+)
+
+
+def pipeline() -> str:
+    body = [
+        group(20, 40, 300, 340, "This computer", "#c9d3dc", "#f3f6f9"),
+        group(360, 40, 380, 340, "GitHub: each pull request", "#9cc9ad", "#eef6f1"),
+        group(780, 40, 370, 340, "GitHub: main", "#c9d3dc", "#f3f6f9"),
+        *(box_svg(b) for b in PIPELINE),
+        paths(
+            [
+                "M300 129H378",
+                "M340 129V239H378",
+                "M720 129H760V118H798",
+                "M720 239H760V118",
+                "M965 150V174",
+                "M965 262V286",
+            ]
+        ),
+        labels([(310, 120, "push")]),
+    ]
+    return frame(1170, 400, "CI/CD: which check runs where", "\n".join(checked(PIPELINE, body)))
+
+
 DIAGRAMS: dict[str, Callable[[], str]] = {
     "target-architecture": target,
+    "ci-cd": pipeline,
     "data-flow": lambda: sequence("Data flow: what crosses each line", FLOW_LANES, FLOW, 170),
     "ai-unavailable": lambda: sequence("AI unavailable: the rules-only result", FALLBACK_LANES, FALLBACK, 230),
 }

@@ -69,15 +69,25 @@ def strip(rows: list[Row]) -> str:
     return svg(58, f"{passed} of {len(rows)} cases pass in all runs", "".join(body))
 
 
-def hbars(rows: list[tuple[str, list[tuple[float, str, str]]]], top: float, unit: str) -> tuple[str, int]:
-    scale = (WIDTH - LABEL_W - RIGHT) / top
+def duration(minutes: float) -> str:
+    if minutes < 60:
+        return f"{minutes:g} min"
+    hours, rest = divmod(round(minutes), 60)
+    return f"{hours}h {rest}min" if rest else f"{hours}h"
+
+
+def hbars(
+    rows: list[tuple[str, list[tuple[float, str, str]]]], top: float, value_label: str = "", right: int = RIGHT
+) -> tuple[str, int]:
+    scale = (WIDTH - LABEL_W - right) / top
     body, y = [], 8
     for label, values in rows:
         body.append(text(LABEL_W - 10, y + 8 * len(values) + 2, label, "t", "end"))
         for value, cls, tip in values:
             body.append(bar(LABEL_W, y, value * scale, 9, cls, tip))
             y += 11
-        body.append(text(LABEL_W + values[-1][0] * scale + 6, y - 2, f"{values[-1][0]:g} {unit}", "m"))
+        shown = value_label.format(*(duration(v) for v, _, _ in values)) if value_label else duration(values[-1][0])
+        body.append(text(LABEL_W + max(v for v, _, _ in values) * scale + 6, y - 2, shown, "m"))
         y += 12
     return "".join(body), y
 
@@ -87,21 +97,25 @@ def timeline(rows: list[Row]) -> str:
         (
             f"{r['stage']} {r['name']}",
             [
-                (float(r["planned_min"]), "plan", f"Stage {r['stage']}: planned {r['planned_min']} min"),
-                (float(r["measured_min"]), "done", f"Stage {r['stage']}: measured {r['measured_min']} min"),
+                (float(r["planned_min"]), "plan", f"Stage {r['stage']}: planned {duration(float(r['planned_min']))}"),
+                (
+                    float(r["measured_min"]),
+                    "done",
+                    f"Stage {r['stage']}: measured {duration(float(r['measured_min']))}",
+                ),
             ],
         )
         for r in rows
     ]
     top = max(v for _, values in data for v, _, _ in values)
-    body, height = hbars(data, top, "min")
-    keys = legend([("plan", "Planned"), ("done", "Measured")])
+    body, height = hbars(data, top, "{1} of {0}", 120)
+    keys = legend([("plan", "Planned before the build"), ("done", "Measured by the clock")])
     return keys + svg(height, "Planned and measured minutes for each stage", body)
 
 
 def card_bars(rows: list[Row]) -> str:
-    data = [(r["card"], [(float(r["minutes"]), "done", f"{r['card']}: {r['minutes']} min")]) for r in rows]
-    body, height = hbars(data, max(v[0][0] for _, v in data), "min")
+    data = [(r["card"], [(float(r["minutes"]), "done", f"{r['card']}: {duration(float(r['minutes']))}")]) for r in rows]
+    body, height = hbars(data, max(v[0][0] for _, v in data))
     return svg(height, "Measured minutes for each card", body)
 
 
@@ -142,6 +156,6 @@ def bullets(rows: list[Row]) -> str:
 
 
 def hours(rows: list[Row]) -> str:
-    data = [(r["part"], [(float(r["minutes"]), "done", f"{r['part']}: {r['minutes']} min")]) for r in rows]
-    body, height = hbars(data, max(v[0][0] for _, v in data), "min")
+    data = [(r["part"], [(float(r["minutes"]), "done", f"{r['part']}: {duration(float(r['minutes']))}")]) for r in rows]
+    body, height = hbars(data, max(v[0][0] for _, v in data))
     return svg(height, "Active minutes for each part of the work", body)

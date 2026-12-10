@@ -157,4 +157,20 @@ def test_the_practices_tab_has_the_dx_page_and_the_faq(site: Path) -> None:
     assert "Developer experience" in page
     assert "blast radius" in page
     roles = ("Engineering manager", "Product manager", "Tech lead", "AI engineer", "General practitioner")
-    assert all(f"<summary>{r}" in page for r in roles)
+    assert all(f"<h3>{r}" in page for r in roles)
+    assert re.search(r'<p class="q"><b>Q1:</b>.*?</p><p class="a"><b>A1:</b>', page)
+
+
+def test_only_the_full_work_log_is_collapsed(site: Path) -> None:
+    folds = {f: p.count("<details") for f, p in pages(site).items()}
+    assert folds == {"index.html": 0, "try.html": 0, "architecture.html": 0, "built.html": 1, "practices.html": 0}
+    assert "<summary>Each row of the AI work log</summary>" in (site / "built.html").read_text(encoding="utf-8")
+
+
+def test_each_file_reference_links_to_the_repo_on_github(site: Path) -> None:
+    for file, page in pages(site).items():
+        assert '<span class="ref">' not in page, file
+        for path in re.findall(r"(?<!\">)<code>([\w./-]+\.(?:md|py|yaml|json))</code>(?!</a>)", page):
+            assert not (ROOT / path).is_file(), f"{file}: {path} has no link"
+    page = (site / "practices.html").read_text(encoding="utf-8")
+    assert "acme-reference-check/blob/main/docs/guardrails.md" in page

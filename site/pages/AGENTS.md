@@ -16,6 +16,6 @@ A reader of the site reads for a few minutes. The long docs in `docs/` stay the 
 
 - **Shape:** a title, one lead sentence, the sections, then "Read more". Do not write a "Bottom line" label or a talk-point card here.
 - **Parts:** a line `{{name}}` becomes one part from `scripts/site_widgets.py`, for example `{{tiles}}`, `{{latency}}` or `{{diagram: data-flow}}`.
-- **Folds:** a line `{{fold: Summary}}` opens a fold, and a line `{{end}}` closes it.
-- **Links:** write a link to a repo file relative to this folder. The build shows its path, or links to GitHub in CI.
+- **No folds:** do not hide text in a collapsed part. Use a `###` heading, or link to the full doc. The one exception is the full AI work log on the build page.
+- **Links:** write a link to a repo file relative to this folder. The build links it, and each path in code style that names a repo file, to GitHub. A link to a file that does not exist stops the build.
 - **Check:** `uv run pytest scripts/tests/test_build_site.py -q` counts the prose words and checks each tab.

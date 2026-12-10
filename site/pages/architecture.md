@@ -43,13 +43,29 @@ The EHR calls a check service when the GP signs. Only masked text leaves the ser
 
 {{latency}}
 
+## CI/CD
+
+Each commit and each pull request (PR) runs the same gate, `make check`. The checks with a real model run only on the computer of the owner.
+
+{{diagram: ci-cd}}
+
+| Check | Where it runs | What it proves |
+|---|---|---|
+| `make test` | Each commit, CI | Outcome and unit tests with a fake model, a fixed clock and no network |
+| `make lint`, `make type` and the kit lints | Each commit, CI | Style, types, no comments, STE, folder layout |
+| `make regcheck` | Each commit, CI | The rules of each declared regulation |
+| `make pii-scan`, `make secrets` | Each commit, CI, the site | No personal data and no key in the repo |
+| `make eval` | Owner only | 20 labelled cases, 5 runs on the real model, against the thresholds |
+| `make test-model` | Owner only | End-to-end tests with the real local model |
+
+The workflows are in `.github/workflows/ci.yml` and `.github/workflows/pages.yml`.
+
 ## Test, release, monitor
 
 ### Test
 
-- `make check` runs each offline test with a fake model.
-- `make eval` runs 20 labelled cases 5 times on the real model. The owner sets the thresholds.
 - The injection case is a hard gate.
+- A real-model result is a new eval run, not a CI result.
 
 ### Release
 

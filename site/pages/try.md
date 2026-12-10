@@ -47,9 +47,16 @@ Install 4 tools, then check a synthetic referral with the CLI or the API.
    export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
    ```
 
-{{fold: The models of models.yaml}}
+### The models you can use
+
+The file `models.yaml` lists each model that the gateway can call. The gateway refuses a model that is not in it.
+
+- **route:** `local` runs in Ollama on this computer. `openrouter` goes through a cloud router.
+- **role:** `primary` is the default model of the check. `chain` is a model in a fallback chain. `candidate` is a model that the eval compared.
+- **open_weights, maker, jurisdiction:** where the model comes from.
+- **usd_in, usd_out:** the price for each million tokens. A local model costs 0.
+
 {{models}}
-{{end}}
 
 ## Run
 
@@ -71,9 +78,9 @@ Then open Swagger at `127.0.0.1:8000/docs`, select "Try it out" and pick an exam
 
 {{cli}}
 
-{{fold: Each make target}}
+### Each make target
+
 {{make}}
-{{end}}
 
 ## API reference
 
@@ -81,9 +88,9 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 
 {{openapi}}
 
-{{fold: Status codes, headers and the audit line}}
+### Status codes, headers and the audit line
+
 {{api}}
-{{end}}
 
 ## Review the synthetic data
 
@@ -93,14 +100,13 @@ Each square is one labelled case of the last eval run. Select a filter, or selec
 
 {{review}}
 
-{{fold: Each eval metric}}
-{{evals}}
-{{end}}
+### Each eval metric
 
-{{demo}}
+{{evals}}
 
 ## Read more
 
 - [The usage guide](../../docs/usage.md)
 - [The test plan](../../docs/test-plan.md)
 - [The security items of the API](../../src/api/TODO.md)
+- [The saved demo output with the local model](../demo)

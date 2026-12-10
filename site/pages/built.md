@@ -10,19 +10,28 @@ A spec, a kit of rules and agent sessions built the prototype in 10 timed stages
 
 ## Hours
 
+Each bar is active time: the minutes when a person or an agent worked. Waits for a person and nights do not count. A script measured each value from the session logs.
+
 {{hours}}
 
-- **Before the build, out of the scope:** the model choice on synthetic data, the skills and their evals. This work is in `hrm-playground` and `agentic-dev-kit`.
-- **The timed build:** stages 1 to 10, the main session and the agents.
-- **After the run:** checks, the real-model eval, a QA agent and the docs.
+| Part | Days | What it covered |
+|---|---|---|
+| 1 Before the build, out of the scope | 1 to 9 Dec | The model choice on synthetic data, the skills and their evals, in `hrm-playground` and `agentic-dev-kit` |
+| 2 The timed build | 8 Dec | Stages 1 to 10, in a box of 3h: the spec, the code, the tests, the eval and the docs |
+| 3 After the run | 8 and 9 Dec | The checks, the real-model eval, a QA agent and the docs |
 
 ## Timeline
 
+Each stage of the timed build has 2 bars.
+
+- **Planned:** the time that the plan gave the stage, before the build started.
+- **Measured:** the time from the start to the end of the stage, read from the system clock. After a restart, it is the last run only.
+
 {{timeline}}
 
-{{fold: Minutes for each card}}
+### Minutes for each card
+
 {{cards}}
-{{end}}
 
 ## Tools
 
@@ -48,12 +57,12 @@ A spec, a kit of rules and agent sessions built the prototype in 10 timed stages
 - Decide the intended purpose or the release.
 - Write a time. A script reads each time from the clock.
 
-{{fold: The full AI work log}}
+## The full AI work log
+
 {{worklog}}
-{{end}}
 
 ## Read more
 
 - [The hours and how code measured them](../../docs/history/hours.md)
-- [The AI work log](../../docs/history/ai-work-log.md)
+- [The AI work log, each row](../../docs/history/ai-work-log.md)
 - [The tools and their approval](../../docs/history/tools.md)

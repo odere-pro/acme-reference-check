@@ -13,12 +13,17 @@ from typing import Any
 
 import site_charts
 import yaml
-from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, fold, md, part_of, read
+from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, md, part_of, read
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
 MAKE_TARGET = re.compile(r"^([\w-]+):.*?## (.+)$", re.M)
 TARGET_S = re.compile(r"Target (\d+(?:\.\d+)?) s or less")
+RETENTION = (
+    "**Retention:** `zdr` is zero data retention. The provider keeps no copy of the prompt or the answer. "
+    "`local` means that the data never leaves this computer."
+)
 SVG_TITLE = re.compile(r"<title>(.*?)</title>")
+QA = re.compile(r"^\*\*(.+?)\*\*\n(.+?)(?=\n\n|\Z)", re.M | re.S)
 
 
 def rows(text: str) -> list[dict[str, str]]:
@@ -75,15 +80,6 @@ def openapi_part(schema: dict[str, Any]) -> str:
     return md("\n".join(lines) + "\n\n" + note)
 
 
-def demo_panels() -> str:
-    folder = ROOT / "site" / "demo"
-    files = sorted(folder.glob("step-*.txt")) if folder.is_dir() else []
-    panels = "".join(
-        f'<h4>{f.stem}</h4><pre class="terminal">{html.escape(f.read_text(encoding="utf-8"))}</pre>' for f in files
-    )
-    return fold("Saved demo output: the 5 steps with the local model", panels) if files else ""
-
-
 def cli_reference() -> str:
     from api.main import HOST, PORT
     from cli.main import _parser
@@ -103,7 +99,9 @@ def cli_reference() -> str:
 
 def make_targets() -> str:
     found = MAKE_TARGET.findall((ROOT / "Makefile").read_text(encoding="utf-8"))
-    lines = ["| Target | What it does |", "|---|---|"] + [f"| `make {t}` | {h.replace('|', '/')} |" for t, h in found]
+    lines = ["| Target | What it does |", "|---|---|"] + [
+        f"| `make {t}` | {h.replace('|', '/').replace('<', chr(92) + '<')} |" for t, h in found
+    ]
     return md("\n".join(lines))
 
 
@@ -113,7 +111,7 @@ def pulls() -> str:
     primary = raw["roles"]["extract"]["primary"]
     ids = {n: raw["models"][n]["id"] for n in local}
     others = "\n".join(f"ollama pull {ids[n]}" for n in local if n != primary)
-    return code(f"ollama pull {ids[primary]}") + fold("The other local models of models.yaml", code(others))
+    return code(f"ollama pull {ids[primary]}") + md("The other local models of `models.yaml`:") + code(others)
 
 
 def figure(name: str) -> str:
@@ -130,7 +128,8 @@ def nfr() -> str:
         .replace("<td>Target: ", "<td><b>Target:</b> ")
         .replace(". Measured: ", ".<br><b>Measured:</b> ")
     )
-    return cells + fold("The source of each NFR", md(sources, "docs"))
+    paths = dict.fromkeys(re.findall(r"`([\w./@-]+)`", sources))
+    return cells + md("Sources: " + ", ".join(f"`{p}`" for p in paths) + ".", "docs")
 
 
 def latency(csvs: dict[str, str]) -> str:
@@ -144,12 +143,27 @@ def latency(csvs: dict[str, str]) -> str:
 
 def worklog() -> str:
     log = read("docs/history/ai-work-log.md")
-    return md(log[log.index("| #") : log.index("\n## Where AI was wrong")], "docs/history")
+    table = md(log[log.index("| #") : log.index("\n## Where AI was wrong")], "docs/history")
+    return f"<details><summary>Each row of the AI work log</summary>{table}</details>"
+
+
+def inline(text: str) -> str:
+    return md(text, "docs").strip().removeprefix("<p>").removesuffix("</p>")
 
 
 def faq() -> str:
     _, *groups = read("docs/faq.md").split("\n## ")
-    return "".join(fold(g.split("\n", 1)[0], md(g.split("\n", 1)[1], "docs")) for g in groups)
+    out, number = [], 0
+    for group in groups:
+        role, body = group.split("\n", 1)
+        out.append(f"<h3>{html.escape(role)}</h3>")
+        for question, answer in QA.findall(body):
+            number += 1
+            out.append(
+                f'<div class="qa"><p class="q"><b>Q{number}:</b> {inline(question)}</p>'
+                f'<p class="a"><b>A{number}:</b> {inline(answer)}</p></div>'
+            )
+    return "".join(out)
 
 
 def legend() -> str:
@@ -166,7 +180,7 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "tiles": lambda _: chart("key", site_charts.tiles),
         "legend": lambda _: legend(),
         "pulls": lambda _: pulls(),
-        "models": lambda _: csv_block("models", csvs["models"]),
+        "models": lambda _: csv_block("models", csvs["models"]) + md(RETENTION),
         "tests": lambda _: md(after_heading(part_of(usage, "Test it")), "docs"),
         "cli": lambda _: cli_reference(),
         "make": lambda _: make_targets(),
@@ -175,7 +189,6 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "strip": lambda _: site_charts.strip(rows(csvs["review"])),
         "review": lambda _: review(csvs["review"]),
         "evals": lambda _: csv_block("evals", csvs["evals"]) + md(body_of(read("eval/evidence.md")), "eval"),
-        "demo": lambda _: demo_panels(),
         "diagram": figure,
         "nfr": lambda _: nfr(),
         "latency": lambda _: latency(csvs),

@@ -242,9 +242,9 @@ def hours_rows(hours_file: Path) -> list[dict[str, str]]:
     before = table_rows(section(text, "Work before the build, out of the scope"))[-1][-1]
     total = table_rows(section(text, "Total development time, with the work after the run"))[1:3]
     return [
-        {"part": "Before the build, out of scope", "minutes": before},
-        {"part": "The timed build, stages 1 to 10", "minutes": total[0][1]},
-        {"part": "After the run: checks, eval, docs", "minutes": total[1][1]},
+        {"part": "1 Before the build, out of scope", "minutes": before},
+        {"part": "2 The timed build", "minutes": total[0][1]},
+        {"part": "3 After the run", "minutes": total[1][1]},
     ]
 
 

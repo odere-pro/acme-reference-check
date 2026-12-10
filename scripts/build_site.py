@@ -22,7 +22,7 @@ COMMENT = re.compile(r"<!--.*?-->\n?", re.DOTALL)
 TITLE = re.compile(r"\A\s*# (.+?)\n+(.+?)\n\n", re.DOTALL)
 WIDGET = re.compile(r"<p>\{\{([\w-]+)(?:: ([^}]+))?\}\}</p>")
 WIDGET_LINE = re.compile(r"^([ \t]*\{\{[^}]*\}\}[ \t]*)$", re.M)
-SOURCE_WIDGET = re.compile(r"\{\{fold: .*?\{\{end\}\}|\{\{[^}]*\}\}|```.*?```", re.DOTALL)
+SOURCE_WIDGET = re.compile(r"\{\{[^}]*\}\}|```.*?```", re.DOTALL)
 H2 = re.compile(r"<h2>(.*?)</h2>", re.DOTALL)
 TAG = re.compile(r"<[^>]+>")
 LINK = re.compile(r'<a href="([^"]*)">(.*?)</a>', re.DOTALL)
@@ -36,6 +36,8 @@ TABS = [
     ("practices.html", "Practices"),
 ]
 WORDS_PER_MIN = 200
+BRANCH = "main"
+CODE = re.compile(r"(?<!\">)<code>([\w./@-]*[./][\w./@-]*)</code>(?!</a>)")
 BOTTOM_LINE = "<strong>Bottom line:</strong> "
 MD = MarkdownIt("commonmark", {"html": False}).enable("table")
 Widgets = dict[str, Callable[[str], str]]
@@ -60,28 +62,46 @@ def after_heading(text: str) -> str:
 
 
 def repo_url() -> str:
-    server, repo, sha = (os.environ.get(k, "") for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_SHA"))
-    return f"{server}/{repo}/blob/{sha}" if server and repo and sha else ""
+    found = re.search(r"^\| GitHub \| (https://\S+) \|$", read("docs/author.md"), re.M)
+    if found is None:
+        raise ValueError("docs/author.md: no GitHub row")
+    return found.group(1)
+
+
+def repo_path(text: str, base: str) -> str | None:
+    for candidate in (text, os.path.join(base, text)):
+        path = os.path.normpath(candidate.split("#")[0])
+        if path and path != "." and not path.startswith("..") and (ROOT / path).exists():
+            return path
+    return None
+
+
+def file_url(path: str) -> str:
+    kind = "tree" if (ROOT / path).is_dir() else "blob"
+    return f"{repo_url()}/{kind}/{BRANCH}/{path}"
 
 
 def link(href: str, label: str, base: str) -> str:
     if KEEP_LINK.match(href):
         external = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
         return f'<a href="{href}"{external}>{label}</a>'
-    path = os.path.normpath(os.path.join(base, href.split("#")[0]))
-    if repo_url():
-        return f'<a href="{repo_url()}/{path}" target="_blank" rel="noopener">{label}</a>'
-    return f'<span class="ref">{label} <code>{html.escape(path)}</code></span>'
+    path = repo_path(href, base)
+    if path is None:
+        raise ValueError(f"{base}: the link {href} names no file of the repo")
+    return f'<a href="{file_url(path)}" target="_blank" rel="noopener">{label}</a>'
+
+
+def code_link(match: re.Match[str], base: str) -> str:
+    path = repo_path(html.unescape(match.group(1)), base)
+    if path is None:
+        return match.group(0)
+    return f'<a href="{file_url(path)}" target="_blank" rel="noopener">{match.group(0)}</a>'
 
 
 def md(text: str, base: str = PAGES) -> str:
-    out = LINK.sub(lambda m: link(m.group(1), m.group(2), base), MD.render(text)).replace(BOTTOM_LINE, "")
+    out = CODE.sub(lambda m: code_link(m, base), MD.render(text))
+    out = LINK.sub(lambda m: link(m.group(1), m.group(2), base), out).replace(BOTTOM_LINE, "")
     return BADGE.sub(r'<td><span class="badge \1">\1</span></td>', out)
-
-
-def fold(summary: str, inner: str) -> str:
-    inner = re.sub(r"<(/?)h2>", r"<\1h3>", inner)
-    return f"<details><summary>{html.escape(summary)}</summary>{inner}</details>"
 
 
 def csv_link(name: str) -> str:
@@ -151,14 +171,10 @@ def render(file: str, widgets: Widgets) -> str:
     if found is None:
         raise ValueError(f"{file}: the page has no title and lead")
     title, lead = found.group(1), " ".join(found.group(2).split())
-    alone = WIDGET_LINE.sub(r"\n\1\n", source[found.end() :])
-    body = md(alone).replace("<p>{{end}}</p>", "</details>")
+    body = md(WIDGET_LINE.sub(r"\n\1\n", source[found.end() :]))
 
     def expand(match: re.Match[str]) -> str:
-        name, arg = match.group(1), (match.group(2) or "").strip()
-        if name == "fold":
-            return f"<details><summary>{html.escape(arg)}</summary>"
-        return widgets[name](arg)
+        return widgets[match.group(1)]((match.group(2) or "").strip())
 
     return page(file, title, lead, WIDGET.sub(expand, body), read_minutes(source))
 

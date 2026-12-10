@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 400" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#1d1f21" role="img" aria-label="CI/CD: which check runs where">
+<title>CI/CD: which check runs where</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5560"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="1170" height="400" fill="#ffffff"/>
+<rect x="20" y="40" width="300" height="340" rx="10" fill="#f3f6f9" stroke="#c9d3dc"/><text x="36" y="66" font-weight="700" font-size="15">This computer</text>
+<rect x="360" y="40" width="380" height="340" rx="10" fill="#eef6f1" stroke="#9cc9ad"/><text x="376" y="66" font-weight="700" font-size="15">GitHub: each pull request</text>
+<rect x="780" y="40" width="370" height="340" rx="10" fill="#f3f6f9" stroke="#c9d3dc"/><text x="796" y="66" font-weight="700" font-size="15">GitHub: main</text>
+<rect x="40" y="86" width="260" height="86" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="170.0" y="115.0" text-anchor="middle" font-weight="600">Each commit</text>
+<text x="170.0" y="133.0" text-anchor="middle" fill="#5c6166" font-size="12">make check: the one gate</text>
+<text x="170.0" y="151.0" text-anchor="middle" fill="#5c6166" font-size="12">the same command as CI</text>
+<rect x="40" y="230" width="260" height="128" rx="8" fill="#f6f1fb" stroke="#b19cd0"/>
+<text x="170.0" y="271.0" text-anchor="middle" font-weight="600">Owner only, not in CI</text>
+<text x="170.0" y="289.0" text-anchor="middle" fill="#5c6166" font-size="12">make eval: real model, 5 runs</text>
+<text x="170.0" y="307.0" text-anchor="middle" fill="#5c6166" font-size="12">make test-model: real model</text>
+<text x="170.0" y="325.0" text-anchor="middle" fill="#5c6166" font-size="12">make mutation: slow</text>
+<rect x="380" y="86" width="340" height="86" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="550.0" y="115.0" text-anchor="middle" font-weight="600">ci / check</text>
+<text x="550.0" y="133.0" text-anchor="middle" fill="#5c6166" font-size="12">make check: lint, types, tests</text>
+<text x="550.0" y="151.0" text-anchor="middle" fill="#5c6166" font-size="12">fake model, no network, no keys</text>
+<rect x="380" y="196" width="340" height="86" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="550.0" y="225.0" text-anchor="middle" font-weight="600">ci / privacy</text>
+<text x="550.0" y="243.0" text-anchor="middle" fill="#5c6166" font-size="12">make pii-scan and gitleaks</text>
+<text x="550.0" y="261.0" text-anchor="middle" fill="#5c6166" font-size="12">no .env and no .docx in git</text>
+<rect x="800" y="86" width="330" height="64" rx="8" fill="#ffffff" stroke="#8aa3b8"/>
+<text x="965.0" y="113.0" text-anchor="middle" font-weight="600">Squash merge to main</text>
+<text x="965.0" y="131.0" text-anchor="middle" fill="#5c6166" font-size="12">CI green and a person approves</text>
+<rect x="800" y="176" width="330" height="86" rx="8" fill="#ffffff" stroke="#8aa3b8"/>
+<text x="965.0" y="205.0" text-anchor="middle" font-weight="600">pages workflow</text>
+<text x="965.0" y="223.0" text-anchor="middle" fill="#5c6166" font-size="12">runs ci again, then make site</text>
+<text x="965.0" y="241.0" text-anchor="middle" fill="#5c6166" font-size="12">and make pii-scan on the site</text>
+<rect x="800" y="288" width="330" height="64" rx="8" fill="#ffffff" stroke="#c9d3dc"/>
+<text x="965.0" y="315.0" text-anchor="middle" font-weight="600">GitHub Pages</text>
+<text x="965.0" y="333.0" text-anchor="middle" fill="#5c6166" font-size="12">this site</text>
+<g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)"><path d="M300 129H378"/><path d="M340 129V239H378"/><path d="M720 129H760V118H798"/><path d="M720 239H760V118"/><path d="M965 150V174"/><path d="M965 262V286"/></g>
+<g font-size="12" fill="#4a5560"><text x="310" y="120">push</text></g>
+</svg>
