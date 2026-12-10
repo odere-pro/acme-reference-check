@@ -210,6 +210,39 @@ def inline(text: str) -> str:
     return md(text, "docs").strip().removeprefix("<p>").removesuffix("</p>")
 
 
+EVAL_CUT = frozenset(
+    (
+        "Run facts",
+        "Run 3",
+        "The analysed failure: case-06",
+        "Spread between the two runs",
+        "The miss that stays: case-20",
+        "Cut",
+        "Open items",
+    )
+)
+VERDICT_CELL = re.compile(r"<td>([^<]*?) (PASS|FAIL)</td>")
+
+
+def without_sections(text: str, titles: frozenset[str]) -> str:
+    head, *sections = text.split("\n## ")
+    kept = [s for s in sections if s.split("\n", 1)[0].strip() not in titles]
+    return "\n## ".join([head, *kept])
+
+
+def mark_verdicts(rendered: str) -> str:
+    def cell(match: re.Match[str]) -> str:
+        tone = "good" if match[2] == "PASS" else "bad"
+        return f'<td class="{tone}">{match[1]} <span class="badge {match[2]}">{match[2]}</span></td>'
+
+    return VERDICT_CELL.sub(cell, rendered)
+
+
+def eval_evidence() -> str:
+    text = without_sections(body_of(read("eval/evidence.md")), EVAL_CUT)
+    return mark_verdicts(md(one_level_down(text), "eval"))
+
+
 def one_level_down(text: str) -> str:
     return re.sub(r"^(#{2,5}) ", r"#\1 ", text, flags=re.M)
 
@@ -250,9 +283,7 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "openapi": lambda _: openapi_part(schema),
         "api": lambda _: md(after_heading(part_of(usage, "Use the API")), "docs"),
         "review": lambda _: review(csvs["review"]),
-        "evals": lambda _: (
-            csv_block("evals", csvs["evals"]) + md(one_level_down(body_of(read("eval/evidence.md"))), "eval")
-        ),
+        "evals": lambda _: csv_block("evals", csvs["evals"]) + eval_evidence(),
         "diagram": figure,
         "nfr": lambda _: nfr(),
         "latency": lambda _: latency(csvs),

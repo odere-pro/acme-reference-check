@@ -66,15 +66,46 @@ The 2 chains also pass, but their steps do not pass alone.
 
 ## Run
 
+### Check one referral with the CLI
+
 ```bash
 uv run refgap check data/synthetic/bundle-08.json
 ```
+
+The command writes the result as JSON. Each gap has its element, its status and the quote that proves it.
+
+### Start the API server
+
+The server binds to `127.0.0.1:8000`, uses the local model only and has no login. Do not expose it to a network.
+
+Use the shell where you set the audit key in step 4 of Install:
 
 ```bash
 make api
 ```
 
-Then open Swagger at `127.0.0.1:8000/docs`, select "Try it out" and pick an example bundle.
+Keep this shell open. Stop the server with Ctrl + C.
+
+### Send a referral in Swagger
+
+1. Open [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) in the browser.
+2. Open `POST /v1/check` and select "Try it out".
+3. Pick an example: 3 synthetic bundles and 2 corrupted bundles.
+4. Select "Execute". The response body is the same JSON as the CLI output.
+
+### Send a referral with curl
+
+Use a second shell while the server runs:
+
+```bash
+curl -s -X POST 127.0.0.1:8000/v1/check -H 'content-type: application/fhir+json' --data-binary @data/synthetic/bundle-08.json
+```
+
+```bash
+curl -s 127.0.0.1:8000/health
+```
+
+The first command checks one bundle. The second command tells that the server runs. It calls no model.
 
 ## Review the synthetic data
 

@@ -270,3 +270,18 @@ def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:
     failed = found.group(0)
     assert '<td class="name"><code>local/qwen3.5:4b</code></td><td><span class="badge FAIL">Fail</span></td>' in failed
     assert "<li>" not in failed
+
+
+def test_the_eval_evidence_drops_the_cut_parts_and_marks_each_verdict(site: Path) -> None:
+    text = part(site, "try")
+    for title in ("Run facts", "Run 3", "Spread between the two runs", "Cut", "Open items"):
+        assert not re.search(rf"<h\d[^>]*>{title}</h\d>", text), title
+    assert '<td class="good">0.950 <span class="badge PASS">PASS</span></td>' in text
+    assert '<td class="bad">0.900 <span class="badge FAIL">FAIL</span></td>' in text
+
+
+def test_run_shows_the_server_swagger_and_curl(site: Path) -> None:
+    text = part(site, "try")
+    for words in ("Start the API server", "Send a referral in Swagger", "Send a referral with curl", "/health"):
+        assert words in text, words
+    assert '<span class="tok-cmd">curl</span>' in text
