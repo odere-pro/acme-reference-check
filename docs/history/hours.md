@@ -6,7 +6,7 @@ timestamp: 2026-12-08T21:33:57Z
 
 # Hours
 
-**Bottom line:** the measured total is 90 min: 30 min of preparation and 60 min of active build. The build is in the box of 180 min. The wall clock of the build is longer, because the run stopped for about 4 hours in stage 6. Code measured each number. Nobody typed a number.
+**Bottom line:** the reported total of the timed build is 177 min: stages 1 to 10, with the main session and the agents. The work after the run and the work after the first review are on their own lines. They are not part of the box of about 3 hours. The 90 min of `make worklog-status` is the main-session clock, with no agent time. Code measured each number.
 
 | Field | Value |
 |---|---|
@@ -15,13 +15,23 @@ timestamp: 2026-12-08T21:33:57Z
 | Box of the timed build | 180 min |
 | Record rule | Each value comes from a command. The minutes in the work-log rows are card effort and are not part of the total |
 
-## One honest total
+## The timed build
+
+Reported total: 177 min for the timed build, stages 1 to 10. Command: `scripts/session_time.py --split 2026-12-08T21:44:00Z`, row "The run".
+
+| Line | Active (min) | In the box of 180 min |
+|---|---:|---|
+| The timed build, stages 1 to 10 | 177.0 | Yes |
+| After the run, before the first review: checks, real-model tests, eval, QA agent, docs, tag | 19.4 | No |
+| After the first review: the cards of the criteria plan | See the last section | No |
+
+## Main-session clock, no agent time
 
 | Part | Minutes | Command | How the command measures |
 |---|---:|---|---|
 | Preparation | 30 | `make worklog-status` (line `prep`) | Active minutes in the Claude session logs of this repo before `make worklog-start`. `devkit-worklog sessions --record` stored the value |
 | Build | 60 | `make worklog-status` (line `build`) | Active minutes from the last `make worklog-start` on. A gap of more than 20 min is idle time and does not count |
-| Total | 90 | `make worklog-status` (line `total`) | Preparation plus build |
+| Total, main-session clock, no agent time | 90 | `make worklog-status` (line `total`) | Preparation plus build. Agent time is not in this number |
 
 ## Cross-checks
 
@@ -49,11 +59,12 @@ The Measured column comes from the time logger, `scripts/timelog.py`. The span c
 | 7 | Core checks | 45 | 2.1 | 43.4 |
 | 8 | Eval and one fix | 30 | 19.9 | 19.9 |
 | 9 | Architecture, guardrails, slides, demo | 30 | 22.5 | 22.5 |
-| 10 | Log, hours, release | 15 | 19.0 | 19.0 |
+| 10 | Log, hours, release | 15 | 23.2 | 23.2 |
 
 - Stages 1 to 4 have times from the runner file `PROGRESS.md`. `timelog.py import-progress` copied them.
 - The Measured value of stages 6 and 7 is the last run of the stage only. The runner started these stages again after a failed acceptance command. The span column shows the full time with the restarts.
 - Stage 0 has no time, because the time logger did not exist then.
+- Stage 10 has 2 `stage-end` rows, at 21:39 and at 21:43. This table uses the last row, as `docs/history/timetable.md` does. An older copy of this table used the first row and gave 19.0 min.
 
 ## Total development time, with the work after the run
 
@@ -84,3 +95,23 @@ This total differs from the 90 min above for 3 reasons:
 - It counts the agent time of the workflows. `make worklog-status` counts the active minutes of the session logs with a 20-min idle rule.
 - It includes the work after stage 10.
 - It does not include the setup session (preflight and runner fixes). Its log is in a folder that the stage sessions must not read.
+
+## Builds
+
+The product was built 2 times. This repo holds the second build only.
+
+| Build | Where | In the hours |
+|---|---|---|
+| 1, the first prototype | A separate case-study workspace, before this repo | No. Its time is not measured here |
+| 2, the timed build | This repo: a clean-room build from a rebuild pack, stages 1 to 10 | Yes. It is the reported total |
+
+The reported total counts the main session and the agents of build 2. It does not count build 1, the setup session or the work after the first review.
+
+## After the first review
+
+This work is not part of the timed build. It is the work of the criteria plan, after the first review of v1.0.0, on 2026-12-09 and later.
+
+| Part | Active (min) | Command |
+|---|---:|---|
+| The injection fix of 2026-12-09, 3 commits | Not measured | The session logs are not on this machine. Nobody guessed a value |
+| The cards of the criteria plan | Open. The last card writes the value | `scripts/session_time.py` on the session logs of the plan |

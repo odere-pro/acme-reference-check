@@ -35,7 +35,7 @@ make setup
 make check
 ```
 
-`make check` runs the code lints, the structure lint, the STE lint, the type check, the offline tests, the PII scan and the secret scan. It also runs the spec linter, the frontmatter check and the regulation checks. The lints come from the `agentic-dev-kit` at tag `v0.3.0`. Run `make help` for the other targets.
+`make check` runs the code lints, the structure lint, the STE lint, the type check, the offline tests, the PII scan and the secret scan. It also runs the spec linter, the frontmatter check and the regulation checks. The lints come from the `agentic-dev-kit` at tag `v0.3.0`. Run `make site` to build the presentation site into `site/`. Run `make help` for the other targets.
 
 ## Run the check
 
@@ -78,6 +78,10 @@ For the demo steps, see [docs/presentation/demo.md](docs/presentation/demo.md).
 | `spec/` | The requirements, the compiled spec, the decisions, the regulations and the models |
 | `docs/` | The design, the test plan, the decision records, the presentation, the records of the build and the stage prompts |
 | `scripts/` | The tools that check the docs and the folder structure, and the time tools |
+
+## Hours
+
+The timed build has a reported total 177 min, in the box of about 3 hours. The work after the first review is on its own line. [docs/history/hours.md](docs/history/hours.md) has each number and its command.
 
 ## Links
 

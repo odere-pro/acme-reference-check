@@ -20,6 +20,7 @@ The owner wants the story of the build to stay: what each stage asked, what came
 | `plan.md` | The cards of stages 6 to 10 with requirement, files and dependencies |
 | `timetable.md` | The planned and measured times of the stages, and the log of the events |
 | `hours.md` | The measured hours and the total development time |
+| `tools.md` | The tools of the build: job, approval status and evidence |
 | `core-trace.md` | The trace of the core checks R-M1 to R-M10 to their tests |
 | `ai-work-log.md` | Generated. The rows of the AI work log |
 | `work-log.jsonl` | The source rows of the AI work log |

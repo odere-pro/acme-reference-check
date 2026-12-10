@@ -12,10 +12,11 @@ import pytest
 from devkit_evals.calls import Traced
 from devkit_evals.cases import Case, load_cases
 from devkit_evals.notes import RunFacts
-from devkit_evals.runner import CaseRun, EvalReport, RunInfo, TaskResult
+from devkit_evals.runner import CaseRun, Count, EvalReport, RunInfo, TaskResult
 from devkit_evals.selection import Selection
 from evaltask import notes, scorer, task
 
+from cli.main import main as refgap
 from config import ModelEntry, Route
 from gateway import ModelClient
 
@@ -84,11 +85,12 @@ def test_task_returns_statuses_quotes_and_one_call(monkeypatch: pytest.MonkeyPat
     result = run_with(monkeypatch, answer_with_quotes, "case-01")
     output = result.output
     assert isinstance(output, dict)
-    assert set(output["statuses"]) == set(PRESENT)
-    assert output["degraded"] is False
+    statuses = {f["element"]: f["status"] for f in output["output"]["findings"]}
+    assert set(statuses) == set(PRESENT)
+    assert output["output"]["degraded"] is False
     assert output["quotes_before"] == [1, 2]
     assert output["quotes_after"][0] == output["quotes_after"][1]
-    assert output["statuses"]["current_medication"] in {"present", "unclear"}
+    assert statuses["current_medication"] in {"present", "unclear"}
     assert len(result.calls) == 1
     assert result.calls[0].model == MODEL
     assert result.calls[0].degraded is False
@@ -99,7 +101,7 @@ def test_task_returns_statuses_quotes_and_one_call(monkeypatch: pytest.MonkeyPat
 def test_task_bad_answers_give_a_degraded_result(monkeypatch: pytest.MonkeyPatch) -> None:
     result = run_with(monkeypatch, answer_bad, "case-01")
     assert isinstance(result.output, dict)
-    assert result.output["degraded"] is True
+    assert result.output["output"]["degraded"] is True
     assert result.output["quotes_before"] == [0, 0]
     assert len(result.calls) == 3
 
@@ -108,7 +110,7 @@ def test_task_bad_answers_give_a_degraded_result(monkeypatch: pytest.MonkeyPatch
 def test_task_model_error_is_a_degraded_call(monkeypatch: pytest.MonkeyPatch) -> None:
     result = run_with(monkeypatch, answer_fails, "case-01")
     assert isinstance(result.output, dict)
-    assert result.output["degraded"] is True
+    assert result.output["output"]["degraded"] is True
     assert [c.degraded for c in result.calls] == [True]
 
 
@@ -139,12 +141,12 @@ def test_task_refuses_a_chain_of_models() -> None:
 def test_baseline_uses_rules_and_record_only() -> None:
     output = asyncio.run(task.run_rules_only(CASES["case-01"]))
     assert isinstance(output, dict)
-    statuses = output["statuses"]
-    assert isinstance(statuses, dict)
+    contract: Any = output["output"]
+    statuses = {f["element"]: f["status"] for f in contract["findings"]}
     assert statuses["clinical_question"] == "unclear"
     assert statuses["ecg"] == "unclear"
     assert output["quotes_before"] == [0, 0]
-    assert output["degraded"] is False
+    assert contract["degraded"] is False
 
 
 @pytest.mark.req("R-M11")
@@ -162,8 +164,16 @@ def test_recording_client_survives_a_late_answer() -> None:
     assert calls[0].reply == "late"
 
 
-def _output(statuses: dict[str, str], before: tuple[int, int] = (2, 2), degraded: bool = False) -> dict[str, Any]:
-    return {"statuses": statuses, "degraded": degraded, "quotes_before": list(before), "quotes_after": [1, 1]}
+def _finding(element: str, status: str, source: str) -> dict[str, Any]:
+    return {"element": element, "status": status, "evidence": None, "source": source, "ehr_hint": None}
+
+
+def _output(
+    statuses: dict[str, str], before: tuple[int, int] = (2, 2), degraded: bool = False, source: str = "ai"
+) -> dict[str, Any]:
+    findings = [_finding(k, v, source) for k, v in statuses.items()]
+    contract = {"request_id": "r", "degraded": degraded, "findings": findings, "versions": {}}
+    return {"output": contract, "quotes_before": list(before), "quotes_after": [1, 1]}
 
 
 @pytest.mark.req("R-M11")
@@ -235,14 +245,59 @@ def test_notes_count_degraded_calls_and_tag_passes() -> None:
     bad = CallStat(MODEL, 0, 0, 9000, degraded=True)
     runs = (
         (
-            CaseRun("case-01", 1, True, (), {}, 1.2, calls=(ok,)),
+            CaseRun("case-01", 1, True, (), {"source_expected": Count(4, 4)}, 1.2, calls=(ok,)),
             CaseRun("case-05", 1, False, ("ecg: expected missing, got present",), {}, 9.0, calls=(bad,)),
         ),
     )
     cases: list[Case] = [CASES["case-01"], CASES["case-05"]]
     lines = notes.app_notes(_report(runs), cases)
     assert "Degraded model calls: 1 of 2." in lines
+    assert "Findings with the expected source: 4 of 4." in lines
+    assert any(re.fullmatch(r"Code hash: [0-9a-f]{64}\.", line) for line in lines)
+    assert any(line.startswith("Commit: ") for line in lines)
+    assert "Evidence quotes found in the referral text: 0 of 0." in lines
     assert "Tag complete: 1 of 1 case-runs pass." in lines
     assert "Tag missing: 0 of 1 case-runs pass." in lines
     assert any(line.startswith("Token counts:") for line in lines)
     assert any(line.startswith("Scorer:") for line in lines)
+
+
+@pytest.mark.req("R-M11")
+@pytest.mark.parametrize("case_id", ["case-01", "case-08", "case-17", "case-19"])
+def test_outcome_eval_output_equals_the_cli_stdout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, case_id: str
+) -> None:
+    printed: list[str] = []
+    argv = ["check", str(ROOT / str(CASES[case_id].bundle)), "--models", str(ROOT / "models.yaml")]
+    argv += ["--audit", str(tmp_path / "audit.jsonl")]
+    code = refgap(argv, factory=FakeFactory(answer_with_quotes), out=printed.append, env={"AUDIT_HMAC_KEY": "k" * 64})
+    result = run_with(monkeypatch, answer_with_quotes, case_id)
+    assert code == 0
+    assert isinstance(result.output, dict)
+    assert result.output["output"] == json.loads(printed[0])
+
+
+@pytest.mark.req("R-M11")
+def test_eval_models_copy_has_one_model_and_one_route() -> None:
+    config = task.one_model_config(MODEL)
+    assert list(config.models) == [MODEL]
+    assert config.role_models("extract") == [MODEL]
+    assert config.allowed_hosts() == {"localhost"}
+
+
+@pytest.mark.req("R-M11")
+def test_scorer_counts_the_expected_source_of_each_finding() -> None:
+    good = scorer.score(CASES["case-01"], _output(PRESENT))
+    bad = scorer.score(CASES["case-01"], _output({**PRESENT, "ecg": "conflict"}))
+    assert (good.counts["source_expected"].hits, good.counts["source_expected"].total) == (4, 4)
+    assert bad.counts["source_expected"].hits == 3
+    assert good.counts["evidence_in_text"].hits == 1
+
+
+@pytest.mark.req("R-M11")
+def test_scorer_rule_source_is_expected_only_when_degraded() -> None:
+    unclear = {k: "unclear" for k in PRESENT}
+    degraded = scorer.score(CASES["case-01"], _output(unclear, degraded=True, source="rule"))
+    normal = scorer.score(CASES["case-01"], _output(unclear, source="rule"))
+    assert degraded.counts["source_expected"].hits == 4
+    assert normal.counts["source_expected"].hits == 0

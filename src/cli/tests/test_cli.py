@@ -559,3 +559,18 @@ def test_outcome_golden_outputs_are_unchanged() -> None:
     assert _digest(out_ok) == golden["out_ok"]
     assert _digest(sent) == golden["sent"]
     assert _digest(out_down) == golden["out_down"]
+
+
+@pytest.mark.req("R-M10")
+def test_unexpected_error_still_writes_one_content_free_audit_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(*_args: object) -> None:
+        raise RuntimeError("Synthetic referral text that must not reach the audit line")
+
+    monkeypatch.setattr(sys.modules["cli.main"], "run_check", broken)
+    with pytest.raises(RuntimeError):
+        main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=print)
+    lines = audit_lines()
+    assert len(lines) == 1
+    assert set(lines[0]) == set(AUDIT_FIELDS)
+    assert (lines[0]["result"], lines[0]["n_findings"]) == ("error", 0)
+    assert "Synthetic" not in AUDIT["path"].read_text(encoding="utf-8")

@@ -6,7 +6,7 @@ timestamp: 2026-12-08T21:17:42Z
 
 # Slides
 
-**Bottom line:** 12 slides in 5 parts, 30 min in total: 3, 10, 7, 4 and 6 min. Each number comes from a file of this repo, and each slide names its source. A failed number stays a FAIL on the slide.
+**Bottom line:** 12 slides in 5 parts, a talk of 30 min: 3, 10, 7, 4 and 6 min. Each number comes from a file of this repo, and each slide names its source. A failed number stays a FAIL on the slide.
 
 | Field | Value |
 |---|---|
@@ -25,14 +25,14 @@ timestamp: 2026-12-08T21:17:42Z
 
 ## Slide 1: Intended purpose and riskiest assumption
 
-Source: `spec/02-compiled-spec.md`
+Source: `spec/02-compiled-spec.md`, `spec/02-decisions.md`
 Time: 3 min
 
-- The check lists the elements that a draft referral to cardiology does not have. It gives no diagnosis, test, urgency or treatment.
-- Riskiest assumption: the model can tell `stated_absent`, `missing` and `unclear` apart.
-- Rules decide and the model only extracts. The check never blocks the send.
+- Why this idea: about 1 in 5 referrals comes back for missing information `[Brief]`. Labels can measure the gap, the check uses a real FHIR read and gateway path, and a failure never blocks the send.
+- Core problem: read free GP text and tell "not written" from "stated absent", with quotes that code can check.
+- Riskiest assumption: the model can do this on Swedish GP text. Not tested: the 4-element checklist, a rehearsal guess (S2) that no clinic confirmed.
 
-Notes: About 1 of 5 referrals comes back because information is missing. The GP sees the gaps before the send, with evidence for each gap. QA/RA must confirm the intended purpose and the MDR status. The eval tests the riskiest assumption.
+Notes: The check lists the elements that a draft referral to cardiology does not have, with evidence for each gap. It gives no diagnosis, test, urgency or treatment, and QA/RA must confirm the intended purpose and the MDR status. Rules decide and the model only extracts, so a model fault gives a rules-only result. The eval tests the riskiest assumption on synthetic text only, and case-20 in Swedish still fails.
 
 ## Slide 2: Prototype and demo
 
@@ -50,22 +50,22 @@ Notes: I run the check CLI on synthetic FHIR bundles with the local model. Each 
 Source: `eval/RESULTS.md`
 Time: 2 min
 
-- `pass_k`: model 0.950 PASS, baseline 0.000. Dev split 0.933 FAIL (bar 0.95). Test split 1.000.
-- Recall on missing elements: model 65 of 65 (0.94-1.00), baseline 55 of 65.
-- False alarms on complete referrals: model 0 of 20, baseline 20 of 20.
+- `pass_k`: model 0.950 PASS, baseline 0.000. Dev split 0.933 FAIL (bar 0.95). Test split 1.000. 19 of 20 cases pass in all 5 runs (0.76-0.99).
+- Recall on missing elements: model 65 of 65 (0.94-1.00), baseline 55 of 65 (0.74-0.91). False alarms: model 0 of 20 (0.00-0.16), baseline 20 of 20.
+- Limits: synthetic text, one specialty, one model at temperature 0, and unchecked labels.
 
-Notes: The eval has 20 synthetic cases with 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The dev split fails the bar because case-20 fails in each run. The p95 latency of the model call is 0.857 s.
+Notes: Run 3 scores the output of `refgap check` on the current code, with 20 cases, 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The labels are unchecked: no second person labelled the cases, so there is no kappa. The p95 latency of the model call is 1.723 s.
 
 ## Slide 4: One failure: case, cause step, before and after
 
-Source: `eval/evidence.md`, `eval/RESULTS.before.md`
+Source: `eval/evidence.md`, `eval/RESULTS.before.md`, `eval/RESULTS.md`
 Time: 2 min
 
-- Case-06: "Please assess." is not a question, but the model said `present` in 5 of 5 runs.
-- Cause step: validate. The quote was in the text, so it passed, and no code checked for a question.
-- Fix in code: a `present` question needs a question mark. `pass_k` went from 0.900 FAIL to 0.950 PASS.
+- Case-06 before: "Please assess." is not a question, but the model said `present` in 5 of 5 runs. Cause step: validate, because no code checked for a question.
+- After: a `present` question needs a "?". `pass_k` went from 0.900 FAIL to 0.950 PASS, and run 3 kept it. Cost: the rule flags a real question without a "?", such as "Bedömning önskas", as `unclear`.
+- Open failure: case-20 gives `ecg: stated_absent` in 5 of 5 runs, because the model reads the Swedish short form "ua" as "not done".
 
-Notes: The fix is in code, not in the prompt, so it holds for each model. Recall went from 60 of 65 to 65 of 65. No other case changed. Case-20 stays open: the model reads the Swedish short form "ua" as "not done".
+Notes: The fix is in code, not in the prompt, so it holds for each model. The question-mark rule fits the dev case, and it is a weak signal. Its error shows a flag to the GP and does not hide a gap. Case-20 stays open in run 3.
 
 ## Slide 5: Degraded fallback
 
@@ -76,73 +76,80 @@ Time: 1 min
 - Each text-only element is `unclear` with source `rule`. The exit code is 0.
 - In the eval, 0 of 100 calls were degraded.
 
-Notes: The send is never blocked. The audit line shows the route `rules_only`. Warm the model before use, because the cold first call took 5.8 s.
+Notes: The send is never blocked. The audit line shows the route `rules_only`. Warm the model before use, because the cold first call took 8.3 s in run 3.
 
 ## Slide 6: All data is synthetic
 
-Source: `eval/cases.yaml`, `data/synthetic/`
+Source: `eval/cases.yaml`, `data/synthetic/`, `eval/evidence.md`
 Time: 1 min
 
-- 20 synthetic FHIR bundles, 20 labelled cases: 15 dev and 5 held out.
+- 20 synthetic FHIR bundles of one specialty, cardiology, and 20 labelled cases: 15 dev and 5 held out.
 - Tags: complete, missing, negation, implied, record only, conflict, old lab, injection and language.
-- Each label has the tag `unchecked`: the owner has not checked the labels yet.
+- Each label has the tag `unchecked`: no person has checked the labels yet.
 
-Notes: The repo has no real patient data. The PII scan finds 0 strings outside the synthetic data. Synthetic text is cleaner than real text, so the real error rate can be higher.
+Notes: The repo has no real patient data. The PII scan finds 0 strings outside the synthetic data. Synthetic text is cleaner than real GP text, so the real error rate can be higher. The next step is a second labeller and a kappa value.
 
 ## Slide 7: Architecture and architecture decision record (ADR) 0001
 
 Source: `docs/architecture.md`, `docs/adr/0001-rules-decide-model-extracts.md`
 Time: 3 min
 
-- Adapter, rules, record check, mask, gateway, model, quote check, merge, output and audit line.
+- Target product: the EHR sign hook calls the check service. The service reads FHIR R4 with the GP token, and HL7 v2 labs come through an integration engine.
 - Personal data stops at the mask. Only masked text goes through the one gateway.
 - Architecture decision record (ADR) 0001: rules decide, the model only extracts. Code sets `conflict` and `outdated`.
 
-Notes: The EHR calls the service through FHIR R4, and HL7 v2 labs come through an integration engine. These integration rows are assumptions. The audit line holds IDs, codes, counts, hashes and times, never text. The prompt version and the model name are in each output.
+Notes: The prototype builds the pipeline from the adapter to the audit line, and the sign hook and the FHIR reads are assumptions. The latency budget sums to 1.98 s, and the model step has 1.5 s of it. The audit line holds IDs, codes, counts, hashes and times, never text. The prompt version and the model name are in each output.
 
 ## Slide 8: NFRs and changed assumptions
 
 Source: `docs/architecture.md`, `eval/cost.py`
 Time: 2 min
 
-- Latency p95: 0.857 s against 2 s, PASS for warm calls. Cold first call: 5.8 s, FAIL.
-- Cost: 0 dollars (USD) per call on the local model. Tokens not measured. Availability not measured.
+- Latency p95: 1.723 s against 2 s, PASS for warm calls. Cold first call: 8.3 s, FAIL. Cost: an `[Estimate]` of 0.000135 dollars (USD) per call on a hosted model.
+- Access control and logging under PDL: the GP token, the care relationship check in the EHR and an AuditEvent per read. Both are not built.
 - 5 changed assumptions: cloud-only model, volume times 100, HL7 v2 only, own checklist per clinic, real data.
 
-Notes: The cost number is a lower bound, because the gateway gives no token counts. Availability has no number without a measurement over time. Volume times 100 needs a model server and a queue. Real data makes a data protection impact assessment (DPIA) and the PDL access log release gates.
+Notes: The cost is an estimate, because the gateway gives no token counts. The prototype uses the fixed user `cli-user`, so the care relationship check is in the target product only. If the AI service is unavailable, the check gives the rules-only result and the GP can still send. Real data makes a data protection impact assessment (DPIA) and the PDL access log release gates.
 
 ## Slide 9: Regulations
 
-Source: `docs/regulations-result.md`
+Source: `docs/regulations-result.md`, `docs/reg-review.md`
 Time: 2 min
 
-- 11 regulations: 30 PASS, 10 FAIL, 18 for a person to review (REVIEW), 7 skipped (SKIP), 0 WARN.
-- All 10 FAIL rows were MDR-03 on the stage trail records, not on the product prompt. After the records moved, no FAIL row is left.
-- The 18 REVIEW rows need a person and a written answer. Confirm with QA/RA.
+- 11 regulations: 31 PASS, 0 FAIL, 7 skipped (SKIP), 0 WARN. The 18 rows for a person to review (REVIEW) have a written answer (ANSWERED).
+- At stage 9, 10 FAIL rows were MDR-03 on the stage trail records. After the records moved, no FAIL row is left.
+- 9 answers cite the code. 9 say "Not decided. Gate before real data. Owner: QA/RA". The stage stays scaffold: at stage build, the 2 AuditEvent rules fail (PDL-01 and the AI Act rule 4).
 
 Notes: The checks read the code and the configuration. They do not prove that the product meets a regulation. The pack sets `medical_purpose: false`, and that is an assumption. QA/RA decides the MDR status before a release.
 
 ## Slide 10: Pods, PRs, work log, what I did not delegate
 
-Source: `docs/history/timetable.md`, `docs/history/hours.md`, `docs/history/plan.md`, `docs/history/stages.md`, `docs/guardrails.md`
+Source: `docs/history/tools.md`, `docs/history/timetable.md`, `docs/history/hours.md`, `docs/history/plan.md`, `docs/history/stages.md`, `docs/guardrails.md`
 Time: 4 min
 
-- Role agents build each card on its own branch. Cards that share no file run in parallel pods.
-- 31 PRs merged in stages 5 to 9, with 0 CI failures in 60 runs. The stop points were missed: 3 extras cut.
+- One Claude Code session per stage built each card, test first, on its own branch. No role agent was available.
+- Merged PRs: 28, CI runs: 60, CI failures: 0 (Measured PR signals). The stop points were missed: 3 extras cut.
 - Not delegated: the thresholds, the labels, the intended purpose and the release. They stay with the owner.
 
-Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. The time logger writes each time from the system clock, never from a model. Hours: 30 min preparation and 60 min active build, 90 min in total.
+Notes: The build clock passed the box of 180 min, so the runner cut the page, the model ladder and the second specialty. The eval, the one failure, the fallback and the work log were never cut. Hours: reported total 177 min for the timed build, the second of 2 builds, with the main session and the agents. The first prototype, the setup and the work after the first review are not in the hours (`docs/history/hours.md`).
 
-## Slide 11: Guardrails with baselines
+## Slide 11: How we know the practices work
 
 Source: `docs/guardrails.md`
 Time: 3 min
 
-- Measured: 0 problems in 17 test files, 0 PII strings, no leaks, 0 call sites outside the gateway.
-- Gaps: 0 of 28 PRs have a reviewer verdict. Mutation score not measured (exit 2).
-- Slices: `slice-check` is ok, but 8 of 28 PRs have more than 300 changed lines of all kinds.
+| Signal | Worked if | Baseline | Command | Review |
+|---|---|---|---|---|
+| Jesper: PR size | Median below 300 lines | Median 182.5. PRs over 300 lines: 8 | `gh pr list` | Week 4 |
+| Reviewer gate | Each PR reviewed by a person | PRs reviewed by a person: 0 | `gh pr list` | Week 4 |
+| Fatima: test quality | Mutation score 80 % or more | 94.9 %, 258 of 272 | `make mutation` | Each release |
+| Oskar: prototypes | No real data without a decision | Synthetic only, 0 PII strings | `make pii-scan` | Week 1 |
+| Li's tool that bypasses the AI Gateway | 0 call sites outside the gateway | 0 call sites | `make ai-inventory` | Each merge |
 
-Notes: Each number comes from a log in `out/gate-*.log`. The largest gap is the reviewer verdict, because the reviewer agents were not available. A CI failure rate of 0 can also mean that CI checks too little. The mutation score answers that question next.
+- Measured today: 0 PII strings, no leaks, 0 call sites outside the gateway, mutation score 94.9 %.
+- The largest gap: PRs reviewed by a person: 0. The review dates are assumptions.
+
+Notes: Each baseline comes from a command, and the guardrails file holds the logs. The reviewer verdict is the largest gap, because no reviewer agent was available. A CI failure rate of 0 can also mean that CI checks too little, and the mutation score answers that. A person reviews each signal on its date.
 
 ## Slide 12: Team: Jesper, Fatima, Oskar, Li
 
@@ -151,6 +158,6 @@ Time: 3 min
 
 - Jesper and Fatima: a private talk and pairing on smaller PRs. Fatima owns the acceptance criteria, the eval sets and mutation tests.
 - Oskar: list the live prototypes, pause each with real data, and add a light gate before customers.
-- Li: treat the gateway bypass as an incident, move the tool behind the gateway, and fix the friction.
+- Li: treat the gateway bypass as an incident, assess it with the data protection officer within 72 h, and move the tool behind the gateway.
 
 Notes: Each situation has a "worked if" signal that a team can measure. PR size, review rounds and CI failures come from `gh`. Trust in the tools needs the team, for example a survey. The baseline of this repo is the start point.

@@ -4,7 +4,7 @@ apps = ["."]
 [lints]
 ste_level = 1
 ste_glossary = ["AGENTS", "AI", "API", "CDS", "CI", "CL", "CLI", "DOCX", "EHDS", "EU", "PM", "EHR", "FAIL", "FHIR", "GDPR", "GP", "HL7", "ID", "IDs", "JSON", "MDR", "NFR", "OK", "PASS", "PDL", "PII", "PR", "QA", "RA", "README", "SHA", "STE", "TODO", "UTC", "WARN", "YAML"]
-skip = [".venv", ".uv-cache", "out", "worktrees"]
+skip = [".venv", ".uv-cache", "out", "worktrees", "mutants"]
 
 [slice]
 lines = 300
@@ -17,10 +17,11 @@ gateway_factory = "src/gateway/clients.py"
 gateway_client = "src/gateway/door.py"
 tracing = "src/gateway/clients.py"
 audit = "src/audit/line.py"
+audit_call = "write_line"
 models = "models.yaml"
 models_loader = "config:load_models"
 loader_paths = ["src"]
-allowed_hosts = ["localhost", "127.0.0.1", "openrouter.ai"]
+allowed_hosts = ["localhost", "127.0.0.1", "openrouter.ai", "ai-gateway.acme.example"]
 audit_fields = ["ts", "request_id", "user", "patient_ref", "rules", "prompt", "model", "route", "degraded", "n_findings", "latency_ms", "in_hash", "out_hash", "result"]
 output_schema = "src/merge/findings.py"
 hazards = [
@@ -36,3 +37,9 @@ hazards = [
 requirements = "spec/02-compiled-spec.md"
 log = "docs/history/work-log.jsonl"
 out = "docs/history/ai-work-log.md"
+
+[mutation]
+threshold = 80
+target = 90
+report = "docs/mutation.md"
+stage = "mutants"

@@ -19,13 +19,22 @@ timestamp: 2026-12-08T21:07:53Z
 
 ## Before the talk
 
-1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 5.8 s in eval run 2. A warm call took 0.857 s at p95.
+1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 8.3 s in eval run 3. A warm call took 1.723 s at p95.
 2. Set the audit key in the shell: `export AUDIT_HMAC_KEY=demo-key-not-a-secret`. Without the key the check exits 3.
 3. Run `make demo-check`. It must print `demo-check: 5 of 5 steps ok`.
 
 ```bash
 uv run refgap check data/synthetic/bundle-01.json > /dev/null
 make demo-check
+```
+
+## Demo backup
+
+`scripts/demo_live.sh` warms the local model and runs steps 1 to 5 with Ollama on. For step 4 it points the check at a closed port, so Ollama can stay on. It saves the output of each step in `site/demo/step-1.txt` to `step-5.txt`. The Presentation tab of the site shows each file as a terminal panel. If the live demo fails on the day, show these panels.
+
+```bash
+scripts/demo_live.sh
+make site
 ```
 
 ## Steps
@@ -69,6 +78,61 @@ make demo-check
 - The numbers come from `eval/RESULTS.md` and `eval/evidence.md`. Slides 3 and 4 show them.
 - Model against the rules-only baseline: `pass_k` 0.950 against 0.000. Recall on missing elements: 65 of 65 against 55 of 65.
 - One miss stays open: case-20 has the Swedish short form of "electrocardiogram (EKG) with no remarks". The model reads it as "not done".
+
+## Questions and answers
+
+These are the 5 answers for the panel. Each answer is about 1 min. Drafted with AI from the repo. The owner reads them and changes what does not sound right.
+
+### Why these 4 elements?
+
+The brief names 3 reasons why a referral comes back: the current medication, the test results and the question for the specialist `[Brief]`. The checklist has these 3 as `current_medication`, `recent_labs` and `clinical_question`. It adds `ecg`, because a referral to cardiology for chest pain needs an ECG result. The 4 elements, the lab age of 90 days and the 8 lab codes (LOINC) are the rehearsal guess of decision S2. No clinic has confirmed them.
+
+### How would you check the checklist with a clinic?
+
+Take the referrals that one cardiology clinic sent back in one month. Tag the reason for each return. Compare the reasons with the 4 elements, and add or remove an element from the data. Then the clinic owns and signs its checklist file, and the schema check of R-M2 still reads it. The eval then needs labelled cases for that checklist.
+
+### Why is the "?" rule a weak signal?
+
+The rule fixed one dev case, case-06, where "Please assess." came back `present`. A real question can come without a "?", such as "Bedömning önskas". Then the rule shows `unclear` for a question that is there. The error has a safe direction: the GP sees a flag, and no gap is hidden. The next step is a labelled Swedish case without a "?".
+
+### Why are the labels unchecked?
+
+The owner wrote the 20 cases and their labels in the timed build. No second person labelled them, so there is no kappa. Each case has the tag `unchecked`, and slide 3 says so. The next step is a second labeller, ideally a GP or a cardiologist, and a kappa value before the eval decides a release.
+
+### Why does the check never block the send?
+
+The GP decides, not the tool. A block on a false alarm delays the care of the patient, and that is the harm that the check must reduce. If the model is down or slow, the check gives the rules-only result with `degraded: true` and exit 0. A tool that only lists gaps also keeps the purpose administrative, and QA/RA confirms the MDR status.
+
+## Time per part
+
+Code counts the spoken words of each part at 130 words per minute. A part holds the bullets and the notes of its slides and the answers above that belong to it. Part 2 also holds the "What to say" lines of the demo.
+
+| Part | Slides | Words | Spoken (min) | Target (min) | Gap (min) |
+|---|---|---:|---:|---:|---:|
+| 1 | 1 | 287 | 2.2 | 3 | -0.8 |
+| 2 | 2 to 6 | 916 | 7.0 | 10 | -3.0 |
+| 3 | 7 to 9 | 448 | 3.4 | 7 | -3.6 |
+| 4 | 10 | 136 | 1.0 | 4 | -3.0 |
+| 5 | 11 to 12 | 220 | 1.7 | 6 | -4.3 |
+
+- **Runs over:** no part. Nothing is cut.
+- **Within 1 min of the target:** part 1 only. Parts 2 to 5 are 3.0 to 4.3 min short.
+- **What fills the gap:** the demo commands of part 2 take time to run. The other gaps are for the words of the owner, the second human step of the plan. The agent does not write the talk of the owner.
+
+## Dry run in a fresh clone
+
+On 2026-12-10, a fresh clone of branch `card/DEL-5` in a scratch folder followed only the steps of the Get started tab. Each command exited 0.
+
+| Step | Command | Exit | Result |
+|---|---|---:|---|
+| 1 | `make setup` | 0 | The tools and the kit installed |
+| 2 | `make check` | 0 | `regcheck: ANSWERED 18, PASS 31, SKIP 7; no violations found by these 31 checks.` |
+| 3 | `export AUDIT_HMAC_KEY=...`, then `uv run refgap check data/synthetic/bundle-08.json` | 0 | 4 findings, `degraded: false`, with Ollama on |
+| 4 | `make demo-check` | 0 | `demo-check: 5 of 5 steps ok` |
+| 5 | `make site` | 0 | 5 pages, the 4 CSV files and the demo panels |
+
+- **Missing step:** the Get started tab did not list `make site`. The Quick start of `README.md` now lists it.
+- **Not checked:** the published link. GitHub Pages runs only after the first push, and the push waits for the owner.
 
 ## How `make demo-check` works
 

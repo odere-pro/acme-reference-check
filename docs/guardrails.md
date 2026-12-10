@@ -6,7 +6,7 @@ timestamp: 2026-12-08T21:03:43Z
 
 # Guardrails and team
 
-**Bottom line:** 8 guardrails keep the work of the agents safe. Each row has a command, its exit code and the measured number of this repo. The logs are in `out/gate-<name>.log`. Two gaps are open: no PR has a reviewer verdict on GitHub, and the mutation score is not measured.
+**Bottom line:** 8 guardrails keep the work of the agents safe. Each row has a command, its exit code and the measured number of this repo. The logs are in `out/gate-<name>.log`. One gap is open: no PR has a reviewer verdict on GitHub. The mutation score is 94.9 %, over the gate of 80 %.
 
 | Field | Value |
 |---|---|
@@ -20,14 +20,36 @@ timestamp: 2026-12-08T21:03:43Z
 
 | Guardrail | Check | Command | Exit | Measured baseline | Log |
 |---|---|---|---:|---|---|
-| The author owns each line | Reviewer verdict on each PR. A person owns the release | `gh pr list --state merged` | 0 | 28 merged PRs. 0 of 28 have a review on GitHub. Review rounds: 0 | `out/gate-prs.log` |
-| Small slices | 300 changed lines and 1 requirement per PR | `make slice-check BASE=main REPORT=1` | 0 | `lines=0/300 ids=0/1` on the open work. On GitHub, 8 of 28 PRs have more than 300 changed lines of all kinds. The median is 182.5 and the maximum is 3961 (the S6-data PR, synthetic data) | `out/gate-slice-check.log`, `out/gate-prs.log` |
+| The author owns each line | Reviewer verdict on each PR. A person owns the release | `gh pr list --state merged` | 0 | See the Measured PR signals table: no merged PR has a review on GitHub. Review rounds: 0 | `out/gate-prs.log` |
+| Small slices | 300 changed lines and 1 requirement per PR | `make slice-check BASE=main REPORT=1` | 0 | `lines=0/300 ids=0/1` on the open work. On GitHub, 8 merged PRs have more than 300 changed lines of all kinds (Measured PR signals table). The maximum is 3961, the S6-data PR with synthetic data | `out/gate-slice-check.log`, `out/gate-prs.log` |
 | Tests first, traced | Each Must has a test or an eval threshold | `make verify` | 0 | 12 of 12 Musts have tests. 11 Musts: `intent not approved`. R-M11: `eval failed` (dev split). 3 Shoulds: `not built` | `out/gate-verify.log` |
-| Test quality | Mutation score. Gate 80 %, target 90 % | `make mutation` | 2 | Not measured. `pyproject.toml` has no `[tool.mutmut]` section | `out/gate-mutation.log` |
+| Test quality | Mutation score. Gate 80 %, target 90 % | `make mutation` | 0 | 94.9 %: 258 of 272 mutants killed in `src/validate/`, `src/merge/` and `src/rules/`. 14 survivors | `docs/mutation.md` |
 | Test determinism | No sleep, network or unseeded random in tests | `make lint-tests` | 0 | 0 problems in 17 test files | `out/gate-lint-tests.log` |
 | One model door | A model call outside the gateway fails | `make ai-inventory`, `gateway-guard` hook | 2 | 0 call sites and 6 chains. 1 problem: the inventory file docs/ai-inventory.md is not written | `out/gate-ai-inventory.log` |
 | No personal data | Hooks and a scan | `make pii-scan`, `make secrets` | 0, 0 | 0 PII-shaped strings outside synthetic data. No leaks found | `out/gate-pii-scan.log`, `out/gate-secrets.log` |
 | Prototype label | Intended purpose and "synthetic data only" in the README | `make regcheck REG=mdr` | 0 | FAIL 10, PASS 2, REVIEW 2. The 10 FAIL rows were MDR-03 on the stage trail records in the old folder docs/prompts. The stage is `scaffold`, thus no gate. The records are now in `docs/history/stages.md`, and the command gives PASS 3, REVIEW 2 and no FAIL | `out/gate-regcheck-mdr.log` |
+
+### Measured PR signals
+
+This table is the one source of the PR and CI counts. It has counts only, no PR numbers. Slides 10 and 11 cite it.
+
+| Signal | Count |
+|---|---:|
+| Merged PRs, total | 28 |
+| Merged PRs in v1.0.0 | 28 |
+| Merged PRs after v1.0.0 | not captured |
+| PRs reviewed by a person | 0 |
+| PRs over 300 lines | 8 |
+| Median changed lines per PR | 182.5 |
+| CI runs | 60 |
+| CI failures | 0 |
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-08T21:58 (UTC+1), before the tag v1.0.0. Thus each merged PR of the capture is in v1.0.0 |
+| Commands | `gh pr list --state merged --limit 100 --json number,title,additions,deletions,changedFiles,reviews` and `gh run list --limit 200 --json conclusion,event,headBranch` |
+| Saved output | `out/prs.json` and `out/runs.json`, outside Git |
+| Limit | The history cut-over removed the old GitHub repo. PRs after the capture are not counted. The new repo has 0 PRs and 1 CI run, with 0 failures |
 
 ### Team signals from GitHub
 
@@ -36,7 +58,7 @@ This run has real PRs and CI. Thus these signals are measured with `gh`.
 | Signal | Value | Command | Log |
 |---|---|---|---|
 | PR size | Median 182.5 changed lines, maximum 3961 | `gh pr list --state merged` | `out/gate-prs.log` |
-| Review rounds | 0 reviews on 28 PRs | `gh pr list --state merged` | `out/gate-prs.log` |
+| Review rounds | 0 reviews (Measured PR signals table) | `gh pr list --state merged` | `out/gate-prs.log` |
 | CI failure rate | 0 of 60 runs = 0.000 | `gh run list` | `out/gate-ci.log` |
 | Trust in the tools | Needs the team | A survey | None |
 | Time to merge for a person | Needs the team | Team PRs | None |
@@ -45,13 +67,12 @@ This run has real PRs and CI. Thus these signals are measured with `gh`.
 
 - **No PR has a reviewer verdict.** The reviewer agents were not available in this run. The owner merged each PR after a green CI. This is the largest gap.
 - **The slice rule holds for code, but not for all PRs.** `slice-check` counts production lines only. The large PRs hold data, eval results or docs.
-- **CI never failed.** Each PR ran `make check` before the push. A CI failure rate of 0 can also mean that CI checks too little. The mutation score answers this question, and it is not measured yet.
-- **The one model door holds.** No call site is outside the gateway. The inventory file is still open work.
+- **CI never failed.** Each PR ran `make check` before the push. A CI failure rate of 0 can also mean that CI checks too little. The mutation score answers this question: 258 of 272 mutants fail a test (94.9 %).
+- **The one model door holds.** No call site is outside the gateway. The inventory file `docs/ai-inventory.md` is in Git, and `make check` compares it with the code.
 
 ### Open items
 
-- Add a `[tool.mutmut]` section and measure the mutation score of `src/validate/`, `src/merge/` and `src/rules/`.
-- Run `make ai-inventory WRITE=1` and keep the inventory file docs/ai-inventory.md in Git.
+- Kill the 14 surviving mutants. The `TODO.md` file of each module lists them.
 - A person gives the reviewer verdict of each PR before the release.
 - The owner approves the intent of the 11 Musts.
 
@@ -59,17 +80,29 @@ This run has real PRs and CI. Thus these signals are measured with `gh`.
 
 Each situation has the actions ("do") and the signal that shows that the actions worked ("worked if").
 
+### How we know the practices work
+
+Each row is one "worked if" signal of a team situation below. The baseline is the value of this repo today. A person reviews each signal on its review date. The review dates are `[Assumption]`.
+
+| Signal | Worked if | Baseline here | Command | Review date |
+|---|---|---|---|---|
+| Jesper: PR size | Median PR below 300 changed lines | Median 182.5 changed lines. PRs over 300 lines: 8 | `gh pr list --state merged --json additions,deletions` | Week 4 |
+| Reviewer gate | Each merged PR has a review by a person | PRs reviewed by a person: 0 | `gh pr list --state merged --json reviews` | Week 4 |
+| Fatima: test quality | Mutation score of validate, merge and rules 80 % or more | 94.9 %, 258 of 272 mutants killed | `make mutation` | Each release |
+| Oskar: prototypes at customers | No prototype with real data runs without a decision | This prototype: synthetic data only, 0 PII strings | `make pii-scan`, `make regcheck REG=mdr` | Week 1 |
+| Li's tool that bypasses the AI Gateway | 0 model call sites outside the gateway | 0 call sites outside the gateway | `make ai-inventory`, `src/gateway/tests/test_one_door.py` | Each merge, in `make check` |
+
 ### Jesper: large PRs
 
 - **Do:** talk with Jesper in private first. Pair with him on the split of his next PR. Start "explain your PR" for each person, not only for Jesper. Measure PR size and review rounds with `gh`.
 - **Worked if:** his median PR size goes below 300 changed lines in 4 weeks. Review rounds per PR go down. He splits a PR before a person asks him.
-- **Baseline here:** median 182.5 changed lines, 8 of 28 PRs over 300 (`out/gate-prs.log`).
+- **Baseline here:** median 182.5 changed lines, 8 merged PRs over 300 lines (Measured PR signals table).
 
 ### Fatima: test concern
 
-- **Do:** Fatima owns the acceptance criteria and the eval sets. Run mutation tests on the critical modules: validate, merge and rules. Each test traces to a requirement ID.
+- **Do:** Fatima owns the acceptance criteria and the eval sets. The person who writes the acceptance test is not the author of the code. Run mutation tests on the critical modules: validate, merge and rules. Each test traces to a requirement ID.
 - **Worked if:** the mutation score of the critical modules is 80 % or more. `make verify` shows each Must traced. Fatima signs the labels of the eval cases.
-- **Baseline here:** 12 of 12 Musts traced (`out/gate-verify.log`). Mutation score not measured (`out/gate-mutation.log`).
+- **Baseline here:** 12 of 12 Musts traced (`out/gate-verify.log`). Mutation score 94.9 %, 258 of 272 (`docs/mutation.md`).
 
 ### Oskar: prototypes at customers
 
@@ -79,6 +112,6 @@ Each situation has the actions ("do") and the signal that shows that the actions
 
 ### Li: gateway bypass
 
-- **Do:** treat it as an incident. Stop the calls. Find out what data was sent. Tell information security. Move the tool behind the gateway. Find the friction that caused the bypass and fix it.
+- **Do:** treat it as an incident. Stop the calls. Find out what data was sent. Tell information security, and assess the breach with the data protection officer within 72 h, the GDPR limit to tell the authority. Move the tool behind the gateway. Find the friction that caused the bypass and fix it.
 - **Worked if:** the inventory shows 0 call sites outside the gateway. The incident has a written record. Li uses the gateway for the next tool without a bypass.
-- **Baseline here:** 0 call sites outside the gateway (`out/gate-ai-inventory.log`).
+- **Baseline here:** 0 call sites outside the gateway (`out/gate-ai-inventory.log`). `src/gateway/tests/test_one_door.py` fails on a model library or a URL outside `src/gateway/`, and `make check` runs `make ai-inventory`.

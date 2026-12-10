@@ -23,10 +23,13 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 | `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |
 | `guardrails.md` | The 8 guardrails, each with a command, an exit code and a measured baseline |
 | `regulations-result.md` | The result of `make regcheck REG=all`, now and at stage 9 |
+| `reg-review.md` | The written answers to the regulation rules that a person must review, with file and line cites |
+| `mutation.md` | The generated mutation score of validate, merge and rules, from `make mutation` |
 | `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
 | `adr/` | The decision records 0001 to 0003 |
 | `presentation/` | The 12 slides and the demo script of the talk |
 | `history/` | The records of the build: stage trail, plan, times, hours, core trace and work log |
+| `reviews/` | The agent review of the validate diffs. An agent review is not the review of a person |
 | `stage-prompts/` | The prompts that build the product, stage by stage |
 
 - **Rules:** a change that moves a file, renames a command or changes a number updates each living doc in the same change. A record in `history/` keeps its measured facts. Do not change them to match new code. A Source cell in `architecture.md` and a Source line of a slide cite a path that exists, or the word `expected`. Never change the `timestamp` of a file.

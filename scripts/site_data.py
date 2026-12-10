@@ -1,0 +1,168 @@
+"""The site data: each number comes from its source file, and the CSV files hold it."""
+
+from __future__ import annotations
+
+import csv
+import io
+import re
+from pathlib import Path
+
+import yaml
+
+ROW = re.compile(r"^\|(.+)\|\s*$")
+SEPARATOR = re.compile(r"^\|[\s:|-]+\|\s*$")
+VALUE = re.compile(r"^([\d.]+)(?: = (\d+) of (\d+) \(95% CI ([\d.]+)-([\d.]+)\))?$")
+ALL_RUNS = re.compile(r"^- Cases that pass in all (\d+) runs: (\d+) of (\d+) \(95% CI ([\d.]+)-([\d.]+)\)$", re.M)
+SECTIONS = {
+    "all": ("Model", "Thresholds", "Baseline and model"),
+    "dev": ("Split: dev",),
+    "test": ("Split: test",),
+}
+
+MODEL_FIELDS = ["name", "route", "role", "open_weights", "maker", "jurisdiction", "retention", "usd_in", "usd_out"]
+TIME_FIELDS = ["kind", "id", "name", "planned_min", "measured_min", "span_min"]
+EVAL_FIELDS = ["split", "metric", "target", "status", "model", "hits", "total", "ci_low", "ci_high", "baseline"]
+CASE_FIELDS = ["id", "split", "tag", "elements_not_present"]
+
+
+def table_rows(text: str) -> list[list[str]]:
+    rows = []
+    for line in text.splitlines():
+        found = ROW.match(line.strip())
+        if found and not SEPARATOR.match(line.strip()):
+            rows.append([cell.strip().strip("*") for cell in found.group(1).split("|")])
+    return rows
+
+
+def section(text: str, heading: str) -> str:
+    start = text.index(f"\n## {heading}")
+    end = text.find("\n## ", start + 1)
+    return text[start : end if end > 0 else len(text)]
+
+
+def _role(name: str, roles: dict[str, dict[str, object]]) -> str:
+    extract = roles.get("extract", {})
+    if extract.get("primary") == name:
+        return "primary"
+    chains = extract.get("chains", {})
+    in_chain = isinstance(chains, dict) and any(name in c.get("models", []) for c in chains.values())
+    return "chain" if in_chain else "candidate"
+
+
+def model_rows(models_file: Path) -> list[dict[str, str]]:
+    raw = yaml.safe_load(models_file.read_text(encoding="utf-8"))
+    rows = []
+    for name, entry in raw["models"].items():
+        heritage, price = entry["heritage"], entry.get("price") or {}
+        rows.append(
+            {
+                "name": name,
+                "route": entry["route"],
+                "role": _role(name, raw["roles"]),
+                "open_weights": "yes" if heritage["open_weights"] else "no",
+                "maker": heritage["maker"],
+                "jurisdiction": heritage["jurisdiction"],
+                "retention": heritage["data_retention"],
+                "usd_in": str(price.get("input_usd_per_mtok", "")),
+                "usd_out": str(price.get("output_usd_per_mtok", "")),
+            }
+        )
+    return rows
+
+
+def time_rows(hours_file: Path) -> list[dict[str, str]]:
+    text = hours_file.read_text(encoding="utf-8")
+    rows = []
+    for cells in table_rows(section(text, "Expected against measured"))[1:]:
+        stage, name, planned, measured, span = cells
+        rows.append(
+            {
+                "kind": "stage",
+                "id": stage,
+                "name": name,
+                "planned_min": planned,
+                "measured_min": measured,
+                "span_min": span,
+            }
+        )
+    for cells in table_rows(section(text, "The timed build"))[1:]:
+        label, active, _box = cells
+        rows.append(
+            {"kind": "total", "id": "", "name": label, "planned_min": "", "measured_min": active, "span_min": ""}
+        )
+    return rows
+
+
+def _value(cell: str) -> dict[str, str]:
+    found = VALUE.match(cell)
+    if not found:
+        return {"model": cell, "hits": "", "total": "", "ci_low": "", "ci_high": ""}
+    value, hits, total, low, high = found.groups()
+    return {"model": value, "hits": hits or "", "total": total or "", "ci_low": low or "", "ci_high": high or ""}
+
+
+def eval_rows(results_file: Path) -> list[dict[str, str]]:
+    text = results_file.read_text(encoding="utf-8")
+    rows = []
+    for split, headings in SECTIONS.items():
+        part = "".join(section(text, heading) for heading in headings)
+        tables = table_rows(part)
+        baseline = {c[0]: c[1] for c in tables if len(c) == 3 and c[0] != "Metric"}
+        for cells in (c for c in tables if len(c) == 5 and c[0] != "Metric"):
+            metric, _req, target, value, status = cells
+            rows.append(
+                {
+                    "split": split,
+                    "metric": metric,
+                    "target": target,
+                    "status": status,
+                    **_value(value),
+                    "baseline": baseline.get(metric, ""),
+                }
+            )
+        found = ALL_RUNS.search(part)
+        if found is None:
+            raise ValueError("no all-runs line in a results part")
+        runs, hits, total, low, high = found.groups()
+        rows.append(
+            {
+                "split": split,
+                "metric": f"cases_pass_all_{runs}_runs",
+                "target": "",
+                "status": "REPORT",
+                "model": f"{int(hits) / int(total):.3f}",
+                "hits": hits,
+                "total": total,
+                "ci_low": low,
+                "ci_high": high,
+                "baseline": "",
+            }
+        )
+    return rows
+
+
+def case_rows(cases_file: Path) -> list[dict[str, str]]:
+    raw = yaml.safe_load(cases_file.read_text(encoding="utf-8"))
+    rows = []
+    for case in raw["cases"]:
+        tag = next(t for t in case["tags"] if t != "unchecked")
+        gaps = sum(v != "present" for v in case["expected"].values())
+        rows.append({"id": case["id"], "split": case["split"], "tag": tag, "elements_not_present": str(gaps)})
+    return rows
+
+
+def to_csv(fields: list[str], rows: list[dict[str, str]]) -> str:
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return out.getvalue()
+
+
+def all_csv(root: Path) -> dict[str, str]:
+    return {
+        "models": to_csv(MODEL_FIELDS, model_rows(root / "models.yaml")),
+        "time": to_csv(TIME_FIELDS, time_rows(root / "docs" / "history" / "hours.md")),
+        "evals": to_csv(EVAL_FIELDS, eval_rows(root / "eval" / "RESULTS.md")),
+        "cases": to_csv(CASE_FIELDS, case_rows(root / "eval" / "cases.yaml")),
+    }

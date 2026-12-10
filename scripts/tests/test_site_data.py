@@ -1,0 +1,60 @@
+import csv
+import io
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+from site_data import all_csv
+
+pytestmark = pytest.mark.req("B-M40")
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+RESULTS = (ROOT / "eval" / "RESULTS.md").read_text(encoding="utf-8")
+HOURS = (ROOT / "docs" / "history" / "hours.md").read_text(encoding="utf-8")
+SPLIT_PART = {"all": "## Model", "dev": "## Split: dev", "test": "## Split: test"}
+
+
+@pytest.fixture(scope="module")
+def tables() -> dict[str, list[dict[str, str]]]:
+    return {name: list(csv.DictReader(io.StringIO(text))) for name, text in all_csv(ROOT).items()}
+
+
+def _first(pattern: str, text: str) -> str:
+    found = re.search(pattern, text, re.M)
+    assert found is not None, pattern
+    return found.group(1)
+
+
+def _part(split: str) -> str:
+    start = RESULTS.index(SPLIT_PART[split])
+    end = RESULTS.find("\n## Split", start + 1) if split != "all" else RESULTS.index("\n## Split")
+    return RESULTS[start:end]
+
+
+def test_each_eval_count_is_in_the_results_file(tables: dict[str, list[dict[str, str]]]) -> None:
+    counted = [row for row in tables["evals"] if row["hits"]]
+    assert len(counted) >= 15
+    for row in counted:
+        cell = f"{row['hits']} of {row['total']} (95% CI {row['ci_low']}-{row['ci_high']})"
+        assert cell in _part(row["split"]), row["metric"]
+
+
+def test_each_pass_k_equals_its_pass_line(tables: dict[str, list[dict[str, str]]]) -> None:
+    pass_k = {row["split"]: row["model"] for row in tables["evals"] if row["metric"] == "pass_k"}
+    assert pass_k == {split: _first(r"^- pass\^5: ([\d.]+)$", _part(split)) for split in SPLIT_PART}
+
+
+def test_each_model_of_the_models_file_has_one_row(tables: dict[str, list[dict[str, str]]]) -> None:
+    models = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))["models"]
+    assert [row["name"] for row in tables["models"]] == list(models)
+
+
+def test_the_total_row_equals_the_reported_total(tables: dict[str, list[dict[str, str]]]) -> None:
+    reported = _first(r"^Reported total: (\d+) min", HOURS)
+    totals = [row for row in tables["time"] if row["kind"] == "total"]
+    assert float(totals[0]["measured_min"]) == float(reported)
+
+
+def test_each_case_has_one_row(tables: dict[str, list[dict[str, str]]]) -> None:
+    assert len(tables["cases"]) == 20

@@ -1,0 +1,29 @@
+# Production models of the referral check: one route, the AI Gateway of the company.
+# src/config/loader.py checks this file with the same schema as models.yaml.
+# No other route. The key comes from the environment, never from this file.
+# The host, the model id and the retention are [Assumption] until the AI Gateway team confirms them.
+schema: models
+version: 1
+
+defaults:
+  temperature: 0
+  timeout_s: 8
+  retries: 2
+
+routes:
+  ai_gateway:
+    kind: openai_compatible
+    base_url: https://ai-gateway.acme.example/v1
+    key_env: AI_GATEWAY_API_KEY
+
+models:
+  ai_gateway/gemma4:e4b:
+    route: ai_gateway
+    id: gemma4:e4b
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: "set by the AI Gateway contract [Assumption]" }
+
+roles:
+  extract:
+    owner: tech lead
+    primary: ai_gateway/gemma4:e4b
