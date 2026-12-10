@@ -92,7 +92,7 @@ def link(href: str, label: str, base: str) -> str:
         return f'<a href="{href}"{external}>{label}</a>'
     path = repo_path(href, base)
     if path is None:
-        raise ValueError(f"{base}: the link {href} names no file of the repo")
+        raise ValueError("the link names no file of the repo", base, href)
     return f'<a href="{file_url(path)}" target="_blank" rel="noopener">{label}</a>'
 
 
@@ -140,7 +140,7 @@ def render(name: str, label: str, widgets: Widgets) -> Page:
     source = read(f"{PAGES}/{name}.md")
     found = TITLE.match(source)
     if found is None:
-        raise ValueError(f"{name}: the page has no title and lead")
+        raise ValueError("the page has no title and lead", name)
     title, lead = found.group(1), " ".join(found.group(2).split())
     body = md(WIDGET_LINE.sub(r"\n\1\n", source[found.end() :]))
 

@@ -19,22 +19,22 @@ timestamp: 2026-12-08T21:07:53Z
 
 ## Before the talk
 
-1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 8.3 s in eval run 3. A warm call took 1.723 s at p95.
-2. Set the audit key in the shell: `export AUDIT_HMAC_KEY=demo-key-not-a-secret`. Without the key the check exits 3.
+1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 8.3 s in eval run 3. A warm call took 1.746 s at p95 in run 4.
+2. Load the audit key: copy `.env.example` to `.env`, set `AUDIT_HMAC_KEY` and run `direnv allow` ([docs/usage.md](../usage.md#set-up-the-project)). Without the key the check exits 3.
 3. Run `make demo-check`. It must print `demo-check: 5 of 5 steps ok`.
 
 ```bash
-uv run refgap check data/synthetic/bundle-01.json > /dev/null
+make run BUNDLE=data/synthetic/bundle-01.json > /dev/null
 make demo-check
 ```
 
 ## Demo backup
 
-`scripts/demo_live.sh` warms the local model and runs steps 1 to 5 with Ollama on. For step 4 it points the check at a closed port, so Ollama can stay on. It saves the output of each step in `site/demo/step-1.txt` to `step-5.txt`. Tab 2 of the site, "Run and test", shows each file as a terminal panel. If the live demo fails on the day, show these panels.
+`scripts/demo_live.sh` warms the local model and runs steps 1 to 5 with Ollama on. For step 4 it points the check at a closed port, so Ollama can stay on. It saves the output of each step in `site/demo/step-1.txt` to `step-5.txt`. Since the rebuild of 10 Dec, the site does not show these files. If the live demo fails on the day, show the files in the terminal.
 
 ```bash
 scripts/demo_live.sh
-make site
+cat site/demo/step-1.txt
 ```
 
 ## Steps
@@ -132,6 +132,7 @@ On 2026-12-10, a fresh clone of branch `card/DEL-5` in a scratch folder followed
 | 5 | `make site` | 0 | 5 pages, the 4 CSV files and the demo panels |
 
 - **Missing step:** the Get started tab did not list `make site`. The Quick start of `README.md` now lists it.
+- **Changed after the dry run:** the site is now one page with 9 parts. The audit key comes from `.env` through `direnv`, and `make run` checks one bundle. Nobody did a new dry run.
 - **Not checked:** the published link. GitHub Pages runs only after the first push, and the push waits for the owner.
 
 ## How `make demo-check` works

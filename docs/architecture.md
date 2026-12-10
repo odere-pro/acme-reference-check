@@ -41,7 +41,7 @@ The budget sums to 1.98 s, under the target of 2 s. Each value is an estimate, e
 | Sign hook to the service | 0.05 | `[Estimate]` one call in the same network |
 | FHIR reads, 6 resource types in parallel | 0.30 | `[Estimate]` |
 | Rules, record check and mask | 0.02 | `[Estimate]` code only, no network |
-| AI Gateway and model call | 1.50 | Measured p95 on the local model, warm: 0.857 s in run 2 and 1.723 s in run 3 (`eval/RESULTS.md`). Run 3 is over this budget. The gateway hop adds `[Estimate]` |
+| AI Gateway and model call | 1.50 | Measured p95 on the local model, warm: 0.857 s in run 2, 1.723 s in run 3 and 1.746 s in run 4 (`eval/RESULTS.md`). Runs 3 and 4 are over this budget. The gateway hop adds `[Estimate]` |
 | Quote check and merge | 0.01 | `[Estimate]` code only |
 | Findings card to the EHR | 0.10 | `[Estimate]` |
 | **Sum** | **1.98** | Target 2 s or less |
@@ -102,7 +102,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 
 | NFR | Target and measured |
 |---|---|
-| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.72 s in run 3, 100 calls on the local model. The cold first call took 8.3 s, so warm the model first |
+| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.75 s in run 4, 100 calls on the local model. The cold first call took 8.3 s in run 3, so warm the model first |
 | Latency of the whole check | Target: 2 s or less. Measured: not yet. Each audit line holds `latency_ms`, so a load test can measure it |
 | Cost per call | Target: under 0.001 USD. Measured: 0 USD on the local model. Estimate for a hosted model: about 0.000135 USD. The gateway gives no token counts |
 | Availability | Target: 99.5 % in office hours. Measured: not yet. An outage gives no findings, and the GP can still send |

@@ -47,14 +47,14 @@ Notes: I run the check CLI on synthetic FHIR bundles with the local model. Each 
 
 ## Slide 3: Results: model against the rules-only baseline
 
-Source: `eval/RESULTS.md`
+Source: `eval/RESULTS.md`, `eval/evidence.md`
 Time: 2 min
 
 - `pass_k`: model 0.950 PASS, baseline 0.000. Dev split 0.933 FAIL (bar 0.95). Test split 1.000. 19 of 20 cases pass in all 5 runs (0.76-0.99).
 - Recall on missing elements: model 65 of 65 (0.94-1.00), baseline 55 of 65 (0.74-0.91). False alarms: model 0 of 20 (0.00-0.16), baseline 20 of 20.
 - Limits: synthetic text, one specialty, one model at temperature 0, and unchecked labels.
 
-Notes: Run 3 scores the output of `refgap check` on the current code, with 20 cases, 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The labels are unchecked: no second person labelled the cases, so there is no kappa. The p95 latency of the model call is 1.723 s.
+Notes: Run 4 scores the output of `refgap check` on the fallback-chain code of 10 Dec, with 20 cases, 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The labels are unchecked: no second person labelled the cases, so there is no kappa. The p95 latency of the model call is 1.746 s.
 
 ## Slide 4: One failure: case, cause step, before and after
 
@@ -62,17 +62,17 @@ Source: `eval/evidence.md`, `eval/RESULTS.before.md`, `eval/RESULTS.md`
 Time: 2 min
 
 - Case-06 before: "Please assess." is not a question, but the model said `present` in 5 of 5 runs. Cause step: validate, because no code checked for a question.
-- After: a `present` question needs a "?". `pass_k` went from 0.900 FAIL to 0.950 PASS, and run 3 kept it. Cost: the rule flags a real question without a "?", such as "Bedömning önskas", as `unclear`.
+- After: a `present` question needs a "?". `pass_k` went from 0.900 FAIL to 0.950 PASS, and runs 3 and 4 kept it. Cost: the rule flags a real question without a "?", such as "Bedömning önskas", as `unclear`.
 - Open failure: case-20 gives `ecg: stated_absent` in 5 of 5 runs, because the model reads the Swedish short form "ua" as "not done".
 
-Notes: The fix is in code, not in the prompt, so it holds for each model. The question-mark rule fits the dev case, and it is a weak signal. Its error shows a flag to the GP and does not hide a gap. Case-20 stays open in run 3.
+Notes: The fix is in code, not in the prompt, so it holds for each model. The question-mark rule fits the dev case, and it is a weak signal. Its error shows a flag to the GP and does not hide a gap. Case-20 stays open in run 4.
 
 ## Slide 5: Degraded fallback
 
-Source: `docs/presentation/demo.md`, `docs/adr/0002-model-time-limit-10s.md`
+Source: `docs/presentation/demo.md`, `docs/adr/0002-model-time-limit-10s.md`, `docs/guide-models.md`
 Time: 1 min
 
-- Model down, over 10 s or a bad answer: the check gives the rules-only result with `degraded: true`.
+- Model down, over 10 s or a bad answer: the check tries the next model of the chain, if one is set. Then it gives the rules-only result with `degraded: true`.
 - Each text-only element is `unclear` with source `rule`. The exit code is 0.
 - In the eval, 0 of 100 calls were degraded.
 
@@ -105,7 +105,7 @@ Notes: The prototype builds the pipeline from the adapter to the audit line, and
 Source: `docs/architecture.md`, `eval/cost.py`
 Time: 2 min
 
-- Latency p95: 1.723 s against 2 s, PASS for warm calls. Cold first call: 8.3 s, FAIL. Cost: an `[Estimate]` of 0.000135 dollars (USD) per call on a hosted model.
+- Latency p95: 1.746 s against 2 s in run 4, PASS for warm calls. Cold first call: 8.3 s in run 3, FAIL. Cost: an `[Estimate]` of 0.000135 dollars (USD) per call on a hosted model.
 - Access control and logging under PDL: the GP token, the care relationship check in the EHR and an AuditEvent per read. Both are not built.
 - 5 changed assumptions: cloud-only model, volume times 100, HL7 v2 only, own checklist per clinic, real data.
 
@@ -116,8 +116,8 @@ Notes: The cost is an estimate, because the gateway gives no token counts. The p
 Source: `docs/regulations-result.md`, `docs/reg-review.md`
 Time: 2 min
 
-- 11 regulations: 31 PASS, 0 FAIL, 7 skipped (SKIP), 0 WARN. The 18 rows for a person to review (REVIEW) have a written answer (ANSWERED).
-- At stage 9, 10 FAIL rows were MDR-03 on the stage trail records. After the records moved, no FAIL row is left.
+- 11 regulations: 28 PASS, 3 FAIL, 7 skipped (SKIP), 0 WARN. The 18 rows for a person to review (REVIEW) have a written answer (ANSWERED).
+- The 3 FAIL rows are one false positive: the host rule reads the scalable vector graphics (SVG) namespace in `scripts/diagrams.py` as an endpoint. At stage 9, 10 FAIL rows were MDR-03, and the move of the records closed them.
 - 9 answers cite the code. 9 say "Not decided. Gate before real data. Owner: QA/RA". The stage stays scaffold: at stage build, the 2 AuditEvent rules fail (PDL-01 and the AI Act rule 4).
 
 Notes: The checks read the code and the configuration. They do not prove that the product meets a regulation. The pack sets `medical_purpose: false`, and that is an assumption. QA/RA decides the MDR status before a release.

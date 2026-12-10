@@ -110,7 +110,7 @@ def model_rows(models_file: Path, spec_file: Path) -> list[dict[str, str]]:
     rows = []
     for name, entry in raw["models"].items():
         if name not in results:
-            raise ValueError(f"spec/04-models.md: no benchmark result for {name}")
+            raise ValueError("spec/04-models.md: no benchmark result for the model", name)
         heritage, price = entry["heritage"], entry.get("price") or {}
         rows.append(
             {
@@ -163,7 +163,7 @@ def _value(cell: str) -> dict[str, str]:
 
 def about(metric: str) -> str:
     if metric not in ABOUT:
-        raise ValueError(f"eval metric {metric} has no description in ABOUT")
+        raise ValueError("eval metric has no description in ABOUT", metric)
     return ABOUT[metric]
 
 
@@ -295,14 +295,14 @@ def card_commits(stages_file: Path, subjects: dict[str, str]) -> dict[str, str]:
     merged = MERGED.findall(stages_file.read_text(encoding="utf-8"))
     missing = [card for card, subject in merged if subject not in subjects]
     if missing:
-        raise ValueError(f"stages.md: no commit in the git history for {', '.join(missing)}")
+        raise ValueError("stages.md: no commit in the git history for the cards", ", ".join(missing))
     return {card: subjects[subject] for card, subject in merged}
 
 
 def prompt_step(card: str, prompts_dir: Path) -> tuple[str, str]:
     found = STAGE.match(card)
     if found is None:
-        raise ValueError(f"{card}: no stage number")
+        raise ValueError("no stage number", card)
     name = f"stage-{int(found.group(1)):02d}.md"
     text = (prompts_dir / name).read_text(encoding="utf-8")
     step = re.search(rf"^(\d+)\. .*\(card {re.escape(card)}[,)]", text, re.M)
@@ -312,7 +312,7 @@ def prompt_step(card: str, prompts_dir: Path) -> tuple[str, str]:
 def short_texts(short_file: Path, card: str) -> dict[str, str]:
     item = (yaml.safe_load(short_file.read_text(encoding="utf-8")) or {}).get(card) or {}
     if any(not item.get(key) for key in SHORT_FIELDS):
-        raise ValueError(f"{short_file.name}: no short do, got and why for {card}")
+        raise ValueError("no short do, got and why", short_file.name, card)
     return {key: str(item[key]) for key in SHORT_FIELDS}
 
 
@@ -332,7 +332,7 @@ def rerun_cards(timetable: str) -> set[str]:
 
 def card_row(item: dict[str, object], card: str, paths: tuple[Path, Path], commits: dict[str, str]) -> dict[str, str]:
     if card not in commits:
-        raise ValueError(f"{card}: no merge line in stages.md")
+        raise ValueError("no merge line in stages.md", card)
     prompt, step = prompt_step(card, paths[1])
     fixed = {key: str(item[key]) for key in ("tool", "decision", "minutes")}
     row = {"card": card, "prompt": prompt, "step": step, "commit": commits[card], **fixed}
