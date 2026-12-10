@@ -42,4 +42,4 @@ Plain code cannot read this language. A model can, but a model can be wrong and 
 3. Code checks each quote. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL.
 4. A failed number stays a FAIL. The Swedish case-20 still fails, and the result says so.
 
-The table below comes from `eval/RESULTS.md`. Tab 2 shows each case.
+The table below comes from `eval/RESULTS.md`. Part 8 of the site, "Data set explorer", shows each case.

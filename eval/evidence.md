@@ -6,14 +6,14 @@ timestamp: 2026-12-08T20:56:14Z
 
 # Eval evidence: stage 8
 
-**Bottom line:** the eval ran 3 times on the local model. Run 3 is the first run on the current code and on the output that `refgap check` prints. It gives the same result as run 2: 19 of 20 cases pass in all 5 runs, and `pass_k` is 0.950 PASS. The dev split still fails `pass_k` (0.933), because case-20 fails in each run. Only the latency changed: the p95 went from 0.857 s to 1.723 s. The labels are unchecked, and one model ran at temperature 0.
+**Bottom line:** the eval ran 3 times on the local model. Run 3 is the first run on the current code and on the output that `refgap check` prints. As in run 2, 19 of 20 cases pass in all 5 runs, and `pass_k` is 0.950 PASS. Case-20 fails the dev split (0.933), and the p95 went from 0.857 s to 1.723 s. Run 4 on 10 Dec measured the fallback-chain code again, with the same pass and fail and a p95 of 1.746 s. The labels are unchecked, and one model ran at temperature 0.
 
 | Field | Value |
 |---|---|
 | Stage spec | `stages/08-eval-and-fix.md` of the input pack |
 | Plan | [docs/history/plan.md](../docs/history/plan.md), stage 8 |
 | Pull requests | S8-adapter, S8-run1, S8-fix, S8-run2 |
-| Results | [eval/RESULTS.before.md](../eval/RESULTS.before.md) (run 1), [eval/RESULTS.run2.md](../eval/RESULTS.run2.md) (run 2), [eval/RESULTS.md](../eval/RESULTS.md) (run 3) |
+| Results | [eval/RESULTS.before.md](../eval/RESULTS.before.md) (run 1), [eval/RESULTS.run2.md](../eval/RESULTS.run2.md) (run 2), run 3 in the Run 3 part below, [eval/RESULTS.md](../eval/RESULTS.md) (run 4) |
 | Next stage | Stage 9 reads this file |
 
 ## Run facts
@@ -87,7 +87,7 @@ Run 3 measured the code after the package refactor and the 2 changes to `src/val
 | Model | `local/gemma4:e4b-mlx`, temperature 0 |
 | Route | `local` (Ollama on the laptop) |
 | Prompt version | `extract@v1` |
-| Code | Commit `814ddc2`. The code hash is in `eval/RESULTS.md` |
+| Code | Commit `814ddc2` |
 | Model calls | 100 (20 cases x 5 runs) |
 | Warm-up call (cold load) | 8.3 s |
 | Degraded results | 0 of 100 |
@@ -117,6 +117,22 @@ Changes from run 2:
 - **Pass and fail:** no change. Each case gave the same pass or fail as in run 2.
 - **New counts:** the scorer now reads the output contract. Each of the 400 findings has the source that its status needs. Each of the 250 evidence quotes is in the referral text.
 - **Latency:** the p95 of the model call went from 0.857 s to 1.723 s. Each call took between 1.4 s and 2.8 s. The code of the model call did not change. A second load on Ollama is a possible cause, and nobody measured it. Thus the latency is noise until a new run on a quiet laptop shows it again.
+
+## Run 4
+
+Run 4 measured the code after the fallback chain change of 10 Dec (commit `875d811`). The default route has no chain, so each call went to the primary model only.
+
+| Fact | Run 4 |
+|---|---|
+| Date (UTC) | 2026-12-10T02:07:44Z |
+| Model | `local/gemma4:e4b-mlx`, temperature 0 |
+| Warm-up call | 1.9 s |
+| Degraded results | 0 of 100 |
+| Failed thresholds | None on the full set. The dev split still fails `pass_k` (0.933) |
+| `p95_latency_s` | 1.746 (dev 1.762, test 1.686) |
+
+- **Pass and fail:** no change from run 3. Case-20 fails in 5 of 5 runs.
+- **Warm-up:** the warm-up call took 1.9 s, not 8.3 s. The model was possibly still in memory. Nobody measured a cold load in run 4.
 
 ## The analysed failure: case-06
 
