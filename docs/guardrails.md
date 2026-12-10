@@ -86,32 +86,32 @@ Each row is one "worked if" signal of a team situation below. The baseline is th
 
 | Signal | Worked if | Baseline here | Command | Review date |
 |---|---|---|---|---|
-| Jesper: PR size | Median PR below 300 changed lines | Median 182.5 changed lines. PRs over 300 lines: 8 | `gh pr list --state merged --json additions,deletions` | Week 4 |
+| Developer: PR size | Median PR below 300 changed lines | Median 182.5 changed lines. PRs over 300 lines: 8 | `gh pr list --state merged --json additions,deletions` | Week 4 |
 | Reviewer gate | Each merged PR has a review by a person | PRs reviewed by a person: 0 | `gh pr list --state merged --json reviews` | Week 4 |
-| Fatima: test quality | Mutation score of validate, merge and rules 80 % or more | 94.9 %, 258 of 272 mutants killed | `make mutation` | Each release |
-| Oskar: prototypes at customers | No prototype with real data runs without a decision | This prototype: synthetic data only, 0 PII strings | `make pii-scan`, `make regcheck REG=mdr` | Week 1 |
-| Li's tool that bypasses the AI Gateway | 0 model call sites outside the gateway | 0 call sites outside the gateway | `make ai-inventory`, `src/gateway/tests/test_one_door.py` | Each merge, in `make check` |
+| Tester: test quality | Mutation score of validate, merge and rules 80 % or more | 94.9 %, 258 of 272 mutants killed | `make mutation` | Each release |
+| UX designer: prototypes at customers | No prototype with real data runs without a decision | This prototype: synthetic data only, 0 PII strings | `make pii-scan`, `make regcheck REG=mdr` | Week 1 |
+| Full-stack developer: tool that bypasses the AI Gateway | 0 model call sites outside the gateway | 0 call sites outside the gateway | `make ai-inventory`, `src/gateway/tests/test_one_door.py` | Each merge, in `make check` |
 
-### Jesper: large PRs
+### Developer: large PRs
 
-- **Do:** talk with Jesper in private first. Pair with him on the split of his next PR. Start "explain your PR" for each person, not only for Jesper. Measure PR size and review rounds with `gh`.
-- **Worked if:** his median PR size goes below 300 changed lines in 4 weeks. Review rounds per PR go down. He splits a PR before a person asks him.
+- **Do:** talk with the developer in private first. Pair on the split of the next PR. Start "explain your PR" for each person, not only for this developer. Measure PR size and review rounds with `gh`.
+- **Worked if:** the median PR size of the developer goes below 300 changed lines in 4 weeks. Review rounds per PR go down. The developer splits a PR before a person asks.
 - **Baseline here:** median 182.5 changed lines, 8 merged PRs over 300 lines (Measured PR signals table).
 
-### Fatima: test concern
+### Tester: who tests the tests
 
-- **Do:** Fatima owns the acceptance criteria and the eval sets. The person who writes the acceptance test is not the author of the code. Run mutation tests on the critical modules: validate, merge and rules. Each test traces to a requirement ID.
-- **Worked if:** the mutation score of the critical modules is 80 % or more. `make verify` shows each Must traced. Fatima signs the labels of the eval cases.
+- **Do:** the tester owns the acceptance criteria and the eval sets. The person who writes the acceptance test is not the author of the code. Run mutation tests on the critical modules: validate, merge and rules. Each test traces to a requirement ID.
+- **Worked if:** the mutation score of the critical modules is 80 % or more. `make verify` shows each Must traced. The tester signs the labels of the eval cases.
 - **Baseline here:** 12 of 12 Musts traced (`out/gate-verify.log`). Mutation score 94.9 %, 258 of 272 (`docs/mutation.md`).
 
-### Oskar: prototypes at customers
+### UX designer: prototypes at customers
 
 - **Do:** list each live prototype. Pause each prototype with real patient data. Add a light gate before a customer sees a prototype: the prototype label, the PII scan and the regulation check. Make a handover path to the product team.
 - **Worked if:** the list is complete in 1 week. No prototype with real data runs without a decision. Each new prototype passes the light gate before a customer sees it.
 - **Baseline here:** this prototype has the label and synthetic data only. `make regcheck REG=mdr` exits 0. `make pii-scan` finds 0 strings (`out/gate-regcheck-mdr.log`, `out/gate-pii-scan.log`).
 
-### Li: gateway bypass
+### Full-stack developer: tool that bypasses the AI Gateway
 
 - **Do:** treat it as an incident. Stop the calls. Find out what data was sent. Tell information security, and assess the breach with the data protection officer within 72 h, the GDPR limit to tell the authority. Move the tool behind the gateway. Find the friction that caused the bypass and fix it.
-- **Worked if:** the inventory shows 0 call sites outside the gateway. The incident has a written record. Li uses the gateway for the next tool without a bypass.
+- **Worked if:** the inventory shows 0 call sites outside the gateway. The incident has a written record. The full-stack developer uses the gateway for the next tool without a bypass.
 - **Baseline here:** 0 call sites outside the gateway (`out/gate-ai-inventory.log`). `src/gateway/tests/test_one_door.py` fails on a model library or a URL outside `src/gateway/`, and `make check` runs `make ai-inventory`.

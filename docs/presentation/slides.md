@@ -140,24 +140,24 @@ Time: 3 min
 
 | Signal | Worked if | Baseline | Command | Review |
 |---|---|---|---|---|
-| Jesper: PR size | Median below 300 lines | Median 182.5. PRs over 300 lines: 8 | `gh pr list` | Week 4 |
+| Developer: PR size | Median below 300 lines | Median 182.5. PRs over 300 lines: 8 | `gh pr list` | Week 4 |
 | Reviewer gate | Each PR reviewed by a person | PRs reviewed by a person: 0 | `gh pr list` | Week 4 |
-| Fatima: test quality | Mutation score 80 % or more | 94.9 %, 258 of 272 | `make mutation` | Each release |
-| Oskar: prototypes | No real data without a decision | Synthetic only, 0 PII strings | `make pii-scan` | Week 1 |
-| Li's tool that bypasses the AI Gateway | 0 call sites outside the gateway | 0 call sites | `make ai-inventory` | Each merge |
+| Tester: test quality | Mutation score 80 % or more | 94.9 %, 258 of 272 | `make mutation` | Each release |
+| UX designer: prototypes | No real data without a decision | Synthetic only, 0 PII strings | `make pii-scan` | Week 1 |
+| Full-stack developer: tool that bypasses the AI Gateway | 0 call sites outside the gateway | 0 call sites | `make ai-inventory` | Each merge |
 
 - Measured today: 0 PII strings, no leaks, 0 call sites outside the gateway, mutation score 94.9 %.
 - The largest gap: PRs reviewed by a person: 0. The review dates are assumptions.
 
 Notes: Each baseline comes from a command, and the guardrails file holds the logs. The reviewer verdict is the largest gap, because no reviewer agent was available. A CI failure rate of 0 can also mean that CI checks too little, and the mutation score answers that. A person reviews each signal on its date.
 
-## Slide 12: Team: Jesper, Fatima, Oskar, Li
+## Slide 12: Team situations by role
 
 Source: `docs/guardrails.md`
 Time: 3 min
 
-- Jesper and Fatima: a private talk and pairing on smaller PRs. Fatima owns the acceptance criteria, the eval sets and mutation tests.
-- Oskar: list the live prototypes, pause each with real data, and add a light gate before customers.
-- Li: treat the gateway bypass as an incident, assess it with the data protection officer within 72 h, and move the tool behind the gateway.
+- Developer and tester: a private talk and pairing on smaller PRs. The tester owns the acceptance criteria, the eval sets and mutation tests.
+- User experience (UX) designer: list the live prototypes, pause each with real data, and add a light gate before customers.
+- Full-stack developer: treat the gateway bypass as an incident. Assess it with the data protection officer within 72 h. Move the tool behind the gateway.
 
 Notes: Each situation has a "worked if" signal that a team can measure. PR size, review rounds and CI failures come from `gh`. Trust in the tools needs the team, for example a survey. The baseline of this repo is the start point.
