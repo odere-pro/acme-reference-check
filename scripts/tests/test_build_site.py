@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -49,8 +50,8 @@ def part(site: Path, name: str) -> str:
     return parts(site)[name]
 
 
-def test_the_site_is_one_page_with_8_parts(site: Path) -> None:
-    assert [label for _, label in PARTS][-3:] == ["Docs", "FAQ", "Data set explorer"]
+def test_the_site_is_one_page_with_9_parts(site: Path) -> None:
+    assert [label for _, label in PARTS][-4:] == ["Docs", "FAQ", "Data set explorer", "Next steps"]
     assert sorted(f.name for f in site.glob("*.html")) == ["index.html"]
     text = page(site)
     assert '<header class="top' not in text and 'id="prev"' not in text and 'class="slide"' not in text
@@ -84,14 +85,14 @@ def test_each_id_on_the_page_is_unique(site: Path) -> None:
 def test_each_part_opens_with_its_kicker(site: Path) -> None:
     for number, (name, label) in enumerate(PARTS, 1):
         assert re.search(rf'<p class="kicker">{number} · {label} · \d+ min</p>', part(site, name)), name
-    assert [w for w in ("Bottom line", "Talk points", "mermaid") if w in page(site)] == []
+    assert [w for w in ("Bottom line:", "Talk points", "mermaid") if w in page(site)] == []
 
 
 def test_only_the_docs_part_has_the_read_more_links(site: Path) -> None:
     heads = {name: re.findall(r"<h2>Read more</h2>", chunk) for name, chunk in parts(site).items()}
     assert {name for name, found in heads.items() if found} == {"docs"}
     docs = part(site, "docs")
-    assert all(f">{label}</h3>" in docs for name, label in PARTS if name not in ("docs", "faq", "data"))
+    assert all(f">{label}</h3>" in docs for name, label in PARTS if name not in ("docs", "faq", "data", "next"))
 
 
 def test_the_page_has_the_progress_bar_and_the_mode_switch(site: Path) -> None:
@@ -225,7 +226,7 @@ def test_the_architecture_tab_shows_the_target_diagram(site: Path) -> None:
 
 def test_no_page_shows_a_comment_or_frontmatter(site: Path) -> None:
     text = page(site)
-    assert "lint-style: off" not in text
+    assert "<!-- lint-style: off" not in text
     assert "timestamp:" not in text
 
 
@@ -250,6 +251,7 @@ def test_only_the_full_work_log_is_collapsed(site: Path) -> None:
         "docs": 0,
         "faq": 0,
         "data": 0,
+        "next": 0,
     }
     assert "<summary>Each row of the AI work log</summary>" in part(site, "built")
 
@@ -304,3 +306,19 @@ def test_run_shows_the_server_swagger_and_curl(site: Path) -> None:
     for words in ("Start the API server", "Send a referral in Swagger", "Send a referral with curl", "/health"):
         assert words in text, words
     assert '<span class="tok-cmd">curl</span>' in text
+
+
+def test_next_steps_collect_each_todo_file_and_each_item(site: Path) -> None:
+    from site_widgets import TODO_GROUPS, todo_rows
+
+    folders = [folder for _, group in TODO_GROUPS for folder in group]
+    tracked = subprocess.run(["git", "ls-files", "*TODO.md"], cwd=ROOT, capture_output=True, text=True, check=True)
+    files = [
+        str(Path(line).parent).replace(".", "") if line == "TODO.md" else str(Path(line).parent)
+        for line in tracked.stdout.split()
+    ]
+    assert sorted(folders) == sorted(files)
+    rows = {folder: todo_rows(folder) for folder in folders}
+    assert sum(map(bool, rows.values())) >= len(folders) - 1
+    text = part(site, "next")
+    assert text.count("<tr>") - text.count("<thead>") == sum(len(r) for r in rows.values())

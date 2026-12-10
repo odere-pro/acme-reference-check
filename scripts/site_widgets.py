@@ -246,6 +246,34 @@ def eval_evidence() -> str:
     return mark_verdicts(md(one_level_down(text), "eval"))
 
 
+TODO_GROUPS = (
+    ("The project", ("", "spec", "docs", "docs/stage-prompts")),
+    ("The code", ("src", "src/api", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
+    ("More code", ("src/gateway", "src/merge", "src/pipeline", "src/privacy", "src/rules", "src/validate")),
+    ("Data and eval", ("data", "eval")),
+)
+
+
+def todo_rows(folder: str) -> list[tuple[str, str]]:
+    text = read(f"{folder}/TODO.md" if folder else "TODO.md")
+    rows = [line.strip().strip("|").split(" | ") for line in text.splitlines() if line.startswith("| ")]
+    return [(r[0].strip(), r[1].strip()) for r in rows[1:] if len(r) >= 2]
+
+
+def todo_table(folder: str) -> str:
+    rows = todo_rows(folder)
+    if not rows:
+        return ""
+    lines = ["| Item | Why it is open |", "|---|---|", *(f"| {item} | {why} |" for item, why in rows)]
+    return f"<h3>{html.escape(folder or 'Root')} · {len(rows)}</h3>" + md("\n".join(lines), folder or ".")
+
+
+def todos() -> str:
+    return "".join(
+        f"<h2>{title}</h2>" + "".join(todo_table(folder) for folder in folders) for title, folders in TODO_GROUPS
+    )
+
+
 def one_level_down(text: str) -> str:
     return re.sub(r"^(#{2,5}) ", r"#\1 ", text, flags=re.M)
 
@@ -296,4 +324,5 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "signals": lambda _: chart("signals", site_charts.bullets),
         "worklog": lambda _: worklog(),
         "faq": lambda _: faq(),
+        "todos": lambda _: todos(),
     }
