@@ -6,7 +6,25 @@ timestamp: 2026-12-10T15:00:00Z
 
 # Idea and technical framing
 
-The check lists what a draft GP referral misses, before the GP sends it.
+A check in the referral form of the GP. It lists the missing information before the GP sends the referral.
+
+## The idea
+
+1. The GP writes a draft referral and selects "Sign".
+2. The check reads the draft and the patient record.
+3. A card shows each missing or unclear item, with the text that proves it.
+4. The GP adds the item, or sends the referral as it is.
+
+## What the GP gets
+
+- Fewer referrals sent back. The patient does not wait weeks for a second send.
+- Each item points to the text or the record value behind it. The GP does not search.
+- The card comes in about 2 s, inside the normal sign step.
+- The GP decides. The check never blocks the send.
+
+## The prototype results
+
+20 synthetic referrals, each read 5 times by a local model. "Rules alone" is the same check without the model.
 
 {{tiles}}
 
@@ -40,9 +58,11 @@ A local model can tell `stated_absent`, `missing` and `unclear` apart, with a qu
 
 ## How the prototype tests it
 
-- 20 synthetic referrals with labels, 5 runs each, against a rules-only baseline.
-- Code checks each quote. The thresholds of the owner decide PASS or FAIL.
-- A failed number stays a FAIL. The Swedish case-20 still fails.
+- 20 synthetic referrals with labels: 15 to tune the prompt, 5 held out for the test.
+- Each case runs 5 times on the local model, and once with rules alone.
+- Code checks each quote. The goals come from the spec. The owner sets the final bar.
+- Result: each goal passes. One case is still wrong: case-20, in Swedish. The model reads the short form for "electrocardiogram (EKG) with no remarks" as "not done".
+- Thus on the 15 tuning cases, the same right answer each time is 93%, below the goal of 95%.
 
 ## Read more
 

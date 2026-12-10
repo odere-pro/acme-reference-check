@@ -20,7 +20,8 @@ def test_the_latency_chart_shows_the_sum_the_target_and_the_measured_value() -> 
 
 def test_a_tile_shows_the_model_value_next_to_the_rules_only_value() -> None:
     rows = [{"metric": "pass_k", "model": "0.950", "baseline": "0.000", "target": ">= 0.95"}]
-    assert "0.95" in tiles(rows) and "Rules only: 0.00" in tiles(rows)
+    out = tiles(rows)
+    assert "95%" in out and "Rules alone: 0%" in out and "Goal: 95% or more" in out
 
 
 def test_each_signal_has_a_bar_and_a_target_mark() -> None:

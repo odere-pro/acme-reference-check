@@ -8,10 +8,11 @@ from html import escape
 WIDTH, LABEL_W, RIGHT = 760, 280, 70
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 TILES = {
-    "pass_k": "Cases right in all 5 runs",
-    "recall_missing": "Missing elements found",
-    "false_alarms_per_complete": "False alarms on complete referrals",
+    "recall_missing": ("Missing information found", "{hits} of {total} missing elements, over the 5 runs"),
+    "false_alarms_per_complete": ("False warnings", "{hits} of {total} runs on complete referrals showed a gap"),
+    "pass_k": ("Same right answer each time", "Chance that a case is right in all 5 runs"),
 }
+GOAL = {"<=": "or less", ">=": "or more"}
 Row = dict[str, str]
 
 
@@ -43,15 +44,29 @@ def legend(items: list[tuple[str, str]]) -> str:
     return f'<p class="legend">{keys}</p>'
 
 
+def percent(value: float) -> str:
+    return f"{value * 100:.0f}%"
+
+
+def goal(target: str) -> str:
+    op, number = target.split()
+    return f"Goal: {percent(float(number))} {GOAL[op]}"
+
+
 def tiles(rows: list[Row]) -> str:
     out = []
-    for row in (r for r in rows if r["metric"] in TILES):
+    by_metric = {r["metric"]: r for r in rows}
+    for metric, (name, detail) in TILES.items():
+        row = by_metric.get(metric)
+        if row is None:
+            continue
         base = first_number(row["baseline"])
-        rules = f"Rules only: {base:.2f}" if base is not None else "Rules only: none"
+        rules = f"Rules alone: {percent(base)}" if base is not None else "Rules alone: none"
         out.append(
-            f'<div class="tile"><p class="tile-name">{TILES[row["metric"]]}</p>'
-            f'<p class="tile-value">{float(row["model"]):.2f}</p>'
-            f'<p class="tile-base">{rules} · target {escape(row["target"])}</p></div>'
+            f'<div class="tile"><p class="tile-name">{name}</p>'
+            f'<p class="tile-value">{percent(float(row["model"]))}</p>'
+            f'<p class="tile-detail">{escape(detail.format(**row))}</p>'
+            f'<p class="tile-base">{rules} · {escape(goal(row["target"]))}</p></div>'
         )
     return f'<div class="tiles">{"".join(out)}</div>'
 
