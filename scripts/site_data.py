@@ -23,6 +23,10 @@ MODEL_FIELDS = ["name", "route", "role", "open_weights", "maker", "jurisdiction"
 TIME_FIELDS = ["kind", "id", "name", "planned_min", "measured_min", "span_min"]
 EVAL_FIELDS = ["split", "metric", "target", "status", "model", "hits", "total", "ci_low", "ci_high", "baseline"]
 CASE_FIELDS = ["id", "split", "tag", "elements_not_present"]
+ELEMENTS = ["clinical_question", "current_medication", "ecg", "recent_labs"]
+REVIEW_FIELDS = ["id", "split", "tags", *ELEMENTS, "result", "model_misses", "baseline_misses"]
+KEY_METRICS = ("pass_k", "recall_missing", "false_alarms_per_complete", "p95_latency_s")
+TIMELINE_FIELDS = ["stage", "name", "planned_min", "start", "end", "measured_min"]
 
 
 def table_rows(text: str) -> list[list[str]]:
@@ -151,6 +155,53 @@ def case_rows(cases_file: Path) -> list[dict[str, str]]:
     return rows
 
 
+def _misses(results: str, heading: str) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for cells in table_rows(section(results, heading))[1:]:
+        out.setdefault(cells[0], []).append(cells[-1])
+    return out
+
+
+def _summary(misses: list[str]) -> str:
+    unique = sorted(set(misses))
+    return "; ".join(f"{m} ({misses.count(m)} runs)" for m in unique)
+
+
+def review_rows(cases_file: Path, results_file: Path) -> list[dict[str, str]]:
+    raw = yaml.safe_load(cases_file.read_text(encoding="utf-8"))
+    results = results_file.read_text(encoding="utf-8")
+    model, baseline = _misses(results, "Misses: model"), _misses(results, "Misses: baseline")
+    rows = []
+    for case in raw["cases"]:
+        missed = model.get(case["id"], [])
+        rows.append(
+            {
+                "id": case["id"],
+                "split": case["split"],
+                "tags": " ".join(t for t in case["tags"] if t != "unchecked"),
+                **{e: case["expected"][e] for e in ELEMENTS},
+                "result": "FAIL" if missed else "PASS",
+                "model_misses": _summary(missed),
+                "baseline_misses": str(len(baseline.get(case["id"], []))),
+            }
+        )
+    return rows
+
+
+def key_rows(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    return [r for r in rows if r["split"] == "all" and r["metric"] in KEY_METRICS]
+
+
+def timeline_rows(timetable_file: Path) -> list[dict[str, str]]:
+    text = timetable_file.read_text(encoding="utf-8")
+    rows = []
+    for cells in table_rows(section(text, "Stages"))[1:]:
+        stage, name, planned, start, end, measured = cells
+        if start:
+            rows.append(dict(zip(TIMELINE_FIELDS, (stage, name, planned, start, end, measured), strict=True)))
+    return rows
+
+
 def to_csv(fields: list[str], rows: list[dict[str, str]]) -> str:
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=fields, lineterminator="\n")
@@ -160,9 +211,13 @@ def to_csv(fields: list[str], rows: list[dict[str, str]]) -> str:
 
 
 def all_csv(root: Path) -> dict[str, str]:
+    evals = eval_rows(root / "eval" / "RESULTS.md")
     return {
         "models": to_csv(MODEL_FIELDS, model_rows(root / "models.yaml")),
         "time": to_csv(TIME_FIELDS, time_rows(root / "docs" / "history" / "hours.md")),
-        "evals": to_csv(EVAL_FIELDS, eval_rows(root / "eval" / "RESULTS.md")),
+        "evals": to_csv(EVAL_FIELDS, evals),
+        "key": to_csv(EVAL_FIELDS, key_rows(evals)),
+        "review": to_csv(REVIEW_FIELDS, review_rows(root / "eval" / "cases.yaml", root / "eval" / "RESULTS.md")),
+        "timeline": to_csv(TIMELINE_FIELDS, timeline_rows(root / "docs" / "history" / "timetable.md")),
         "cases": to_csv(CASE_FIELDS, case_rows(root / "eval" / "cases.yaml")),
     }

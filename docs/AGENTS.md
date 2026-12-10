@@ -19,7 +19,11 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 | File | What it holds |
 |---|---|
 | `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line, the exit codes and the HTTP status codes |
-| `usage.md` | The guide for users: what the service does, the CLI, the API and the kit that built it. The site shows it as the Guide tab |
+| `usage.md` | The guide for users: what the service does, how to test it, the CLI, the API and the kit that built it. The site shows it on tabs 1, 2 and 4 |
+| `framing.md` | Part 1: the idea, the core technical problem and the riskiest assumption. The site tab 1 |
+| `dx.md` | The developer experience (DX) best practices and how the rules are enforced. The site tab 5 |
+| `faq.md` | The questions of 5 roles with short answers and sources. The site tab 5 |
+| `author.md` | The 3 links of the author that each page of the site shows |
 | `test-plan.md` | Where each test lives, one outcome test for each Must, the failure paths and the golden test |
 | `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |
 | `guardrails.md` | The 8 guardrails, each with a command, an exit code and a measured baseline |

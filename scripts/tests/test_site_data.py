@@ -58,3 +58,26 @@ def test_the_total_row_equals_the_reported_total(tables: dict[str, list[dict[str
 
 def test_each_case_has_one_row(tables: dict[str, list[dict[str, str]]]) -> None:
     assert len(tables["cases"]) == 20
+
+
+def test_each_review_row_matches_its_labels_and_its_misses(tables: dict[str, list[dict[str, str]]]) -> None:
+    cases = yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text(encoding="utf-8"))["cases"]
+    model_misses = RESULTS[RESULTS.index("## Misses: model") : RESULTS.index("## Misses: baseline")]
+    rows = {r["id"]: r for r in tables["review"]}
+    assert len(rows) == len(cases) == 20
+    for case in cases:
+        row = rows[case["id"]]
+        assert {e: row[e] for e in case["expected"]} == case["expected"]
+        assert row["result"] == ("FAIL" if f"| {case['id']} |" in model_misses else "PASS")
+    assert [r["id"] for r in tables["review"] if r["result"] == "FAIL"] == ["case-20"]
+
+
+def test_the_key_rows_are_rows_of_the_evals_table(tables: dict[str, list[dict[str, str]]]) -> None:
+    assert tables["key"]
+    assert all(row in tables["evals"] for row in tables["key"])
+
+
+def test_each_timed_stage_has_one_timeline_row(tables: dict[str, list[dict[str, str]]]) -> None:
+    timetable = (ROOT / "docs" / "history" / "timetable.md").read_text(encoding="utf-8")
+    stages = re.findall(r"^\| (\d+) \| .+ \| \d+ \| (\S+) \| (\S+) \|", timetable, re.M)
+    assert [(r["stage"], r["start"], r["end"]) for r in tables["timeline"]] == stages

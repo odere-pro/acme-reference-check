@@ -41,6 +41,15 @@ About 1 in 5 referrals from GPs to specialist clinics comes back because informa
 export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
 ```
 
+## Test it
+
+| Command | What it proves | Needs |
+|---|---|---|
+| `make check` | Each gate: lints, types, the offline tests with a fake model, the PII scan, the secret scan and the regulation checks | Nothing more |
+| `make demo-check` | The 5 demo steps give the expected findings, with a fake model | Nothing more |
+| `make test-model` | The check works end to end with the real local model | Ollama |
+| `make eval TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5` | The 20 labelled cases, 5 runs each, against the rules-only baseline | Ollama |
+
 ## Use the CLI
 
 Run one check on one bundle file:
