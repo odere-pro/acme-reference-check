@@ -49,11 +49,17 @@ Install 4 tools, then check a synthetic referral with the CLI or the API.
 
 ### The models you can use
 
-The file `models.yaml` lists each model that the gateway can call. The gateway refuses a model that is not in it.
+The file `models.yaml` lists each model that the gateway can call. A benchmark ran each model on the 20 synthetic cases, 5 times. The table shows only the models that pass:
+
+- 19 of 20 cases or more with the same right answer in each run
+- 8 of 40 false alarms or less
+- A call p95 of 10 s or less
+
+The 2 chains also pass, but their steps do not pass alone.
 
 - **route:** `local` runs in Ollama on this computer. `openrouter` goes through a cloud router.
 - **role:** `primary` is the default model of the check. `chain` is a model in a fallback chain. `candidate` is a model that the eval compared.
-- **open_weights, maker, jurisdiction:** where the model comes from.
+- **open_weights, maker:** where the model comes from. Production needs open weights.
 - **usd_in, usd_out:** the price for each million tokens. A local model costs 0.
 
 {{models}}

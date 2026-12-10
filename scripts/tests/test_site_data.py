@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from site_data import about, all_csv
+from site_data import about, all_csv, model_rows
 
 pytestmark = pytest.mark.req("B-M40")
 
@@ -106,3 +106,17 @@ def test_each_eval_metric_has_a_description_after_its_target(tables: dict[str, l
 def test_a_metric_without_a_description_stops_the_build() -> None:
     with pytest.raises(ValueError, match="no description"):
         about("new_metric")
+
+
+def test_each_model_has_a_benchmark_result_and_a_reason(tables: dict[str, list[dict[str, str]]]) -> None:
+    results = {r["name"]: r["result"] for r in tables["models"]}
+    assert set(results.values()) <= {"Pass", "Too slow", "Fail", "Not measured"}
+    assert results["local/gemma4:e4b-mlx"] == "Pass"
+    assert all(r["why"] for r in tables["models"])
+
+
+def test_a_model_without_a_benchmark_result_stops_the_build(tmp_path: Path) -> None:
+    models = tmp_path / "models.yaml"
+    models.write_text("models:\n  local/new:\n    route: local\n    heritage: {}\nroles: {}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="no benchmark result for local/new"):
+        model_rows(models, ROOT / "spec" / "04-models.md")

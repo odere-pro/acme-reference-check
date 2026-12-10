@@ -18,6 +18,7 @@ from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_lin
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
 MAKE_TARGET = re.compile(r"^([\w-]+):.*?## (.+)$", re.M)
 TARGET_S = re.compile(r"Target (\d+(?:\.\d+)?) s or less")
+RESULT_ORDER = ["Pass", "Too slow", "Fail", "Not measured"]
 RETENTION = (
     "**Retention:** `zdr` is zero data retention. The provider keeps no copy of the prompt or the answer. "
     "`local` means that the data never leaves this computer."
@@ -147,6 +148,20 @@ def worklog() -> str:
     return f"<details><summary>Each row of the AI work log</summary>{table}</details>"
 
 
+def model_lists(models: list[dict[str, str]]) -> str:
+    shown = ["name", "route", "role", "open_weights", "maker", "retention", "usd_in", "usd_out", "why"]
+    lines = ["| " + " | ".join(shown) + " |", "|" + "---|" * len(shown)]
+    lines += ["| " + " | ".join(m[k] for k in shown) + " |" for m in models if m["result"] == "Pass"]
+    failed = sorted((m for m in models if m["result"] != "Pass"), key=lambda m: RESULT_ORDER.index(m["result"]))
+    others = [f"- `{m['name']}`: **{m['result']}**. {m['why']}." for m in failed]
+    return (
+        md("\n".join(lines))
+        + md(RETENTION)
+        + md("### Models that do not pass\n\n" + "\n".join(others))
+        + csv_link("models")
+    )
+
+
 def card_table(cards: list[dict[str, str]]) -> str:
     total = sum(int(c["minutes"]) for c in cards)
     lines = ["| Card | What it did | Minutes |", "|---|---|---|"]
@@ -188,7 +203,7 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "tiles": lambda _: chart("key", site_charts.tiles),
         "legend": lambda _: legend(),
         "pulls": lambda _: pulls(),
-        "models": lambda _: csv_block("models", csvs["models"]) + md(RETENTION),
+        "models": lambda _: model_lists(rows(csvs["models"])),
         "tests": lambda _: md(after_heading(part_of(usage, "Test it")), "docs"),
         "cli": lambda _: cli_reference(),
         "make": lambda _: make_targets(),

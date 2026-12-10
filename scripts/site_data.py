@@ -20,7 +20,19 @@ SECTIONS = {
     "test": ("Split: test",),
 }
 
-MODEL_FIELDS = ["name", "route", "role", "open_weights", "maker", "jurisdiction", "retention", "usd_in", "usd_out"]
+MODEL_FIELDS = [
+    "name",
+    "route",
+    "role",
+    "open_weights",
+    "maker",
+    "jurisdiction",
+    "retention",
+    "usd_in",
+    "usd_out",
+    "result",
+    "why",
+]
 TIME_FIELDS = ["kind", "id", "name", "planned_min", "measured_min", "span_min"]
 EVAL_FIELDS = [
     "split",
@@ -82,10 +94,18 @@ def _role(name: str, roles: dict[str, dict[str, object]]) -> str:
     return "chain" if in_chain else "candidate"
 
 
-def model_rows(models_file: Path) -> list[dict[str, str]]:
+def benchmark(spec_file: Path) -> dict[str, tuple[str, str]]:
+    cells = table_rows(section(spec_file.read_text(encoding="utf-8"), "7. Benchmark result for each model"))
+    return {c[0].strip("`"): (c[1], c[2]) for c in cells[1:]}
+
+
+def model_rows(models_file: Path, spec_file: Path) -> list[dict[str, str]]:
     raw = yaml.safe_load(models_file.read_text(encoding="utf-8"))
+    results = benchmark(spec_file)
     rows = []
     for name, entry in raw["models"].items():
+        if name not in results:
+            raise ValueError(f"spec/04-models.md: no benchmark result for {name}")
         heritage, price = entry["heritage"], entry.get("price") or {}
         rows.append(
             {
@@ -98,6 +118,8 @@ def model_rows(models_file: Path) -> list[dict[str, str]]:
                 "retention": heritage["data_retention"],
                 "usd_in": str(price.get("input_usd_per_mtok", "")),
                 "usd_out": str(price.get("output_usd_per_mtok", "")),
+                "result": results[name][0],
+                "why": results[name][1],
             }
         )
     return rows
@@ -293,7 +315,7 @@ def to_csv(fields: list[str], rows: list[dict[str, str]]) -> str:
 def all_csv(root: Path) -> dict[str, str]:
     evals = eval_rows(root / "eval" / "RESULTS.md")
     return {
-        "models": to_csv(MODEL_FIELDS, model_rows(root / "models.yaml")),
+        "models": to_csv(MODEL_FIELDS, model_rows(root / "models.yaml", root / "spec" / "04-models.md")),
         "time": to_csv(TIME_FIELDS, time_rows(root / "docs" / "history" / "hours.md")),
         "evals": to_csv(EVAL_FIELDS, evals),
         "key": to_csv(EVAL_FIELDS, key_rows(evals)),

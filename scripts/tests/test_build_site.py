@@ -181,3 +181,12 @@ def test_the_cards_are_a_table_with_a_total_row(site: Path) -> None:
     assert re.search(
         r"<td><strong>Total</strong></td>\s*<td>30 cards</td>\s*<td><strong>\d+h? ?\d*(min)?</strong></td>", page
     )
+
+
+def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:
+    page = (site / "try.html").read_text(encoding="utf-8")
+    table, rest = page.split("Models that do not pass", 1)
+    table = table[table.index("The models you can use") :]
+    assert "<td>local/gemma4:e4b-mlx</td>" in table
+    assert "<td>local/qwen3.5:4b</td>" not in table
+    assert "<code>local/qwen3.5:4b</code>: <strong>Fail</strong>" in rest

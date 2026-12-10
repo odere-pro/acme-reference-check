@@ -173,7 +173,40 @@ The rules-only result is a safe fallback, not a good check: it misses no gap, bu
 | `openrouter/gemma-4-31b` | Pass, but call p95 12.8 s on the pinned run | `models/model-comparison.md` |
 | Closed-weight models (`gpt-6.2-sol`, `gemini-4-neon`, `gemini-3.8-flash`, Claude) | Comparison only: production needs open weights | `models/model-comparison.md` |
 
-## 7. Limits
+## 7. Benchmark result for each model
+
+A model passes with 3 conditions:
+
+- 19 of 20 stable cases or more (`pass_k` 0.95)
+- 8 of 40 false alarms or less (0.2)
+- A call p95 of 10 s or less
+
+The source is `models/model-comparison.md` of the input pack, scoreboard of 2026-12-07 and 2026-12-08.
+
+| Model | Result | Why |
+|---|---|---|
+| `local/gemma4:e4b-mlx` | Pass | 19 of 20 stable cases, 0 of 40 false alarms, call p95 2.4 s |
+| `openrouter/gpt-6.2-sol` | Pass | 20 of 20, 0 of 40, call p95 2.5 s. Closed weights: comparison only |
+| `openrouter/gemini-4-neon` | Pass | 20 of 20, 0 of 40, call p95 9.9 s. Closed weights: comparison only |
+| `openrouter/gemini-3.8-flash` | Pass | 19 of 20, 0 of 40, call p95 3.7 s. Closed weights: comparison only |
+| `openrouter/gemma-4-31b` | Too slow | 19 of 20, but call p95 12.8 s, over the 10 s limit |
+| `local/medgemma2:e4b` | Too slow | 19 of 20, but call p95 20.9 s. 20 of 100 calls took more than 10 s |
+| `openrouter/gemma-4-26b-a4b-parasail` | Fail | 18 of 20 stable cases. It passes as step 1 of chain 2 |
+| `openrouter/deepseek-v4-flash` | Fail | 18 of 20 stable cases. It passes as step 1 of chain 1 |
+| `openrouter/nemotron-3-super-120b` | Fail | 18 of 20 stable cases |
+| `openrouter/mistral-small-3.2-24b` | Fail | 18 of 20 stable cases, and call p95 10.2 s |
+| `openrouter/claude-sonnet-5.5` | Fail | 18 of 20 stable cases. Case-17 is wrong in 5 of 5 runs |
+| `openrouter/claude-haiku-5.5` | Fail | 18 of 20 stable cases and 5 of 40 false alarms |
+| `local/qwen3.5:4b` | Fail | 18 of 20 stable cases and 5 of 40 false alarms |
+| `openrouter/gemma-4-26b-a4b` | Fail | 16 of 20 stable cases, with mixed providers |
+| `openrouter/gpt-6-luna` | Fail | 15 of 20 stable cases |
+| `openrouter/gpt-oss-120b` | Not measured | 50 of 100 calls passed the 60 s limit of the eval |
+| `openrouter/kimi-k3.1-pro` | Not measured | The provider refused each call, likely because it has no zero data retention |
+| `openrouter/qwen3.5-27b` | Not measured | No provider endpoint keeps the data policy |
+| `local/medgemma2:26b` | Not measured | The benchmark has no run of it |
+| `openrouter/mistral-small-2603` | Not measured | The benchmark has no run of it |
+
+## 8. Limits
 
 - Each model has 1 eval run. Run a model 2 times or more before a final choice.
 - All 20 cases are synthetic. The 95 % confidence interval of 18 of 20 is about 0.70 to 0.97.
