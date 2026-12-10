@@ -89,6 +89,13 @@ The guide [docs/usage.md](docs/usage.md) has the details of the CLI, the API, th
 | `docs/` | The design, the test plan, the decision records, the presentation, the records of the build and the stage prompts |
 | `scripts/` | The tools that check the docs and the folder structure, and the time tools |
 
+## Site
+
+The presentation site is at <https://odere-pro.github.io/acme-reference-check/>. It holds the idea, the run steps, the design, the evals, the work log and the next steps. The next steps part lists each open item of each `TODO.md` file, by group, with a link to its file.
+
+- `make site` builds the site into `site/` from the repo files.
+- On each push to `main`, the workflow `.github/workflows/pages.yml` runs the CI checks and builds the site. Then it runs the PII scan and deploys the site to GitHub Pages.
+
 ## Hours
 
 The timed build has a reported total 177 min, in the box of about 3 hours. The work after the first review is on its own line. [docs/history/hours.md](docs/history/hours.md) has each number and its command.
