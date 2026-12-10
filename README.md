@@ -47,11 +47,14 @@ You need Ollama with the model `gemma4:e4b-mlx`. The route and the model come fr
    export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
    ```
 
-2. Check one bundle.
+2. Check one bundle. Use the `make` target or the CLI. Both do the same check.
 
    ```bash
+   make run BUNDLE=data/synthetic/bundle-08.json
    uv run refgap check data/synthetic/bundle-08.json
    ```
+
+   `make run` uses `bundle-08.json` when you do not give `BUNDLE`. It stops before the check when `AUDIT_HMAC_KEY` is not set. `make` exits 2 on each failure, so use the CLI to see the exit codes below.
 
 The output is JSON: `request_id`, `degraded`, `findings` and `versions`. Each finding has an element, a status, a source and its `evidence`. The evidence is an exact quote from the referral or a record reference. It is `null` when the element is missing.
 

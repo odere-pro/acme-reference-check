@@ -76,11 +76,14 @@ The architecture part shows how the fallback chain works.
 
 ### Check one referral with the CLI
 
+The `make` target and the CLI do the same check:
+
 ```bash
+make run BUNDLE=data/synthetic/bundle-08.json
 uv run refgap check data/synthetic/bundle-08.json
 ```
 
-The command writes the result as JSON. Each gap has its element, its status and the quote that proves it.
+Without `BUNDLE`, `make run` checks `bundle-08.json`. The command writes the result as JSON. Each gap has its element, its status and the quote that proves it.
 
 ### Start the API server
 

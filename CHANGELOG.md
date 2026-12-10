@@ -8,6 +8,10 @@ timestamp: 2026-12-08T21:41:08Z
 
 **Bottom line:** this file lists the changes of each release. Each stage has one line with its cards. Stages 1 to 4 have no PR, because the repo was local until stage 4 and stage 4 pushed `main` directly. From stage 5, each card is one PR.
 
+## Unreleased: make run (2026-12-10)
+
+- Added: `make run BUNDLE=<bundle>` checks one bundle with the local model. The default bundle is `data/synthetic/bundle-08.json`. The target stops before the check when `AUDIT_HMAC_KEY` is not set. The README and the Try part of the site show it next to `uv run refgap check`.
+
 ## Unreleased: injection fix (2026-12-09)
 
 The injection fix changes the quote check of the validate step (R-M12).
