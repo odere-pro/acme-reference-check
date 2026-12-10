@@ -35,6 +35,7 @@ PARTS = [
     ("practices", "Practices"),
     ("docs", "Docs"),
     ("faq", "FAQ"),
+    ("data", "Data set explorer"),
 ]
 OLD_PAGES = ("try.html", "architecture.html", "built.html", "practices.html", "docs.html", "faq.html")
 WORDS_PER_MIN = 200

@@ -219,6 +219,8 @@ EVAL_CUT = frozenset(
         "The miss that stays: case-20",
         "Cut",
         "Open items",
+        "Every miss",
+        "Acceptance commands",
     )
 )
 VERDICT_CELL = re.compile(r"<td>([^<]*?) (PASS|FAIL)</td>")
@@ -240,6 +242,7 @@ def mark_verdicts(rendered: str) -> str:
 
 def eval_evidence() -> str:
     text = without_sections(body_of(read("eval/evidence.md")), EVAL_CUT)
+    text = re.sub(r"\nBy split, in run 2:.*?(?=\n## |\Z)", "\n", text, flags=re.S)
     return mark_verdicts(md(one_level_down(text), "eval"))
 
 

@@ -21,11 +21,12 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 NAMES = ("Anna", "Jesper", "Fatima", "Oskar", "Li")
 BRIEF_WORDS = {
-    "index": ("How the prototype tests the idea", "core problem", "what the GP gets", "Why this idea"),
-    "try": ("install uv ollama gitleaks", "pull gemma4", "refgap check", "Review the synthetic data"),
+    "index": ("How the prototype tests the idea", "North star metric", "Business problem", "Why this idea"),
+    "try": ("install uv ollama gitleaks", "pull gemma4", "refgap check", "Start the API server"),
+    "data": ("The cases", "Each eval metric", "note-case-01"),
     "architecture": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor", 'id="figure-data-flow"'),
     "built": ("Timeline", "Where AI was wrong", "What I did not let AI do", "Tools", "out of the scope"),
-    "practices": ("Developer with large PRs", "Tester", "UX designer", "Full-stack developer", "Signals"),
+    "practices": ("Senior developer with large PRs", "Tester", "UX designer", "Full-stack developer", "Signals"),
     "docs": ("/v1/check", "OpenAPI", "make check", "Read more"),
 }
 
@@ -48,8 +49,8 @@ def part(site: Path, name: str) -> str:
     return parts(site)[name]
 
 
-def test_the_site_is_one_page_with_7_parts(site: Path) -> None:
-    assert [label for _, label in PARTS][-2:] == ["Docs", "FAQ"]
+def test_the_site_is_one_page_with_8_parts(site: Path) -> None:
+    assert [label for _, label in PARTS][-3:] == ["Docs", "FAQ", "Data set explorer"]
     assert sorted(f.name for f in site.glob("*.html")) == ["index.html"]
     text = page(site)
     assert '<header class="top' not in text and 'id="prev"' not in text and 'class="slide"' not in text
@@ -90,7 +91,7 @@ def test_only_the_docs_part_has_the_read_more_links(site: Path) -> None:
     heads = {name: re.findall(r"<h2>Read more</h2>", chunk) for name, chunk in parts(site).items()}
     assert {name for name, found in heads.items() if found} == {"docs"}
     docs = part(site, "docs")
-    assert all(f">{label}</h3>" in docs for name, label in PARTS if name not in ("docs", "faq"))
+    assert all(f">{label}</h3>" in docs for name, label in PARTS if name not in ("docs", "faq", "data"))
 
 
 def test_the_page_has_the_progress_bar_and_the_mode_switch(site: Path) -> None:
@@ -189,7 +190,7 @@ def embedded_text(page: str, element_id: str) -> str:
 
 
 def test_the_browser_reads_the_embedded_csv_unchanged(site: Path) -> None:
-    page = part(site, "try")
+    page = part(site, "data")
     csv_text = all_csv(ROOT)["evals"]
     assert "<=" in csv_text
     assert embedded_text(page, "csv-evals") == csv_text
@@ -197,7 +198,7 @@ def test_the_browser_reads_the_embedded_csv_unchanged(site: Path) -> None:
 
 
 def test_the_review_holds_one_masked_note_for_each_case(site: Path) -> None:
-    page = part(site, "try")
+    page = part(site, "data")
     assert len(re.findall(r'<template id="note-case-\d\d">', page)) == 20
     assert "[NAME-1]" in page
     assert embedded_text(page, "csv-review") == all_csv(ROOT)["review"]
@@ -240,7 +241,16 @@ def test_the_practices_part_has_the_dx_page_and_the_faq_is_part_7(site: Path) ->
 
 def test_only_the_full_work_log_is_collapsed(site: Path) -> None:
     folds = {name: chunk.count("<details") for name, chunk in parts(site).items()}
-    assert folds == {"index": 0, "try": 0, "architecture": 0, "built": 1, "practices": 0, "docs": 0, "faq": 0}
+    assert folds == {
+        "index": 0,
+        "try": 0,
+        "architecture": 0,
+        "built": 1,
+        "practices": 0,
+        "docs": 0,
+        "faq": 0,
+        "data": 0,
+    }
     assert "<summary>Each row of the AI work log</summary>" in part(site, "built")
 
 
@@ -273,8 +283,17 @@ def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:
 
 
 def test_the_eval_evidence_drops_the_cut_parts_and_marks_each_verdict(site: Path) -> None:
-    text = part(site, "try")
-    for title in ("Run facts", "Run 3", "Spread between the two runs", "Cut", "Open items"):
+    text = part(site, "data")
+    assert "By split" not in text and "The baseline gives no false alarm" not in text
+    for title in (
+        "Run facts",
+        "Run 3",
+        "Spread between the two runs",
+        "Cut",
+        "Open items",
+        "Every miss",
+        "Acceptance commands",
+    ):
         assert not re.search(rf"<h\d[^>]*>{title}</h\d>", text), title
     assert '<td class="good">0.950 <span class="badge PASS">PASS</span></td>' in text
     assert '<td class="bad">0.900 <span class="badge FAIL">FAIL</span></td>' in text

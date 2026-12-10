@@ -82,3 +82,18 @@ The workflows are in `.github/workflows/ci.yml` and `.github/workflows/pages.yml
 ## When the AI is unavailable
 
 {{diagram: ai-unavailable}}
+
+### Model fallback
+
+The gateway tries the models of a chain in order. `models.yaml` sets each chain.
+
+| Step | Chain 1 | Chain 2 |
+|---|---|---|
+| 1 | `openrouter/deepseek-v4-flash` | `openrouter/gemma-4-26b-a4b-parasail` |
+| 2 | `openrouter/gemma-4-26b-a4b-parasail` | `openrouter/mistral-small-3.2-24b` |
+| 3 | `local/gemma4:e4b-mlx` | `local/gemma4:e4b-mlx` |
+| Last | Rules only, `degraded: true` | Rules only, `degraded: true` |
+
+- The next model starts when a model fails. The full call has a limit of 10 s.
+- When each model fails, code gives the rules-only result. The GP still sees the gaps that code finds.
+- `models.yaml` also sets a switch time for each step, but the gateway does not use it yet. [src/gateway/TODO.md](../../src/gateway/TODO.md) holds this open item.

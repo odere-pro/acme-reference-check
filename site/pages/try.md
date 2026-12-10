@@ -1,5 +1,5 @@
 ---
-description: "The site part to run and test: install, run, and the review of the synthetic data."
+description: "The site part to run and test: install the tools and run the check with the CLI and the API."
 tags: [presentation, runbook]
 timestamp: 2026-12-10T15:00:00Z
 ---
@@ -106,13 +106,3 @@ curl -s 127.0.0.1:8000/health
 ```
 
 The first command checks one bundle. The second command tells that the server runs. It calls no model.
-
-## Review the synthetic data
-
-Each row is one labelled case of the last eval run. Select a filter, or select a row to see the masked referral and the record.
-
-{{review}}
-
-### Each eval metric
-
-{{evals}}
