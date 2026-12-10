@@ -327,7 +327,10 @@ def test_next_steps_collect_each_todo_file_and_each_item(site: Path) -> None:
     ]
     assert empty == closed
     text = part(site, "next")
-    assert text.count("<tr>") - text.count("<thead>") == sum(len(r) for r in rows.values())
+    assert "<table>" not in text
+    assert text.count('<li class="todo">') == sum(len(r) for r in rows.values())
+    assert text.count('/TODO.md" target="_blank"') == sum(len(r) for r in rows.values())
+    assert "Why it is open" not in text
 
 
 def test_the_brief_parts_show_the_talk_minutes_of_the_brief(site: Path) -> None:

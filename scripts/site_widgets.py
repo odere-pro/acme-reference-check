@@ -13,7 +13,7 @@ from typing import Any
 
 import site_charts
 import yaml
-from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, md, part_of, read
+from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, link, md, part_of, read
 from site_code import colour_shell
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
@@ -263,17 +263,21 @@ def todo_rows(folder: str) -> list[tuple[str, str]]:
     return [(r[0].strip(), r[1].strip()) for r in rows[1:] if len(r) >= 2]
 
 
-def todo_table(folder: str) -> str:
-    rows = todo_rows(folder)
-    if not rows:
-        return ""
-    lines = ["| Item | Why it is open |", "|---|---|", *(f"| {item} | {why} |" for item, why in rows)]
-    return f"<h3>{html.escape(folder or 'Root')} · {len(rows)}</h3>" + md("\n".join(lines), folder or ".")
+def todo_items(folder: str) -> str:
+    source = f"{folder}/TODO.md" if folder else "TODO.md"
+    label = html.escape(folder or "root")
+    target = link(source, f"<code>{label}</code>", ".")
+    base = folder or "."
+    return "".join(
+        f'<li class="todo">{target}: {md(item, base).strip().removeprefix("<p>").removesuffix("</p>")}</li>'
+        for item, _ in todo_rows(folder)
+    )
 
 
 def todos() -> str:
     return "".join(
-        f"<h2>{title}</h2>" + "".join(todo_table(folder) for folder in folders) for title, folders in TODO_GROUPS
+        f'<h2>{title}</h2><ul class="todos">' + "".join(todo_items(folder) for folder in folders) + "</ul>"
+        for title, folders in TODO_GROUPS
     )
 
 

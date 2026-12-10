@@ -246,3 +246,5 @@ td:is(.good, .bad) .badge { background: none; padding: 0; }
   .part { break-before: page; }
   main { padding: 0; }
 }
+ul.todos { padding-left: var(--sp-3); }
+ul.todos li.todo { margin: var(--sp-1) 0; }
