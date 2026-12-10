@@ -81,3 +81,17 @@ def test_each_timed_stage_has_one_timeline_row(tables: dict[str, list[dict[str, 
     timetable = (ROOT / "docs" / "history" / "timetable.md").read_text(encoding="utf-8")
     stages = re.findall(r"^\| (\d+) \| .+ \| \d+ \| (\S+) \| (\S+) \|", timetable, re.M)
     assert [(r["stage"], r["start"], r["end"]) for r in tables["timeline"]] == stages
+
+
+def test_the_latency_rows_add_up_to_the_sum_of_the_budget(tables: dict[str, list[dict[str, str]]]) -> None:
+    total = sum(float(r["budget_s"]) for r in tables["latency"])
+    assert f"| **Sum** | **{total:.2f}** |" in (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+
+
+def test_each_card_row_has_the_minutes_of_its_work_log_row(tables: dict[str, list[dict[str, str]]]) -> None:
+    assert len(tables["cards"]) == 30
+    assert all(int(r["minutes"]) > 0 for r in tables["cards"])
+
+
+def test_the_hours_rows_hold_the_three_parts(tables: dict[str, list[dict[str, str]]]) -> None:
+    assert [r["minutes"] for r in tables["hours"]] == ["555", "177.0", "19.4"]

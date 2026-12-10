@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
 from pathlib import Path
 
@@ -27,6 +28,12 @@ ELEMENTS = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 REVIEW_FIELDS = ["id", "split", "tags", *ELEMENTS, "result", "model_misses", "baseline_misses"]
 KEY_METRICS = ("pass_k", "recall_missing", "false_alarms_per_complete", "p95_latency_s")
 TIMELINE_FIELDS = ["stage", "name", "planned_min", "start", "end", "measured_min"]
+LATENCY_FIELDS = ["step", "budget_s"]
+SIGNAL_FIELDS = ["signal", "value", "target", "unit"]
+CARD_FIELDS = ["card", "minutes"]
+HOURS_FIELDS = ["part", "minutes"]
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+CARD = re.compile(r"^(S\d+-[\w-]+):")
 
 
 def table_rows(text: str) -> list[list[str]]:
@@ -202,6 +209,45 @@ def timeline_rows(timetable_file: Path) -> list[dict[str, str]]:
     return rows
 
 
+def latency_rows(architecture_file: Path) -> list[dict[str, str]]:
+    text = architecture_file.read_text(encoding="utf-8")
+    part = text[text.index("### Latency budget") : text.index("\n## ", text.index("### Latency budget"))]
+    return [{"step": c[0], "budget_s": c[1]} for c in table_rows(part)[1:] if c[0] != "Sum"]
+
+
+def signal_rows(guardrails_file: Path) -> list[dict[str, str]]:
+    text = guardrails_file.read_text(encoding="utf-8")
+    part = text[text.index("### How we know the practices work") :]
+    rows = []
+    for cells in table_rows(part[: part.index("\n### ", 10)])[1:]:
+        target, value = NUMBER.search(cells[1]), NUMBER.search(cells[2])
+        if target and value and float(target.group()) > 0:
+            unit = "%" if "%" in cells[1] else "lines"
+            rows.append({"signal": cells[0], "value": value.group(), "target": target.group(), "unit": unit})
+    return rows
+
+
+def card_rows(log_file: Path) -> list[dict[str, str]]:
+    rows = []
+    for line in log_file.read_text(encoding="utf-8").splitlines():
+        item = json.loads(line)
+        found = CARD.match(str(item.get("task", "")))
+        if item.get("kind") == "row" and found and item.get("minutes") is not None:
+            rows.append({"card": found.group(1), "minutes": str(item["minutes"])})
+    return rows
+
+
+def hours_rows(hours_file: Path) -> list[dict[str, str]]:
+    text = hours_file.read_text(encoding="utf-8")
+    before = table_rows(section(text, "Work before the build, out of the scope"))[-1][-1]
+    total = table_rows(section(text, "Total development time, with the work after the run"))[1:3]
+    return [
+        {"part": "Before the build, out of scope", "minutes": before},
+        {"part": "The timed build, stages 1 to 10", "minutes": total[0][1]},
+        {"part": "After the run: checks, eval, docs", "minutes": total[1][1]},
+    ]
+
+
 def to_csv(fields: list[str], rows: list[dict[str, str]]) -> str:
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=fields, lineterminator="\n")
@@ -220,4 +266,8 @@ def all_csv(root: Path) -> dict[str, str]:
         "review": to_csv(REVIEW_FIELDS, review_rows(root / "eval" / "cases.yaml", root / "eval" / "RESULTS.md")),
         "timeline": to_csv(TIMELINE_FIELDS, timeline_rows(root / "docs" / "history" / "timetable.md")),
         "cases": to_csv(CASE_FIELDS, case_rows(root / "eval" / "cases.yaml")),
+        "latency": to_csv(LATENCY_FIELDS, latency_rows(root / "docs" / "architecture.md")),
+        "signals": to_csv(SIGNAL_FIELDS, signal_rows(root / "docs" / "guardrails.md")),
+        "cards": to_csv(CARD_FIELDS, card_rows(root / "docs" / "history" / "work-log.jsonl")),
+        "hours": to_csv(HOURS_FIELDS, hours_rows(root / "docs" / "history" / "hours.md")),
     }
