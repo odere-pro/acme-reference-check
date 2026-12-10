@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+  <title id="t">Target product: the referral gap check inside the EHR</title>
+  <desc id="d">The GP signs a draft referral in the EHR. A sign hook calls the check service. The service reads FHIR R4 with the GP token, runs the rules and the record check, masks personal data and calls the model only through the AI Gateway. Code merges the result into a findings card. The audit line holds IDs and codes only. When the AI service is down, the rules-only result goes to the GP.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5560"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>
+  </defs>
+  <rect width="1040" height="560" fill="#ffffff"/>
+  <g fill="#1d1f21">
+    <rect x="20" y="40" width="270" height="480" rx="10" fill="#f3f6f9" stroke="#c9d3dc"/>
+    <text x="36" y="66" font-weight="700" font-size="15">EHR (Acme)</text>
+    <rect x="40" y="86" width="230" height="64" rx="8" fill="#fff" stroke="#8aa3b8"/>
+    <text x="155" y="112" text-anchor="middle" font-weight="600">GP signs a draft referral</text>
+    <text x="155" y="132" text-anchor="middle" fill="#5c6166">The GP can always send</text>
+    <rect x="40" y="176" width="230" height="56" rx="8" fill="#fff" stroke="#8aa3b8"/>
+    <text x="155" y="200" text-anchor="middle" font-weight="600">Sign hook</text>
+    <text x="155" y="219" text-anchor="middle" fill="#5c6166">CDS Hooks order-sign [Assumption]</text>
+    <rect x="40" y="258" width="230" height="74" rx="8" fill="#fff" stroke="#8aa3b8"/>
+    <text x="155" y="282" text-anchor="middle" font-weight="600">FHIR R4 API</text>
+    <text x="155" y="301" text-anchor="middle" fill="#5c6166" font-size="12">ServiceRequest, Patient, Observation,</text>
+    <text x="155" y="318" text-anchor="middle" fill="#5c6166" font-size="12">MedicationStatement, Condition</text>
+    <rect x="40" y="358" width="230" height="56" rx="8" fill="#fff" stroke="#8aa3b8"/>
+    <text x="155" y="382" text-anchor="middle" font-weight="600">Findings card</text>
+    <text x="155" y="401" text-anchor="middle" fill="#5c6166">Each gap with its evidence</text>
+    <rect x="40" y="440" width="230" height="56" rx="8" fill="#fff" stroke="#8aa3b8"/>
+    <text x="155" y="464" text-anchor="middle" font-weight="600">EHR AuditEvent</text>
+    <text x="155" y="483" text-anchor="middle" fill="#5c6166">One for each read (PDL)</text>
+
+    <rect x="350" y="40" width="380" height="480" rx="10" fill="#eef6f1" stroke="#9cc9ad"/>
+    <text x="366" y="66" font-weight="700" font-size="15">Check service (this prototype)</text>
+    <rect x="370" y="86" width="160" height="56" rx="8" fill="#fff" stroke="#6fa784"/>
+    <text x="450" y="110" text-anchor="middle" font-weight="600">Adapter</text>
+    <text x="450" y="128" text-anchor="middle" fill="#5c6166">FHIR bundle to referral</text>
+    <rect x="550" y="86" width="160" height="56" rx="8" fill="#fff" stroke="#6fa784"/>
+    <text x="630" y="110" text-anchor="middle" font-weight="600">Rules and record</text>
+    <text x="630" y="128" text-anchor="middle" fill="#5c6166">Checklist, labs, medicines</text>
+    <rect x="370" y="176" width="160" height="56" rx="8" fill="#fff" stroke="#6fa784"/>
+    <text x="450" y="200" text-anchor="middle" font-weight="600">Mask</text>
+    <text x="450" y="218" text-anchor="middle" fill="#5c6166">Personal data stops here</text>
+    <rect x="370" y="266" width="160" height="56" rx="8" fill="#fff" stroke="#6fa784"/>
+    <text x="450" y="290" text-anchor="middle" font-weight="600">Validate</text>
+    <text x="450" y="308" text-anchor="middle" fill="#5c6166">Each quote is in the text</text>
+    <rect x="550" y="266" width="160" height="56" rx="8" fill="#fff" stroke="#6fa784"/>
+    <text x="630" y="290" text-anchor="middle" font-weight="600">Merge</text>
+    <text x="630" y="308" text-anchor="middle" fill="#5c6166">Code decides each status</text>
+    <rect x="550" y="356" width="160" height="62" rx="8" fill="#fff6f5" stroke="#d68b84" stroke-dasharray="5 4"/>
+    <text x="630" y="380" text-anchor="middle" font-weight="600">Rules-only result</text>
+    <text x="630" y="399" text-anchor="middle" fill="#5c6166">degraded: true, never blocks</text>
+    <rect x="370" y="440" width="340" height="56" rx="8" fill="#fff" stroke="#6fa784"/>
+    <text x="540" y="464" text-anchor="middle" font-weight="600">Audit line</text>
+    <text x="540" y="483" text-anchor="middle" fill="#5c6166">IDs, codes, counts, HMAC patient ref. No referral text</text>
+
+    <rect x="790" y="150" width="230" height="110" rx="10" fill="#f6f1fb" stroke="#b19cd0"/>
+    <text x="905" y="178" text-anchor="middle" font-weight="700" font-size="15">AI Gateway</text>
+    <text x="905" y="200" text-anchor="middle" fill="#5c6166">The only exit to a model</text>
+    <text x="905" y="218" text-anchor="middle" fill="#5c6166">Host allowlist, key, retention</text>
+    <text x="905" y="236" text-anchor="middle" fill="#5c6166">10 s limit</text>
+    <rect x="790" y="300" width="230" height="56" rx="8" fill="#fff" stroke="#b19cd0"/>
+    <text x="905" y="324" text-anchor="middle" font-weight="600">Model</text>
+    <text x="905" y="342" text-anchor="middle" fill="#5c6166">Status and exact quote only</text>
+    <rect x="790" y="40" width="230" height="74" rx="8" fill="#fff" stroke="#c9d3dc"/>
+    <text x="905" y="64" text-anchor="middle" font-weight="600">Lab system</text>
+    <text x="905" y="83" text-anchor="middle" fill="#5c6166">HL7 v2 ORU^R01 to an</text>
+    <text x="905" y="100" text-anchor="middle" fill="#5c6166">integration engine, then FHIR</text>
+    <rect x="790" y="440" width="230" height="56" rx="8" fill="#fff" stroke="#c9d3dc"/>
+    <text x="905" y="464" text-anchor="middle" font-weight="600">Monitoring</text>
+    <text x="905" y="483" text-anchor="middle" fill="#5c6166">Counts only: degraded rate, p95</text>
+  </g>
+  <g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)">
+    <path d="M155 150V174"/>
+    <path d="M270 204H330V114H368"/>
+    <path d="M270 280H312V132H368"/>
+    <path d="M530 114H548"/>
+    <path d="M450 142V174"/>
+    <path d="M530 204H788"/>
+    <path d="M905 260V298"/>
+    <path d="M790 340H450V324"/>
+    <path d="M530 294H548"/>
+    <path d="M630 142V264"/>
+    <path d="M550 310H540V386H272"/>
+    <path d="M710 300H722V452H712"/>
+    <path d="M710 482H788" stroke-dasharray="4 4"/>
+    <path d="M905 40V26H300V300H272" stroke-dasharray="4 4"/>
+    <path d="M40 300H30V468H38" stroke-dasharray="4 4"/>
+  </g>
+  <g fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#r)">
+    <path d="M790 245H740V387H712"/>
+    <path d="M630 356V324"/>
+  </g>
+  <g font-size="12" fill="#4a5560">
+    <text x="214" y="274">GP token</text>
+    <text x="560" y="198">masked text only</text>
+    <text x="746" y="300" fill="#b3261e">fallback</text>
+    <text x="290" y="380">findings</text>
+    <text x="560" y="20">lab results as FHIR Observation</text>
+  </g>
+</svg>
