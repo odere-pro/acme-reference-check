@@ -6,7 +6,7 @@ timestamp: 2026-12-09T22:43:07Z
 
 # TODO: api
 
-**Bottom line:** 12 open items. Each one blocks a deployment and a test with real data. Remove an item when it is done.
+**Bottom line:** 16 open items. Each one blocks a deployment and a test with real data. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
@@ -19,6 +19,10 @@ timestamp: 2026-12-09T22:43:07Z
 | Set server timeouts and a queue limit | uvicorn runs with its default timeouts. A slow client can hold a worker | owner |
 | Add a readiness probe | `/health` does not check the model route. A probe must check it without referral text | owner |
 | Keep the keys in a secret manager | `AUDIT_HMAC_KEY` comes from the shell. No rotation exists | owner |
-| Scan the new suppliers | `fastapi`, `uvicorn` and their dependencies are new suppliers (NIS2). No scan ran | owner |
+| Scan the new suppliers | `fastapi`, `uvicorn` and the packages that they pull in are new suppliers (NIS2). No scan ran, and the lock file was not reviewed | owner |
+| Serve the Swagger files locally | `/docs` loads its script and style from `cdn.jsdelivr.net` with an unpinned version, and fonts from Google. These are suppliers that nobody declared, and their script runs on the page where a bundle is pasted | owner |
+| Give each refusal its own audit result | A 413 and a 415 also write `result=bad_bundle`. The `result` list is in `src/audit/line.py`, inside the eval code hash, so a change needs a new eval run | owner |
+| Name who reviews the audit log | Nobody is named to read `out/audit.jsonl`, and no interval is set (HSLF-FS 2016:40, HSLF-04) | owner |
+| Connect an API alert to the incident process | No alert exists for a run of 500 errors or degraded results, and no path leads to the incident process (NIS2-04) | owner |
 | Decide the gates for real data | Real bundles need a DPIA and a legal basis (GDPR Art 9, OSL). Decide where `out/audit.jsonl` lives and how long. Never commit real data | owner |
 | Keep CORS closed and add security headers | No CORS middleware and no security headers. A browser client needs both | owner |

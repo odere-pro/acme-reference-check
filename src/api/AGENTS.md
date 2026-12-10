@@ -25,7 +25,10 @@ The CLI will not be deployed. An EHR calls a service. The owner tests the servic
 - **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route (exit 2, `remote_route_refused`).
 - **Status codes:** 200 for a result, also with `degraded: true`. 413 `body_too_large`, 415 `unsupported_media_type`, 422 `bad_bundle` with a `reason`, 500 `error`.
 - **Reasons:** `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient`, `no_authored_on`.
-- **Rules:** a response holds codes only, never request text. Do not use the FastAPI default 422 handler, because it echoes the input. Each request writes one audit line, in a `finally` block.
+- **Rules:** an error response holds codes only, never request text. A 200 response holds the masked quotes in `evidence`, as the CLI output does. Do not use the FastAPI default 422 handler, because it echoes the input.
+- **Rules:** the handler catches each error and returns `error`, so no traceback reaches the uvicorn log. Each request writes one audit line, in a `finally` block.
+- **Rules:** `create_app` copies `models.yaml` to a private file at start and checks that copy. An edit of `models.yaml` while the server runs has no effect. Restart the server to use it.
+- **Rules:** the handler reads the body in parts and stops at `MAX_BODY_BYTES`, also when the request has no `Content-Length`.
 - **Rules:** do not import `httpx` and do not write a URL in this folder. The one-door test scans for both.
 - **Run:** `make api`, then open Swagger at `127.0.0.1:8000/docs`.
 - **Tests:** `src/api/tests/test_api.py` uses a fake model and `fastapi.testclient`.

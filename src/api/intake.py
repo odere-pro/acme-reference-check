@@ -39,9 +39,13 @@ def check_length(content_length: str | None) -> None:
         raise Refused(413, BODY_TOO_LARGE)
 
 
-def decode(body: bytes) -> str:
-    if len(body) > MAX_BODY_BYTES:
+def check_size(size: int) -> None:
+    if size > MAX_BODY_BYTES:
         raise Refused(413, BODY_TOO_LARGE)
+
+
+def decode(body: bytes) -> str:
+    check_size(len(body))
     try:
         return body.decode("utf-8")
     except UnicodeDecodeError:

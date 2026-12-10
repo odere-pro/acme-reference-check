@@ -53,6 +53,22 @@ class FakeFactory:
         return Fake(route.host, self.reply)
 
 
+@dataclass
+class HostLog:
+    hosts: list[str]
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        self.hosts.append(route.host)
+        return Fake(route.host, answer_missing)
+
+
+def with_remote_primary(source: Path, target: Path) -> None:
+    text = source.read_text(encoding="utf-8")
+    primary = re.search(r"primary: (local/\S+)", text)
+    assert primary is not None
+    target.write_text(text.replace(primary.group(0), "primary: openrouter/gemma-4-31b", 1), encoding="utf-8")
+
+
 class BrokenFactory:
     def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
         raise KeyError(name)
@@ -199,6 +215,14 @@ def test_body_over_the_limit_is_refused(tmp_path: Path) -> None:
     assert response.json() == {"error_code": "body_too_large"}
 
 
+@pytest.mark.req("R-M1")
+def test_chunked_body_over_the_limit_is_refused(tmp_path: Path) -> None:
+    chunks = (b" " * 65_536 for _ in range(MAX_BODY_BYTES // 65_536 + 2))
+    response = client(tmp_path).post("/v1/check", content=chunks, headers={"content-type": FHIR})
+    assert response.status_code == 413
+    assert response.json() == {"error_code": "body_too_large"}
+
+
 @pytest.mark.req("R-M10")
 @pytest.mark.parametrize("body", [raw(8), without("Patient"), raw(8)[:200]])
 def test_responses_and_audit_hold_no_referral_text(tmp_path: Path, body: str) -> None:
@@ -232,6 +256,13 @@ def test_unexpected_error_gives_a_code_and_one_audit_line(tmp_path: Path) -> Non
 
 
 @pytest.mark.req("R-M10")
+def test_unexpected_error_does_not_reach_the_server_log(tmp_path: Path) -> None:
+    app = create_app(BrokenFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl")
+    response = post(TestClient(app, raise_server_exceptions=True), raw(8))
+    assert response.json() == {"error_code": "error"}
+
+
+@pytest.mark.req("R-M10")
 def test_wrong_method_gives_a_code_only(tmp_path: Path) -> None:
     response = client(tmp_path).get("/v1/check")
     assert response.status_code == 405
@@ -252,11 +283,8 @@ def test_api_does_not_start_on_a_remote_model_route(tmp_path: Path) -> None:
 
 @pytest.mark.req("R-M4")
 def test_api_does_not_start_on_an_openrouter_primary(tmp_path: Path) -> None:
-    text = MODELS.read_text(encoding="utf-8")
-    primary = re.search(r"primary: (local/\S+)", text)
-    assert primary is not None
     remote = tmp_path / "models.yaml"
-    remote.write_text(text.replace(primary.group(0), "primary: openrouter/gemma-4-31b", 1), encoding="utf-8")
+    with_remote_primary(MODELS, remote)
     with pytest.raises(RemoteRouteRefused):
         create_app(FakeFactory(), env=ENV, models=remote, audit=tmp_path / "audit.jsonl")
 
@@ -267,6 +295,19 @@ def test_health_calls_no_model(tmp_path: Path) -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
     assert audit_lines(tmp_path) == []
+
+
+@pytest.mark.req("R-M4")
+def test_a_models_edit_after_start_does_not_reach_a_remote_host(tmp_path: Path) -> None:
+    models = tmp_path / "models.yaml"
+    models.write_bytes(MODELS.read_bytes())
+    log = HostLog([])
+    app = create_app(log, env=ENV, models=models, audit=tmp_path / "audit.jsonl")
+    with_remote_primary(MODELS, models)
+    response = post(TestClient(app, raise_server_exceptions=False), raw(8))
+    assert response.status_code == 200
+    assert log.hosts
+    assert set(log.hosts) <= {"localhost", "127.0.0.1", "::1"}
 
 
 @pytest.mark.req("R-M8")
