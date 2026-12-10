@@ -1,5 +1,6 @@
 import html
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,37 @@ def test_the_presentation_has_each_slide_with_its_part(site: Path) -> None:
     assert len(parts) == 12
     assert sorted(set(parts)) == ["1", "2", "3", "4", "5"]
     assert 'id="prev"' in page and 'id="next"' in page
+
+
+class _ElementText(HTMLParser):
+    def __init__(self, element_id: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.element_id = element_id
+        self.inside = False
+        self.parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.inside = self.inside or dict(attrs).get("id") == self.element_id
+
+    def handle_endtag(self, tag: str) -> None:
+        self.inside = False
+
+    def handle_data(self, data: str) -> None:
+        if self.inside:
+            self.parts.append(data)
+
+
+def embedded_text(page: str, element_id: str) -> str:
+    parser = _ElementText(element_id)
+    parser.feed(page)
+    return "".join(parser.parts)
+
+
+def test_the_browser_reads_the_embedded_csv_unchanged(site: Path) -> None:
+    page = (site / "evals.html").read_text(encoding="utf-8")
+    csv_text = all_csv(ROOT)["evals"]
+    assert "<=" in csv_text
+    assert embedded_text(page, "csv-evals") == csv_text
 
 
 def test_the_evals_tab_renders_the_evals_csv(site: Path) -> None:

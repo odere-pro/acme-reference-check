@@ -49,7 +49,7 @@ def data_block(name: str, csv_text: str, chart: str = "") -> str:
     extra = f' data-chart="{chart}"' if chart else ""
     return (
         f'<div class="csv" data-csv="{name}"{extra}></div>\n'
-        f'<script type="text/csv" id="csv-{name}">{html.escape(csv_text)}</script>\n'
+        f'<pre hidden class="csv" id="csv-{name}">{html.escape(csv_text)}</pre>\n'
         f'<p class="source">Data: <a href="data/{name}.csv">data/{name}.csv</a></p>'
     )
 
