@@ -69,3 +69,18 @@ def test_bad_line_is_skipped(tmp_path: Path, capsys: pytest.CaptureFixture[str])
     )
     assert session_time.main(["--logs", str(tmp_path)]) == 0
     assert "active total: 2.0 min" in capsys.readouterr().out
+
+
+def test_a_log_without_a_turn_of_a_person_counts_no_turn() -> None:
+    events = [{"type": "assistant", "timestamp": "2026-12-08T10:00:00Z"}]
+    assert session_time.turns(events) == []
+
+
+def test_gap_cap_leaves_out_each_long_gap_and_joins_more_folders(
+    logs: Path, tmp_path_factory: pytest.TempPathFactory, capsys: pytest.CaptureFixture[str]
+) -> None:
+    other = tmp_path_factory.mktemp("other")
+    write(other / "s2.jsonl", [prompt(50), reply(52)])
+    assert session_time.main(["--logs", str(logs), "--logs", str(other), "--gap-cap", "5"]) == 0
+    out = capsys.readouterr().out
+    assert "active with gaps over 5 min left out: 25.0 min" in out
