@@ -13,3 +13,5 @@ coverage.xml
 .uv-cache/
 .claude/worktrees/
 mutants/
+site/*.html
+site/data/

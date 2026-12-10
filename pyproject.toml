@@ -26,6 +26,7 @@ dev = [
     "types-PyYAML>=6.0",
     "lxml-stubs>=0.5",
     "mutmut>=3.10.0",
+    "markdown-it-py>=4.3.0",
 ]
 
 [build-system]
