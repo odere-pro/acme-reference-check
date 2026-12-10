@@ -128,7 +128,11 @@ function renderReview(rows) {
 for (const block of document.querySelectorAll("div.csv")) {
   const rows = parseCsv(document.getElementById("csv-" + block.dataset.csv).textContent);
   if (block.dataset.chart === "review") block.appendChild(renderReview(rows));
-  else if (block.dataset.chart === "timeline") block.append(renderTimeline(rows), renderTable(rows));
+  else if (block.dataset.chart === "timeline") {
+    const more = el("details");
+    more.append(el("summary", "The times as a table"), renderTable(rows));
+    block.append(renderTimeline(rows), more);
+  }
   else block.appendChild(renderTable(rows));
 }
 
