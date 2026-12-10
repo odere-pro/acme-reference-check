@@ -60,9 +60,3 @@ Each stage of the timed build has 2 bars.
 ## The full AI work log
 
 {{worklog}}
-
-## Read more
-
-- [The hours and how code measured them](../../docs/history/hours.md)
-- [The AI work log, each row](../../docs/history/ai-work-log.md)
-- [The tools and their approval](../../docs/history/tools.md)

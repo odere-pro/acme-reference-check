@@ -14,6 +14,7 @@ from typing import Any
 import site_charts
 import yaml
 from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, md, part_of, read
+from site_code import colour_shell
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
 MAKE_TARGET = re.compile(r"^([\w-]+):.*?## (.+)$", re.M)
@@ -32,7 +33,7 @@ def rows(text: str) -> list[dict[str, str]]:
 
 
 def code(text: str) -> str:
-    return f"<pre><code>{html.escape(text)}</code></pre>"
+    return colour_shell(f'<pre><code class="language-bash">{html.escape(text)}</code></pre>')
 
 
 def masked_note(case_id: str, bundle: str) -> str:

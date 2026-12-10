@@ -1,5 +1,5 @@
 ---
-description: "The site page to run and test: install, run, the test commands, the CLI and API reference, and the review of the synthetic data."
+description: "The site part to run and test: install, run, and the review of the synthetic data."
 tags: [presentation, runbook]
 timestamp: 2026-12-10T15:00:00Z
 ---
@@ -76,28 +76,6 @@ make api
 
 Then open Swagger at `127.0.0.1:8000/docs`, select "Try it out" and pick an example bundle.
 
-## Test
-
-{{tests}}
-
-## CLI reference
-
-{{cli}}
-
-### Each make target
-
-{{make}}
-
-## API reference
-
-The API is for tests on this computer only. It binds to 127.0.0.1, uses the local model only and has no login.
-
-{{openapi}}
-
-### Status codes, headers and the audit line
-
-{{api}}
-
 ## Review the synthetic data
 
 Each square is one labelled case of the last eval run. Select a filter, or select a row to see the masked referral and the record.
@@ -109,10 +87,3 @@ Each square is one labelled case of the last eval run. Select a filter, or selec
 ### Each eval metric
 
 {{evals}}
-
-## Read more
-
-- [The usage guide](../../docs/usage.md)
-- [The test plan](../../docs/test-plan.md)
-- [The security items of the API](../../src/api/TODO.md)
-- [The saved demo output with the local model](../demo)

@@ -82,9 +82,3 @@ The workflows are in `.github/workflows/ci.yml` and `.github/workflows/pages.yml
 ## When the AI is unavailable
 
 {{diagram: ai-unavailable}}
-
-## Read more
-
-- [The architecture in full](../../docs/architecture.md)
-- [The system design](../../docs/system-design.md)
-- [ADR 0002: the time limit of 10 s](../../docs/adr/0002-model-time-limit-10s.md)

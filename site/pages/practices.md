@@ -72,9 +72,3 @@ Five guardrails let the team use AI tools, and keep each change small, tested an
 ## FAQ
 
 {{faq}}
-
-## Read more
-
-- [The guardrails in full](../../docs/guardrails.md)
-- [The developer experience in full](../../docs/dx.md)
-- [The FAQ](../../docs/faq.md)

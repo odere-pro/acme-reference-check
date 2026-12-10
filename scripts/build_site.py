@@ -7,14 +7,14 @@ import math
 import os
 import re
 import shutil
-import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
 
 from markdown_it import MarkdownIt
+from site_code import colour_shell
 from site_data import all_csv
-from site_frame import Page, site_pages
+from site_frame import Page, site_page
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PAGES, DIAGRAMS = "site/pages", ROOT / "docs" / "diagrams"
@@ -28,13 +28,15 @@ LINK = re.compile(r'<a href="([^"]*)">(.*?)</a>', re.DOTALL)
 KEEP_LINK = re.compile(r"^(https?://|#|data/|[\w-]+\.(html|json|csv|svg)$)")
 HEADING = re.compile(r"<(/?)h([2-5])(?=[ >])")
 BADGE = re.compile(r"<td>(PASS|FAIL|REPORT|SKIP|REVIEW)</td>")
-TABS = [
-    ("index.html", "Idea"),
-    ("try.html", "Run and test"),
-    ("architecture.html", "Architecture"),
-    ("built.html", "How I built it"),
-    ("practices.html", "Practices"),
+PARTS = [
+    ("index", "Idea"),
+    ("try", "Run and test"),
+    ("architecture", "Architecture"),
+    ("built", "How I built it"),
+    ("practices", "Practices"),
+    ("docs", "Docs"),
 ]
+OLD_PAGES = ("try.html", "architecture.html", "built.html", "practices.html", "docs.html")
 WORDS_PER_MIN = 200
 BRANCH = "main"
 CODE = re.compile(r"(?<!\">)<code>([\w./@-]*[./][\w./@-]*)</code>(?!</a>)")
@@ -99,7 +101,7 @@ def code_link(match: re.Match[str], base: str) -> str:
 
 
 def md(text: str, base: str = PAGES) -> str:
-    out = CODE.sub(lambda m: code_link(m, base), MD.render(text))
+    out = CODE.sub(lambda m: code_link(m, base), colour_shell(MD.render(text)))
     out = LINK.sub(lambda m: link(m.group(1), m.group(2), base), out).replace(BOTTOM_LINE, "")
     return BADGE.sub(r'<td><span class="badge \1">\1</span></td>', out)
 
@@ -131,29 +133,24 @@ def read_minutes(source: str) -> int:
     return max(1, math.ceil(words / WORDS_PER_MIN))
 
 
-def build_info() -> str:
-    found = subprocess.run(["git", "log", "-1", "--format=%h %cs"], cwd=ROOT, capture_output=True, text=True)
-    return found.stdout.strip() or "unknown commit"
-
-
 def demote(fragment: str) -> str:
     if "<h2" not in fragment:
         return fragment
     return HEADING.sub(lambda m: f"<{m[1]}h{min(int(m[2]) + 1, 6)}", fragment)
 
 
-def render(file: str, label: str, widgets: Widgets) -> Page:
-    source = read(f"{PAGES}/{file.replace('.html', '.md')}")
+def render(name: str, label: str, widgets: Widgets) -> Page:
+    source = read(f"{PAGES}/{name}.md")
     found = TITLE.match(source)
     if found is None:
-        raise ValueError(f"{file}: the page has no title and lead")
+        raise ValueError(f"{name}: the page has no title and lead")
     title, lead = found.group(1), " ".join(found.group(2).split())
     body = md(WIDGET_LINE.sub(r"\n\1\n", source[found.end() :]))
 
     def expand(match: re.Match[str]) -> str:
         return demote(widgets[match.group(1)]((match.group(2) or "").strip()))
 
-    return Page(file, label, title, lead, WIDGET.sub(expand, body), read_minutes(source))
+    return Page(name, label, title, lead, WIDGET.sub(expand, body), read_minutes(source))
 
 
 def build(out: Path) -> list[Path]:
@@ -173,12 +170,11 @@ def build(out: Path) -> list[Path]:
     for svg in sorted(DIAGRAMS.glob("*.svg")):
         written.append(Path(shutil.copyfile(svg, out / svg.name)))
     found = widgets(csvs, schema)
-    built = site_pages([render(file, label, found) for file, label in TABS], author_links(), build_info())
-    for file, text in built.items():
-        path = out / file
-        path.write_text(text, encoding="utf-8")
-        written.append(path)
-    return written
+    page = out / "index.html"
+    page.write_text(site_page([render(n, label, found) for n, label in PARTS], author_links()), encoding="utf-8")
+    for old in OLD_PAGES:
+        (out / old).unlink(missing_ok=True)
+    return [*written, page]
 
 
 def main(argv: list[str] | None = None) -> int:

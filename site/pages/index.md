@@ -63,9 +63,3 @@ A local model can tell `stated_absent`, `missing` and `unclear` apart, with a qu
 - Code checks each quote. The goals come from the spec. The owner sets the final bar.
 - Result: each goal passes. One case is still wrong: case-20, in Swedish. The model reads the short form for "electrocardiogram (EKG) with no remarks" as "not done".
 - Thus on the 15 tuning cases, the same right answer each time is 93%, below the goal of 95%.
-
-## Read more
-
-- [The decision: rules decide, the model only extracts](../../docs/adr/0001-rules-decide-model-extracts.md)
-- [The eval results](../../eval/RESULTS.md)
-- [The compiled spec and the idea scores](../../spec/02-compiled-spec.md)

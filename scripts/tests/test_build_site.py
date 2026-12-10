@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
-from build_site import TABS, build, prose, read
+from build_site import PARTS, build, prose, read
 from site_data import all_csv
 
 pytestmark = pytest.mark.req("B-M40")
@@ -21,69 +21,97 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 NAMES = ("Anna", "Jesper", "Fatima", "Oskar", "Li")
 BRIEF_WORDS = {
-    "index.html": ("riskiest assumption", "core problem", "Why this idea"),
-    "try.html": ("brew install", "ollama pull", "refgap check", "/v1/check", "OpenAPI", "Review the synthetic data"),
-    "architecture.html": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor", "data-flow.svg"),
-    "built.html": ("Timeline", "Where AI was wrong", "What I did not let AI do", "Tools", "out of the scope"),
-    "practices.html": ("Developer with large PRs", "Tester", "UX designer", "Full-stack developer", "Signals"),
+    "index": ("riskiest assumption", "core problem", "Why this idea"),
+    "try": ("install uv ollama gitleaks", "pull gemma4", "refgap check", "Review the synthetic data"),
+    "architecture": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor", "data-flow.svg"),
+    "built": ("Timeline", "Where AI was wrong", "What I did not let AI do", "Tools", "out of the scope"),
+    "practices": ("Developer with large PRs", "Tester", "UX designer", "Full-stack developer", "Signals"),
+    "docs": ("/v1/check", "OpenAPI", "make check", "Read more"),
 }
 
 
-def pages(site: Path) -> dict[str, str]:
-    return {file: (site / file).read_text(encoding="utf-8") for file, _title in TABS}
+PART_START = re.compile(r'<section class="part" id="[^"]+" data-part="\d+">')
 
 
-def test_each_tab_is_one_page_with_the_full_tree(site: Path) -> None:
-    assert len(TABS) == 5
-    for page in pages(site).values():
-        tree = page[page.index('<nav class="tree"') : page.index("</nav>")]
-        assert all(f'href="{other}"' in tree for other, _ in TABS)
-        assert "Synthetic data only" in page
-        assert "<header" not in page and 'class="tabs"' not in page
+def page(site: Path) -> str:
+    return (site / "index.html").read_text(encoding="utf-8")
 
 
-def test_each_page_opens_with_its_kicker_and_marks_its_part(site: Path) -> None:
-    for number, (file, label) in enumerate(TABS, 1):
-        page = (site / file).read_text(encoding="utf-8")
-        assert re.search(rf'<p class="kicker">{number} · {label} · \d+ min</p>', page), file
-        assert f'<a href="{file}" aria-current="page">{number} {label} · ' in page
-        assert [w for w in ("Bottom line", "Talk points", "mermaid") if w in page] == [], file
+def parts(site: Path) -> dict[str, str]:
+    text = page(site)
+    chunks = PART_START.split(text[: text.index("</main>")])[1:]
+    assert len(chunks) == len(PARTS)
+    return {name: chunk for (name, _label), chunk in zip(PARTS, chunks, strict=True)}
 
 
-def test_the_slides_count_on_from_page_to_page(site: Path) -> None:
-    numbers, totals = [], set()
-    for page in pages(site).values():
-        numbers += [int(n) for n in re.findall(r'<section class="slide" id="[^"]+" data-n="(\d+)"', page)]
-        totals.update(re.findall(r'<main id="main" data-total="(\d+)"', page))
-    assert numbers == list(range(1, len(numbers) + 1))
-    assert totals == {str(len(numbers))}
-    assert len(numbers) >= len(TABS)
+def part(site: Path, name: str) -> str:
+    return parts(site)[name]
 
 
-def test_each_tree_link_opens_a_slide_of_its_page(site: Path) -> None:
-    for file, page in pages(site).items():
-        ids = set(re.findall(r'<section class="slide" id="([^"]+)"', page))
-        links = re.findall(r'<a href="#([^"]+)" data-n=', page)
-        assert links and set(links) == ids, file
+def test_the_site_is_one_page_with_6_parts(site: Path) -> None:
+    assert [label for _, label in PARTS][-1] == "Docs"
+    assert sorted(f.name for f in site.glob("*.html")) == ["index.html"]
+    text = page(site)
+    assert '<header class="top' not in text and 'id="prev"' not in text and 'class="slide"' not in text
+    assert "Synthetic data only" in text
+    assert "Built by" not in text and "└" not in text
 
 
-def test_each_page_has_the_frame_controls(site: Path) -> None:
-    for file, page in pages(site).items():
-        for part in ('id="prev"', 'id="next"', 'id="progress"', 'id="counter"', 'id="outline"', 'id="mode"'):
-            assert part in page, f"{file}: {part}"
-        assert 'localStorage.getItem("theme")' in page.split("</head>")[0], file
+def test_the_left_sidebar_lists_only_the_parts(site: Path) -> None:
+    text = page(site)
+    nav = text[text.index('<nav class="parts"') : text.index("</nav>")]
+    labels = re.findall(r'<a href="#([^"]+)" data-part="(\d)">\d ([^<]+?) · \d+ min</a>', nav)
+    assert [label for _, _, label in labels] == [label for _, label in PARTS]
+    assert all(f'<section class="part" id="{anchor}"' in text for anchor, _, _ in labels)
 
 
-def test_the_first_and_last_page_end_the_deck(site: Path) -> None:
-    first, last = (site / TABS[0][0]).read_text(encoding="utf-8"), (site / TABS[-1][0]).read_text(encoding="utf-8")
-    assert 'data-prev=""' in first and 'data-next="try.html"' in first
-    assert 'data-next=""' in last and 'data-prev="built.html#' in last
+def test_the_right_sidebar_lists_the_sections_of_each_part(site: Path) -> None:
+    text = page(site)
+    for number, (name, _label) in enumerate(PARTS, 1):
+        toc = re.search(rf'<ol class="toc[^"]*" data-part="{number}"[^>]*>(.*?)</ol>', text)
+        assert toc, name
+        links = re.findall(r'<a href="#([^"]+)">', toc.group(1))
+        ids = re.findall(r'<section class="section" id="([^"]+)">', part(site, name))
+        assert links and links == ids, name
 
 
-def test_each_page_links_the_icon_and_the_local_font(site: Path) -> None:
-    for page in pages(site).values():
-        assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in page
-        assert '<link rel="icon" href="favicon.ico" sizes="32x32">' in page
+def test_each_id_on_the_page_is_unique(site: Path) -> None:
+    ids = re.findall(r' id="([^"]+)"', page(site))
+    assert len(ids) == len(set(ids))
+
+
+def test_each_part_opens_with_its_kicker(site: Path) -> None:
+    for number, (name, label) in enumerate(PARTS, 1):
+        assert re.search(rf'<p class="kicker">{number} · {label} · \d+ min</p>', part(site, name)), name
+    assert [w for w in ("Bottom line", "Talk points", "mermaid") if w in page(site)] == []
+
+
+def test_only_the_docs_part_has_the_read_more_links(site: Path) -> None:
+    heads = {name: re.findall(r"<h2>Read more</h2>", chunk) for name, chunk in parts(site).items()}
+    assert {name for name, found in heads.items() if found} == {"docs"}
+    docs = part(site, "docs")
+    assert all(f">{label}</h3>" in docs for name, label in PARTS if name != "docs")
+
+
+def test_the_page_has_the_progress_bar_and_the_mode_switch(site: Path) -> None:
+    text = page(site)
+    for piece in ('id="progress"', 'id="percent"', 'id="counter"', 'id="mode"'):
+        assert piece in text
+    assert 'localStorage.getItem("theme")' in text.split("</head>")[0]
+
+
+def test_the_shell_commands_are_coloured(site: Path) -> None:
+    text = part(site, "try")
+    assert '<span class="tok-cmd">brew</span> install uv ollama gitleaks' in text
+    assert '<span class="tok-string">"$(openssl rand -hex 32)"</span>' in text
+    assert '<span class="tok-cmd">uv</span> run refgap check' in text
+    assert "<pre><code>" not in page(site)
+
+
+def test_the_page_links_the_icon_and_the_local_font(site: Path) -> None:
+    text = page(site)
+    assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in text
+    assert '<link rel="icon" href="favicon.ico" sizes="32x32">' in text
     assert (ROOT / "site" / "favicon.svg").is_file() and (ROOT / "site" / "favicon.ico").is_file()
     style = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
     fonts = re.findall(r'url\("([^"]+)"\)', style)
@@ -92,9 +120,9 @@ def test_each_page_links_the_icon_and_the_local_font(site: Path) -> None:
 
 
 def test_each_page_has_450_words_of_prose_or_less() -> None:
-    for file, _ in TABS:
-        words = len(re.findall(r"[A-Za-z][\w'-]*", prose(read(f"site/pages/{file.replace('.html', '.md')}"))))
-        assert words <= 450, f"{file}: {words} words"
+    for name, _ in PARTS:
+        words = len(re.findall(r"[A-Za-z][\w'-]*", prose(read(f"site/pages/{name}.md"))))
+        assert words <= 450, f"{name}: {words} words"
 
 
 def test_each_nfr_cell_has_200_characters_or_less() -> None:
@@ -106,7 +134,7 @@ def test_each_nfr_cell_has_200_characters_or_less() -> None:
 
 
 def test_the_cli_reference_lists_each_option_and_each_make_target(site: Path) -> None:
-    page = (site / "try.html").read_text(encoding="utf-8")
+    page = part(site, "docs")
     options = ("bundle", "--checklist", "--models", "--audit", "--user", "refgap-api")
     assert [o for o in options if f"<code>{o}</code>" not in page] == []
     targets = re.findall(r"^([\w-]+):.*?## ", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
@@ -114,26 +142,26 @@ def test_the_cli_reference_lists_each_option_and_each_make_target(site: Path) ->
 
 
 def test_each_tab_answers_its_part_of_the_brief(site: Path) -> None:
-    for file, words in BRIEF_WORDS.items():
-        page = (site / file).read_text(encoding="utf-8")
-        assert [w for w in words if w not in page] == [], file
+    for name, words in BRIEF_WORDS.items():
+        chunk = part(site, name)
+        assert [w for w in words if w not in chunk] == [], name
 
 
 @pytest.mark.req("B-M35")
 def test_no_page_names_a_team_member(site: Path) -> None:
-    for file, page in pages(site).items():
+    for file, page in parts(site).items():
         assert [n for n in NAMES if re.search(rf"\b{n}\b", page)] == [], file
 
 
 def test_each_page_links_the_author(site: Path) -> None:
-    for page in pages(site).values():
-        assert all(f">{name}</a>" in page for name in ("LinkedIn", "Blog", "GitHub"))
-        assert 'rel="noopener"' in page
+    text = page(site)
+    assert all(f">{name}</a>" in text for name in ("LinkedIn", "Blog", "GitHub"))
+    assert 'rel="noopener"' in text
 
 
 def test_no_page_loads_a_file_from_another_host(site: Path) -> None:
-    for page in pages(site).values():
-        assert not re.search(r'<(script|link|img)[^>]+(src|href)="(https?:)?//', page)
+    text = page(site)
+    assert not re.search(r'<(script|link|img)[^>]+(src|href)="(https?:)?//', text)
 
 
 class _ElementText(HTMLParser):
@@ -161,7 +189,7 @@ def embedded_text(page: str, element_id: str) -> str:
 
 
 def test_the_browser_reads_the_embedded_csv_unchanged(site: Path) -> None:
-    page = (site / "try.html").read_text(encoding="utf-8")
+    page = part(site, "try")
     csv_text = all_csv(ROOT)["evals"]
     assert "<=" in csv_text
     assert embedded_text(page, "csv-evals") == csv_text
@@ -169,7 +197,7 @@ def test_the_browser_reads_the_embedded_csv_unchanged(site: Path) -> None:
 
 
 def test_the_review_holds_one_masked_note_for_each_case(site: Path) -> None:
-    page = (site / "try.html").read_text(encoding="utf-8")
+    page = part(site, "try")
     assert len(re.findall(r'<template id="note-case-\d\d">', page)) == 20
     assert "[NAME-1]" in page
     assert embedded_text(page, "csv-review") == all_csv(ROOT)["review"]
@@ -179,24 +207,24 @@ def test_the_openapi_file_has_the_check_path_and_no_example_body(site: Path) -> 
     schema = json.loads((site / "openapi.json").read_text(encoding="utf-8"))
     assert "/v1/check" in schema["paths"]
     assert '"examples"' not in json.dumps(schema)
-    assert "<td><code>/v1/check</code></td>" in (site / "try.html").read_text(encoding="utf-8")
+    assert "<td><code>/v1/check</code></td>" in part(site, "docs")
 
 
 def test_the_architecture_tab_shows_the_target_diagram(site: Path) -> None:
-    page = (site / "architecture.html").read_text(encoding="utf-8")
+    page = part(site, "architecture")
     for name in ("target-architecture", "data-flow", "ai-unavailable"):
         assert f'<img src="{name}.svg"' in page
         assert (site / f"{name}.svg").is_file()
 
 
 def test_no_page_shows_a_comment_or_frontmatter(site: Path) -> None:
-    for page in pages(site).values():
-        assert "lint-style: off" not in page
-        assert "timestamp:" not in page
+    text = page(site)
+    assert "lint-style: off" not in text
+    assert "timestamp:" not in text
 
 
 def test_the_practices_tab_has_the_dx_page_and_the_faq(site: Path) -> None:
-    page = (site / "practices.html").read_text(encoding="utf-8")
+    page = part(site, "practices")
     assert "Developer experience" in page
     assert "blast radius" in page
     roles = ("Engineering manager", "Product manager", "Tech lead", "AI engineer", "General practitioner")
@@ -205,29 +233,29 @@ def test_the_practices_tab_has_the_dx_page_and_the_faq(site: Path) -> None:
 
 
 def test_only_the_full_work_log_is_collapsed(site: Path) -> None:
-    folds = {f: p[p.index("<main") :].count("<details") for f, p in pages(site).items()}
-    assert folds == {"index.html": 0, "try.html": 0, "architecture.html": 0, "built.html": 1, "practices.html": 0}
-    assert "<summary>Each row of the AI work log</summary>" in (site / "built.html").read_text(encoding="utf-8")
+    folds = {name: chunk.count("<details") for name, chunk in parts(site).items()}
+    assert folds == {"index": 0, "try": 0, "architecture": 0, "built": 1, "practices": 0, "docs": 0}
+    assert "<summary>Each row of the AI work log</summary>" in part(site, "built")
 
 
 def test_each_file_reference_links_to_the_repo_on_github(site: Path) -> None:
-    for file, page in pages(site).items():
+    for file, page in parts(site).items():
         assert '<span class="ref">' not in page, file
         for path in re.findall(r"(?<!\">)<code>([\w./-]+\.(?:md|py|yaml|json))</code>(?!</a>)", page):
             assert not (ROOT / path).is_file(), f"{file}: {path} has no link"
-    page = (site / "practices.html").read_text(encoding="utf-8")
+    page = part(site, "practices")
     assert "acme-reference-check/blob/main/docs/guardrails.md" in page
 
 
 def test_the_cards_are_a_table_with_a_total_row(site: Path) -> None:
-    page = (site / "built.html").read_text(encoding="utf-8")
+    page = part(site, "built")
     assert re.search(
         r"<td><strong>Total</strong></td>\s*<td>30 cards</td>\s*<td><strong>\d+h? ?\d*(min)?</strong></td>", page
     )
 
 
 def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:
-    page = (site / "try.html").read_text(encoding="utf-8")
+    page = part(site, "try")
     table, rest = page.split("Models that do not pass", 1)
     table = table[table.index("The models you can use") :]
     assert "<td>local/gemma4:e4b-mlx</td>" in table
