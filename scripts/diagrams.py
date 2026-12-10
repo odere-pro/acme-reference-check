@@ -1,0 +1,285 @@
+"""Write each diagram of the repo as SVG. Each text stays inside its box with PAD pixels of space or more."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from html import escape
+from pathlib import Path
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+OUT = ROOT / "docs" / "diagrams"
+NS = "http://www.w3.org/2000/svg"
+PAD = 14
+TITLE_SIZE, LINE_SIZE, LINE_GAP = 13, 12, 18
+STYLES = {
+    "ehr": ("#8aa3b8", "#ffffff", False),
+    "svc": ("#6fa784", "#ffffff", False),
+    "ai": ("#b19cd0", "#f6f1fb", False),
+    "ext": ("#c9d3dc", "#ffffff", False),
+    "fail": ("#d68b84", "#fff6f5", True),
+    "note": ("#c9d3dc", "#f7f8f9", False),
+}
+FONT = "system-ui, -apple-system, Segoe UI, sans-serif"
+INK, MUTED, LINE, RED = "#1d1f21", "#5c6166", "#4a5560", "#b3261e"
+
+
+@dataclass(frozen=True)
+class Box:
+    x: float
+    y: float
+    w: float
+    h: float
+    title: str
+    lines: tuple[str, ...] = ()
+    style: str = "svc"
+
+
+def text_width(text: str, size: int, bold: bool = False) -> float:
+    return len(text) * size * (0.62 if bold else 0.58)
+
+
+def padding(box: Box) -> float:
+    widths = [text_width(box.title, TITLE_SIZE, True)] + [text_width(t, LINE_SIZE) for t in box.lines]
+    height = TITLE_SIZE + LINE_GAP * len(box.lines)
+    return min((box.w - max(widths)) / 2, (box.h - height) / 2)
+
+
+def box_svg(box: Box) -> str:
+    stroke, fill, dash = STYLES[box.style]
+    dashed = ' stroke-dasharray="5 4"' if dash else ""
+    cx = box.x + box.w / 2
+    top = box.y + box.h / 2 - LINE_GAP * len(box.lines) / 2 + 4
+    out = [
+        f'<rect x="{box.x}" y="{box.y}" width="{box.w}" height="{box.h}" rx="8" '
+        f'fill="{fill}" stroke="{stroke}"{dashed}/>',
+        f'<text x="{cx}" y="{top}" text-anchor="middle" font-weight="600">{escape(box.title)}</text>',
+    ]
+    for i, line in enumerate(box.lines, 1):
+        y = top + LINE_GAP * i
+        out.append(
+            f'<text x="{cx}" y="{y}" text-anchor="middle" fill="{MUTED}" font-size="{LINE_SIZE}">{escape(line)}</text>'
+        )
+    return "\n".join(out)
+
+
+def frame(width: int, height: int, title: str, body: str) -> str:
+    arrow = '<path d="M0 0L10 5L0 10z" fill="{0}"/>'
+    marks = "".join(
+        f'<marker id="{n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+        f'orient="auto-start-reverse">{arrow.format(c)}</marker>'
+        for n, c in (("a", LINE), ("r", RED))
+    )
+    return (
+        f'<svg xmlns="{NS}" viewBox="0 0 {width} {height}" font-family="{FONT}" font-size="{TITLE_SIZE}" '
+        f'fill="{INK}" role="img" aria-label="{escape(title)}">\n<title>{escape(title)}</title>\n'
+        f'<defs>{marks}</defs>\n<rect width="{width}" height="{height}" fill="#ffffff"/>\n{body}\n</svg>\n'
+    )
+
+
+def paths(items: list[str], red: bool = False, dash: bool = False) -> str:
+    color, mark = (RED, "r") if red else (LINE, "a")
+    style = ' stroke-dasharray="6 4"' if dash or red else ""
+    inner = "".join(f'<path d="{d}"/>' for d in items)
+    return f'<g fill="none" stroke="{color}" stroke-width="1.6" marker-end="url(#{mark})"{style}>{inner}</g>'
+
+
+def labels(items: list[tuple[float, float, str]], color: str = LINE) -> str:
+    inner = "".join(f'<text x="{x}" y="{y}">{escape(t)}</text>' for x, y, t in items)
+    return f'<g font-size="{LINE_SIZE}" fill="{color}">{inner}</g>'
+
+
+def group(x: int, y: int, w: int, h: int, title: str, stroke: str, fill: str) -> str:
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}"/>'
+        f'<text x="{x + 16}" y="{y + 26}" font-weight="700" font-size="15">{escape(title)}</text>'
+    )
+
+
+TARGET = (
+    Box(40, 86, 250, 64, "GP signs a draft referral", ("The GP can always send",), "ehr"),
+    Box(40, 176, 250, 64, "Sign hook", ("CDS Hooks order-sign, assumed",), "ehr"),
+    Box(40, 256, 250, 90, "FHIR R4 API", ("ServiceRequest, Patient,", "Observation, Medication"), "ehr"),
+    Box(40, 360, 250, 64, "Findings card", ("Each gap with its evidence",), "ehr"),
+    Box(40, 440, 250, 64, "EHR AuditEvent", ("One for each read (PDL)",), "ehr"),
+    Box(388, 86, 210, 64, "Adapter", ("FHIR bundle to referral",)),
+    Box(618, 86, 210, 64, "Rules and record", ("Checklist, labs, medicines",)),
+    Box(388, 176, 210, 64, "Mask", ("Personal data stops here",)),
+    Box(388, 266, 210, 64, "Validate", ("Each quote is in the text",)),
+    Box(618, 266, 210, 64, "Merge", ("Code decides each status",)),
+    Box(618, 356, 210, 62, "Rules-only result", ("degraded: true",), "fail"),
+    Box(388, 440, 440, 64, "Audit line", ("IDs, codes, counts, hashes. No referral text",)),
+    Box(900, 40, 250, 86, "Lab system", ("HL7 v2 to an integration", "engine, then FHIR"), "ext"),
+    Box(900, 150, 250, 116, "AI Gateway", ("The only exit to a model", "Host allowlist and key", "10 s limit"), "ai"),
+    Box(900, 300, 250, 64, "Model", ("Status and exact quote only",), "ai"),
+    Box(900, 440, 250, 64, "Monitoring", ("Counts only",), "ext"),
+)
+
+
+def target() -> str:
+    body = [
+        group(20, 40, 290, 480, "EHR (Acme)", "#c9d3dc", "#f3f6f9"),
+        group(368, 40, 480, 480, "Check service (this prototype)", "#9cc9ad", "#eef6f1"),
+        *(box_svg(b) for b in TARGET),
+        paths(
+            [
+                "M165 150V174",
+                "M290 208H336V108H386",
+                "M290 290H352V128H386",
+                "M598 118H616",
+                "M493 150V174",
+                "M598 208H898",
+                "M1025 266V298",
+                "M900 344H493V332",
+                "M598 298H616",
+                "M723 150V264",
+                "M618 314H608V392H292",
+                "M828 300H840V472H830",
+            ]
+        ),
+        paths(["M828 488H898", "M1025 40V26H322V316H292", "M40 300H30V472H38"], dash=True),
+        paths(["M900 245H870V387H830", "M723 356V332"], red=True),
+        labels([(296, 284, "GP token"), (740, 202, "masked text only"), (300, 386, "findings")]),
+        labels([(560, 20, "lab results as FHIR Observation")]),
+        f'<text x="878" y="300" fill="{RED}" font-size="{LINE_SIZE}" transform="rotate(90 878 300)">fallback</text>',
+    ]
+    return frame(1170, 540, "Target product: the referral gap check inside the EHR", "\n".join(checked(TARGET, body)))
+
+
+@dataclass(frozen=True)
+class Message:
+    src: int
+    dst: int
+    label: str
+    red: bool = False
+
+
+@dataclass(frozen=True)
+class Note:
+    lane: int
+    title: str
+    lines: tuple[str, ...] = ()
+    style: str = "note"
+
+
+Step = Message | Note
+LANE_TOP, HEAD_H, ROW_H, LABEL_GAP = 20, 62, 42, 8
+
+
+def checked(boxes: tuple[Box, ...] | list[Box], body: list[str]) -> list[str]:
+    for box in boxes:
+        if padding(box) < PAD:
+            raise ValueError(f"{box.title}: {padding(box):.1f} px of padding, the minimum is {PAD}")
+    return body
+
+
+def note_box(step: Note, x: float, y: float) -> Box:
+    width = max([text_width(step.title, TITLE_SIZE, True)] + [text_width(t, LINE_SIZE) for t in step.lines])
+    w = round(width + 2 * (PAD + 6))
+    h = TITLE_SIZE + LINE_GAP * len(step.lines) + 2 * (PAD + 4)
+    return Box(x - w / 2, y, w, h, step.title, step.lines, step.style)
+
+
+def message_svg(step: Message, xs: list[float], y: float) -> tuple[str, str]:
+    x1, x2 = xs[step.src], xs[step.dst]
+    width = text_width(step.label, LINE_SIZE)
+    if width > abs(x2 - x1) - 2 * LABEL_GAP:
+        raise ValueError(f"{step.label}: the label is wider than the space between its lanes")
+    end = x2 - 3 if x2 > x1 else x2 + 3
+    mid, color = (x1 + x2) / 2, RED if step.red else INK
+    label = (
+        f'<rect x="{mid - width / 2 - 4}" y="{y - 20}" width="{width + 8}" height="16" fill="#ffffff"/>'
+        f'<text x="{mid}" y="{y - 7}" text-anchor="middle" font-size="{LINE_SIZE}" fill="{color}">'
+        f"{escape(step.label)}</text>"
+    )
+    return paths([f"M{x1} {y}H{end}"], red=step.red), label
+
+
+def sequence(title: str, lanes: tuple[tuple[str, str, str], ...], steps: tuple[Step, ...], gap: int) -> str:
+    xs = [20 + gap * i + gap / 2 for i in range(len(lanes))]
+    heads = [
+        Box(x - (gap - 20) / 2, LANE_TOP, gap - 20, HEAD_H, t, (s,), st)
+        for x, (t, s, st) in zip(xs, lanes, strict=True)
+    ]
+    notes: list[Box] = []
+    lines: list[str] = []
+    y: float = LANE_TOP + HEAD_H + 40
+    for step in steps:
+        if isinstance(step, Message):
+            lines.extend(message_svg(step, xs, y))
+            y += ROW_H
+        else:
+            notes.append(note_box(step, xs[step.lane], y - 14))
+            y += notes[-1].h + 14
+    height = round(y + 6)
+    life = "".join(f'<path d="M{x} {LANE_TOP + HEAD_H}V{height - 10}"/>' for x in xs)
+    body = [
+        f'<g stroke="#c9d3dc" stroke-dasharray="4 4">{life}</g>',
+        *lines,
+        *(box_svg(b) for b in notes + heads),
+    ]
+    return frame(40 + gap * len(lanes), height, title, "\n".join(checked(heads + notes, body)))
+
+
+FLOW_LANES = (
+    ("EHR", "GP signs", "ehr"),
+    ("Adapter", "FHIR to referral", "svc"),
+    ("Rules", "checklist, record", "svc"),
+    ("Mask", "personal data out", "svc"),
+    ("AI Gateway", "one model door", "ai"),
+    ("Model", "no tools", "ai"),
+    ("Merge", "code decides", "svc"),
+    ("Audit log", "no free text", "svc"),
+)
+FLOW = (
+    Message(0, 1, "FHIR R4 bundle"),
+    Message(1, 2, "record, checklist"),
+    Message(1, 3, "referral text"),
+    Message(3, 4, "masked text only"),
+    Message(4, 5, "text + extract@v1"),
+    Message(5, 4, "status + quote"),
+    Message(4, 6, "proposals"),
+    Note(6, "Validate", ("each quote is in the sent text",)),
+    Message(2, 6, "rule findings, lab age"),
+    Message(6, 0, "findings card, one per element"),
+    Message(6, 7, "IDs, counts, hashes"),
+)
+FALLBACK_LANES = (
+    ("EHR", "GP signs", "ehr"),
+    ("Check service", "rules first", "svc"),
+    ("AI Gateway", "10 s limit", "ai"),
+    ("Model", "local or hosted", "ai"),
+)
+FALLBACK = (
+    Message(0, 1, "sign: check the draft"),
+    Note(1, "Rules and record check", ("code finds the gaps",)),
+    Message(1, 2, "masked text"),
+    Message(2, 3, "extract call"),
+    Message(3, 2, "time-out, error, bad JSON", red=True),
+    Message(2, 1, "fault, no proposals", red=True),
+    Note(1, "Rules-only result", ("degraded: true",), "fail"),
+    Message(1, 0, "findings card"),
+    Note(0, "GP can still send", ("the send is never blocked",), "ehr"),
+)
+DIAGRAMS: dict[str, Callable[[], str]] = {
+    "target-architecture": target,
+    "data-flow": lambda: sequence("Data flow: what crosses each line", FLOW_LANES, FLOW, 170),
+    "ai-unavailable": lambda: sequence("AI unavailable: the rules-only result", FALLBACK_LANES, FALLBACK, 230),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Write the SVG diagrams of the repo.")
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args(argv)
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name, draw in DIAGRAMS.items():
+        (args.out / f"{name}.svg").write_text(draw(), encoding="utf-8")
+    print(f"diagrams: {len(DIAGRAMS)} files in {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
