@@ -1,5 +1,5 @@
 ---
-description: "The site page of the engineering practices: the guardrails, the team situations, the signals, the developer experience and the questions of each role."
+description: "The site part of the engineering practices: the guardrails, the team situations, the signals and the developer experience."
 tags: [presentation, guardrails]
 timestamp: 2026-12-10T15:00:00Z
 ---
@@ -68,7 +68,3 @@ Five guardrails let the team use AI tools, and keep each change small, tested an
 
 - Each Markdown file starts with a description, tags and a timestamp.
 - An agent finds the right file from the description, without a full read.
-
-## FAQ
-
-{{faq}}

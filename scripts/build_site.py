@@ -26,7 +26,6 @@ WIDGET_LINE = re.compile(r"^([ \t]*\{\{[^}]*\}\}[ \t]*)$", re.M)
 SOURCE_WIDGET = re.compile(r"\{\{[^}]*\}\}|```.*?```", re.DOTALL)
 LINK = re.compile(r'<a href="([^"]*)">(.*?)</a>', re.DOTALL)
 KEEP_LINK = re.compile(r"^(https?://|#|data/|[\w-]+\.(html|json|csv|svg)$)")
-HEADING = re.compile(r"<(/?)h([2-5])(?=[ >])")
 BADGE = re.compile(r"<td>(PASS|FAIL|REPORT|SKIP|REVIEW)</td>")
 PARTS = [
     ("index", "Idea"),
@@ -35,8 +34,9 @@ PARTS = [
     ("built", "How I built it"),
     ("practices", "Practices"),
     ("docs", "Docs"),
+    ("faq", "FAQ"),
 ]
-OLD_PAGES = ("try.html", "architecture.html", "built.html", "practices.html", "docs.html")
+OLD_PAGES = ("try.html", "architecture.html", "built.html", "practices.html", "docs.html", "faq.html")
 WORDS_PER_MIN = 200
 BRANCH = "main"
 CODE = re.compile(r"(?<!\">)<code>([\w./@-]*[./][\w./@-]*)</code>(?!</a>)")
@@ -133,12 +133,6 @@ def read_minutes(source: str) -> int:
     return max(1, math.ceil(words / WORDS_PER_MIN))
 
 
-def demote(fragment: str) -> str:
-    if "<h2" not in fragment:
-        return fragment
-    return HEADING.sub(lambda m: f"<{m[1]}h{min(int(m[2]) + 1, 6)}", fragment)
-
-
 def render(name: str, label: str, widgets: Widgets) -> Page:
     source = read(f"{PAGES}/{name}.md")
     found = TITLE.match(source)
@@ -148,7 +142,7 @@ def render(name: str, label: str, widgets: Widgets) -> Page:
     body = md(WIDGET_LINE.sub(r"\n\1\n", source[found.end() :]))
 
     def expand(match: re.Match[str]) -> str:
-        return demote(widgets[match.group(1)]((match.group(2) or "").strip()))
+        return widgets[match.group(1)]((match.group(2) or "").strip())
 
     return Page(name, label, title, lead, WIDGET.sub(expand, body), read_minutes(source))
 

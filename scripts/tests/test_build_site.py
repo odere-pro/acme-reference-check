@@ -23,7 +23,7 @@ NAMES = ("Anna", "Jesper", "Fatima", "Oskar", "Li")
 BRIEF_WORDS = {
     "index": ("riskiest assumption", "core problem", "Why this idea"),
     "try": ("install uv ollama gitleaks", "pull gemma4", "refgap check", "Review the synthetic data"),
-    "architecture": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor", "data-flow.svg"),
+    "architecture": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor", 'id="figure-data-flow"'),
     "built": ("Timeline", "Where AI was wrong", "What I did not let AI do", "Tools", "out of the scope"),
     "practices": ("Developer with large PRs", "Tester", "UX designer", "Full-stack developer", "Signals"),
     "docs": ("/v1/check", "OpenAPI", "make check", "Read more"),
@@ -48,8 +48,8 @@ def part(site: Path, name: str) -> str:
     return parts(site)[name]
 
 
-def test_the_site_is_one_page_with_6_parts(site: Path) -> None:
-    assert [label for _, label in PARTS][-1] == "Docs"
+def test_the_site_is_one_page_with_7_parts(site: Path) -> None:
+    assert [label for _, label in PARTS][-2:] == ["Docs", "FAQ"]
     assert sorted(f.name for f in site.glob("*.html")) == ["index.html"]
     text = page(site)
     assert '<header class="top' not in text and 'id="prev"' not in text and 'class="slide"' not in text
@@ -90,7 +90,7 @@ def test_only_the_docs_part_has_the_read_more_links(site: Path) -> None:
     heads = {name: re.findall(r"<h2>Read more</h2>", chunk) for name, chunk in parts(site).items()}
     assert {name for name, found in heads.items() if found} == {"docs"}
     docs = part(site, "docs")
-    assert all(f">{label}</h3>" in docs for name, label in PARTS if name != "docs")
+    assert all(f">{label}</h3>" in docs for name, label in PARTS if name not in ("docs", "faq"))
 
 
 def test_the_page_has_the_progress_bar_and_the_mode_switch(site: Path) -> None:
@@ -213,8 +213,13 @@ def test_the_openapi_file_has_the_check_path_and_no_example_body(site: Path) -> 
 def test_the_architecture_tab_shows_the_target_diagram(site: Path) -> None:
     page = part(site, "architecture")
     for name in ("target-architecture", "data-flow", "ai-unavailable"):
-        assert f'<img src="{name}.svg"' in page
-        assert (site / f"{name}.svg").is_file()
+        figure = re.search(rf'<figure class="diagram" id="figure-{name}"><svg .*?</svg>', page, re.S)
+        assert figure, name
+        assert "<img" not in figure.group(0)
+        assert all(ref.startswith(f"{name}-") for ref in re.findall(r"url\(#([\w-]+)\)", figure.group(0)))
+    assert '.diagram [fill="#ffffff"] { fill: var(--surface); }' in (ROOT / "site" / "style.css").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_no_page_shows_a_comment_or_frontmatter(site: Path) -> None:
@@ -223,18 +228,19 @@ def test_no_page_shows_a_comment_or_frontmatter(site: Path) -> None:
     assert "timestamp:" not in text
 
 
-def test_the_practices_tab_has_the_dx_page_and_the_faq(site: Path) -> None:
-    page = part(site, "practices")
-    assert "Developer experience" in page
-    assert "blast radius" in page
+def test_the_practices_part_has_the_dx_page_and_the_faq_is_part_7(site: Path) -> None:
+    practices = part(site, "practices")
+    assert "Developer experience" in practices and "blast radius" in practices
+    assert 'class="qa"' not in practices
+    page = part(site, "faq")
     roles = ("Engineering manager", "Product manager", "Tech lead", "AI engineer", "General practitioner")
-    assert all(re.search(rf"<h3[^>]*>{r}", page) for r in roles)
+    assert all(re.search(rf"<h2[^>]*>{r}", page) for r in roles)
     assert re.search(r'<p class="q"><b>Q1:</b>.*?</p><p class="a"><b>A1:</b>', page)
 
 
 def test_only_the_full_work_log_is_collapsed(site: Path) -> None:
     folds = {name: chunk.count("<details") for name, chunk in parts(site).items()}
-    assert folds == {"index": 0, "try": 0, "architecture": 0, "built": 1, "practices": 0, "docs": 0}
+    assert folds == {"index": 0, "try": 0, "architecture": 0, "built": 1, "practices": 0, "docs": 0, "faq": 0}
     assert "<summary>Each row of the AI work log</summary>" in part(site, "built")
 
 
@@ -243,8 +249,7 @@ def test_each_file_reference_links_to_the_repo_on_github(site: Path) -> None:
         assert '<span class="ref">' not in page, file
         for path in re.findall(r"(?<!\">)<code>([\w./-]+\.(?:md|py|yaml|json))</code>(?!</a>)", page):
             assert not (ROOT / path).is_file(), f"{file}: {path} has no link"
-    page = part(site, "practices")
-    assert "acme-reference-check/blob/main/docs/guardrails.md" in page
+    assert "acme-reference-check/blob/main/docs/guardrails.md" in part(site, "faq")
 
 
 def test_the_cards_are_a_table_with_a_total_row(site: Path) -> None:
@@ -258,6 +263,10 @@ def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:
     page = part(site, "try")
     table, rest = page.split("Models that do not pass", 1)
     table = table[table.index("The models you can use") :]
-    assert "<td>local/gemma4:e4b-mlx</td>" in table
-    assert "<td>local/qwen3.5:4b</td>" not in table
-    assert "<code>local/qwen3.5:4b</code>: <strong>Fail</strong>" in rest
+    assert '<td class="name"><code>local/gemma4:e4b-mlx</code></td>' in table
+    assert "local/qwen3.5:4b" not in table
+    found = re.search(r'<table class="models">.*?</table>', rest, re.S)
+    assert found
+    failed = found.group(0)
+    assert '<td class="name"><code>local/qwen3.5:4b</code></td><td><span class="badge FAIL">Fail</span></td>' in failed
+    assert "<li>" not in failed

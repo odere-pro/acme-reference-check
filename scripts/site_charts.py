@@ -71,19 +71,6 @@ def tiles(rows: list[Row]) -> str:
     return f'<div class="tiles">{"".join(out)}</div>'
 
 
-def strip(rows: list[Row]) -> str:
-    size, step = 28, 34
-    body = []
-    for i, row in enumerate(rows):
-        cls, mark = ("pass", "✓") if row["result"] == "PASS" else ("fail", "✕")
-        x = 10 + i * step
-        body.append(bar(x, 6, size, size, f"cell {cls}", f"{row['id']} ({row['tags']}): {row['result']}"))
-        body.append(text(x + size / 2, 25, mark, "on", "middle"))
-        body.append(text(x + size / 2, 50, row["id"].removeprefix("case-"), "m", "middle"))
-    passed = sum(r["result"] == "PASS" for r in rows)
-    return svg(58, f"{passed} of {len(rows)} cases pass in all runs", "".join(body))
-
-
 def duration(minutes: float) -> str:
     if minutes < 60:
         return f"{minutes:g} min"

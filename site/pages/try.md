@@ -78,9 +78,7 @@ Then open Swagger at `127.0.0.1:8000/docs`, select "Try it out" and pick an exam
 
 ## Review the synthetic data
 
-Each square is one labelled case of the last eval run. Select a filter, or select a row to see the masked referral and the record.
-
-{{strip}}
+Each row is one labelled case of the last eval run. Select a filter, or select a row to see the masked referral and the record.
 
 {{review}}
 
