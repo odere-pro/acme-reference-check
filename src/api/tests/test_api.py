@@ -173,6 +173,8 @@ def test_response_has_timing_and_request_id_headers(tmp_path: Path) -> None:
     response = post(client(tmp_path), raw(8))
     assert re.fullmatch(r"check;dur=\d+", response.headers["server-timing"])
     assert re.fullmatch(r"[0-9a-f]{32}", response.headers["x-request-id"])
+    line = json.loads((tmp_path / "audit.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert line["request_id"] == response.headers["x-request-id"]
 
 
 @pytest.mark.req("R-M9")
@@ -338,3 +340,20 @@ def test_server_binds_to_the_loopback_host_only(monkeypatch: pytest.MonkeyPatch)
     api.main.main()
     assert seen["host"] == "127.0.0.1"
     assert seen["port"] == 8000
+
+
+@pytest.mark.req("R-M9")
+def test_api_refuses_a_chain_with_a_cloud_step(tmp_path: Path) -> None:
+    env = {**ENV, "REFGAP_CHAIN": "1", "ROUTER_API_KEY": "test-router-key"}
+    with pytest.raises(RemoteRouteRefused):
+        create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M10")
+def test_unwritable_audit_gives_503_and_no_result(tmp_path: Path) -> None:
+    blocked = tmp_path / "file"
+    blocked.write_text("x", encoding="utf-8")
+    app = create_app(FakeFactory(), env=ENV, models=MODELS, audit=blocked / "audit.jsonl")
+    response = post(TestClient(app, raise_server_exceptions=False), raw(8))
+    assert response.status_code == 503
+    assert response.json() == {"error_code": "audit_unavailable"}

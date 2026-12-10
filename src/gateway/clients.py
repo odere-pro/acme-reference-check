@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, cast
 
+from opentelemetry.trace import TracerProvider
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import Instrumentation
 from pydantic_ai.exceptions import AgentRunError
@@ -23,7 +24,9 @@ INCLUDE_CONTENT = False
 
 
 def _provider(route: Route, env: Mapping[str, str]) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
-    key = env.get(route.key_env or "", "") or None
+    key = env.get(route.key_env or "", "").strip() or None
+    if route.key_env and key is None:
+        raise RuntimeError("key_missing")
     if route.kind == "ollama":
         return OllamaProvider(base_url=route.base_url)
     if route.kind == "openrouter":
@@ -32,7 +35,9 @@ def _provider(route: Route, env: Mapping[str, str]) -> OllamaProvider | OpenRout
 
 
 class AgentClient:
-    def __init__(self, entry: ModelEntry, route: Route, env: Mapping[str, str]) -> None:
+    def __init__(
+        self, entry: ModelEntry, route: Route, env: Mapping[str, str], tracer_provider: TracerProvider | None = None
+    ) -> None:
         self.host = route.host
         self.settings: dict[str, Any] = {**entry.settings, "temperature": TEMPERATURE}
         self.include_content = INCLUDE_CONTENT
@@ -40,7 +45,9 @@ class AgentClient:
             OpenAIChatModel(entry.id, provider=_provider(route, env)),
             output_type=str,
             model_settings=cast(ModelSettings, self.settings),
-            capabilities=[Instrumentation(InstrumentationSettings(include_content=False))],
+            capabilities=[
+                Instrumentation(InstrumentationSettings(include_content=False, tracer_provider=tracer_provider))
+            ],
         )
 
     def complete(self, text: str) -> str:
@@ -50,8 +57,8 @@ class AgentClient:
             raise RuntimeError("model_error") from None
 
 
-def real_factory(env: Mapping[str, str]) -> ClientFactory:
+def real_factory(env: Mapping[str, str], tracer_provider: TracerProvider | None = None) -> ClientFactory:
     def make(name: str, entry: ModelEntry, route: Route) -> ModelClient:
-        return AgentClient(entry, route, env)
+        return AgentClient(entry, route, env, tracer_provider)
 
     return make

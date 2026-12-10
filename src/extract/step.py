@@ -77,20 +77,37 @@ def _keep(answer: Answer, names: list[str]) -> dict[str, Item]:
     return {name: found[name] for name in names if name in found}
 
 
+def _parses(text: str) -> bool:
+    try:
+        parse(text)
+    except ValueError:
+        return False
+    return True
+
+
 def extract(
     gateway: Gateway,
     names: list[str],
     masked: str,
     identity: Identity | None = None,
     template: str | None = None,
+    chain: str | None = None,
 ) -> Extraction:
+    """With a chain, a bad schema moves to the next model. Without a chain, the one model gets 2 retries."""
     fenced = fence(masked)
     elements = ", ".join(f"`{name}`" for name in names)
     prompt = (template or load_prompt()).replace("{elements}", elements).replace("{text}", fenced)
     deadline = time.monotonic() + gateway.time_limit_s
     for _attempt in range(RETRIES + 1):
         try:
-            reply = gateway.call(ROLE, prompt, identity, time_limit_s=deadline - time.monotonic())
+            reply = gateway.call(
+                ROLE,
+                prompt,
+                identity,
+                chain=chain,
+                time_limit_s=deadline - time.monotonic(),
+                accept=_parses if chain is not None else None,
+            )
         except GatewayError as error:
             raise ExtractFailed(error.code) from None
         try:

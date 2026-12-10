@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 
 class _Closed(BaseModel):
@@ -56,7 +56,13 @@ class ModelEntry(_Closed):
 
 class Chain(_Closed):
     models: list[str] = Field(min_length=1)
-    switch_after_s: list[float] = Field(default_factory=list)
+    switch_after_s: list[Annotated[float, Field(gt=0)]] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _one_switch_time_per_step_but_the_last(self) -> Chain:
+        if len(self.switch_after_s) >= len(self.models):
+            raise ValueError("too many switch times")
+        return self
 
 
 class Role(_Closed):
@@ -69,12 +75,17 @@ class Role(_Closed):
         return [self.primary, *self.candidates, *(m for chain in self.chains.values() for m in chain.models)]
 
 
+Name = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}$")]
+
+
 class ModelsFile(_Closed):
+    """A route name and a model name go into the audit line and the log, so each one is a plain token."""
+
     schema_: Literal["models"] = Field(alias="schema")
     version: int
     defaults: Defaults
-    routes: dict[str, Route] = Field(min_length=1)
-    models: dict[str, ModelEntry] = Field(min_length=1)
+    routes: dict[Name, Route] = Field(min_length=1)
+    models: dict[Name, ModelEntry] = Field(min_length=1)
     roles: dict[str, Role] = Field(min_length=1)
 
 

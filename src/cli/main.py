@@ -9,13 +9,14 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, audit_key, write_line
+from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, audit_key
 from bundle import BadBundle
-from cli.trail import check_line, failure_line
+from cli.trail import check_line, failure_line, record
 from config import MODELS_PATH, ConfigError
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
-from pipeline import Deps, render, run_check
+from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
+from pipeline import CHAIN_ENV, Deps, chain_from, preflight, render, run_check
 from rules import CHECKLIST_PATH
 
 EXIT_OK = 0
@@ -35,6 +36,9 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("--models", type=Path, default=MODELS_PATH, help="the models file with the routes and roles")
     check.add_argument("--audit", type=Path, default=DEFAULT_PATH, help="the audit log, one JSON line per check")
     check.add_argument("--user", default=DEFAULT_USER, help="the user ID in the audit line")
+    check.add_argument(
+        "--chain", default=None, help=f"the fallback chain of the models file, for example 1. Default: {CHAIN_ENV}"
+    )
     return parser
 
 
@@ -46,6 +50,19 @@ def _ms(started: float) -> int:
     return int((time.monotonic() - started) * 1000)
 
 
+def _outcome(
+    args: argparse.Namespace, deps: Deps, env: Mapping[str, str], key: bytes, started: float
+) -> tuple[AuditLine, str, int]:
+    try:
+        preflight(deps, env)
+        checked = run_check(args.bundle, deps)
+    except (BadBundle, ConfigError) as error:
+        line = failure_line(error.code, key, args.user, _ms(started), _now())
+        return line, json.dumps({"error_code": error.code}), EXIT_BAD_INPUT
+    text = render(checked.output)
+    return check_line(checked, key, args.user, text, _ms(started), _now()), text, EXIT_OK
+
+
 def main(
     argv: Sequence[str] | None = None,
     factory: ClientFactory | None = None,
@@ -53,26 +70,34 @@ def main(
     time_limit_s: float = TIME_LIMIT_S,
     env: Mapping[str, str] | None = None,
 ) -> int:
+    """The output goes to stdout only after its audit line is written. A failed audit write gives exit 4."""
     args = _parser().parse_args(argv)
     environ = os.environ if env is None else env
     try:
         key = audit_key(environ)
-    except AuditKeyMissing as error:
+        setup_logging(environ)
+        provider = setup_tracing(environ)
+    except (AuditKeyMissing, BadLogLevel, BadTraceMode) as error:
         print(error.code, file=sys.stderr)
         return error.exit_code
     started = time.monotonic()
-    client_factory = factory or real_factory(environ)
-    deps = Deps(client_factory, checklist=args.checklist, models=args.models, time_limit_s=time_limit_s)
-    line: AuditLine | None = None
+    deps = Deps(
+        factory or real_factory(environ, provider),
+        checklist=args.checklist,
+        models=args.models,
+        time_limit_s=time_limit_s,
+        chain=args.chain or chain_from(environ),
+        tracer_provider=provider,
+    )
     try:
-        checked = run_check(args.bundle, deps)
-        text = render(checked.output)
-        line = check_line(checked, key, args.user, text, _ms(started), _now())
-    except (BadBundle, ConfigError) as error:
-        line = failure_line(error.code, key, args.user, _ms(started), _now())
-        out(json.dumps({"error_code": error.code}))
-        return EXIT_BAD_INPUT
-    finally:
-        write_line(line or failure_line(INTERNAL_ERROR, key, args.user, _ms(started), _now()), args.audit)
+        line, text, code = _outcome(args, deps, environ, key, started)
+    except Exception:
+        record(failure_line(INTERNAL_ERROR, key, args.user, _ms(started), _now()), args.audit)
+        raise
+    try:
+        record(line, args.audit)
+    except AuditWriteFailed as error:
+        print(error.code, file=sys.stderr)
+        return error.exit_code
     out(text)
-    return EXIT_OK
+    return code

@@ -18,17 +18,19 @@ from starlette.exceptions import HTTPException
 from api.examples import EXAMPLES_DIR, request_body
 from api.guard import refuse_remote
 from api.intake import Refused, check_length, check_media_type, check_size, decode, read
-from audit import DEFAULT_PATH, AuditLine, audit_key, write_line
+from audit import DEFAULT_PATH, AuditLine, AuditWriteFailed, audit_key
 from bundle import BAD_BUNDLE
 from config import MODELS_PATH, load_models
 from gateway import ClientFactory
 from gateway.clients import real_factory
-from pipeline import Deps, check, render
-from pipeline.trail import check_line, failure_line
+from observe import setup_tracing
+from pipeline import Deps, chain_from, check, preflight, render
+from pipeline.trail import check_line, failure_line, record
 from rules import Rules, load_rules
 
 USER = "api-user"
 INTERNAL_ERROR = "error"
+AUDIT_UNAVAILABLE = "audit_unavailable"
 FHIR_JSON = "application/fhir+json"
 HTTP_CODES = {404: "not_found", 405: "method_not_allowed"}
 TITLE = "refgap: referral check (local test API)"
@@ -84,17 +86,18 @@ class Checker:
         return Response(text, media_type=FHIR_JSON, headers=_headers(line)), line
 
     async def __call__(self, request: Request) -> Response:
+        """The response goes out only after its audit line is written. A failed audit write gives 503."""
         started = time.monotonic()
-        line: AuditLine | None = None
         try:
-            try:
-                response, line = await self._answer(request, started)
-            except Exception:
-                line = failure_line(INTERNAL_ERROR, self.key, USER, _ms(started), _now())
-                response = JSONResponse({"error_code": INTERNAL_ERROR}, status_code=500, headers=_headers(line))
-            return response
-        finally:
-            write_line(line or failure_line(INTERNAL_ERROR, self.key, USER, _ms(started), _now()), self.audit)
+            response, line = await self._answer(request, started)
+        except Exception:
+            line = failure_line(INTERNAL_ERROR, self.key, USER, _ms(started), _now())
+            response = JSONResponse({"error_code": INTERNAL_ERROR}, status_code=500, headers=_headers(line))
+        try:
+            record(line, self.audit)
+        except AuditWriteFailed:
+            return JSONResponse({"error_code": AUDIT_UNAVAILABLE}, status_code=503, headers=_headers(line))
+        return response
 
 
 def _codes_only(app: FastAPI) -> None:
@@ -123,8 +126,11 @@ def create_app(
     environ = os.environ if env is None else env
     key = audit_key(environ)
     frozen = _freeze(models)
-    refuse_remote(load_models(frozen))
-    deps = Deps(factory or real_factory(environ), models=frozen)
+    chain = chain_from(environ)
+    refuse_remote(load_models(frozen), chain)
+    provider = setup_tracing(environ)
+    deps = Deps(factory or real_factory(environ, provider), models=frozen, chain=chain, tracer_provider=provider)
+    preflight(deps, environ)
     checker = Checker(deps, load_rules(deps.checklist), key, audit)
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app)

@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 import yaml
 
-from config import Checklist, ConfigError, ModelsConfig, load_checklist, load_models
+from config import Checklist, ConfigError, ModelsConfig, load_checklist, load_models, require_keys
 
 pytestmark = pytest.mark.req("R-M5")
 
@@ -147,3 +147,54 @@ def test_the_code_names_no_model() -> None:
     assert files
     sources = [p.read_text(encoding="utf-8") for p in files]
     assert not [name for name in names if any(name in source for source in sources)]
+
+
+@pytest.mark.req("R-M9")
+def test_missing_route_key_stops_the_start() -> None:
+    config = load_models(ROOT / "models.yaml")
+    with pytest.raises(ConfigError) as error:
+        require_keys(config, "extract", "1", {})
+    assert (error.value.code, error.value.fields) == ("key_missing", ("routes.openrouter.key_env",))
+
+
+@pytest.mark.req("R-M9")
+def test_local_route_needs_no_key_and_a_set_key_passes() -> None:
+    config = load_models(ROOT / "models.yaml")
+    checks = [(None, {}), ("1", {"ROUTER_API_KEY": "test-router-key"})]
+    refused = []
+    for chain, env in checks:
+        try:
+            require_keys(config, "extract", chain, env)
+        except ConfigError as error:
+            refused.append(error.code)
+    assert refused == []
+
+
+@pytest.mark.req("R-M9")
+def test_switch_times_come_from_the_chain() -> None:
+    config = load_models(ROOT / "models.yaml")
+    assert config.switch_times("extract", "1") == config.roles["extract"].chains["1"].switch_after_s
+    assert config.switch_times("extract") == []
+
+
+@pytest.mark.req("R-M9")
+@pytest.mark.parametrize("times", [[0, 3], [-1, 3], [4, 3, 2]])
+def test_bad_switch_times_fail_the_load(tmp_path: Path, times: list[float]) -> None:
+    raw = yaml.safe_load(MODELS.read_text(encoding="utf-8"))
+    raw["roles"]["extract"]["chains"]["1"]["switch_after_s"] = times
+    path = tmp_path / "models.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    with pytest.raises(ConfigError) as error:
+        load_models(path)
+    assert error.value.code == "bad_config"
+
+
+@pytest.mark.req("R-M10")
+def test_model_name_with_free_text_fails_the_load(tmp_path: Path) -> None:
+    raw = yaml.safe_load(MODELS.read_text(encoding="utf-8"))
+    raw["models"]["local model with spaces"] = raw["models"][raw["roles"]["extract"]["primary"]]
+    path = tmp_path / "models.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    with pytest.raises(ConfigError) as error:
+        load_models(path)
+    assert error.value.code == "bad_config"

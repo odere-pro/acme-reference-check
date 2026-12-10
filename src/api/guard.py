@@ -18,10 +18,11 @@ class RemoteRouteRefused(Exception):
         super().__init__(self.code)
 
 
-def refuse_remote(config: ModelsConfig) -> None:
-    role = config.roles.get(ROLE)
-    if role is None:
+def refuse_remote(config: ModelsConfig, chain: str | None = None) -> None:
+    """Each model of the chosen chain must be local. A chain with a cloud step stops the API."""
+    if ROLE not in config.roles:
         raise RemoteRouteRefused
-    route = config.routes[config.models[role.primary].route]
-    if route.kind != LOCAL_KIND or route.host not in LOCAL_HOSTS:
-        raise RemoteRouteRefused
+    for name in config.role_models(ROLE, chain):
+        route = config.routes[config.models[name].route]
+        if route.kind != LOCAL_KIND or route.host not in LOCAL_HOSTS:
+            raise RemoteRouteRefused

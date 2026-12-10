@@ -7,7 +7,15 @@ from typing import Any
 import pytest
 
 from config import ModelEntry, ModelsConfig, Route, load_models
-from gateway import Gateway, GatewayFailed, GatewayRefused, GatewayTimeout, ModelClient, PiiRefusedError
+from gateway import (
+    Gateway,
+    GatewayBadAnswer,
+    GatewayFailed,
+    GatewayRefused,
+    GatewayTimeout,
+    ModelClient,
+    PiiRefusedError,
+)
 from privacy import Identity, mask
 
 pytestmark = pytest.mark.req("R-M4")
@@ -139,3 +147,79 @@ def test_the_time_limit_covers_the_whole_chain() -> None:
 
 def test_default_time_limit_is_10_seconds() -> None:
     assert Gateway(_config(), FakeFactory()).time_limit_s == 10.0
+
+
+def _fast_chain(seconds: float) -> ModelsConfig:
+    config = _config()
+    role = config.roles["extract"]
+    chain = role.chains["1"].model_copy(update={"switch_after_s": [seconds, seconds]})
+    roles = {**config.roles, "extract": role.model_copy(update={"chains": {**role.chains, "1": chain}})}
+    return ModelsConfig(defaults=config.defaults, routes=config.routes, models=config.models, roles=roles)
+
+
+@pytest.mark.req("R-M9")
+def test_slow_step_switches_after_its_switch_time() -> None:
+    chain = _config().roles["extract"].chains["1"].models
+    factory = FakeFactory(modes={chain[0]: "hang"})
+    reply = Gateway(_fast_chain(TEST_LIMIT_S), factory, time_limit_s=1.0).call("extract", CLEAN, chain="1")
+    assert reply.model == chain[1]
+    assert list(factory.made) == chain[:2]
+
+
+@pytest.mark.req("R-M9")
+def test_rejected_answer_moves_to_the_next_step() -> None:
+    chain = _config().roles["extract"].chains["1"].models
+    factory = FakeFactory()
+    seen: list[str] = []
+
+    def accept(text: str) -> bool:
+        seen.append(text)
+        return len(seen) > 1
+
+    reply = Gateway(_config(), factory).call("extract", CLEAN, chain="1", accept=accept)
+    assert reply.model == chain[1]
+
+
+@pytest.mark.req("R-M9")
+def test_each_rejected_answer_gives_bad_schema() -> None:
+    chain = _config().roles["extract"].chains["1"].models
+    factory = FakeFactory()
+    with pytest.raises(GatewayBadAnswer) as error:
+        Gateway(_config(), factory).call("extract", CLEAN, chain="1", accept=lambda text: False)
+    assert error.value.code == "bad_schema"
+    assert list(factory.made) == chain
+
+
+@pytest.mark.req("R-M10")
+def test_switch_is_logged_with_codes_only(caplog: pytest.LogCaptureFixture) -> None:
+    chain = _config().roles["extract"].chains["1"].models
+    factory = FakeFactory(modes={chain[0]: "down"})
+    with caplog.at_level("INFO", logger="refgap"):
+        Gateway(_config(), factory).call("extract", CLEAN, chain="1")
+    switch = [r for r in caplog.records if r.getMessage() == "model_switch"]
+    assert [r.__dict__["fields"] for r in switch] == [
+        {"from_model": chain[0], "to_model": chain[1], "reason": "model_error"}
+    ]
+    assert CLEAN not in caplog.text
+
+
+class KeyMissingFactory:
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        raise RuntimeError("key_missing")
+
+
+@pytest.mark.req("R-M9")
+def test_client_that_cannot_start_is_a_model_error() -> None:
+    with pytest.raises(GatewayFailed) as error:
+        Gateway(_config(), KeyMissingFactory()).call("extract", CLEAN, chain="1")
+    assert error.value.code == "model_error"
+
+
+@pytest.mark.req("R-M9")
+def test_deadline_caps_a_switch_time_that_is_longer_than_the_time_left() -> None:
+    chain = _config().roles["extract"].chains["1"].models
+    factory = FakeFactory(modes={chain[0]: "hang"})
+    with pytest.raises(GatewayTimeout) as error:
+        Gateway(_fast_chain(5.0), factory, time_limit_s=TEST_LIMIT_S).call("extract", CLEAN, chain="1")
+    assert error.value.code == "time_out"
+    assert list(factory.made) == [chain[0]]

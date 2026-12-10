@@ -86,6 +86,8 @@ AUDIT: dict[str, Path] = {}
 @pytest.fixture(autouse=True)
 def audit_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("AUDIT_HMAC_KEY", KEY)
+    for name in ("REFGAP_CHAIN", "REFGAP_TRACE", "REFGAP_LOG_LEVEL", "ROUTER_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     AUDIT["path"] = tmp_path / "out" / "audit.jsonl"
     return AUDIT["path"]
 
@@ -356,7 +358,12 @@ def test_degraded_audit_line_has_route_rules_only() -> None:
     _code, output, _factory = run_degraded(1, down)
     line = audit_lines()[0]
     assert output["degraded"] is True
-    assert (line["route"], line["degraded"], line["model"], line["result"]) == ("rules_only", True, "none", "error")
+    assert (line["route"], line["degraded"], line["model"], line["result"]) == (
+        "rules_only",
+        True,
+        "none",
+        "model_error",
+    )
 
 
 @pytest.mark.req("R-M10")
@@ -574,3 +581,127 @@ def test_unexpected_error_still_writes_one_content_free_audit_line(monkeypatch: 
     assert set(lines[0]) == set(AUDIT_FIELDS)
     assert (lines[0]["result"], lines[0]["n_findings"]) == ("error", 0)
     assert "Synthetic" not in AUDIT["path"].read_text(encoding="utf-8")
+
+
+CHAIN_ONE = ["openrouter/deepseek-v4-flash", "openrouter/gemma-4-26b-a4b-parasail", "local/gemma4:e4b-mlx"]
+
+
+@dataclass
+class ByModel:
+    replies: dict[str, Callable[[str], str]]
+    asked: list[str] = field(default_factory=list)
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        self.asked.append(name)
+        return Fake(route.host, self.replies.get(name, answer_ok))
+
+
+def run_chain(factory: ByModel, *extra: str) -> tuple[int, dict[str, Any]]:
+    printed: list[str] = []
+    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"]), *extra], factory=factory, out=printed.append)
+    return code, json.loads(printed[-1])
+
+
+@pytest.mark.req("R-M9")
+def test_chain_moves_to_step_2_when_step_1_is_down(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = ByModel({CHAIN_ONE[0]: down})
+    code, output = run_chain(factory, "--chain", "1")
+    assert code == 0
+    assert factory.asked == CHAIN_ONE[:2]
+    assert output["degraded"] is False
+    assert output["versions"]["model"] == CHAIN_ONE[1]
+    assert audit_lines()[0]["model"] == CHAIN_ONE[1]
+
+
+@pytest.mark.req("R-M9")
+def test_chain_moves_on_after_a_bad_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    monkeypatch.setenv("REFGAP_CHAIN", "1")
+    factory = ByModel({CHAIN_ONE[0]: bad_json})
+    _code, output = run_chain(factory)
+    assert factory.asked == CHAIN_ONE[:2]
+    assert output["versions"]["model"] == CHAIN_ONE[1]
+
+
+@pytest.mark.req("R-M9")
+def test_chain_with_each_step_down_gives_degraded_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = ByModel({name: down for name in CHAIN_ONE})
+    _code, output = run_chain(factory, "--chain", "1")
+    assert factory.asked == CHAIN_ONE
+    assert output["degraded"] is True
+    assert audit_lines()[0]["result"] == "model_error"
+
+
+@pytest.mark.req("R-M9")
+def test_chain_without_its_key_stops_before_a_model_call() -> None:
+    factory = FakeFactory()
+    code, output, _factory = run(bundle(1), factory, "--chain", "1")
+    assert code == 2
+    assert output == {"error_code": "key_missing"}
+    assert factory.received() == []
+    assert audit_lines()[0]["result"] == "key_missing"
+
+
+@pytest.mark.req("R-M9")
+def test_unknown_chain_exits_2_with_bad_config() -> None:
+    code, output, _factory = run(bundle(1), None, "--chain", "9")
+    assert code == 2
+    assert output == {"error_code": "bad_config"}
+
+
+@pytest.mark.req("R-M10")
+def test_hanging_model_writes_time_out_in_the_audit() -> None:
+    run_degraded(1, hang)
+    line = audit_lines()[0]
+    assert (line["result"], line["degraded"]) == ("time_out", True)
+
+
+@pytest.mark.req("R-M10")
+def test_each_check_gets_its_own_check_id_in_the_audit_and_the_log(capsys: pytest.CaptureFixture[str]) -> None:
+    run(bundle(1))
+    run(bundle(1))
+    ids = [line["request_id"] for line in audit_lines()]
+    err = capsys.readouterr().err
+    assert len(set(ids)) == 2
+    assert all(re.fullmatch(r"[0-9a-f]{32}", value) for value in ids)
+    assert all(value in err for value in ids)
+
+
+@pytest.mark.req("R-M10")
+def test_unwritable_audit_exits_4_and_prints_no_result(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    blocked = tmp_path / "file"
+    blocked.write_text("x", encoding="utf-8")
+    printed: list[str] = []
+    argv = ["check", str(bundle(1)), "--audit", str(blocked / "audit.jsonl")]
+    code = main(argv, factory=FakeFactory(), out=printed.append)
+    assert code == 4
+    assert printed == []
+    assert "audit_write_failed" in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+def test_outcome_logs_and_traces_hold_no_referral_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("REFGAP_LOG_LEVEL", "debug")
+    monkeypatch.setenv("REFGAP_TRACE", "console")
+    code, _output, _factory = run(_known_bundle(tmp_path))
+    err = capsys.readouterr().err
+    events = [json.loads(line)["event"] for line in err.splitlines() if line.startswith('{"ts"')]
+    assert code == 0
+    assert events == ["app_start", "model_call", "check_done"]
+    assert '"name": "model_step"' in err
+    assert audit_lines()[0]["request_id"] in err
+    assert [word for word in KNOWN_WORDS if word.lower() in err.lower()] == []
+    assert "stable angina" not in err
+
+
+@pytest.mark.req("R-M10")
+def test_bad_log_level_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("REFGAP_LOG_LEVEL", "loud")
+    printed: list[str] = []
+    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=printed.append)
+    assert code == 2
+    assert "bad_log_level" in capsys.readouterr().err
