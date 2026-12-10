@@ -33,19 +33,62 @@ def pages(site: Path) -> dict[str, str]:
     return {file: (site / file).read_text(encoding="utf-8") for file, _title in TABS}
 
 
-def test_each_tab_is_one_page_with_the_full_nav(site: Path) -> None:
+def test_each_tab_is_one_page_with_the_full_tree(site: Path) -> None:
     assert len(TABS) == 5
     for page in pages(site).values():
-        assert all(f'href="{other}"' in page for other, _ in TABS)
+        tree = page[page.index('<nav class="tree"') : page.index("</nav>")]
+        assert all(f'href="{other}"' in tree for other, _ in TABS)
         assert "Synthetic data only" in page
+        assert "<header" not in page and 'class="tabs"' not in page
 
 
-def test_each_tab_has_the_kicker_and_no_talk_card(site: Path) -> None:
+def test_each_page_opens_with_its_kicker_and_marks_its_part(site: Path) -> None:
     for number, (file, label) in enumerate(TABS, 1):
         page = (site / file).read_text(encoding="utf-8")
-        assert re.search(rf"Part {number} of 5 · about \d+ min read", page), file
-        assert f"aria-current=page>{label}</a>" in page
+        assert re.search(rf'<p class="kicker">{number} · {label} · \d+ min</p>', page), file
+        assert f'<a href="{file}" aria-current="page">{number} {label} · ' in page
         assert [w for w in ("Bottom line", "Talk points", "mermaid") if w in page] == [], file
+
+
+def test_the_slides_count_on_from_page_to_page(site: Path) -> None:
+    numbers, totals = [], set()
+    for page in pages(site).values():
+        numbers += [int(n) for n in re.findall(r'<section class="slide" id="[^"]+" data-n="(\d+)"', page)]
+        totals.update(re.findall(r'<main id="main" data-total="(\d+)"', page))
+    assert numbers == list(range(1, len(numbers) + 1))
+    assert totals == {str(len(numbers))}
+    assert len(numbers) >= len(TABS)
+
+
+def test_each_tree_link_opens_a_slide_of_its_page(site: Path) -> None:
+    for file, page in pages(site).items():
+        ids = set(re.findall(r'<section class="slide" id="([^"]+)"', page))
+        links = re.findall(r'<a href="#([^"]+)" data-n=', page)
+        assert links and set(links) == ids, file
+
+
+def test_each_page_has_the_frame_controls(site: Path) -> None:
+    for file, page in pages(site).items():
+        for part in ('id="prev"', 'id="next"', 'id="progress"', 'id="counter"', 'id="outline"', 'id="mode"'):
+            assert part in page, f"{file}: {part}"
+        assert 'localStorage.getItem("theme")' in page.split("</head>")[0], file
+
+
+def test_the_first_and_last_page_end_the_deck(site: Path) -> None:
+    first, last = (site / TABS[0][0]).read_text(encoding="utf-8"), (site / TABS[-1][0]).read_text(encoding="utf-8")
+    assert 'data-prev=""' in first and 'data-next="try.html"' in first
+    assert 'data-next=""' in last and 'data-prev="built.html#' in last
+
+
+def test_each_page_links_the_icon_and_the_local_font(site: Path) -> None:
+    for page in pages(site).values():
+        assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in page
+        assert '<link rel="icon" href="favicon.ico" sizes="32x32">' in page
+    assert (ROOT / "site" / "favicon.svg").is_file() and (ROOT / "site" / "favicon.ico").is_file()
+    style = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
+    fonts = re.findall(r'url\("([^"]+)"\)', style)
+    assert fonts and all((ROOT / "site" / f).is_file() for f in fonts)
+    assert (ROOT / "site" / "fonts" / "OFL.txt").is_file()
 
 
 def test_each_page_has_450_words_of_prose_or_less() -> None:
@@ -157,12 +200,12 @@ def test_the_practices_tab_has_the_dx_page_and_the_faq(site: Path) -> None:
     assert "Developer experience" in page
     assert "blast radius" in page
     roles = ("Engineering manager", "Product manager", "Tech lead", "AI engineer", "General practitioner")
-    assert all(f"<h3>{r}" in page for r in roles)
+    assert all(re.search(rf"<h3[^>]*>{r}", page) for r in roles)
     assert re.search(r'<p class="q"><b>Q1:</b>.*?</p><p class="a"><b>A1:</b>', page)
 
 
 def test_only_the_full_work_log_is_collapsed(site: Path) -> None:
-    folds = {f: p.count("<details") for f, p in pages(site).items()}
+    folds = {f: p[p.index("<main") :].count("<details") for f, p in pages(site).items()}
     assert folds == {"index.html": 0, "try.html": 0, "architecture.html": 0, "built.html": 1, "practices.html": 0}
     assert "<summary>Each row of the AI work log</summary>" in (site / "built.html").read_text(encoding="utf-8")
 

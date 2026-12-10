@@ -14,6 +14,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 from site_data import all_csv
+from site_frame import Page, site_pages
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PAGES, DIAGRAMS = "site/pages", ROOT / "docs" / "diagrams"
@@ -23,10 +24,9 @@ TITLE = re.compile(r"\A\s*# (.+?)\n+(.+?)\n\n", re.DOTALL)
 WIDGET = re.compile(r"<p>\{\{([\w-]+)(?:: ([^}]+))?\}\}</p>")
 WIDGET_LINE = re.compile(r"^([ \t]*\{\{[^}]*\}\}[ \t]*)$", re.M)
 SOURCE_WIDGET = re.compile(r"\{\{[^}]*\}\}|```.*?```", re.DOTALL)
-H2 = re.compile(r"<h2>(.*?)</h2>", re.DOTALL)
-TAG = re.compile(r"<[^>]+>")
 LINK = re.compile(r'<a href="([^"]*)">(.*?)</a>', re.DOTALL)
 KEEP_LINK = re.compile(r"^(https?://|#|data/|[\w-]+\.(html|json|csv|svg)$)")
+HEADING = re.compile(r"<(/?)h([2-5])(?=[ >])")
 BADGE = re.compile(r"<td>(PASS|FAIL|REPORT|SKIP|REVIEW)</td>")
 TABS = [
     ("index.html", "Idea"),
@@ -121,17 +121,6 @@ def author_links() -> str:
     return "".join(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{n}</a>' for n, u in rows)
 
 
-def slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", TAG.sub("", text).lower()).strip("-")
-
-
-def with_toc(body: str) -> tuple[str, str]:
-    heads = [m.group(1) for m in H2.finditer(body)]
-    body = H2.sub(lambda m: f'<h2 id="{slug(m.group(1))}">{m.group(1)}</h2>', body)
-    items = "".join(f'<li><a href="#{slug(h)}">{TAG.sub("", h)}</a></li>' for h in heads)
-    return body, f'<nav class="toc" aria-label="On this page"><p>On this page</p><ol>{items}</ol></nav>'
-
-
 def prose(source: str) -> str:
     text = SOURCE_WIDGET.sub(" ", source)
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("|"))
@@ -147,25 +136,13 @@ def build_info() -> str:
     return found.stdout.strip() or "unknown commit"
 
 
-def page(file: str, title: str, lead: str, body: str, minutes: int) -> str:
-    number = next(i for i, (f, _) in enumerate(TABS, 1) if f == file)
-    nav = "".join(f'<a href="{f}"{" aria-current=page" if f == file else ""}>{label}</a>' for f, label in TABS)
-    links = author_links()
-    content, toc = with_toc(body)
-    return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} | Referral gap check</title><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="top"><a class="brand" href="index.html">Referral gap check</a>
-<span class="label">Prototype. Synthetic data only.</span><span class="author">{links}</span></div>
-<nav class="tabs">{nav}</nav></header>
-<main><p class="kicker">Part {number} of {len(TABS)} · about {minutes} min read</p>
-<h1>{html.escape(title)}</h1><p class="lead">{html.escape(lead)}</p>{toc}{content}</main>
-<footer><span class="author">{links}</span><span>Built by <code>make site</code> from {build_info()}.</span></footer>
-<script src="site.js"></script></body></html>
-"""
+def demote(fragment: str) -> str:
+    if "<h2" not in fragment:
+        return fragment
+    return HEADING.sub(lambda m: f"<{m[1]}h{min(int(m[2]) + 1, 6)}", fragment)
 
 
-def render(file: str, widgets: Widgets) -> str:
+def render(file: str, label: str, widgets: Widgets) -> Page:
     source = read(f"{PAGES}/{file.replace('.html', '.md')}")
     found = TITLE.match(source)
     if found is None:
@@ -174,9 +151,9 @@ def render(file: str, widgets: Widgets) -> str:
     body = md(WIDGET_LINE.sub(r"\n\1\n", source[found.end() :]))
 
     def expand(match: re.Match[str]) -> str:
-        return widgets[match.group(1)]((match.group(2) or "").strip())
+        return demote(widgets[match.group(1)]((match.group(2) or "").strip()))
 
-    return page(file, title, lead, WIDGET.sub(expand, body), read_minutes(source))
+    return Page(file, label, title, lead, WIDGET.sub(expand, body), read_minutes(source))
 
 
 def build(out: Path) -> list[Path]:
@@ -196,9 +173,10 @@ def build(out: Path) -> list[Path]:
     for svg in sorted(DIAGRAMS.glob("*.svg")):
         written.append(Path(shutil.copyfile(svg, out / svg.name)))
     found = widgets(csvs, schema)
-    for file, _ in TABS:
+    built = site_pages([render(file, label, found) for file, label in TABS], author_links(), build_info())
+    for file, text in built.items():
         path = out / file
-        path.write_text(render(file, found), encoding="utf-8")
+        path.write_text(text, encoding="utf-8")
         written.append(path)
     return written
 

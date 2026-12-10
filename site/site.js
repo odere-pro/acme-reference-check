@@ -116,3 +116,112 @@ for (const pre of document.querySelectorAll("main pre:not(.csv):not(.terminal)")
   };
   pre.appendChild(button);
 }
+
+const root = document.documentElement;
+const lightQuery = matchMedia("(prefers-color-scheme: light)");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function currentMode() {
+  return root.dataset.theme || (lightQuery.matches ? "light" : "dark");
+}
+
+function paintMode() {
+  const button = document.getElementById("mode");
+  if (!button) return;
+  const mode = currentMode();
+  button.textContent = mode === "dark" ? "◐ Dark" : "◑ Light";
+  button.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+
+function switchMode() {
+  const next = currentMode() === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch { }
+  paintMode();
+}
+
+function outlineOf(slide, list) {
+  list.replaceChildren();
+  const heads = [...slide.querySelectorAll("h3[id], h4[id]")].filter((h) => !h.closest(".review"));
+  if (heads.length < 2) return [];
+  return heads.map((head) => {
+    const item = el("li", undefined, head.tagName === "H4" ? "sub" : "");
+    const link = el("a", head.textContent);
+    link.href = "#" + head.id;
+    link.onclick = (e) => {
+      e.preventDefault();
+      head.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth" });
+      history.replaceState(null, "", "#" + head.id);
+    };
+    item.appendChild(link);
+    list.appendChild(item);
+    return { head, link };
+  });
+}
+
+function spyOn(pairs) {
+  const line = window.innerHeight * 0.3;
+  let active = pairs[0];
+  for (const pair of pairs) if (pair.head.getBoundingClientRect().top <= line) active = pair;
+  pairs.forEach((p) => p.link.toggleAttribute("aria-current", p === active));
+}
+
+function startDeck(main) {
+  const slides = [...main.querySelectorAll(".slide")];
+  if (!slides.length) return;
+  const total = Number(main.dataset.total);
+  const links = [...document.querySelectorAll(".tree a[data-n]")];
+  const outline = document.getElementById("outline");
+  const prev = document.getElementById("prev"), next = document.getElementById("next");
+  let index = 0, pairs = [];
+  const show = (i, target) => {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    const slide = slides[index], n = Number(slide.dataset.n);
+    const percent = Math.round((100 * n) / total);
+    slides.forEach((s) => s.classList.toggle("current", s === slide));
+    links.forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + slide.id));
+    document.querySelector("#progress span").style.clipPath = "inset(0 " + (100 - percent) + "% 0 0)";
+    document.getElementById("progress").setAttribute("aria-valuenow", String(n));
+    document.getElementById("percent").textContent = percent + "%";
+    document.getElementById("counter").textContent = "Section " + n + " / " + total;
+    prev.disabled = index === 0 && !main.dataset.prev;
+    next.disabled = index === slides.length - 1 && !main.dataset.next;
+    history.replaceState(null, "", "#" + (target ? target.id : slide.id));
+    pairs = outlineOf(slide, outline);
+    if (target && target !== slide) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+    if (pairs.length) spyOn(pairs);
+  };
+  const go = (step) => {
+    const i = index + step;
+    if (i < 0 && main.dataset.prev) location.href = main.dataset.prev;
+    else if (i >= slides.length && main.dataset.next) location.href = main.dataset.next;
+    else show(i);
+  };
+  const open = () => {
+    const found = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const slide = found && found.closest(".slide");
+    if (slide) show(slides.indexOf(slide), found);
+    else show(0);
+  };
+  prev.onclick = () => go(-1);
+  next.onclick = () => go(1);
+  addEventListener("hashchange", open);
+  addEventListener("scroll", () => { if (pairs.length) requestAnimationFrame(() => spyOn(pairs)); }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "t" || e.key === "T") switchMode();
+  });
+  open();
+}
+
+const fold = document.querySelector(".fold");
+if (fold && matchMedia("(max-width: 767px)").matches) fold.open = false;
+const modeButton = document.getElementById("mode");
+if (modeButton) modeButton.onclick = switchMode;
+lightQuery.addEventListener("change", paintMode);
+paintMode();
+const deck = document.getElementById("main");
+if (deck) startDeck(deck);
