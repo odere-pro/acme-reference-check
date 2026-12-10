@@ -1,0 +1,188 @@
+"""The parts that the {{name}} lines of a site page expand to. Each part reads its source file."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import html
+import io
+import re
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import site_charts
+import yaml
+from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, fold, md, part_of, read
+
+STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
+MAKE_TARGET = re.compile(r"^([\w-]+):.*?## (.+)$", re.M)
+TARGET_S = re.compile(r"Target (\d+(?:\.\d+)?) s or less")
+SVG_TITLE = re.compile(r"<title>(.*?)</title>")
+
+
+def rows(text: str) -> list[dict[str, str]]:
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def code(text: str) -> str:
+    return f"<pre><code>{html.escape(text)}</code></pre>"
+
+
+def masked_note(case_id: str, bundle: str) -> str:
+    from bundle.adapter import load_bundle
+    from privacy.mask import mask
+
+    referral = load_bundle(ROOT / bundle)
+    meds = "".join(f"<li>{html.escape(m.text)} ({m.status})</li>" for m in referral.medications) or "<li>None</li>"
+    labs = "".join(f"<li>{html.escape(x.code)}, {x.effective}</li>" for x in referral.labs) or "<li>None</li>"
+    text = html.escape(mask(referral.text, referral.identity).text)
+    return (
+        f'<template id="note-{case_id}"><h4>Referral text, masked</h4><blockquote>{text}</blockquote>'
+        f"<h4>Medicines in the record</h4><ul>{meds}</ul><h4>Labs in the record</h4><ul>{labs}</ul></template>"
+    )
+
+
+def review(csv_text: str) -> str:
+    cases = yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text(encoding="utf-8"))["cases"]
+    return csv_block("review", csv_text, chart="review") + "".join(masked_note(c["id"], c["bundle"]) for c in cases)
+
+
+def strip_examples(node: Any) -> Any:
+    if isinstance(node, dict):
+        return {k: strip_examples(v) for k, v in node.items() if k not in ("examples", "example")}
+    if isinstance(node, list):
+        return [strip_examples(v) for v in node]
+    return node
+
+
+def openapi_schema() -> dict[str, Any]:
+    from api.app import create_app
+
+    with tempfile.TemporaryDirectory() as folder:
+        env = {"AUDIT_HMAC_KEY": "site-build-only"}
+        app = create_app(env=env, models=ROOT / "models.yaml", audit=Path(folder) / "audit.jsonl")
+        return app.openapi()
+
+
+def openapi_part(schema: dict[str, Any]) -> str:
+    lines = ["| Method | Path | Body media types | Status codes |", "|---|---|---|---|"]
+    for path, methods in schema["paths"].items():
+        for method, op in methods.items():
+            media = ", ".join(f"`{m}`" for m in op.get("requestBody", {}).get("content", {})) or "none"
+            lines.append(f"| {method.upper()} | `{path}` | {media} | {', '.join(op.get('responses', {}))} |")
+    note = f"The table comes from the OpenAPI {schema['openapi']} schema of the code: [openapi.json](openapi.json)."
+    return md("\n".join(lines) + "\n\n" + note)
+
+
+def demo_panels() -> str:
+    folder = ROOT / "site" / "demo"
+    files = sorted(folder.glob("step-*.txt")) if folder.is_dir() else []
+    panels = "".join(
+        f'<h4>{f.stem}</h4><pre class="terminal">{html.escape(f.read_text(encoding="utf-8"))}</pre>' for f in files
+    )
+    return fold("Saved demo output: the 5 steps with the local model", panels) if files else ""
+
+
+def cli_reference() -> str:
+    from api.main import HOST, PORT
+    from cli.main import _parser
+
+    sub = next(a for a in _parser()._actions if isinstance(a, argparse._SubParsersAction))
+    lines = ["| Command | Option | Default | What it is |", "|---|---|---|---|"]
+    for name, command in sub.choices.items():
+        for action in (a for a in command._actions if a.dest != "help"):
+            option = ", ".join(action.option_strings) or action.dest
+            default = action.default if isinstance(action.default, str | Path) else ""
+            shown = Path(default).relative_to(ROOT) if str(default).startswith(str(ROOT)) else default
+            lines.append(f"| `refgap {name}` | `{option}` | {f'`{shown}`' if shown else ''} | {action.help} |")
+    lines.append(f"| `refgap-api` | none | `{HOST}:{PORT}` | Starts the test API, with Swagger at `/docs` |")
+    exits = [line for line in part_of(read("docs/usage.md"), "Use the CLI").splitlines() if line.startswith("|")]
+    return md("\n".join(lines)) + md("Exit codes of `refgap check`:\n\n" + "\n".join(exits), "docs")
+
+
+def make_targets() -> str:
+    found = MAKE_TARGET.findall((ROOT / "Makefile").read_text(encoding="utf-8"))
+    lines = ["| Target | What it does |", "|---|---|"] + [f"| `make {t}` | {h.replace('|', '/')} |" for t, h in found]
+    return md("\n".join(lines))
+
+
+def pulls() -> str:
+    raw = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))
+    local = [n for n, m in raw["models"].items() if m["route"] == "local"]
+    primary = raw["roles"]["extract"]["primary"]
+    ids = {n: raw["models"][n]["id"] for n in local}
+    others = "\n".join(f"ollama pull {ids[n]}" for n in local if n != primary)
+    return code(f"ollama pull {ids[primary]}") + fold("The other local models of models.yaml", code(others))
+
+
+def figure(name: str) -> str:
+    title = SVG_TITLE.search((ROOT / "docs" / "diagrams" / f"{name}.svg").read_text(encoding="utf-8"))
+    alt = html.escape(title.group(1) if title else name)
+    return f'<figure><img src="{name}.svg" alt="{alt}"><figcaption>{alt}</figcaption></figure>'
+
+
+def nfr() -> str:
+    part = after_heading(part_of(read("docs/architecture.md"), "NFR table"))
+    table, sources = part.split("### NFR sources")
+    cells = (
+        md(table, "docs")
+        .replace("<td>Target: ", "<td><b>Target:</b> ")
+        .replace(". Measured: ", ".<br><b>Measured:</b> ")
+    )
+    return cells + fold("The source of each NFR", md(sources, "docs"))
+
+
+def latency(csvs: dict[str, str]) -> str:
+    text = part_of(read("docs/architecture.md"), "Latency budget", "###")
+    target = TARGET_S.search(text)
+    if target is None:
+        raise ValueError("docs/architecture.md: the latency budget has no target")
+    p95 = next(r["model"] for r in rows(csvs["key"]) if r["metric"] == "p95_latency_s")
+    return site_charts.latency(rows(csvs["latency"]), float(target.group(1)), float(p95)) + csv_link("latency")
+
+
+def worklog() -> str:
+    log = read("docs/history/ai-work-log.md")
+    return md(log[log.index("| #") : log.index("\n## Where AI was wrong")], "docs/history")
+
+
+def faq() -> str:
+    _, *groups = read("docs/faq.md").split("\n## ")
+    return "".join(fold(g.split("\n", 1)[0], md(g.split("\n", 1)[1], "docs")) for g in groups)
+
+
+def legend() -> str:
+    chips = "".join(f'<span class="status {s}">{s}</span>' for s in STATUSES)
+    return f'<p class="legend status-legend">{chips}</p>'
+
+
+def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
+    def chart(name: str, draw: Any) -> str:
+        return str(draw(rows(csvs[name]))) + csv_link(name)
+
+    usage = read("docs/usage.md")
+    return {
+        "tiles": lambda _: chart("key", site_charts.tiles),
+        "legend": lambda _: legend(),
+        "pulls": lambda _: pulls(),
+        "models": lambda _: csv_block("models", csvs["models"]),
+        "tests": lambda _: md(after_heading(part_of(usage, "Test it")), "docs"),
+        "cli": lambda _: cli_reference(),
+        "make": lambda _: make_targets(),
+        "openapi": lambda _: openapi_part(schema),
+        "api": lambda _: md(after_heading(part_of(usage, "Use the API")), "docs"),
+        "strip": lambda _: site_charts.strip(rows(csvs["review"])),
+        "review": lambda _: review(csvs["review"]),
+        "evals": lambda _: csv_block("evals", csvs["evals"]) + md(body_of(read("eval/evidence.md")), "eval"),
+        "demo": lambda _: demo_panels(),
+        "diagram": figure,
+        "nfr": lambda _: nfr(),
+        "latency": lambda _: latency(csvs),
+        "hours": lambda _: chart("hours", site_charts.hours),
+        "timeline": lambda _: chart("timeline", site_charts.timeline),
+        "cards": lambda _: chart("cards", site_charts.card_bars),
+        "signals": lambda _: chart("signals", site_charts.bullets),
+        "worklog": lambda _: worklog(),
+        "faq": lambda _: faq(),
+    }

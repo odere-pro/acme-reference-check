@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
-from build_site import TABS, build
+from build_site import TABS, build, prose, read
 from site_data import all_csv
 
 pytestmark = pytest.mark.req("B-M40")
@@ -21,11 +21,11 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 NAMES = ("Anna", "Jesper", "Fatima", "Oskar", "Li")
 BRIEF_WORDS = {
-    "index.html": ("riskiest assumption", "core technical problem", "Which idea"),
-    "try.html": ("make check", "refgap check", "/v1/check", "OpenAPI", "Review the synthetic data"),
-    "architecture.html": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor"),
-    "built.html": ("Timeline", "Where AI was wrong", "What I did not let AI do", "Tools"),
-    "practices.html": ("Developer: large PRs", "Tester", "UX designer", "Full-stack developer", "How we know"),
+    "index.html": ("riskiest assumption", "core problem", "Why this idea"),
+    "try.html": ("brew install", "ollama pull", "refgap check", "/v1/check", "OpenAPI", "Review the synthetic data"),
+    "architecture.html": ("AI Gateway", "FHIR", "HL7", "ADR 0001", "NFR", "Monitor", "data-flow.svg"),
+    "built.html": ("Timeline", "Where AI was wrong", "What I did not let AI do", "Tools", "out of the scope"),
+    "practices.html": ("Developer with large PRs", "Tester", "UX designer", "Full-stack developer", "Signals"),
 }
 
 
@@ -40,10 +40,34 @@ def test_each_tab_is_one_page_with_the_full_nav(site: Path) -> None:
         assert "Synthetic data only" in page
 
 
-def test_each_tab_has_the_talk_points_of_its_part(site: Path) -> None:
-    found = {f: re.findall(r'data-part="Part (\d)', page) for f, page in pages(site).items()}
-    assert [sorted(set(parts)) for parts in found.values()] == [["1"], ["2"], ["3"], ["4"], ["5"]]
-    assert sum(len(parts) for parts in found.values()) == 12
+def test_each_tab_has_the_kicker_and_no_talk_card(site: Path) -> None:
+    for number, (file, label) in enumerate(TABS, 1):
+        page = (site / file).read_text(encoding="utf-8")
+        assert re.search(rf"Part {number} of 5 · about \d+ min read", page), file
+        assert f"aria-current=page>{label}</a>" in page
+        assert [w for w in ("Bottom line", "Talk points", "mermaid") if w in page] == [], file
+
+
+def test_each_page_has_450_words_of_prose_or_less() -> None:
+    for file, _ in TABS:
+        words = len(re.findall(r"[A-Za-z][\w'-]*", prose(read(f"site/pages/{file.replace('.html', '.md')}"))))
+        assert words <= 450, f"{file}: {words} words"
+
+
+def test_each_nfr_cell_has_200_characters_or_less() -> None:
+    text = read("docs/architecture.md")
+    table = text[text.index("| NFR | Target and measured |") : text.index("### NFR sources")]
+    cells = [row.split("|")[2].strip() for row in table.splitlines()[2:] if row.startswith("|")]
+    assert len(cells) >= 9
+    assert [c for c in cells if len(c) > 200] == []
+
+
+def test_the_cli_reference_lists_each_option_and_each_make_target(site: Path) -> None:
+    page = (site / "try.html").read_text(encoding="utf-8")
+    options = ("bundle", "--checklist", "--models", "--audit", "--user", "refgap-api")
+    assert [o for o in options if f"<code>{o}</code>" not in page] == []
+    targets = re.findall(r"^([\w-]+):.*?## ", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
+    assert [t for t in targets if f"<code>make {t}</code>" not in page] == []
 
 
 def test_each_tab_answers_its_part_of_the_brief(site: Path) -> None:
@@ -117,8 +141,9 @@ def test_the_openapi_file_has_the_check_path_and_no_example_body(site: Path) -> 
 
 def test_the_architecture_tab_shows_the_target_diagram(site: Path) -> None:
     page = (site / "architecture.html").read_text(encoding="utf-8")
-    assert '<img src="target-architecture.svg"' in page
-    assert (ROOT / "site" / "target-architecture.svg").is_file()
+    for name in ("target-architecture", "data-flow", "ai-unavailable"):
+        assert f'<img src="{name}.svg"' in page
+        assert (site / f"{name}.svg").is_file()
 
 
 def test_no_page_shows_a_comment_or_frontmatter(site: Path) -> None:
@@ -129,6 +154,7 @@ def test_no_page_shows_a_comment_or_frontmatter(site: Path) -> None:
 
 def test_the_practices_tab_has_the_dx_page_and_the_faq(site: Path) -> None:
     page = (site / "practices.html").read_text(encoding="utf-8")
-    assert "Developer experience (DX) best practices" in page
+    assert "Developer experience" in page
+    assert "blast radius" in page
     roles = ("Engineering manager", "Product manager", "Tech lead", "AI engineer", "General practitioner")
     assert all(f"<summary>{r}" in page for r in roles)

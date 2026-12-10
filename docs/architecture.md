@@ -21,26 +21,7 @@ timestamp: 2026-12-08T21:06:42Z
 
 The target product is a check service that the EHR calls when the GP signs a draft referral. The service reads the record with the token of the GP. Only masked text leaves the service, and only through the AI Gateway. Each part with the tag `[Assumption]` needs a decision by Acme.
 
-```mermaid
-flowchart LR
-    GP["GP in the EHR: signs a draft referral"] --> HOOK["Sign hook: CDS Hooks order-sign [Assumption]"]
-    HOOK --> SVC["Check service"]
-    SVC -->|"FHIR R4 read with the GP token"| FHIR["EHR FHIR API: ServiceRequest, Patient, Observation, MedicationStatement, Condition, DocumentReference"]
-    FHIR --> SVC
-    SVC --> MASK["Mask: personal data stops here"]
-    MASK -->|"masked text only"| AIG["AI Gateway: the only exit to a model"]
-    AIG --> LLM["Model"]
-    LLM --> AIG
-    AIG --> MERGE["Merge: code decides each status"]
-    SVC --> MERGE
-    MERGE --> CARD["Findings card next to the draft"]
-    CARD --> GP
-    LAB["Lab system"] -->|"HL7 v2 ORU^R01"| ENG["integration engine"]
-    ENG -->|"FHIR Observation"| FHIR
-    SVC -.-> AUD["Audit line: IDs, codes, counts, hashes"]
-    FHIR -.-> AE["EHR AuditEvent for each read"]
-    AUD -.-> MON["Monitoring: counts only"]
-```
+![Target product: the EHR, the check service, the mask and the AI Gateway](diagrams/target-architecture.svg)
 
 | Component | Job | Built in this prototype |
 |---|---|---|
@@ -69,26 +50,11 @@ The model step decides the budget. Run 3 on a laptop is over the budget of the s
 
 ## Diagram
 
-The solid arrows are the normal path. The dotted arrows are the fallback path. In the boxes from `bundle` to `audit`, the word before the colon is the feature folder in `src/`. The code that joins the steps and gives the fallback is in `src/pipeline/wiring.py`.
+The first diagram is the normal path. The second diagram is the fallback path. The code that joins the steps and gives the fallback is in `src/pipeline/wiring.py`.
 
-```mermaid
-flowchart LR
-    EHR[EHR: FHIR R4 bundle] --> A[bundle: adapter]
-    A --> R[rules: checklist]
-    A --> E[rules: record check]
-    A --> M[privacy: mask]
-    M -->|masked text only| G[gateway: one model door]
-    G --> X[extract: model, status and quote]
-    X --> V[validate: quote in sent text]
-    R --> J[merge: record wins for facts]
-    E --> J
-    V --> J
-    J --> O[cli: output JSON to the GP]
-    J --> L[audit: one line, no free text]
-    G -. refusal, error, time-out .-> F[fallback: rules only, degraded true]
-    X -. bad JSON after 2 retries .-> F
-    F --> J
-```
+![Data flow: a sequence from the EHR to the findings card](diagrams/data-flow.svg)
+
+![AI unavailable: the check gives the rules-only result](diagrams/ai-unavailable.svg)
 
 ## Data flow
 
@@ -132,19 +98,33 @@ This build reads a synthetic bundle from a file. Each row below is an assumption
 
 ## NFR table
 
-Each row has a Source cell with an existing file path or the word `expected`. The cost comes from `uv run python eval/cost.py`.
+The targets are mine. The brief does not set them. The cost comes from `uv run python eval/cost.py`.
 
-| NFR | Target | Measured | Status | Source |
-|---|---|---|---|---|
-| Latency of the model call, p95 | 2 s or less | 1.723 s (run 3, 100 calls, local model, warm). Run 2 gave 0.857 s. The cold first call took 8.3 s | PASS for warm calls. A cold call fails the target: warm the model first | `eval/RESULTS.md`, `eval/calls.jsonl` |
-| Latency of the whole check | 2 s or less | Not measured. The audit line holds `latency_ms` for each check | Not measured | expected |
-| Cost per call | Under 0.001 USD per call `[Assumption]` | 0.000000 USD on the local model. `[Estimate]` for a hosted model: about 500 tokens in and 100 tokens out, from the prompt of 1674 characters and a referral of about 250 characters at 4 characters per token. At the price of `openrouter/gemma-4-26b-a4b` in `models.yaml` (0.15 and 0.60 USD per million tokens) this is about 0.000135 USD per call. The gateway gives no token counts | Estimate only. Tokens not measured | `eval/cost.py`, `models.yaml`, `src/extract/prompts/extract@v1.md` |
-| Availability | 99.5 % in office hours `[Assumption]`. An outage gives no findings, and the GP can still send | No number. Availability needs a measurement over time, and this build has none | Not measured | expected |
-| Security | Only masked text to the model. Hosts on the allowlist only | The gateway refuses unmasked text and hosts off the allowlist. `make pii-scan` finds 0 strings | PASS | `src/gateway/door.py`, `src/gateway/tests/test_gateway.py` |
-| Access control | The service reads FHIR with the own token of the GP, with no standing read of all patients. The EHR checks the care relationship (PDL 4 kap 1 §), blocks and consent. A service identity and mutual TLS protect the path to the gateway. Each value is `[Assumption]` | The prototype uses the fixed user `cli-user` (`src/cli/main.py:23`) and reads a file | Not built | `src/cli/main.py` |
-| Logging under PDL | An EHR AuditEvent for each read, joined to the audit line through the HMAC patient reference. The law and the retention are `[Assumption]` until QA/RA confirms them | The audit line holds `patient_ref` as an HMAC. No AuditEvent is written | Not built | `src/audit/line.py` |
-| Logging | One audit line per check, no free text | 1 line per check, 14 fields, no free text | PASS | `src/audit/line.py`, `src/audit/tests/test_audit.py` |
-| AI service unavailable | Rules-only result with `degraded: true`. The send is never blocked | 0 of 100 eval calls degraded. The tests force each fault and check exit 0 | PASS | `src/cli/tests/test_cli.py`, `docs/adr/0002-model-time-limit-10s.md` |
+| NFR | Target and measured |
+|---|---|
+| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.72 s in run 3, 100 calls on the local model. The cold first call took 8.3 s, so warm the model first |
+| Latency of the whole check | Target: 2 s or less. Measured: not yet. Each audit line holds `latency_ms`, so a load test can measure it |
+| Cost per call | Target: under 0.001 USD. Measured: 0 USD on the local model. Estimate for a hosted model: about 0.000135 USD. The gateway gives no token counts |
+| Availability | Target: 99.5 % in office hours. Measured: not yet. An outage gives no findings, and the GP can still send |
+| Security | Target: only masked text to the model, only hosts on the allowlist. Measured: the gateway refuses both. `make pii-scan` finds 0 strings |
+| Access control | Target: the token of the GP, no standing read, the EHR checks the care relationship, mutual TLS to the gateway. Measured: not built. The prototype reads a file |
+| Logging under PDL | Target: one EHR AuditEvent for each read, joined by the HMAC patient reference. Measured: the audit line holds the HMAC. No AuditEvent yet |
+| Logging | Target: one audit line per check, no free text. Measured: 1 line per check, 14 fields, no free text |
+| AI service unavailable | Target: the rules-only result with `degraded: true`, and the send is never blocked. Measured: 0 of 100 eval calls degraded. The tests force each fault |
+
+### NFR sources
+
+| NFR | Source |
+|---|---|
+| Latency of the model call, p95 | `eval/RESULTS.md`, `eval/calls.jsonl` |
+| Latency of the whole check | expected |
+| Cost per call | `eval/cost.py`, `models.yaml`, `src/extract/prompts/extract@v1.md` |
+| Availability | expected |
+| Security | `src/gateway/door.py`, `src/gateway/tests/test_gateway.py` |
+| Access control | `src/cli/main.py` |
+| Logging under PDL | `src/audit/line.py` |
+| Logging | `src/audit/line.py`, `src/audit/tests/test_audit.py` |
+| AI service unavailable | `src/cli/tests/test_cli.py`, `docs/adr/0002-model-time-limit-10s.md` |
 
 ## Test, release, monitor
 

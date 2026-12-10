@@ -75,6 +75,7 @@ max-complexity = 10
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
 "scripts/site_bundle.py" = ["S603", "S607"]
 "scripts/worklog_minutes.py" = ["S603", "S607"]
+"scripts/build_site.py" = ["S603", "S607"]
 "src/api/app.py" = ["BLE001"]
 
 [tool.mypy]

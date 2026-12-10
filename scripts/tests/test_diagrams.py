@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from diagrams import DIAGRAMS, OUT, PAD, Box, Message, Note, checked, padding, sequence
 
@@ -27,3 +29,9 @@ def test_a_sequence_has_its_lanes_notes_and_a_fault_arrow() -> None:
     svg = sequence("t", lanes, (Message(0, 1, "go"), Message(1, 0, "fault", red=True), Note(0, "Done")), 170)
     assert svg.count("<rect") >= 3
     assert 'marker-end="url(#r)"' in svg
+
+
+def test_no_doc_holds_a_mermaid_block() -> None:
+    root = OUT.parents[1]
+    found = [p for p in (root / "docs").rglob("*.md") if "```mermaid" in p.read_text(encoding="utf-8")]
+    assert found == [] and Path(root / "README.md").read_text(encoding="utf-8").count("```mermaid") == 0

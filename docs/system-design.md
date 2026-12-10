@@ -40,24 +40,9 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 ## Pipeline
 
-```mermaid
-flowchart LR
-    B[FHIR R4 bundle] --> A[bundle: adapter]
-    A --> R[rules: checklist]
-    A --> E[rules: record check]
-    A --> M[privacy: mask]
-    M --> G[gateway]
-    G --> X[extract: model]
-    X --> V[validate: quote check]
-    R --> J[merge]
-    E --> J
-    V --> J
-    J --> O[cli: output JSON]
-    J --> L[audit: one line]
-    G -. refusal, error, time-out, bad schema .-> F[fallback: rules only]
-    X -. bad JSON after 2 retries .-> F
-    F --> J
-```
+![Data flow: a sequence from the EHR to the findings card](diagrams/data-flow.svg)
+
+![AI unavailable: the check gives the rules-only result](diagrams/ai-unavailable.svg)
 
 | Step | Folder | Input | Output | Decides |
 |---|---|---|---|---|

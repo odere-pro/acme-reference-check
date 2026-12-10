@@ -34,6 +34,9 @@ timestamp: 2026-12-10T13:00:00Z
 | Evidence, not claims | An agent pastes the command and its output. A number without a command does not go on a slide | `house-rules:verify` skill |
 | A work log of the AI use | Each row tells what the agent did, what the owner kept and why | `docs/history/ai-work-log.md`, `work-log` plugin |
 | A measured clock | A script writes each time from the system clock, never from a model | `scripts/timelog.py`, `docs/history/hours.md` |
+| Feature folders with a small blast radius | One feature is one folder, as in a Unix tree. An agent reads and changes one folder, so a change cannot break the other features | Hard rule 11, `make lint-structure`, `src/AGENTS.md` |
+| A `TODO.md` in each folder | The next improvements of a folder stay next to its code, with their evidence. An agent finds them without a search | Hard rule 12, `src/api/TODO.md` |
+| No comments in code | A comment can go out of date and mislead the next agent. Names, tests and the `TODO.md` hold that text | Hard rule 12, `make lint-code` |
 | Real-model tests are opt-in | `make check` stays fast and free. The real model runs only in `make eval` and `make test-model` | Hard rule 7 |
 
 ## How the rules are enforced

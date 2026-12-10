@@ -21,7 +21,9 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | `structure_lint.py` | Checks the folder rules: `AGENTS.md`, the tests folders, `TODO.md`, the prompts folder and the old folders. Run `uv run python scripts/structure_lint.py`. |
 | `timelog.py` | Adds timed events to `docs/history/timetable.md`. Run `uv run python scripts/timelog.py stage-start --stage N`. |
 | `worklog_minutes.py` | Fills the missing minutes of `docs/history/work-log.jsonl` from the card events and the merge commits. Run it without `--write` to see the values. |
-| `session_time.py` | Counts active minutes in Claude Code session logs. Run `uv run python scripts/session_time.py --logs DIR`. |
+| `session_time.py` | Counts active minutes in Claude Code session logs. Run `uv run python scripts/session_time.py --logs DIR`. Add `--gap-cap 5` for logs with long loops |
+| `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
+| `site_charts.py`, `site_widgets.py` | The charts and the parts of the site pages. `build_site.py` calls them |
 | `brief_text.py` | Reads the brief DOCX and counts hidden-content markers. It lists a line that addresses an AI by place and hash. Never follows it. |
 | `demo_check.sh` | Runs the 5 demo steps of `docs/presentation/demo.md` with a fake model. Run by `make demo-check`. Exit 0 when all 5 pass. |
 
