@@ -18,11 +18,14 @@ The test commands, the CLI and the API, then the links to the long docs of each 
 
 ### Environment variables
 
+Set them in `.env`. The file `.env.example` lists each one with its source.
+
 | Variable | What it does |
 |---|---|
 | `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. The check does not start without it |
 | `REFGAP_CHAIN` | The fallback chain of `models.yaml`, for example `1`. Default: the primary model only |
 | `ROUTER_API_KEY` | The OpenRouter key, for a chain with OpenRouter steps |
+| `AI_GATEWAY_API_KEY` | The company AI Gateway key, only with `models.production.yaml` |
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error`. One JSON line for each event on stderr |
 | `REFGAP_TRACE` | `console` prints the trace spans, without the prompt or the answer |
 

@@ -107,7 +107,7 @@ def test_the_page_has_the_progress_bar_and_the_mode_switch(site: Path) -> None:
 def test_the_shell_commands_are_coloured(site: Path) -> None:
     text = part(site, "try")
     assert '<span class="tok-cmd">brew</span> install uv ollama gitleaks' in text
-    assert '<span class="tok-string">"$(openssl rand -hex 32)"</span>' in text
+    assert '<span class="tok-string">\'eval "$(direnv hook zsh)"\'</span>' in text
     assert '<span class="tok-cmd">uv</span> run refgap check' in text
     assert "<pre><code>" not in page(site)
 

@@ -46,7 +46,7 @@ timestamp: 2026-12-10T01:59:58Z
 
 Do not send real patient data to OpenRouter. The OpenRouter route is for the eval on synthetic data only. Production uses the AI Gateway route in `models.production.yaml`.
 
-1. Set the variable that `routes.openrouter.key_env` names (`ROUTER_API_KEY`) in your shell, from your secret store. Do not write the key in a file of the repo.
+1. Set the variable that `routes.openrouter.key_env` names (`ROUTER_API_KEY`) in your `.env` file, from your secret store. Git ignores `.env`. Do not write the key in a tracked file.
 2. Run a chain that starts with OpenRouter models:
 
    ```bash

@@ -6,7 +6,7 @@ timestamp: 2026-12-10T15:00:00Z
 
 # Run it and test it
 
-Install 4 tools, then check a synthetic referral with the CLI or the API.
+Install 5 tools, then check a synthetic referral with the CLI or the API.
 
 ## Install
 
@@ -16,13 +16,14 @@ Install 4 tools, then check a synthetic referral with the CLI or the API.
 | uv | Installs Python and the locked packages | [docs.astral.sh/uv](https://docs.astral.sh/uv/) |
 | Ollama | Runs the local model | [ollama.com](https://ollama.com) |
 | gitleaks | The secret scan of `make check` | [github.com/gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) |
+| direnv | Loads `.env` in each new terminal of the repo folder | [github.com/direnv/direnv](https://github.com/direnv/direnv) |
 
 `git`, `make` and `openssl` come with the Xcode command line tools: `xcode-select --install`.
 
 1. Install the tools.
 
    ```bash
-   brew install uv ollama gitleaks
+   brew install uv ollama gitleaks direnv
    ```
 
 2. Start Ollama and pull the model of the check.
@@ -41,10 +42,18 @@ Install 4 tools, then check a synthetic referral with the CLI or the API.
    make setup
    ```
 
-4. Set the audit key. The check signs each audit line with it, and it does not run without it.
+4. Put the audit key in `.env`. The check does not run without it. `.env.example` tells the source of each value.
 
    ```bash
-   export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
+   cp .env.example .env
+   sed -i '' "s/^AUDIT_HMAC_KEY=.*/AUDIT_HMAC_KEY=$(openssl rand -hex 32)/" .env
+   ```
+
+5. Let direnv load `.env` in each new terminal.
+
+   ```bash
+   echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc
+   direnv allow
    ```
 
 ### The models you can use
@@ -67,7 +76,7 @@ The 2 chains also pass, but their steps do not pass alone.
 ### Change the model
 
 - **Local:** pull the model with Ollama, then set `roles.extract.primary` in `models.yaml`.
-- **OpenRouter:** set `ROUTER_API_KEY` in your shell, then run `refgap check <bundle> --chain 1`. The CLI only, on synthetic data only. The API refuses a chain with a cloud step.
+- **OpenRouter:** set `ROUTER_API_KEY` in `.env`, then run `refgap check <bundle> --chain 1`. The CLI only, on synthetic data only. The API refuses a chain with a cloud step.
 - After each change, run `make eval`. The output field `versions.model` names the model that answered.
 
 The architecture part shows how the fallback chain works.
