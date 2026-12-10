@@ -17,6 +17,7 @@ PACKAGES = [
     "extract",
     "gateway",
     "merge",
+    "observe",
     "pipeline",
     "privacy",
     "rules",

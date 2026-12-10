@@ -4,18 +4,41 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from pathlib import Path
 
-from audit import AuditLine, patient_ref_hash, sha256_text
+from audit import AuditLine, AuditWriteFailed, patient_ref_hash, sha256_text, write_line
 from extract import PROMPT_VERSION
+from observe import event
 from pipeline.wiring import NO_MODEL, Checked
 
 PII_REFUSED = "pii_refused"
+FAULT_CODES = frozenset({PII_REFUSED, "time_out", "model_error", "bad_schema", "host_refused"})
+UNKNOWN_FAULT = "error"
 
 
 def _result(failure: str | None) -> str:
     if failure is None:
         return "ok"
-    return PII_REFUSED if failure == PII_REFUSED else "error"
+    return failure if failure in FAULT_CODES else UNKNOWN_FAULT
+
+
+def record(line: AuditLine, path: Path) -> None:
+    """Write the audit line, then log the check with the same random check ID. A failed write is logged and raised."""
+    try:
+        write_line(line, path)
+    except AuditWriteFailed:
+        event("audit_write_failed", request_id=line.request_id, result=line.result)
+        raise
+    event(
+        "check_done",
+        request_id=line.request_id,
+        result=line.result,
+        model=line.model,
+        route=line.route,
+        degraded=line.degraded,
+        n_findings=line.n_findings,
+        latency_ms=line.latency_ms,
+    )
 
 
 def check_line(checked: Checked, key: bytes, user: str, out_text: str, latency_ms: int, now: datetime) -> AuditLine:

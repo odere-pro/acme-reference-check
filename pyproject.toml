@@ -47,6 +47,7 @@ packages = [
     "src/extract",
     "src/gateway",
     "src/merge",
+    "src/observe",
     "src/pipeline",
     "src/privacy",
     "src/rules",

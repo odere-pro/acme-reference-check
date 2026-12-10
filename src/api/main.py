@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 
 import uvicorn
@@ -9,6 +10,7 @@ from api.app import create_app
 from api.guard import RemoteRouteRefused
 from audit import AuditKeyMissing
 from config import ConfigError
+from observe import BadLogLevel, BadTraceMode, setup_logging
 
 HOST = "127.0.0.1"
 PORT = 8000
@@ -21,8 +23,9 @@ def build() -> FastAPI:
 
 def main() -> None:
     try:
+        setup_logging(os.environ)
         app = build()
-    except (AuditKeyMissing, RemoteRouteRefused) as error:
+    except (AuditKeyMissing, RemoteRouteRefused, BadLogLevel, BadTraceMode) as error:
         print(error.code, file=sys.stderr)
         raise SystemExit(error.exit_code) from None
     except ConfigError as error:

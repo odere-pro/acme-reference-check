@@ -23,6 +23,24 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 - **Fields:** `ts`, `request_id`, `user`, `patient_ref`, `rules`, `prompt`, `model`, `route`, `degraded`, `n_findings`, `latency_ms`, `in_hash`, `out_hash`, `result`. `AUDIT_FIELDS` lists them.
 - **Values:** an ID, a code, a count, a hash or a time. `patient_ref` is a keyed hash (HMAC) made with the key from `AUDIT_HMAC_KEY`. A bad value raises `AuditFieldError`.
 - **Rules:** the schema forbids extra fields. A missing key raises `AuditKeyMissing`, which has exit code 3.
+- **Check ID:** each audit line gets a new random `request_id`, also for a bad bundle. The `X-Request-ID` header and the `check_done` log event use the same ID. Two checks of one bundle get two IDs.
+- **Result codes:** `result` is a closed list. A new code raises `AuditFieldError`, so add it to the list in `line.py` first. A change to the list needs a new eval run, because `line.py` is inside the eval code hash.
+
+| `result` | When |
+|---|---|
+| `ok` | The check gave a result. `degraded` can still be true for an empty text |
+| `pii_refused` | The gateway found personal data in the masked text |
+| `time_out` | The model, or each step of the chain, passed its time |
+| `model_error` | The model, or each step of the chain, gave an error |
+| `bad_schema` | The answer did not match the closed schema after the retries or the chain |
+| `host_refused` | A model host is not in the route list |
+| `bad_bundle` | The bundle is not a valid FHIR bundle, or the API refused the body |
+| `bad_checklist` | The checklist file is not valid |
+| `bad_config` | The models file is not valid, or the chain does not exist |
+| `key_missing` | A route of the chosen chain has no key in the environment |
+| `error` | An unknown fault. Read the log of the same `request_id` |
+
+- **Fail closed:** `write_line` raises `AuditWriteFailed` (exit code 4) when it cannot write. The CLI then prints no result, and the API answers 503 `audit_unavailable`.
 - **Run:** `make test`: runs the tests of this folder.
 - **Tests:** `src/audit/tests/test_audit.py`: R-M10.
 - **Docs:** `docs/system-design.md` and `docs/guardrails.md`.

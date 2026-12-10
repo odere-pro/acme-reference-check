@@ -11,6 +11,7 @@ from audit import (
     AuditFieldError,
     AuditKeyMissing,
     AuditLine,
+    AuditWriteFailed,
     audit_key,
     patient_ref_hash,
     sha256_text,
@@ -115,3 +116,16 @@ def test_empty_audit_key_counts_as_missing() -> None:
 
 def test_audit_key_comes_from_the_environment_only() -> None:
     assert audit_key({"AUDIT_HMAC_KEY": "test-key-not-a-secret"}) == KEY
+
+
+def test_unwritable_path_raises_audit_write_failed(tmp_path: Path) -> None:
+    blocked = tmp_path / "file"
+    blocked.write_text("x", encoding="utf-8")
+    with pytest.raises(AuditWriteFailed) as error:
+        write_line(_line(), blocked / "audit.jsonl")
+    assert (error.value.code, error.value.exit_code) == ("audit_write_failed", 4)
+
+
+@pytest.mark.parametrize("code", ["time_out", "model_error", "bad_schema", "host_refused", "key_missing"])
+def test_each_model_fault_has_its_own_result_code(code: str) -> None:
+    assert replace(_line(), result=code).result == code

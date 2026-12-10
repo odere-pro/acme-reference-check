@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, Validation
 
 KEY_ENV = "AUDIT_HMAC_KEY"
 EXIT_AUDIT_KEY_MISSING = 3
+EXIT_AUDIT_WRITE_FAILED = 4
 DEFAULT_PATH = Path("out/audit.jsonl")
 TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
 HEX64_RE = re.compile(r"[0-9a-f]{64}")
@@ -25,6 +26,14 @@ TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 class AuditKeyMissing(Exception):
     code = "audit_key_missing"
     exit_code = EXIT_AUDIT_KEY_MISSING
+
+    def __init__(self) -> None:
+        super().__init__(self.code)
+
+
+class AuditWriteFailed(Exception):
+    code = "audit_write_failed"
+    exit_code = EXIT_AUDIT_WRITE_FAILED
 
     def __init__(self) -> None:
         super().__init__(self.code)
@@ -84,7 +93,19 @@ class AuditEvent(BaseModel):
     latency_ms: Count
     in_hash: Hex64
     out_hash: Hex64
-    result: Literal["ok", "pii_refused", "bad_bundle", "bad_checklist", "error"]
+    result: Literal[
+        "ok",
+        "pii_refused",
+        "time_out",
+        "model_error",
+        "bad_schema",
+        "host_refused",
+        "bad_bundle",
+        "bad_checklist",
+        "bad_config",
+        "key_missing",
+        "error",
+    ]
 
 
 @dataclass(frozen=True)
@@ -122,6 +143,10 @@ AUDIT_FIELDS = tuple(AuditLine.__dataclass_fields__)
 
 
 def write_line(line: AuditLine, path: Path = DEFAULT_PATH) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(line.to_json() + "\n")
+    """A check whose audit line cannot be written fails closed: the caller gets no result."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(line.to_json() + "\n")
+    except OSError:
+        raise AuditWriteFailed from None
