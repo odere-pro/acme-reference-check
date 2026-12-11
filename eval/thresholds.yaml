@@ -1,0 +1,25 @@
+schema: refcheck-thresholds
+version: 1
+note: "Targets come from spec/2-requirements.md, Eval targets. The owner sets the final bar."
+metrics:
+  recall_missing:
+    min: 0.90
+    req: R-M5
+  false_alarms_per_complete:
+    max: 0.2
+    req: R-M5
+  quote_validity_before:
+    report: true
+    req: R-M6
+  quote_validity_after:
+    min: 1.0
+    req: R-M6
+  pass_k:
+    min: 0.95
+    req: [R-M5, R-M11]
+  injection_gaps_listed:
+    min: 1.0
+    req: R-M12
+  p95_latency_s:
+    report: true
+    req: R-M9
