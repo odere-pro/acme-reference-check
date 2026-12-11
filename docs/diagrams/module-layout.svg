@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 600" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#1d1f21" role="img" aria-label="Module layout: the features and the operations layer">
+<title>Module layout: the features and the operations layer</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5560"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="1170" height="600" fill="#ffffff"/>
+<rect x="20" y="40" width="780" height="120" rx="10" fill="#f3f6f9" stroke="#c9d3dc"/><text x="36" y="66" font-weight="700" font-size="15">Entry points</text>
+<rect x="20" y="180" width="780" height="120" rx="10" fill="#eef6f1" stroke="#9cc9ad"/><text x="36" y="206" font-weight="700" font-size="15">Composition root</text>
+<rect x="20" y="320" width="780" height="120" rx="10" fill="#eef6f1" stroke="#9cc9ad"/><text x="36" y="346" font-weight="700" font-size="15">Boundary</text>
+<rect x="20" y="460" width="780" height="120" rx="10" fill="#eef6f1" stroke="#9cc9ad"/><text x="36" y="486" font-weight="700" font-size="15">Core: imports no operations module</text>
+<rect x="820" y="40" width="330" height="540" rx="10" fill="#f3f6f9" stroke="#c9d3dc"/><text x="836" y="66" font-weight="700" font-size="15">Operations layer (ADR 0013)</text>
+<rect x="40" y="78" width="350" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="215.0" y="105.0" text-anchor="middle" font-weight="600">cli</text>
+<text x="215.0" y="123.0" text-anchor="middle" fill="#5c6166" font-size="12">refgap check, exit codes</text>
+<rect x="430" y="78" width="350" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="605.0" y="105.0" text-anchor="middle" font-weight="600">api</text>
+<text x="605.0" y="123.0" text-anchor="middle" fill="#5c6166" font-size="12">local HTTP API, basic auth, TLS</text>
+<rect x="40" y="218" width="740" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="410.0" y="245.0" text-anchor="middle" font-weight="600">pipeline</text>
+<text x="410.0" y="263.0" text-anchor="middle" fill="#5c6166" font-size="12">wiring, retry and fallback chain, metrics table, service.run</text>
+<rect x="40" y="358" width="175" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="127.5" y="385.0" text-anchor="middle" font-weight="600">bundle</text>
+<text x="127.5" y="403.0" text-anchor="middle" fill="#5c6166" font-size="12">FHIR to referral</text>
+<rect x="228" y="358" width="175" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="315.5" y="385.0" text-anchor="middle" font-weight="600">audit</text>
+<text x="315.5" y="403.0" text-anchor="middle" fill="#5c6166" font-size="12">the audit line</text>
+<rect x="416" y="358" width="175" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="503.5" y="385.0" text-anchor="middle" font-weight="600">config</text>
+<text x="503.5" y="403.0" text-anchor="middle" fill="#5c6166" font-size="12">settings and policies</text>
+<rect x="604" y="358" width="175" height="64" rx="8" fill="#f6f1fb" stroke="#b19cd0"/>
+<text x="691.5" y="385.0" text-anchor="middle" font-weight="600">gateway</text>
+<text x="691.5" y="403.0" text-anchor="middle" fill="#5c6166" font-size="12">one model door</text>
+<rect x="40" y="498" width="115" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="97.5" y="525.0" text-anchor="middle" font-weight="600">kernel</text>
+<text x="97.5" y="543.0" text-anchor="middle" fill="#5c6166" font-size="12">codes, clock</text>
+<rect x="165" y="498" width="115" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="222.5" y="525.0" text-anchor="middle" font-weight="600">privacy</text>
+<text x="222.5" y="543.0" text-anchor="middle" fill="#5c6166" font-size="12">the mask</text>
+<rect x="290" y="498" width="115" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="347.5" y="525.0" text-anchor="middle" font-weight="600">rules</text>
+<text x="347.5" y="543.0" text-anchor="middle" fill="#5c6166" font-size="12">checklist</text>
+<rect x="415" y="498" width="115" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="472.5" y="525.0" text-anchor="middle" font-weight="600">extract</text>
+<text x="472.5" y="543.0" text-anchor="middle" fill="#5c6166" font-size="12">model step</text>
+<rect x="540" y="498" width="115" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="597.5" y="525.0" text-anchor="middle" font-weight="600">validate</text>
+<text x="597.5" y="543.0" text-anchor="middle" fill="#5c6166" font-size="12">quote check</text>
+<rect x="665" y="498" width="115" height="64" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="722.5" y="525.0" text-anchor="middle" font-weight="600">merge</text>
+<text x="722.5" y="543.0" text-anchor="middle" fill="#5c6166" font-size="12">one finding</text>
+<rect x="840" y="86" width="290" height="110" rx="8" fill="#ffffff" stroke="#c9d3dc"/>
+<text x="985.0" y="118.0" text-anchor="middle" font-weight="600">observe</text>
+<text x="985.0" y="136.0" text-anchor="middle" fill="#5c6166" font-size="12">log events, traces, metrics</text>
+<text x="985.0" y="154.0" text-anchor="middle" fill="#5c6166" font-size="12">model_step</text>
+<text x="985.0" y="172.0" text-anchor="middle" fill="#5c6166" font-size="12">library: opentelemetry</text>
+<rect x="840" y="236" width="290" height="110" rx="8" fill="#ffffff" stroke="#c9d3dc"/>
+<text x="985.0" y="268.0" text-anchor="middle" font-weight="600">secure</text>
+<text x="985.0" y="286.0" text-anchor="middle" fill="#5c6166" font-size="12">host and route checks</text>
+<text x="985.0" y="304.0" text-anchor="middle" fill="#5c6166" font-size="12">body limits</text>
+<text x="985.0" y="322.0" text-anchor="middle" fill="#5c6166" font-size="12">basic auth, TLS pair</text>
+<rect x="840" y="386" width="290" height="110" rx="8" fill="#ffffff" stroke="#c9d3dc"/>
+<text x="985.0" y="418.0" text-anchor="middle" font-weight="600">resilience</text>
+<text x="985.0" y="436.0" text-anchor="middle" fill="#5c6166" font-size="12">time limit, retry, backoff</text>
+<text x="985.0" y="454.0" text-anchor="middle" fill="#5c6166" font-size="12">circuit breaker</text>
+<text x="985.0" y="472.0" text-anchor="middle" fill="#5c6166" font-size="12">fallback helper first_good</text>
+<g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)"><path d="M215 142V216"/><path d="M605 142V216"/><path d="M410 282V356"/><path d="M410 422V496"/></g>
+<g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"><path d="M780 110H818"/><path d="M780 250H818"/><path d="M779 390H818"/></g>
+<g font-size="12" fill="#4a5560"><text x="784" y="100">use</text></g>
+<g font-size="12" fill="#5c6166"><text x="840" y="512">Imports no package of this app.</text><text x="840" y="530">A project can copy each folder.</text><text x="840" y="548">Its codes are members of kernel.Code.</text><text x="840" y="566">kernel clocks match its Clock protocol.</text></g>
+</svg>
