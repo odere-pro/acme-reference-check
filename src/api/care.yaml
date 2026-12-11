@@ -1,0 +1,4 @@
+claim: clinician_id
+relationships:
+  clinician-0001: [pat-001, pat-002, pat-003, pat-004, pat-005, pat-006, pat-007, pat-008, pat-009, pat-010]
+  clinician-0002: [pat-011, pat-012, pat-013, pat-014, pat-015, pat-016, pat-017, pat-018, pat-019, pat-020]
