@@ -12,6 +12,7 @@ import yaml
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CASES = {c["id"]: c for c in yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text(encoding="utf-8"))["cases"]}
 DEMO_CASES = ["case-01", "case-06", "case-08", "case-17", "case-19"]
+WARMUP_TRIES = 3
 
 pytestmark = [
     pytest.mark.model,
@@ -36,6 +37,21 @@ def model_env() -> dict[str, str]:
     env["AUDIT_HMAC_KEY"] = secrets.token_hex(32)
     env["PYTHONPATH"] = str(ROOT / "src")
     return env
+
+
+def model_answered(done: subprocess.CompletedProcess[str]) -> bool:
+    return done.returncode == 0 and json.loads(done.stdout)["degraded"] is False
+
+
+@pytest.fixture(scope="module", autouse=True)
+def warm_model() -> None:
+    bundle = CASES[DEMO_CASES[0]]["bundle"]
+    for _ in range(WARMUP_TRIES):
+        try:
+            if model_answered(run_check(bundle, model_env())):
+                return
+        except subprocess.TimeoutExpired:
+            continue
 
 
 @pytest.mark.req("R-M8")
