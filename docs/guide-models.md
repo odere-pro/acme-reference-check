@@ -21,7 +21,7 @@ timestamp: 2026-12-10T01:59:58Z
 | Chain `1` or `2` | `--chain 1`, or `REFGAP_CHAIN=1` | `REFGAP_CHAIN=1` |
 | Another models file | `--models path/to/models.yaml` | No option. The API reads `models.yaml` |
 
-- The API refuses to start when a model of its chain is not local (`remote_route_refused`). The API is for tests on this computer, with the local model only (ADR 0004).
+- The API refuses to start when a model of its chain is not local (`remote_route_refused`). The API is for tests on this computer, with the local model only (architecture decision record (ADR) 0004).
 - The CLI option `--chain` wins over `REFGAP_CHAIN`.
 
 ## Use another local model

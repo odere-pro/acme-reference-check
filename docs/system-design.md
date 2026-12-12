@@ -98,7 +98,7 @@ Agent(
 
 ### Model fallback
 
-The fallback has 2 loops. One deadline of 10 s covers both loops (ADR 0002).
+The fallback has 2 loops. One deadline of 10 s covers both loops (architecture decision record (ADR) 0002).
 
 | Loop | Where | What it does |
 |---|---|---|
@@ -112,7 +112,7 @@ The fallback has 2 loops. One deadline of 10 s covers both loops (ADR 0002).
 - When all calls fail, the step raises `ExtractFailed`, and the check gives the rules-only result.
 - The time limit of the whole model step is 10 s (ADR 0002).
 - Traces have `include_content=False`. A trace holds no prompt text and no answer text (R-M10, the public access and secrecy act (OSL)).
-- The model has no tools. It reads untrusted text (OWASP top 10 for large language model (LLM) apps).
+- The model has no tools. It reads untrusted text (Open Worldwide Application Security Project (OWASP) top 10 for large language model (LLM) apps).
 
 ## Prompt
 
