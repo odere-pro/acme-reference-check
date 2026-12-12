@@ -29,7 +29,7 @@ A referral is free text in Swedish or English. The check must give one status fo
 | "On the usual tablets" | `unclear` |
 | "No regular medication", but the record has an active medicine | `conflict` |
 
-Plain code cannot read this language. A model can, but a model can be wrong and cannot prove its answer. Thus the model only gives a status and an exact quote. Code checks that the quote is in the text, and code decides each fact from the record ([ADR 0001](adr/0001-rules-decide-model-extracts.md)).
+Plain code cannot read this language. A model can, but a model can be wrong and cannot prove its answer. Thus the model only gives a status and an exact quote. Code checks that the quote is in the text, and code decides each fact from the record (architecture decision record (ADR) [0001](adr/0001-rules-decide-model-extracts.md)).
 
 ## The riskiest assumption
 

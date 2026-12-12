@@ -29,7 +29,7 @@ The referral check reads patient data and calls a model. These rules keep person
 11. **Feature folders.** One feature is one folder under `src/`, with its code, tests, docs and assets. Each feature folder and each top folder has an `AGENTS.md` with a Bottom line, a Why part and a How part. `make lint-structure` checks the layout.
 12. **No comments in code.** Python and shell code has no comments. A docstring stays only when it states a product rule. A TODO item goes in the `TODO.md` of its folder, with its evidence. `make lint-code` checks the code.
 13. **Frontmatter on each Markdown file.** Each Markdown file starts with a block of `description`, `tags` and `timestamp`. The timestamp is the creation time and does not change. `make docs` checks the block.
-14. **STE in all text.** Write all text in Simplified Technical English (STE) ([ADR 0006](docs/adr/0006-simplified-technical-english.md)). `make lint-style` checks each Markdown file. Only the generated `docs/history/ai-work-log.md` turns the lint off.
+14. **STE in all text.** Write all text in Simplified Technical English (STE) (architecture decision record (ADR) [0006](docs/adr/0006-simplified-technical-english.md)). `make lint-style` checks each Markdown file. Only the generated `docs/history/ai-work-log.md` turns the lint off.
 
 ### Context layers
 

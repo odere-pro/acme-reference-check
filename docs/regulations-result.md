@@ -96,7 +96,7 @@ At stage 9, the check gave 30 PASS rows and 10 FAIL rows. The table keeps that r
 
 ### The FAIL rows of stage 9
 
-- **Rule.** MDR-03: a prompt file needs a version `@vN` in its name (IEC 62304 section 8).
+- **Rule.** MDR-03: a prompt file needs a version `@vN` in its name (International Electrotechnical Commission (IEC) 62304 section 8).
 - **Files.** 10 files in the old folder docs/prompts: 00-rules.md, README.md and stage-01.md to stage-08.md.
 - **Cause.** These files were records of the stage trail. They were not prompts of the product. The rule reads each Markdown file in a folder with the name `prompts` as a product prompt.
 - **Product prompt.** `src/extract/prompts/extract@v1.md` has a version in its name. No FAIL row is on it.

@@ -88,7 +88,7 @@ The rules have 4 layers. Each layer stops a fault earlier and cheaper than the n
 
 ## The role of the marketplace and the skills
 
-The repo pins one marketplace, `agentic-dev-kit` at tag `v0.3.0`, in `.claude/settings.json` ([ADR 0005](adr/0005-plugin-marketplace.md)). It turns on 7 plugins. Each person and each agent gets the same rules, hooks and skills from one pinned version.
+The repo pins one marketplace, `agentic-dev-kit` at tag `v0.3.0`, in `.claude/settings.json` (architecture decision record (ADR) [0005](adr/0005-plugin-marketplace.md)). It turns on 7 plugins. Each person and each agent gets the same rules, hooks and skills from one pinned version.
 
 | Plugin | Role |
 |---|---|
