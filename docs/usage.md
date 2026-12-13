@@ -94,14 +94,38 @@ uv run refgap check data/synthetic/bundle-08.json
 | Case | Exit code | Output |
 |---|---:|---|
 | The check ran | 0 | The findings JSON |
-| The model is down or slow | 0 | `degraded: true` |
+| The local model is down or slow | 0 | `degraded: true` |
+| The OpenRouter model is down or slow | 0 | The result of the local fallback model. If the local model also fails: `degraded: true` |
 | The bundle is not valid or not found | 2 | `{"error_code": "bad_bundle"}` |
-| A chain step has no key | 2 | `{"error_code": "key_missing"}` |
-| The chain does not exist | 2 | `{"error_code": "bad_config"}` |
+| The route or the model is not in `models.yaml` | 2 | `{"error_code": "bad_config"}` |
+| No model is given, and the route has no default model | 2 | `{"error_code": "model_missing"}` |
+| The route key is empty | 2 | `{"error_code": "key_missing"}` |
+| The OpenRouter model has no passing eval on `extract@v1` | 2 | `{"error_code": "model_not_evaluated"}` |
 | `AUDIT_HMAC_KEY` is not set | 3 | `audit_key_missing` |
 | The audit line cannot be written | 4 | `audit_write_failed` on stderr, no result |
 
-The options are `--checklist`, `--models`, `--audit`, `--user` and `--chain`. Run the command from the repo root, because it reads `models.yaml` from the current folder. To change the model or use a fallback chain, read [guide-models.md](guide-models.md).
+The options are `--checklist`, `--models`, `--audit`, `--user`, `--provider` and `--model`. Run the command from the repo root, because it reads `models.yaml` from the current folder.
+
+### Pick the model
+
+The local model runs by default. An OpenRouter model runs on request, with the local default model as its fallback. A CLI option wins over its variable.
+
+| Variable | CLI option | Value when empty |
+|---|---|---|
+| `REFGAP_PROVIDER` | `--provider` | `local` |
+| `REFGAP_MODEL` | `--model` | The `default_model` of the route |
+
+The start check stops the start at the first fault, in this order. Each stop gives exit code 2 and an audit line with its code.
+
+1. The route is not in the models file: `bad_config`.
+2. No model is given, and the route has no `default_model`: `model_missing`.
+3. The model is not in the models file, or it is on another route: `bad_config`.
+4. The route has `key_env`, and that key is empty: `key_missing`.
+5. An OpenRouter model has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`): `model_not_evaluated`.
+
+The route `openrouter` has no default model. Thus OpenRouter always needs `REFGAP_MODEL`. An OpenRouter model gets 6 s of the 10 s limit of the model step. After a fault, the local default model answers in the rest of the 10 s.
+
+[guide-models.md](guide-models.md) tells how to pick the model and how the fallback works.
 
 ## Environment variables
 
@@ -110,9 +134,10 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 | Variable | What it does | Default |
 |---|---|---|
 | `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required | None: the app does not start |
-| `REFGAP_CHAIN` | The fallback chain of `models.yaml`, for example `1` | None: the primary model only |
-| `ROUTER_API_KEY` | The OpenRouter key. Required for a chain with OpenRouter steps | None |
-| `AI_GATEWAY_API_KEY` | The company AI Gateway key. Required only with `models.production.yaml` | None |
+| `REFGAP_PROVIDER` | The route of the run, for example `openrouter`. `--provider` wins over it | `local` |
+| `REFGAP_MODEL` | The model of the run, for example `openrouter/gemini-3.8-flash`. `--model` wins over it | The `default_model` of the route |
+| `ROUTER_API_KEY` | The OpenRouter key. Required for an OpenRouter model | None |
+| `AI_GATEWAY_API_KEY` | The company AI Gateway key. Required only with `models.production.yaml` and `REFGAP_PROVIDER=ai_gateway` | None |
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error` | `info` |
 | `REFGAP_TRACE` | `console` prints each trace span to stderr | Off |
 
@@ -120,9 +145,9 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 
 - **Log:** one JSON line for each event on stderr. The output stays alone on stdout.
 - **Content:** a log line holds names, IDs, codes, counts and times. It never holds referral text or record text.
-- **Events:** `app_start`, `model_call`, `model_switch`, `check_done` and `audit_write_failed`.
+- **Events:** `app_start` (with `provider` and `model`), `model_call`, `check_done` and `audit_write_failed`.
 - **One check ID:** the `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. The output `request_id` is the ID of the ServiceRequest in the bundle.
-- **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model step, without the prompt or the answer. No export to a backend exists yet ([src/observe/TODO.md](../src/observe/TODO.md)).
+- **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer. No export to a backend exists yet ([src/observe/TODO.md](../src/observe/TODO.md)).
 
 ```bash
 REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.log
@@ -163,7 +188,7 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
 - Each request writes one line to `out/audit.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
-- The local model runs one call at a time. Parallel requests wait, and a request that waits more than 10 s gets the degraded result.
+- The local model runs one call at a time. Parallel requests wait. When the model step of a request passes the hard limit of 10 s, the request gets the degraded result.
 
 ## How the kit helped to build it
 

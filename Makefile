@@ -8,7 +8,7 @@ COV_MIN ?= 85
 RUNS ?= 5
 BUNDLE ?= data/synthetic/bundle-08.json
 EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
-SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY
+SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL
 
 .PHONY: help setup fmt lint type test test-fast test-model check diagrams \
         lint-code lint-tests lint-style lint-structure pii-scan secrets docs slice-check mutation \
@@ -95,7 +95,7 @@ verify: ## Kit acceptance trace: requirement to test to status. STRICT=1 fails o
 eval: ## Kit eval, opt-in, uses tokens: make eval TASK=<mod:fn> BASELINE=<mod:fn> SCORER=<mod:fn> NOTES=<mod:fn> RUNS=5
 	EVAL_COMMIT=$$(git rev-parse --short HEAD) PYTHONPATH=eval $(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --runs $(RUNS) --warm-up \
 	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) \
-	  $(if $(CHAIN),--chain $(CHAIN),--model $(EVAL_MODEL) --route $(firstword $(subst /, ,$(EVAL_MODEL)))) \
+	  --model $(EVAL_MODEL) --route $(firstword $(subst /, ,$(EVAL_MODEL))) \
 	  --models $(or $(MODELS),models.yaml)
 	$(UV) python scripts/md_frontmatter.py restore $(APP)/eval/RESULTS.md
 
@@ -112,7 +112,7 @@ test-hash: ## Check eval/test.sha256 against the digest of the test split
 	d = held_out_digest(load_cases(Path('$(APP)/eval')).cases); \
 	print('eval/test.sha256: OK' if d == f else 'eval/test.sha256: FAILED ' + d); raise SystemExit(d != f)"
 
-run: ## Check one bundle with the local model: make run BUNDLE=data/synthetic/bundle-08.json (needs AUDIT_HMAC_KEY and Ollama)
+run: ## Check one bundle: make run BUNDLE=data/synthetic/bundle-08.json. Local model by default; REFGAP_PROVIDER=openrouter needs REFGAP_MODEL and ROUTER_API_KEY
 	@test -n "$$AUDIT_HMAC_KEY" || { echo 'AUDIT_HMAC_KEY is not set. Run: export AUDIT_HMAC_KEY="$$(openssl rand -hex 32)"' >&2; exit 3; }
 	uv run refgap check $(BUNDLE)
 

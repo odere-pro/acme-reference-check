@@ -20,11 +20,11 @@ from api.guard import refuse_remote
 from api.intake import Refused, check_length, check_media_type, check_size, decode, read
 from audit import DEFAULT_PATH, AuditLine, AuditWriteFailed, audit_key
 from bundle import BAD_BUNDLE
-from config import MODELS_PATH, load_models
+from config import MODELS_PATH, load_models, pick_model
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from observe import setup_tracing
-from pipeline import Deps, chain_from, check, preflight, render
+from pipeline import Deps, check, preflight, render, selection_from
 from pipeline.trail import check_line, failure_line, record
 from rules import Rules, load_rules
 
@@ -126,10 +126,13 @@ def create_app(
     environ = os.environ if env is None else env
     key = audit_key(environ)
     frozen = _freeze(models)
-    chain = chain_from(environ)
-    refuse_remote(load_models(frozen), chain)
+    route, model = selection_from(environ)
+    config = load_models(frozen)
+    refuse_remote(config, pick_model(config, route, model))
     provider = setup_tracing(environ)
-    deps = Deps(factory or real_factory(environ, provider), models=frozen, chain=chain, tracer_provider=provider)
+    deps = Deps(
+        factory or real_factory(environ, provider), models=frozen, provider=route, model=model, tracer_provider=provider
+    )
     preflight(deps, environ)
     checker = Checker(deps, load_rules(deps.checklist), key, audit)
     app = FastAPI(title=TITLE, summary=SUMMARY)

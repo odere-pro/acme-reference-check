@@ -112,7 +112,7 @@ def make_targets() -> str:
 def pulls() -> str:
     raw = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))
     local = [n for n, m in raw["models"].items() if m["route"] == "local"]
-    primary = raw["roles"]["extract"]["primary"]
+    primary = raw["routes"]["local"]["default_model"]
     ids = {n: raw["models"][n]["id"] for n in local}
     others = "\n".join(f"ollama pull {ids[n]}" for n in local if n != primary)
     return code(f"ollama pull {ids[primary]}") + md("The other local models of `models.yaml`:") + code(others)

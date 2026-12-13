@@ -30,14 +30,16 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 |---|---|
 | `ok` | The check gave a result. `degraded` can still be true for an empty text |
 | `pii_refused` | The gateway found personal data in the masked text |
-| `time_out` | The model, or each step of the chain, passed its time |
-| `model_error` | The model, or each step of the chain, gave an error |
-| `bad_schema` | The answer did not match the closed schema after the retries or the chain |
+| `time_out` | The model passed its time |
+| `model_error` | The model gave an error |
+| `bad_schema` | The answer did not match the closed schema after the retries |
 | `host_refused` | A model host is not in the route list |
 | `bad_bundle` | The bundle is not a valid FHIR bundle, or the API refused the body |
 | `bad_checklist` | The checklist file is not valid |
-| `bad_config` | The models file is not valid, or the chain does not exist |
-| `key_missing` | A route of the chosen chain has no key in the environment |
+| `bad_config` | The models file is not valid, the route is unknown, or the model is not listed on its route |
+| `model_missing` | No model is given, and the route has no `default_model` |
+| `model_not_evaluated` | The OpenRouter model has no eval record with `result: pass` on the current prompt version |
+| `key_missing` | The route of the selected model has no key in the environment |
 | `error` | An unknown fault. Read the log of the same `request_id` |
 
 - **Fail closed:** `write_line` raises `AuditWriteFailed` (exit code 4) when it cannot write. The CLI then prints no result, and the API answers 503 `audit_unavailable`.

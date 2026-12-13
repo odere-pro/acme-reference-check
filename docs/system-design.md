@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): time limit of 10 s. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text |
 | Tests | [test-plan.md](test-plan.md) |
 
 ## Module layout
@@ -58,7 +58,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 ### Fallback path
 
-The fallback starts on 1 of 4 faults. The gateway refuses, the call fails, the call passes 10 s, or the answer breaks the closed schema after 2 retries.
+The rules-only result starts on 1 of 4 faults. The gateway refuses, the call fails, the model step passes its limit of 10 s, or the answer breaks the closed schema after 2 retries. For an OpenRouter model, the local default model answers first, before the rules-only result. See [Model fallback](#model-fallback).
 
 - The check keeps the rule and record findings. Each text-only element gets `unclear` with source `rule` (S9).
 - The output has `degraded: true`. The exit code is 0. The check never blocks the send (R-M9).
@@ -97,19 +97,23 @@ Agent(
 
 ### Model fallback
 
-The fallback has 2 loops. One deadline of 10 s covers both loops (architecture decision record (ADR) 0002).
+The local model runs by default. An OpenRouter model runs on request, and the local default model is its fallback. A local run has no fallback model. The model step has a hard limit of 10 s, retries and fallback included. The target for a warm check is 2 s at the 95th percentile (p95) (architecture decision record (ADR) 0002, ADR 0007).
 
-| Loop | Where | What it does |
+| Part | Where | What it does |
 |---|---|---|
-| Retry on a bad answer | `extract` in `src/extract/step.py` | A reply that breaks the schema starts a new gateway call. The step makes at most 3 calls (`RETRIES = 2`) |
-| Next model on a fault | `Gateway.call` in `src/gateway/door.py` | An error, a step time-out or a bad schema starts the next model of the chain |
+| Model choice | `select_model` in `src/config/loader.py`, called by `preflight` in `src/pipeline/wiring.py` | Picks the model from `REFGAP_PROVIDER` and `REFGAP_MODEL`, or from `--provider` and `--model`. Stops the start with `bad_config`, `model_missing` or `key_missing` |
+| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when an OpenRouter model has no `eval` record with `result: pass` on `extract@v1` |
+| Fallback model | `fallback_model` in `src/config/loader.py`, used by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
+| Time split | `_extract` in `src/pipeline/wiring.py`, `REMOTE_SHARE` in `src/gateway/door.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
+| Retry on a bad answer | `extract` in `src/extract/step.py` | A reply that breaks the schema starts a new gateway call to the same model. The step makes at most 3 calls for each model (`RETRIES = 2`) |
+| One call | `Gateway.call` in `src/gateway/door.py` | Calls one model. An error or a time-out ends the call |
 
-- Without a chain, `role_models("extract")` gives only `roles.extract.primary`, which is `local/gemma4:e4b-mlx`. The fallback is 1 model with 2 retries, then the rules-only result.
-- With a chain (`--chain 1` or `REFGAP_CHAIN=1`), each step stops at its `switch_after_s` time. The last step gets the time that is left. A bad schema moves to the next step, not to a retry.
-- A refusal of the host or of personal data stops the step. The gateway does not try the next model.
-- The API refuses a chain with a step that is not local. [guide-models.md](guide-models.md) tells how to choose a model and a chain.
-- When all calls fail, the step raises `ExtractFailed`, and the check gives the rules-only result.
-- The time limit of the whole model step is 10 s (ADR 0002).
+- Without a choice, the route is `local` and the model is its `default_model`, `local/gemma4:e4b-mlx`.
+- After an error, a time-out or a bad schema of an OpenRouter model, the local default model answers. The log event `model_fallback` gives `from_model`, `to_model` and `reason`.
+- A refusal of the host or of personal data (`host_refused`, `pii_refused`) stops the model step at once. No fallback follows.
+- When the local model fails, the step raises `ExtractFailed`. The check gives the rules-only result with `degraded: true`.
+- The output and the audit line name the model that answered. After a fallback, that is the local model.
+- The API refuses a model that is not local (`remote_route_refused`). [guide-models.md](guide-models.md) tells how to pick a model.
 - Traces have `include_content=False`. A trace holds no prompt text and no answer text (R-M10, the public access and secrecy act (OSL)).
 - The model has no tools. It reads untrusted text (Open Worldwide Application Security Project (OWASP) top 10 for large language model (LLM) apps).
 
@@ -151,7 +155,7 @@ The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A fail
 | Code | Meaning |
 |---:|---|
 | 0 | A result. It can have `degraded: true` |
-| 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist |
+| 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist. A failed start check: `bad_config`, `model_missing`, `key_missing` or `model_not_evaluated` |
 | 3 | `audit_key_missing` |
 
 ## HTTP status codes

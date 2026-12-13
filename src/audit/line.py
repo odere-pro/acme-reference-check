@@ -104,6 +104,8 @@ class AuditEvent(BaseModel):
         "bad_checklist",
         "bad_config",
         "key_missing",
+        "model_missing",
+        "model_not_evaluated",
         "error",
     ]
 

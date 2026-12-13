@@ -58,16 +58,14 @@ Install 5 tools, then check a synthetic referral with the CLI or the API.
 
 ### The models you can use
 
-The file `models.yaml` lists each model that the gateway can call. A benchmark ran each model on the 20 synthetic cases, 5 times. The table shows only the models that pass:
+The file `models.yaml` lists the 4 models that the gateway can call. A benchmark ran each model on the 20 synthetic cases, 5 times. A model passes with 3 conditions:
 
 - 19 of 20 cases or more with the same right answer in each run
 - 8 of 40 false alarms or less
 - A call p95 of 10 s or less
 
-The 2 chains also pass, but their steps do not pass alone.
-
 - **route:** `local` runs in Ollama on this computer. `openrouter` goes through a cloud router.
-- **role:** `primary` is the default model of the check. `chain` is a model in a fallback chain. `candidate` is a model that the eval compared.
+- **role:** `default` is the `default_model` of its route. `listed` is a model that a run can select with `REFGAP_MODEL`. `record` is a benchmark result only.
 - **open_weights, maker:** where the model comes from. Production needs open weights.
 - **usd_in, usd_out:** the price for each million tokens. A local model costs 0.
 
@@ -75,11 +73,11 @@ The 2 chains also pass, but their steps do not pass alone.
 
 ### Change the model
 
-- **Local:** pull the model with Ollama, then set `roles.extract.primary` in `models.yaml`.
-- **OpenRouter:** set `ROUTER_API_KEY` in `.env`, then run `refgap check <bundle> --chain 1`. The CLI only, on synthetic data only. The API refuses a chain with a cloud step.
+- **Local:** pull the model with Ollama, then run `refgap check <bundle> --model <name>`. Or set `REFGAP_MODEL`.
+- **OpenRouter:** set `ROUTER_API_KEY` in `.env`, then run `refgap check <bundle> --provider openrouter --model <name>`. The CLI only, on synthetic data only. The API refuses a cloud model. It needs a passing eval. On a fault, the local model answers.
 - After each change, run `make eval`. The output field `versions.model` names the model that answered.
 
-The architecture part shows how the fallback chain works.
+The architecture part shows what happens when the model fails.
 
 ## Run
 

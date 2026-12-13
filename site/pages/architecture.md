@@ -87,16 +87,17 @@ The workflows are in `.github/workflows/ci.yml` and `.github/workflows/pages.yml
 
 ### Model fallback
 
-The gateway tries the models of a chain in order. `models.yaml` sets each chain.
+`REFGAP_PROVIDER` and `REFGAP_MODEL` select the model. The default is `local/gemma4:e4b-mlx`. The local model is the fallback of an OpenRouter model.
 
-| Step | Chain 1 (switch time) | Chain 2 (switch time) |
-|---|---|---|
-| 1 | `openrouter/deepseek-v4-flash` (4 s) | `openrouter/gemma-4-26b-a4b-parasail` (3 s) |
-| 2 | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `openrouter/mistral-small-3.2-24b` (3 s) |
-| 3 | `local/gemma4:e4b-mlx` | `local/gemma4:e4b-mlx` |
-| Last | Rules only, `degraded: true` | Rules only, `degraded: true` |
+| Step | What happens |
+|---|---|
+| 1 | The start check stops a bad choice with `bad_config`, `model_missing`, `key_missing` or `model_not_evaluated`, before any model call |
+| 2 | The selected model gets the call. A bad schema gets 2 retries on the same model. An OpenRouter model gets 6 s |
+| 3 | After an error, a time-out or a bad schema of an OpenRouter model, the local default model answers in the rest of the 10 s |
+| Last | After a fault of the local model, code gives the rules-only result with `degraded: true` |
 
-- The next model starts on an error, a time-out at the switch time of the step or a bad schema. The full check has a limit of 10 s.
-- When each model fails, code gives the rules-only result. The GP still sees the gaps that code finds.
-- The CLI runs a chain with `--chain 1` or `REFGAP_CHAIN=1`. Without a chain, the check uses the primary model only. The API refuses a chain with a cloud step.
-- The audit line and the `model_switch` log event name the fault code of each switch.
+- The model step has a hard limit of 10 s, retries and fallback included. The target for a warm check is 2 s at p95.
+- A refusal stops the model step with no fallback. The GP still sees the gaps that code finds.
+- The API refuses a model that is not local.
+- The output and the audit line name the model that answered, and the audit line names the fault code.
+- The log events `app_start` and `model_fallback` name the models.

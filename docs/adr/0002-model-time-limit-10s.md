@@ -1,25 +1,35 @@
 ---
-description: "The decision to set the model time limit to 10 s, with the rules-only result after it."
+description: "The time of the model step: a hard limit of 10 s, a target of 2 s, and 6 s for OpenRouter."
 tags: [adr, docs]
 timestamp: 2026-12-08T15:31:44Z
 ---
 
-# ADR 0002: model time limit of 10 s
+# ADR 0002: model time limit of 10 s and target of 2 s
 
-**Bottom line:** the model step has a time limit of 10 s. After 10 s the check gives the rules-only result with `degraded: true`. The input pack records a limit of 4 s, and every warm call fell back.
+**Bottom line:** the model step stops at 10 s. After 10 s the check gives the rules-only result with `degraded: true`. The 10 s value is a hard limit, not the target. The target for a warm check is 2 s at the 95th percentile (p95).
 
 | Field | Value |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-08 |
+| Date | 2026-12-08, changed 2026-12-13 |
 | Requirement | R-M9 |
-| Source | `spec/02-compiled-spec.md`, notes on the Musts; `spec/04-models.md` |
+| Source | `spec/02-compiled-spec.md`, notes on the Musts; `spec/04-models.md`; `src/gateway/door.py` |
 
 ## Context
 
 The GP runs the check immediately before the GP sends the referral. The check must never block the send. A slow model must give a rules-only result, not a wait.
 
 The input pack records a limit of 4 s. Every warm call of the local model passed 4 s and fell back to rules-only. Thus that eval measured the rules, not the model. The first cold call took 8.1 s.
+
+## Two values, two meanings
+
+| Value | Meaning | Who checks it |
+|---|---|---|
+| 2 s | The target. A warm check gives its result in 2 s or less at p95. The latency budget in `docs/architecture.md` adds up to it | The eval reports `p95_latency_s`. The audit line holds `latency_ms` |
+| 10 s | The hard limit of the model step, retries and the local fallback included. After it, the check gives the rules-only result | The gateway (`TIME_LIMIT_S` in `src/gateway/door.py`) |
+| 6 s | The part of the 10 s for an OpenRouter model. Then the local model gets the rest | `REMOTE_SHARE` (0.6) in `src/gateway/door.py` ([ADR 0007](0007-model-choice-and-local-fallback.md)) |
+
+The eval allows 60 s for each call. That value only measures a model. It is not a product limit.
 
 ## Options
 
@@ -29,16 +39,17 @@ The input pack records a limit of 4 s. Every warm call of the local model passed
 
 ## Decision
 
-Option 2: 10 s for the whole model step, retries included.
+Option 2: 10 s for the whole model step.
 
-- The gateway holds the step limit, not a prompt. `defaults.timeout_s: 8` in `models.yaml` is the limit of one call. The step limit of 10 s caps all calls and retries.
+- The gateway holds the limit, not a prompt. A caller can lower the limit, never raise it.
+- The limit covers each call, the 2 retries on a bad answer, and the local fallback.
+- A run on OpenRouter gives OpenRouter 6 s. The local model gets the rest, 4 s or more.
 - A call that passes the limit stops. The check then gives the rules-only result with `degraded: true` and exit 0.
-- A chain step has its own switch time from `roles.extract.chains`. The whole step still stops at 10 s.
 - Tests use a hanging fake model and a short limit. No test waits 10 s.
 
 ## Consequences
 
 - The eval measures the model, not the fallback.
-- A GP can wait up to 10 s in the worst case. The target p95 latency stays 2 s. Stage 8 reports the measured p95.
-- `medgemma2:e4b` has 20 of 100 calls over 10 s. Thus it is not the default.
-- Warm the model before a demo. A cold call is close to the limit.
+- A GP waits 10 s in the worst case. The normal path aims at 2 s. On 2026-12-13 the warm local call took 1.8 s at p95 (`eval/RESULTS.md`).
+- A cold local call takes about 8 s. After an OpenRouter fault, only 4 s or more are left. Thus warm the local model before you use OpenRouter with the fallback.
+- `medgemma2:e4b` had 20 of 100 calls over 10 s. Thus it is not the default.

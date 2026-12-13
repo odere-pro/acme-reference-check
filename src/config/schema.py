@@ -12,10 +12,7 @@ class _Closed(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class Defaults(_Closed):
-    temperature: float
-    timeout_s: float = Field(gt=0)
-    retries: int = Field(ge=0)
+Name = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}$")]
 
 
 class Route(_Closed):
@@ -23,6 +20,7 @@ class Route(_Closed):
     base_url: str
     key_env: str | None = None
     provider: dict[str, Any] | None = None
+    default_model: Name | None = None
 
     @property
     def host(self) -> str:
@@ -45,6 +43,12 @@ class Price(_Closed):
     source: str
 
 
+class Eval(_Closed):
+    result: Literal["pass", "fail", "too_slow", "not_measured"]
+    prompt: str
+    source: str
+
+
 class ModelEntry(_Closed):
     route: str
     id: str
@@ -52,41 +56,16 @@ class ModelEntry(_Closed):
     provider: dict[str, Any] | None = None
     heritage: Heritage
     price: Price | None = None
-
-
-class Chain(_Closed):
-    models: list[str] = Field(min_length=1)
-    switch_after_s: list[Annotated[float, Field(gt=0)]] = Field(default_factory=list)
-
-    @model_validator(mode="after")
-    def _one_switch_time_per_step_but_the_last(self) -> Chain:
-        if len(self.switch_after_s) >= len(self.models):
-            raise ValueError("too many switch times")
-        return self
-
-
-class Role(_Closed):
-    owner: str
-    primary: str
-    candidates: list[str] = Field(default_factory=list)
-    chains: dict[str, Chain] = Field(default_factory=dict)
-
-    def model_names(self) -> list[str]:
-        return [self.primary, *self.candidates, *(m for chain in self.chains.values() for m in chain.models)]
-
-
-Name = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}$")]
+    eval: Eval | None = None
 
 
 class ModelsFile(_Closed):
     """A route name and a model name go into the audit line and the log, so each one is a plain token."""
 
     schema_: Literal["models"] = Field(alias="schema")
-    version: int
-    defaults: Defaults
+    version: Literal[2]
     routes: dict[Name, Route] = Field(min_length=1)
     models: dict[Name, ModelEntry] = Field(min_length=1)
-    roles: dict[str, Role] = Field(min_length=1)
 
 
 class ChecklistElement(_Closed):

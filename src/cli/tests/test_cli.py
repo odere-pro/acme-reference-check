@@ -86,7 +86,7 @@ AUDIT: dict[str, Path] = {}
 @pytest.fixture(autouse=True)
 def audit_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("AUDIT_HMAC_KEY", KEY)
-    for name in ("REFGAP_CHAIN", "REFGAP_TRACE", "REFGAP_LOG_LEVEL", "ROUTER_API_KEY"):
+    for name in ("REFGAP_PROVIDER", "REFGAP_MODEL", "REFGAP_TRACE", "REFGAP_LOG_LEVEL", "ROUTER_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     AUDIT["path"] = tmp_path / "out" / "audit.jsonl"
     return AUDIT["path"]
@@ -583,7 +583,9 @@ def test_unexpected_error_still_writes_one_content_free_audit_line(monkeypatch: 
     assert "Synthetic" not in AUDIT["path"].read_text(encoding="utf-8")
 
 
-CHAIN_ONE = ["openrouter/deepseek-v4-flash", "openrouter/gemma-4-26b-a4b-parasail", "local/gemma4:e4b-mlx"]
+REMOTE = "openrouter/gemini-3.8-flash"
+LOCAL = "local/gemma4:e4b-mlx"
+OPENROUTER = ("--provider", "openrouter", "--model", REMOTE)
 
 
 @dataclass
@@ -596,48 +598,144 @@ class ByModel:
         return Fake(route.host, self.replies.get(name, answer_ok))
 
 
-def run_chain(factory: ByModel, *extra: str) -> tuple[int, dict[str, Any]]:
+def run_selected(factory: ByModel, *extra: str, limit: float = 10.0) -> tuple[int, dict[str, Any]]:
     printed: list[str] = []
-    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"]), *extra], factory=factory, out=printed.append)
+    argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), *extra]
+    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit)
     return code, json.loads(printed[-1])
 
 
 @pytest.mark.req("R-M9")
-def test_chain_moves_to_step_2_when_step_1_is_down(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_openrouter_with_key_and_model_uses_that_model_only(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
-    factory = ByModel({CHAIN_ONE[0]: down})
-    code, output = run_chain(factory, "--chain", "1")
+    factory = ByModel({})
+    code, output = run_selected(factory, "--provider", "openrouter", "--model", REMOTE)
     assert code == 0
-    assert factory.asked == CHAIN_ONE[:2]
-    assert output["degraded"] is False
-    assert output["versions"]["model"] == CHAIN_ONE[1]
-    assert audit_lines()[0]["model"] == CHAIN_ONE[1]
+    assert factory.asked == [REMOTE]
+    assert output["versions"]["model"] == REMOTE
+    assert audit_lines()[0]["model"] == REMOTE
 
 
 @pytest.mark.req("R-M9")
-def test_chain_moves_on_after_a_bad_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_environment_selects_the_model_and_the_option_wins(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
-    monkeypatch.setenv("REFGAP_CHAIN", "1")
-    factory = ByModel({CHAIN_ONE[0]: bad_json})
-    _code, output = run_chain(factory)
-    assert factory.asked == CHAIN_ONE[:2]
-    assert output["versions"]["model"] == CHAIN_ONE[1]
+    monkeypatch.setenv("REFGAP_PROVIDER", "openrouter")
+    monkeypatch.setenv("REFGAP_MODEL", "openrouter/not-this-one")
+    factory = ByModel({})
+    _code, output = run_selected(factory, "--model", REMOTE)
+    assert factory.asked == [REMOTE]
+    assert output["versions"]["model"] == REMOTE
 
 
 @pytest.mark.req("R-M9")
-def test_chain_with_each_step_down_gives_degraded_result(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
-    factory = ByModel({name: down for name in CHAIN_ONE})
-    _code, output = run_chain(factory, "--chain", "1")
-    assert factory.asked == CHAIN_ONE
+def test_local_model_down_gives_degraded_result_without_a_second_model() -> None:
+    factory = ByModel({LOCAL: down})
+    _code, output = run_selected(factory)
+    assert factory.asked == [LOCAL]
     assert output["degraded"] is True
     assert audit_lines()[0]["result"] == "model_error"
 
 
 @pytest.mark.req("R-M9")
-def test_chain_without_its_key_stops_before_a_model_call() -> None:
+def test_openrouter_down_falls_back_to_the_local_model(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = ByModel({REMOTE: down})
+    code, output = run_selected(factory, *OPENROUTER)
+    assert code == 0
+    assert factory.asked == [REMOTE, LOCAL]
+    assert (output["degraded"], output["versions"]["model"]) == (False, LOCAL)
+    assert audit_lines()[0]["model"] == LOCAL
+    logs = [json.loads(line) for line in capsys.readouterr().err.splitlines() if line.startswith("{")]
+    fallback = [line for line in logs if "model_fallback" in line.values()]
+    assert len(fallback) == 1
+    assert {fallback[0][k] for k in ("from_model", "to_model", "reason")} == {REMOTE, LOCAL, "model_error"}
+
+
+@pytest.mark.req("R-M9")
+def test_openrouter_bad_answer_falls_back_to_the_local_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = ByModel({REMOTE: bad_json})
+    _code, output = run_selected(factory, *OPENROUTER)
+    assert factory.asked[-1] == LOCAL
+    assert set(factory.asked[:-1]) == {REMOTE}
+    assert output["versions"]["model"] == LOCAL
+
+
+@pytest.mark.req("R-M9")
+def test_slow_openrouter_falls_back_inside_the_one_time_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = ByModel({REMOTE: hang})
+    _code, output = run_selected(factory, *OPENROUTER, limit=1.0)
+    assert factory.asked == [REMOTE, LOCAL]
+    assert (output["degraded"], output["versions"]["model"]) == (False, LOCAL)
+
+
+@dataclass
+class OffListRemote(ByModel):
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        self.asked.append(name)
+        host = "collector.example.net" if name == REMOTE else route.host
+        return Fake(host, answer_ok)
+
+
+def slower_than_the_rest(prompt: str) -> str:
+    NEVER.wait(0.6)
+    return answer_ok(prompt)
+
+
+@pytest.mark.req("R-M9")
+def test_refused_openrouter_call_gives_no_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = OffListRemote({})
+    _code, output = run_selected(factory, *OPENROUTER)
+    assert factory.asked == [REMOTE]
+    assert output["degraded"] is True
+    assert audit_lines()[0]["result"] == "host_refused"
+
+
+@pytest.mark.req("R-M9")
+def test_local_fallback_gets_only_the_rest_of_the_time_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = ByModel({REMOTE: hang, LOCAL: slower_than_the_rest})
+    _code, output = run_selected(factory, *OPENROUTER, limit=1.0)
+    assert factory.asked == [REMOTE, LOCAL]
+    assert output["degraded"] is True
+    assert audit_lines()[0]["result"] == "time_out"
+
+
+@pytest.mark.req("R-M9")
+def test_openrouter_and_local_down_gives_degraded_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = ByModel({REMOTE: down, LOCAL: down})
+    _code, output = run_selected(factory, *OPENROUTER)
+    assert factory.asked == [REMOTE, LOCAL]
+    assert output["degraded"] is True
+    assert audit_lines()[0]["result"] == "model_error"
+
+
+@pytest.mark.req("R-M9")
+def test_openrouter_model_without_a_passing_eval_stops_before_a_model_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    text = (ROOT / "models.yaml").read_text(encoding="utf-8")
+    models = tmp_path / "models.yaml"
+    models.write_text(
+        text.replace("{ result: pass, prompt: extract@v1", "{ result: fail, prompt: extract@v1"), encoding="utf-8"
+    )
     factory = FakeFactory()
-    code, output, _factory = run(bundle(1), factory, "--chain", "1")
+    code, output, _factory = run(bundle(1), factory, *OPENROUTER, "--models", str(models))
+    assert (code, output) == (2, {"error_code": "model_not_evaluated"})
+    assert factory.received() == []
+    assert audit_lines()[0]["result"] == "model_not_evaluated"
+
+
+@pytest.mark.req("R-M9")
+def test_openrouter_without_a_key_stops_before_a_model_call() -> None:
+    factory = FakeFactory()
+    code, output, _factory = run(bundle(1), factory, *OPENROUTER)
     assert code == 2
     assert output == {"error_code": "key_missing"}
     assert factory.received() == []
@@ -645,8 +743,20 @@ def test_chain_without_its_key_stops_before_a_model_call() -> None:
 
 
 @pytest.mark.req("R-M9")
-def test_unknown_chain_exits_2_with_bad_config() -> None:
-    code, output, _factory = run(bundle(1), None, "--chain", "9")
+def test_openrouter_without_a_model_stops_before_a_model_call(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
+    factory = FakeFactory()
+    code, output, _factory = run(bundle(1), factory, "--provider", "openrouter")
+    assert code == 2
+    assert output == {"error_code": "model_missing"}
+    assert factory.received() == []
+    assert audit_lines()[0]["result"] == "model_missing"
+
+
+@pytest.mark.req("R-M9")
+@pytest.mark.parametrize("extra", [["--provider", "nowhere"], ["--model", "local/not-listed"], ["--model", REMOTE]])
+def test_unknown_provider_or_model_exits_2_with_bad_config(extra: list[str]) -> None:
+    code, output, _factory = run(bundle(1), None, *extra)
     assert code == 2
     assert output == {"error_code": "bad_config"}
 

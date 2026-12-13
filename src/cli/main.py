@@ -16,7 +16,7 @@ from config import MODELS_PATH, ConfigError
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
-from pipeline import CHAIN_ENV, Deps, chain_from, preflight, render, run_check
+from pipeline import MODEL_ENV, PROVIDER_ENV, Deps, preflight, render, run_check, selection_from
 from rules import CHECKLIST_PATH
 
 EXIT_OK = 0
@@ -33,11 +33,19 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--checklist", type=Path, default=CHECKLIST_PATH, help="the checklist YAML of the receiving unit"
     )
-    check.add_argument("--models", type=Path, default=MODELS_PATH, help="the models file with the routes and roles")
+    check.add_argument("--models", type=Path, default=MODELS_PATH, help="the models file with the routes and models")
     check.add_argument("--audit", type=Path, default=DEFAULT_PATH, help="the audit log, one JSON line per check")
     check.add_argument("--user", default=DEFAULT_USER, help="the user ID in the audit line")
     check.add_argument(
-        "--chain", default=None, help=f"the fallback chain of the models file, for example 1. Default: {CHAIN_ENV}"
+        "--provider",
+        default=None,
+        help=f"the route of the models file: local or openrouter. Default: {PROVIDER_ENV}, else local",
+    )
+    check.add_argument(
+        "--model",
+        default=None,
+        help=f"a model of the models file. Default: {MODEL_ENV}, else the route default. "
+        "openrouter needs this option and ROUTER_API_KEY",
     )
     return parser
 
@@ -81,12 +89,14 @@ def main(
         print(error.code, file=sys.stderr)
         return error.exit_code
     started = time.monotonic()
+    env_provider, env_model = selection_from(environ)
     deps = Deps(
         factory or real_factory(environ, provider),
         checklist=args.checklist,
         models=args.models,
         time_limit_s=time_limit_s,
-        chain=args.chain or chain_from(environ),
+        provider=args.provider or env_provider,
+        model=args.model or env_model,
         tracer_provider=provider,
     )
     try:
