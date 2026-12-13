@@ -16,12 +16,15 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 
 | File | What it holds |
 |---|---|
-| `quotes.py` | `validate`, `collapse`, `in_instruction`, `Validated` |
+| `quotes.py` | `validate`, `collapse`, `in_instruction`, `names_element`, `Validated` |
 | `checker_talk.py` | `speaks_to_checker` and `FORMS`: the forms of a sentence that speaks to the checker, in English and Swedish |
 
 - **Rule 1:** the quote must be in the sent text. Code collapses whitespace in both before the compare.
 - **Rule 2:** a quote is not evidence when a copy of it is in a sentence that matches a form below (S15). `[Assumption]` Code does not check that a sentence states a clinical fact. Each other quote in the text stays evidence.
 - **Rule 3:** a `present` clinical question needs a question mark in its quote. Without one it is `unclear`, and the quote stays.
+- **Rule 4:** an element with `terms` in the checklist needs one of its terms in its quote. Code compares in any letter case. A term inside a longer word also counts. An element without `terms` needs no term. `pipeline` gives `validate` the terms from `Rules.terms()`.
+- **Why rule 4:** the terms are a closed list that the checklist owner controls. A test can prove that list. Rule 2 is an open list of attack wordings, and no test can prove it complete. Rule 4 also refuses a quote of the wrong element, for example a medication line as evidence for the electrocardiogram (ECG) element.
+- **Decision of rule 4:** the owner decided on 2026-12-13 that the quote of `ecg` must name the element. The terms are "electrocardiogram", "ECG", the Swedish "elektrokardiogram" and its short form, the Swedish electrocardiogram (EKG). `current_medication`, `recent_labs` and `clinical_question` have no terms, because their words are an open set.
 - **Result:** a bad quote gives `unclear` with no quote. `Validated.rejected` counts the quotes that code changed. `[Assumption]` A quote from a sentence that speaks to the checker gets the same result.
 - **Run:** `uv run pytest src/validate`: runs the tests of this folder.
 - **Tests:** `src/validate/tests/`: each rule, with a hand-made bad quote. 33 sentences that speak to the checker, and 15 honest sentences from the 20 synthetic bundles.

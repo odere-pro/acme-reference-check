@@ -103,7 +103,7 @@ def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
     except ExtractFailed as error:
         output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
         return Checked(output, RULES_ONLY, error.code, fenced, referral.patient_ref)
-    findings = merge(rules, facts, validate(result.items, masked).items)
+    findings = merge(rules, facts, validate(result.items, masked, terms=rules.terms()).items)
     output = _output(referral, rules, findings, result.model, False)
     return Checked(output, result.route, None, fenced, referral.patient_ref)
 

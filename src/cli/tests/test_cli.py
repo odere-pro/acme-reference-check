@@ -120,7 +120,7 @@ def test_outcome_output_matches_contract() -> None:
     assert [f.element for f in parsed.findings] == NAMES
     assert set(output) == {"request_id", "degraded", "findings", "versions"}
     assert set(output["findings"][0]) == {"element", "status", "evidence", "source", "ehr_hint"}
-    assert output["versions"] == {"rules": "cardiology-v1", "prompt": "extract@v1", "model": "local/gemma4:e4b-mlx"}
+    assert output["versions"] == {"rules": "cardiology-v2", "prompt": "extract@v1", "model": "local/gemma4:e4b-mlx"}
     assert output["degraded"] is False
 
 

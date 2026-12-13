@@ -1,5 +1,5 @@
 schema: refcheck-checklist
-version: cardiology-v1
+version: cardiology-v2
 specialty: cardiology
 elements:
   - element: clinical_question
@@ -14,6 +14,7 @@ elements:
     required: true
     record: none
     absent_ok: true
+    terms: [ECG, EKG, electrocardiogram, elektrokardiogram]
   - element: recent_labs
     required: true
     record: lab

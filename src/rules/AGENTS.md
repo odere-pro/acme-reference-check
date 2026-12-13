@@ -16,14 +16,16 @@ The record holds facts that a model must not guess: the active medicines and the
 
 | File | What it holds |
 |---|---|
-| `checklist.py` | `Rules`: the loaded checklist, the element order, `load_rules` |
+| `checklist.py` | `Rules`: the loaded checklist, the element order, the terms of each element, `load_rules` |
 | `record.py` | `record_check` and `record_facts`: count of active medicines, newest lab and its age |
-| `checklists/cardiology.yaml` | The checklist: elements, lab codes, maximum lab age |
+| `checklists/cardiology.yaml` | The checklist: elements, lab codes, maximum lab age, element terms |
 
 - **Rules:** a lab older than `max_lab_age_days` is `outdated`. A lab at the limit is recent. Age counts from the referral date.
 - **Rules:** a medicine counts only when its status is `active`. An element with `record: none` has no record fact.
 - **Add an item:** add an element to the checklist file. The fields follow the closed schema in `src/config/schema.py`. A `lab` element needs `max_lab_age_days` and `codes`.
 - **Add an item:** a new record kind needs a function in `record.py` and a rule in `src/merge/findings.py`.
+- **Terms:** `terms` is optional. If an element has terms, the quote of that element must contain one of them (rule 4 in `src/validate/AGENTS.md`). A blank term or a repeat in another letter case gives `bad_checklist`.
+- **Version:** change `version` when a change to the file changes a result. The version goes into the output and the audit line.
 - **Run:** `uv run pytest src/rules`: runs the tests of this folder.
 - **Tests:** `src/rules/tests/`: checklist schema, lab age limit and medicine count.
 - **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M2 and R-M3.
