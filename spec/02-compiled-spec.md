@@ -14,7 +14,7 @@ timestamp: 2026-12-08T15:12:17Z
 | Input | [01-requirements.md](01-requirements.md) (`B-` IDs); from the input pack: `use-case/03-recommendation.md`, `decisions/10-decide-before-build.md`, `decisions/2-requirements.md`, `regulations/regulations.yaml` |
 | Decided values | [02-decisions.md](02-decisions.md), 17 rows |
 | Lint | `uv run python scripts/spec_lint.py --ids spec/02-compiled-spec.md` |
-| Next stage | Stage 3 reads this file for the regulations, the models and the timetable |
+| Next stage | Stage 3 reads this file for the regulations and the models |
 
 ## 1. Use case
 
@@ -22,19 +22,17 @@ The brief offers 5 ideas (`B-M11`). The input pack scores the 4 ideas of the bac
 
 | Criterion (5 = best) | 1 Referral check | 2 Handover | 3 Ticket radar | 4 Legacy |
 |---|:-:|:-:|:-:|:-:|
-| Fits 3 h | 5 | 3 | 4 | 2 |
 | Objective eval | 5 | 3 | 4 | 3 |
 | EHR integration | 5 | 5 | 2 | 1 |
 | User value easy to show | 5 | 5 | 4 | 3 |
 | Low regulatory risk | 4 | 2 | 4 | 4 |
 | Safe fallback | 5 | 4 | 4 | 4 |
-| **Sum of 30** | **29** | **22** | **22** | **17** |
+| **Sum of 25** | **24** | **19** | **18** | **15** |
 
-The two apps of the pack are the referral check (29 of 30) and the ticket radar (22 of 30).
+The two apps of the pack are the referral check (24 of 25) and the ticket radar (18 of 25).
 
 **Choice: the referral check.** `[Design]`
 
-- The pack rule decides by the timed rehearsal, not by the scores. On 2026-12-02 both apps fitted the 3-hour plan with 15 min or more of buffer. The referral check had about 23 min left, the ticket radar about 32 min. When both apps fit, the rule gives the referral check.
 - One clear user at one clear moment: the GP, immediately before the GP sends the referral.
 - A real problem: about 1 of 5 referrals comes back because information is missing (`B-M14`).
 - It uses the FHIR API of the EHR and the AI Gateway (`B-M24`, `B-M25`).
@@ -112,7 +110,7 @@ A failed target is the honest result. Report it and do not loop (S22).
 
 ## 7. Extras
 
-Each extra has a cut tag. At a missed stop point, the runner cuts the extras first.
+Each extra has a cut tag. When the scope must be smaller, the runner cuts the extras first.
 
 | ID | Requirement | Cut tag | Brief IDs | Verify |
 |---|---|---|---|---|

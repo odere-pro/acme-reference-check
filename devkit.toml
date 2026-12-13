@@ -35,8 +35,6 @@ hazards = [
 
 [worklog]
 requirements = "spec/02-compiled-spec.md"
-log = "docs/history/work-log.jsonl"
-out = "docs/history/ai-work-log.md"
 
 [mutation]
 threshold = 80

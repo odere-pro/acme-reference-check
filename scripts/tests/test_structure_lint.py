@@ -6,7 +6,7 @@ import structure_lint
 pytestmark = pytest.mark.req("S1-lint")
 
 GOOD_AGENTS = "# x\n\n**Bottom line:** x.\n\n## Why\n\nx\n\n## How\n\nx\n"
-FIXED = ["", "src", "data", "eval", "spec", "docs", "docs/history", "scripts"]
+FIXED = ["", "src", "data", "eval", "spec", "docs", "scripts"]
 
 
 def put(root: Path, rel: str, text: str = "x\n") -> None:
@@ -36,21 +36,11 @@ def test_main_exit_codes(tree: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert capsys.readouterr().out == "scripts/AGENTS.md: missing\n"
 
 
-@pytest.mark.parametrize(
-    "folder", ["", "src", "data", "eval", "spec", "docs", "docs/history", "scripts", "src/gateway"]
-)
+@pytest.mark.parametrize("folder", ["", "src", "data", "eval", "spec", "docs", "scripts", "src/gateway"])
 def test_missing_agents_file_is_a_problem(tree: Path, folder: str) -> None:
     (tree / folder / "AGENTS.md").unlink()
     label = f"{folder}/AGENTS.md" if folder else "AGENTS.md"
     assert structure_lint.lint(tree) == [f"{label}: missing"]
-
-
-def test_stage_prompts_folder_needs_agents_only_when_it_exists(tree: Path) -> None:
-    assert structure_lint.lint(tree) == []
-    (tree / "docs" / "stage-prompts").mkdir()
-    assert structure_lint.lint(tree) == ["docs/stage-prompts/AGENTS.md: missing"]
-    put(tree, "docs/stage-prompts/AGENTS.md", GOOD_AGENTS)
-    assert structure_lint.lint(tree) == []
 
 
 def test_agents_needs_bottom_line_and_headings(tree: Path) -> None:

@@ -13,7 +13,6 @@ timestamp: 2026-12-08T15:31:39Z
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `docs/system-design.md`; from the input pack: `eval/thresholds.yaml` |
 | Test runner | `make test`: pytest, no sockets, no model keys, coverage gate 85 % |
 | Model in tests | The fake model only. A real model runs only in `make eval` |
-| Used by | The stage 6 and 7 cards of [plan.md](history/plan.md) |
 
 ## Rules for each test
 

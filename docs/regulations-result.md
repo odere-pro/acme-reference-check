@@ -101,7 +101,7 @@ At stage 9, the check gave 30 PASS rows and 10 FAIL rows. The table keeps that r
 - **Cause.** These files were records of the stage trail. They were not prompts of the product. The rule reads each Markdown file in a folder with the name `prompts` as a product prompt.
 - **Product prompt.** `src/extract/prompts/extract@v1.md` has a version in its name. No FAIL row is on it.
 - **Next step at stage 9.** Move the records to a folder with another name, or add an exception for that folder in the kit configuration. QA/RA decides which.
-- **Resolved after the release.** The records moved to `docs/history/stages.md`. No kit exception was added. `make regcheck REG=all` then gave PASS 31, 18 rows for a person to review (REVIEW), SKIP 7 and no FAIL row. The counts above stay as the stage 9 record.
+- **Resolved after the release.** A later change removed the records. No kit exception was added. `make regcheck REG=all` then gave PASS 31, 18 rows for a person to review (REVIEW), SKIP 7 and no FAIL row. The counts above stay as the stage 9 record.
 
 ## The REVIEW rows
 

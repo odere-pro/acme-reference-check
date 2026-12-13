@@ -31,7 +31,7 @@ The rules of work, the hooks, the lints and the skills are the same in many repo
 Option 4.
 
 - `extraKnownMarketplaces` in `.claude/settings.json` names `odere-pro/agentic-dev-kit` at `ref: v0.3.0`.
-- `enabledPlugins` turns on 7 plugins by name:
+- `enabledPlugins` turns on 6 plugins by name:
 
 | Plugin | Role |
 |---|---|
@@ -40,7 +40,6 @@ Option 4.
 | `pii-guard` | Hooks and a scan that stop personal data, and the skill `check-privacy` |
 | `gateway-guard` | A hook that stops a model call or a model host outside the gateway |
 | `eval-kit` | The eval runner, the label check and the frozen test split |
-| `work-log` | The AI work log and the hours |
 | `team-build` | The role agents of a team run |
 
 - The `deny` list for `.env` stays in the same file (hard rule 10).

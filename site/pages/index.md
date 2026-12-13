@@ -23,7 +23,7 @@ A check in the referral form of the GP. It lists the missing information before 
 
 ## Why this idea
 
-- The input pack scored 4 ideas. The referral check got 29 of 30, and the next ideas got 22.
+- The input pack scored 4 ideas. The referral check got 24 of 25, and the next idea got 19.
 - It has one user at one moment: the GP, immediately before the send.
 - Each element has a label, so an eval can measure the check.
 - When the model fails, the rules still list the gaps. The check never blocks the send.

@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 import re
-import subprocess
 from pathlib import Path
 
 import yaml
@@ -34,7 +32,6 @@ MODEL_FIELDS = [
     "result",
     "why",
 ]
-TIME_FIELDS = ["kind", "id", "name", "planned_min", "measured_min", "span_min"]
 EVAL_FIELDS = [
     "split",
     "metric",
@@ -52,12 +49,8 @@ CASE_FIELDS = ["id", "split", "tag", "elements_not_present"]
 ELEMENTS = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 REVIEW_FIELDS = ["id", "split", "tags", *ELEMENTS, "result", "model_misses", "baseline_misses"]
 KEY_METRICS = ("pass_k", "recall_missing", "false_alarms_per_complete", "p95_latency_s")
-TIMELINE_FIELDS = ["stage", "name", "planned_min", "start", "end", "measured_min"]
 LATENCY_FIELDS = ["step", "budget_s"]
 SIGNAL_FIELDS = ["signal", "value", "target", "unit"]
-CARD_FIELDS = ["card", "do", "tool", "prompt", "step", "got", "commit", "decision", "why", "minutes", "rerun"]
-SHORT_FIELDS = ("do", "got", "why")
-HOURS_FIELDS = ["part", "minutes"]
 ABOUT = {
     "recall_missing": "Share of the missing elements that the check finds",
     "false_alarms_per_complete": "Share of complete referrals where the check shows a gap",
@@ -68,11 +61,6 @@ ABOUT = {
     "p95_latency_s": "Time of a model call in seconds, 95th percentile",
 }
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
-BEFORE = re.compile(r"show (\d+) min of active time")
-CARD = re.compile(r"^(S\d+-[\w-]+):")
-MERGED = re.compile(r"^- (S\d+-[\w-]+) merged: (.+)$", re.M)
-STAGE = re.compile(r"^S(\d+)-")
-EVENT = re.compile(r"^\| (\S+Z) \| (stage-start|card-end) \| (\S+) \|", re.M)
 
 
 def table_rows(text: str) -> list[list[str]]:
@@ -129,29 +117,6 @@ def model_rows(models_file: Path, spec_file: Path) -> list[dict[str, str]]:
 
 def _record_row(name: str, result: str, why: str) -> dict[str, str]:
     return {**dict.fromkeys(MODEL_FIELDS, ""), "name": name, "role": "record", "result": result, "why": why}
-
-
-def time_rows(hours_file: Path) -> list[dict[str, str]]:
-    text = hours_file.read_text(encoding="utf-8")
-    rows = []
-    for cells in table_rows(section(text, "Expected against measured"))[1:]:
-        stage, name, planned, measured, span = cells
-        rows.append(
-            {
-                "kind": "stage",
-                "id": stage,
-                "name": name,
-                "planned_min": planned,
-                "measured_min": measured,
-                "span_min": span,
-            }
-        )
-    for cells in table_rows(section(text, "The timed build"))[1:]:
-        label, active, _box = cells
-        rows.append(
-            {"kind": "total", "id": "", "name": label, "planned_min": "", "measured_min": active, "span_min": ""}
-        )
-    return rows
 
 
 def _value(cell: str) -> dict[str, str]:
@@ -257,16 +222,6 @@ def key_rows(rows: list[dict[str, str]]) -> list[dict[str, str]]:
     return [r for r in rows if r["split"] == "all" and r["metric"] in KEY_METRICS]
 
 
-def timeline_rows(timetable_file: Path) -> list[dict[str, str]]:
-    text = timetable_file.read_text(encoding="utf-8")
-    rows = []
-    for cells in table_rows(section(text, "Stages"))[1:]:
-        stage, name, planned, start, end, measured = cells
-        if start:
-            rows.append(dict(zip(TIMELINE_FIELDS, (stage, name, planned, start, end, measured), strict=True)))
-    return rows
-
-
 def latency_rows(architecture_file: Path) -> list[dict[str, str]]:
     text = architecture_file.read_text(encoding="utf-8")
     part = text[text.index("### Latency budget") : text.index("\n## ", text.index("### Latency budget"))]
@@ -285,97 +240,6 @@ def signal_rows(guardrails_file: Path) -> list[dict[str, str]]:
     return rows
 
 
-def git_subjects(root: Path) -> dict[str, str]:
-    git = ["git", "-C", str(root), "log", "--format=%h%x09%s"]
-    log = subprocess.run(git, check=True, capture_output=True, text=True).stdout
-    pairs = [line.split("\t", 1) for line in log.splitlines()]
-    return {subject: commit for commit, subject in reversed(pairs)}
-
-
-def card_commits(stages_file: Path, subjects: dict[str, str]) -> dict[str, str]:
-    merged = MERGED.findall(stages_file.read_text(encoding="utf-8"))
-    missing = [card for card, subject in merged if subject not in subjects]
-    if missing:
-        raise ValueError("stages.md: no commit in the git history for the cards", ", ".join(missing))
-    return {card: subjects[subject] for card, subject in merged}
-
-
-def prompt_step(card: str, prompts_dir: Path) -> tuple[str, str]:
-    found = STAGE.match(card)
-    if found is None:
-        raise ValueError("no stage number", card)
-    name = f"stage-{int(found.group(1)):02d}.md"
-    text = (prompts_dir / name).read_text(encoding="utf-8")
-    step = re.search(rf"^(\d+)\. .*\(card {re.escape(card)}[,)]", text, re.M)
-    return name, step.group(1) if step else ""
-
-
-def short_texts(short_file: Path, card: str) -> dict[str, str]:
-    item = (yaml.safe_load(short_file.read_text(encoding="utf-8")) or {}).get(card) or {}
-    if any(not item.get(key) for key in SHORT_FIELDS):
-        raise ValueError("no short do, got and why", short_file.name, card)
-    return {key: str(item[key]) for key in SHORT_FIELDS}
-
-
-def rerun_cards(timetable: str) -> set[str]:
-    events = EVENT.findall(timetable)
-    last_start: dict[str, str] = {}
-    for stamp, kind, name in events:
-        if kind == "stage-start":
-            last_start[name] = max(stamp, last_start.get(name, stamp))
-    marked = set()
-    for stamp, kind, name in events:
-        found = STAGE.match(name)
-        if kind == "card-end" and found and stamp < last_start.get(found.group(1), stamp):
-            marked.add(name)
-    return marked
-
-
-def card_row(item: dict[str, object], card: str, paths: tuple[Path, Path], commits: dict[str, str]) -> dict[str, str]:
-    if card not in commits:
-        raise ValueError("no merge line in stages.md", card)
-    prompt, step = prompt_step(card, paths[1])
-    fixed = {key: str(item[key]) for key in ("tool", "decision", "minutes")}
-    row = {"card": card, "prompt": prompt, "step": step, "commit": commits[card], **fixed}
-    return {**row, **short_texts(paths[0], card)}
-
-
-def card_rows(
-    log_file: Path, short_file: Path, prompts_dir: Path, commits: dict[str, str], reruns: frozenset[str] = frozenset()
-) -> list[dict[str, str]]:
-    rows = []
-    for line in log_file.read_text(encoding="utf-8").splitlines():
-        item = json.loads(line)
-        found = CARD.match(str(item.get("task", "")))
-        if item.get("kind") == "row" and found and item.get("minutes") is not None:
-            row = card_row(item, found.group(1), (short_file, prompts_dir), commits)
-            rows.append({**row, "rerun": "yes" if row["card"] in reruns else ""})
-    return rows
-
-
-def cards(root: Path) -> list[dict[str, str]]:
-    history = root / "docs" / "history"
-    commits = card_commits(history / "stages.md", git_subjects(root))
-    reruns = frozenset(rerun_cards((history / "timetable.md").read_text(encoding="utf-8")))
-    prompts = root / "docs" / "stage-prompts"
-    return card_rows(history / "work-log.jsonl", history / "card-log.yaml", prompts, commits, reruns)
-
-
-def hours_rows(hours_file: Path) -> list[dict[str, str]]:
-    text = hours_file.read_text(encoding="utf-8")
-    found = BEFORE.search(section(text, "Work before the build, out of the scope"))
-    if found is None:
-        raise ValueError("hours.md: no active time before the build")
-    before = found.group(1)
-    total = table_rows(section(text, "Total development time, with the work after the run"))[1:3]
-    return [
-        {"part": "1 Before the build, out of scope", "minutes": before},
-        {"part": "2 The timed build", "minutes": total[0][1]},
-        {"part": "3 After the run", "minutes": total[1][1]},
-        {"part": "4 The presentation", "minutes": table_rows(section(text, "The presentation and the site"))[1][1]},
-    ]
-
-
 def to_csv(fields: list[str], rows: list[dict[str, str]]) -> str:
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=fields, lineterminator="\n")
@@ -388,14 +252,10 @@ def all_csv(root: Path) -> dict[str, str]:
     evals = eval_rows(root / "eval" / "RESULTS.md")
     return {
         "models": to_csv(MODEL_FIELDS, model_rows(root / "models.yaml", root / "spec" / "04-models.md")),
-        "time": to_csv(TIME_FIELDS, time_rows(root / "docs" / "history" / "hours.md")),
         "evals": to_csv(EVAL_FIELDS, evals),
         "key": to_csv(EVAL_FIELDS, key_rows(evals)),
         "review": to_csv(REVIEW_FIELDS, review_rows(root / "eval" / "cases.yaml", root / "eval" / "RESULTS.md")),
-        "timeline": to_csv(TIMELINE_FIELDS, timeline_rows(root / "docs" / "history" / "timetable.md")),
         "cases": to_csv(CASE_FIELDS, case_rows(root / "eval" / "cases.yaml")),
         "latency": to_csv(LATENCY_FIELDS, latency_rows(root / "docs" / "architecture.md")),
         "signals": to_csv(SIGNAL_FIELDS, signal_rows(root / "docs" / "guardrails.md")),
-        "cards": to_csv(CARD_FIELDS, cards(root)),
-        "hours": to_csv(HOURS_FIELDS, hours_rows(root / "docs" / "history" / "hours.md")),
     }

@@ -5,8 +5,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-FIXED_AGENTS = ("", "src", "data", "eval", "spec", "docs", "docs/history", "scripts")
-OPTIONAL_AGENTS = ("docs/stage-prompts",)
+FIXED_AGENTS = ("", "src", "data", "eval", "spec", "docs", "scripts")
 BANNED_PATHS = ("src/refgap", "tests", "prompts", "rules")
 PROMPT_HOME = "src/extract/prompts"
 SECTIONS = ("## Why", "## How")
@@ -35,7 +34,6 @@ def feature_folders(root: Path) -> list[str]:
 
 def agents_problems(root: Path) -> list[str]:
     folders = list(FIXED_AGENTS) + feature_folders(root)
-    folders += [name for name in OPTIONAL_AGENTS if (root / name).is_dir()]
     out: list[str] = []
     for folder in folders:
         path = root / folder / "AGENTS.md"

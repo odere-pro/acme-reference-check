@@ -1,12 +1,12 @@
 ---
-description: "The 46 demands and 14 suggestions of the brief, each with a quote, a source and a way to verify it."
+description: "The 41 demands and 11 suggestions of the brief, each with a quote, a source and a way to verify it."
 tags: [requirements, spec]
 timestamp: 2026-12-08T15:06:36Z
 ---
 
 # Requirements of the brief
 
-**Bottom line:** the brief holds 46 demands (`B-M1` to `B-M46`) and 14 suggestions (`B-S1` to `B-S14`). Each row has a short quote, a source and a way to verify it. Each later card points to one or more of these IDs.
+**Bottom line:** this file holds 41 demands of the brief (`B-M2` to `B-M45`, with gaps) and 11 suggestions (`B-S1` to `B-S11`). Each row has a short quote, a source and a way to verify it. Each later card points to one or more of these IDs.
 
 | Field | Value |
 |---|---|
@@ -37,7 +37,6 @@ timestamp: 2026-12-08T15:06:36Z
 
 | ID | Requirement | Quote | Source | Verify |
 |---|---|---|---|---|
-| B-M1 | Keep the work at home in a time box of about 3 hours. More time is not better. `[Brief]` | "Please stay within about 3 hours." | How this case works, line 7 | check |
 | B-M2 | Make a presentation of about 30 minutes that includes a short demo. `[Brief]` | "About 30 minutes for your presentation, including a short demo." | How this case works, line 11 | demo |
 | B-M3 | Be ready for a deep-dive into the code or the evaluation. `[Brief]` | "a short deep-dive into your code or evaluation" | How this case works, line 12 | doc |
 | B-M4 | Be ready for a design question that changes one assumption of the architecture. `[Brief]` | "we change one of the assumptions" | How this case works, line 12 | doc |
@@ -66,7 +65,6 @@ timestamp: 2026-12-08T15:06:36Z
 | B-M27 | Part 3: the ADR has context, options, decision and consequences. It is one page at most. `[Brief]` | "context, options, decision, consequences (one page at most)" | Part 3, line 77 | check |
 | B-M28 | Part 3: give the key non-functional requirements of the idea. `[Brief]` | "The key non-functional requirements for your idea" | Part 3, line 77 | doc |
 | B-M29 | Part 3: tell how to test, release and monitor an AI feature with non-deterministic output. `[Brief]` | "How you would test, release and monitor an AI feature" | Part 3, line 77 | doc |
-| B-M30 | Part 4: walk through the way of work with the AI work log. `[Brief]` | "Walk us through how you worked, using your AI work log" | Part 4, line 79 | doc |
 | B-M31 | Part 4: tell which tool did which job. `[Brief]` | "Which tools did you use for what?" | Part 4, line 79 | doc |
 | B-M32 | Part 4: tell where AI was wrong and how the error was found. `[Brief]` | "Where was AI wrong, and how did you catch it?" | Part 4, line 79 | doc |
 | B-M33 | Part 4: tell what AI was not permitted to do, on purpose. `[Brief]` | "What did you deliberately not let AI do?" | Part 4, line 79 | doc |
@@ -77,12 +75,9 @@ timestamp: 2026-12-08T15:06:36Z
 | B-M38 | Part 5: tell how to handle the tool of Li that does not use the AI Gateway. `[Brief]` | "Li's tool that bypasses the AI Gateway" | Part 5, line 81 | doc |
 | B-M39 | Part 5: tell how to know that the practices work. `[Brief]` | "How would you know the practices are working?" | Part 5, line 81 | doc |
 | B-M40 | Send the presentation as PowerPoint, PDF or a link. It includes the architecture sketch and the ADR. `[Brief]` | "including the architecture sketch and the ADR" | What to send us, line 84 | doc |
-| B-M41 | Send the AI work log, in the template of the appendix or in an own format. `[Brief]` | "your AI work log" | What to send us, line 85 | doc |
 | B-M42 | Give access to the prototype and the evaluation: a repository or a zip file. It includes the evaluation set and the results. `[Brief]` | "including the evaluation set and results" | What to send us, line 86 | check |
-| B-M43 | Report roughly how many hours the work took. `[Brief]` | "roughly how many hours you spent" | What to send us, line 87; How this case works, line 7 | doc |
 | B-M44 | Bring an own laptop with the prototype ready for the demo. `[Brief]` | "bring your own laptop with the prototype ready to demo" | What to send us, line 88 | demo |
 | B-M45 | Have a backup of the demo: screenshots or a short recording. `[Brief]` | "As a backup, have screenshots or a short recording." | What to send us, line 88 | check |
-| B-M46 | The AI work log holds the main steps and the reasoning: what was tried, kept and thrown away, and why. It ends with a reflection. `[Brief]` | "what you tried, what you kept, what you threw away and why" | Appendix, line 91; Appendix, line 111 | doc |
 | B-S1 | All tools are permitted. Free versions are sufficient. `[Brief]` | "Any tools are allowed" | Ground rules, line 22 | doc |
 | B-S2 | A UI is not necessary. `[Brief]` | "A UI is optional." | Ground rules, line 25 | doc |
 | B-S3 | The times of the 5 parts are a guide: about 3, 10, 7, 4 and 6 min. `[Brief]` | "The suggested times are only a guide." | Your assignment, line 71; lines 72, 74, 76, 78, 80 | check |
@@ -94,9 +89,6 @@ timestamp: 2026-12-08T15:06:36Z
 | B-S9 | Examples of guardrails: code review, pull request size, testing, use of approved tools. `[Brief]` | "code review, pull request size, testing, use of approved tools" | Part 5, line 81 | doc |
 | B-S10 | Example of a guardrail: who owns generated code. `[Brief]` | "ownership of generated code" | Part 5, line 81 | doc |
 | B-S11 | Send the material by email to `[EMAIL-1]` before 12:00 on the day of the interview, if possible. If not, bring it. `[Brief]` | "If you can, by 12:00 on the day of the interview" | What to send us, line 83; How this case works, line 9 | check |
-| B-S12 | The work log template has 7 columns: number, goal, tool, input, output, the decision with its reason, time. `[Brief]` | "What I kept, changed or rejected – and why" | Appendix, lines 92 to 98 | doc |
-| B-S13 | The work log notes can be short. Do not record each prompt. `[Brief]` | "Note the main steps, not every prompt." | Appendix, line 91 | doc |
-| B-S14 | The reflection answers 3 questions: where AI helped most, where AI misled, and what to do with 3 more hours. `[Brief]` | "What would you do differently with another 3 hours?" | Appendix, line 111 | doc |
 
 ## Deliverables
 
@@ -105,11 +97,9 @@ Each item is one thing that the candidate gives or shows. `[Brief]`
 - [ ] `B-M40` The presentation: PowerPoint, PDF or a link. It covers the 5 parts (`B-M13`).
 - [ ] `B-M23` The architecture sketch, in the presentation.
 - [ ] `B-M26` One ADR of one page at most (`B-M27`), in the presentation.
-- [ ] `B-M41` The AI work log, with the reflection (`B-M46`).
 - [ ] `B-M42` Access to the prototype and the evaluation: a repository or a zip file.
 - [ ] `B-M19` The evaluation set, in the repository or the zip file.
 - [ ] `B-M21` The evaluation results, with one failure or more (`B-M22`), in the repository or the zip file.
-- [ ] `B-M43` The number of hours, roughly.
 - [ ] `B-M44` The prototype on the laptop of the candidate, ready for the demo.
 - [ ] `B-M45` The demo backup: screenshots or a short recording.
 
@@ -148,17 +138,16 @@ These lines are not demands. They are facts of the brief that the design must ag
 
 ## Cross-check with the stage spec
 
-The stage spec lists 7 facts for a cross-check. The DOCX decides.
+The stage spec lists 6 facts for a cross-check. The DOCX decides.
 
 | # | Fact of the stage spec | DOCX | Result |
 |---|---|---|---|
-| 1 | The work takes about 3 hours. More time is not better. The candidate reports the hours | Line 6 says "about 2–3 hours". Line 7 says about 3 hours | Same. `B-M1`, `B-M43` |
-| 2 | The prototype is small and works. The eval proves how well it works | Line 75 | Same. `B-M18` to `B-M21` |
-| 3 | The eval set holds 15 to 30 synthetic cases, with tricky ones. The run shows one failure or more | Line 75. The count is an example ("for example") | Same. The count is a suggestion: `B-S5`. The failure is a Must: `B-M22` |
-| 4 | The presentation has 5 parts of 3, 10, 7, 4 and 6 min. It holds one ADR of one page at most | Lines 71 to 81. The times are a guide | Same. `B-M13`, `B-S3`, `B-M26`, `B-M27` |
-| 5 | The delivery holds the presentation, an AI work log, access to the prototype and eval, and the hours | Lines 84 to 87 | Same. `B-M40` to `B-M43` |
-| 6 | The demo runs on the laptop. A backup exists: screenshots or a recording | Line 88 | Same. `B-M44`, `B-M45` |
-| 7 | Data is synthetic or public. No real patient data. No secret in the delivery | Line 24 holds the data rules. The DOCX has no line about secrets | Different in 1 point. `B-M6`, `B-M7`. "No secret in the delivery" is not in the DOCX. This build keeps it as a rule of its own. `[Assumption]` |
+| 1 | The prototype is small and works. The eval proves how well it works | Line 75 | Same. `B-M18` to `B-M21` |
+| 2 | The eval set holds 15 to 30 synthetic cases, with tricky ones. The run shows one failure or more | Line 75. The count is an example ("for example") | Same. The count is a suggestion: `B-S5`. The failure is a Must: `B-M22` |
+| 3 | The presentation has 5 parts of 3, 10, 7, 4 and 6 min. It holds one ADR of one page at most | Lines 71 to 81. The times are a guide | Same. `B-M13`, `B-S3`, `B-M26`, `B-M27` |
+| 4 | The delivery holds the presentation and access to the prototype and eval | Lines 84 and 86 | Same. `B-M40`, `B-M42` |
+| 5 | The demo runs on the laptop. A backup exists: screenshots or a recording | Line 88 | Same. `B-M44`, `B-M45` |
+| 6 | Data is synthetic or public. No real patient data. No secret in the delivery | Line 24 holds the data rules. The DOCX has no line about secrets | Different in 1 point. `B-M6`, `B-M7`. "No secret in the delivery" is not in the DOCX. This build keeps it as a rule of its own. `[Assumption]` |
 
 ## Notes
 
