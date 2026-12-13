@@ -249,8 +249,9 @@ FLOW = (
 FALLBACK_LANES = (
     ("EHR", "GP signs", "ehr"),
     ("Check service", "rules first", "svc"),
-    ("AI Gateway", "10 s limit", "ai"),
-    ("Model", "each chain step", "ai"),
+    ("AI Gateway", "10 s hard limit", "ai"),
+    ("OpenRouter", "6 s, if chosen", "ai"),
+    ("Local model", "rest of the 10 s", "ai"),
 )
 FALLBACK = (
     Message(0, 1, "sign: check the draft"),
@@ -258,6 +259,8 @@ FALLBACK = (
     Message(1, 2, "masked text"),
     Message(2, 3, "extract call"),
     Message(3, 2, "time-out, error, bad JSON", red=True),
+    Message(2, 4, "fallback call"),
+    Message(4, 2, "time-out, error, bad JSON", red=True),
     Message(2, 1, "fault, no proposals", red=True),
     Note(1, "Rules-only result", ("degraded: true",), "fail"),
     Message(1, 0, "findings card"),

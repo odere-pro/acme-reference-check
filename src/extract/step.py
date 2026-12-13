@@ -14,7 +14,6 @@ from privacy import Identity
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "extract@v1.md"
 PROMPT_VERSION = "extract@v1"
-ROLE = "extract"
 RETRIES = 2
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n\n", re.DOTALL)
 BAD_SCHEMA = "bad_schema"
@@ -77,37 +76,24 @@ def _keep(answer: Answer, names: list[str]) -> dict[str, Item]:
     return {name: found[name] for name in names if name in found}
 
 
-def _parses(text: str) -> bool:
-    try:
-        parse(text)
-    except ValueError:
-        return False
-    return True
-
-
 def extract(
     gateway: Gateway,
+    model: str,
     names: list[str],
     masked: str,
     identity: Identity | None = None,
     template: str | None = None,
-    chain: str | None = None,
+    time_limit_s: float | None = None,
 ) -> Extraction:
-    """With a chain, a bad schema moves to the next model. Without a chain, the one model gets 2 retries."""
+    """A bad schema gets 2 retries on the same model, inside the one time limit."""
     fenced = fence(masked)
     elements = ", ".join(f"`{name}`" for name in names)
     prompt = (template or load_prompt()).replace("{elements}", elements).replace("{text}", fenced)
-    deadline = time.monotonic() + gateway.time_limit_s
+    limit = gateway.time_limit_s if time_limit_s is None else min(time_limit_s, gateway.time_limit_s)
+    deadline = time.monotonic() + limit
     for _attempt in range(RETRIES + 1):
         try:
-            reply = gateway.call(
-                ROLE,
-                prompt,
-                identity,
-                chain=chain,
-                time_limit_s=deadline - time.monotonic(),
-                accept=_parses if chain is not None else None,
-            )
+            reply = gateway.call(model, prompt, identity, time_limit_s=deadline - time.monotonic())
         except GatewayError as error:
             raise ExtractFailed(error.code) from None
         try:

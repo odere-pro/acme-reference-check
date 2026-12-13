@@ -6,13 +6,15 @@ timestamp: 2026-12-08T21:06:42Z
 
 # Architecture
 
-**Bottom line:** the check is a pipeline of small steps in code. Personal data stops at the mask, and only masked text goes through the one gateway to the model. When the model fails or is slow, the check gives a rules-only result and never blocks the send. The measured p95 latency of the model call is 0.857 s against a target of 2 s. The cost per call is 0 dollars (USD) on the local model, but the token counts are not measured. Availability is not measured.
+**Bottom line:** the check is a pipeline of small steps in code. Personal data stops at the mask, and only masked text goes through the one gateway to the model. When an OpenRouter model fails, the local model answers. When the local model fails or is slow, the check gives a rules-only result and never blocks the send.
+
+The target for a warm check is 2 s at the 95th percentile (p95), and the model step has a hard limit of 10 s. On 2026-12-13 the warm local model call took 1.778 s at p95. The cost per call is 0 dollars (USD) on the local model, but the token counts are not measured. Availability is not measured.
 
 | Field | Value |
 |---|---|
 | Part | Part 3 of the presentation, about 7 min |
 | Input | [system-design.md](system-design.md), [eval/RESULTS.md](../eval/RESULTS.md), `eval/calls.jsonl`, `models.yaml`, the code in `src/` |
-| Decision | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): time limit of 10 s |
+| Decision | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback |
 | Regulations | [regulations-result.md](regulations-result.md) |
 | Lint | `uv run python scripts/spec_lint.py --sources docs/architecture.md` |
 | Next file | [docs/presentation/slides.md](presentation/slides.md), slides 7 and 8 |
@@ -41,16 +43,16 @@ The budget sums to 1.98 s, under the target of 2 s. Each value is an estimate, e
 | Sign hook to the service | 0.05 | `[Estimate]` one call in the same network |
 | FHIR reads, 6 resource types in parallel | 0.30 | `[Estimate]` |
 | Rules, record check and mask | 0.02 | `[Estimate]` code only, no network |
-| AI Gateway and model call | 1.50 | Measured p95 on the local model, warm: 0.857 s in run 2, 1.723 s in run 3 and 1.746 s in run 4 (`eval/RESULTS.md`). Runs 3 and 4 are over this budget. The gateway hop adds `[Estimate]` |
+| AI Gateway and model call | 1.50 | Measured p95 on the local model, warm: 1.778 s on 2026-12-13 (`eval/RESULTS.md`), 0.28 s over this budget. Earlier runs: 0.857 s in run 2 and 1.746 s in run 4. The gateway hop adds `[Estimate]` |
 | Quote check and merge | 0.01 | `[Estimate]` code only |
 | Findings card to the EHR | 0.10 | `[Estimate]` |
 | **Sum** | **1.98** | Target 2 s or less |
 
-The model step decides the budget. Run 3 on a laptop is over the budget of the step. Thus the target product needs a model server or a hosted route with a measured p95 of 1.5 s or less.
+The model step decides the budget. The run of 2026-12-13 on a laptop, 1.778 s, is over the budget of the step. Thus the target product needs a model server or a hosted route with a measured p95 of 1.5 s or less.
 
 ## Diagram
 
-The first diagram is the normal path. The second diagram is the fallback path. The code that joins the steps and gives the fallback is in `src/pipeline/wiring.py`.
+The first diagram is the normal path. The second diagram is the rules-only path. Before that path, an OpenRouter model falls back to the local model ([ADR 0007](adr/0007-model-choice-and-local-fallback.md)). The code that joins the steps and gives the fallback is in `src/pipeline/wiring.py`.
 
 ![Data flow: a sequence from the EHR to the findings card](diagrams/data-flow.svg)
 
@@ -94,7 +96,8 @@ This build reads a synthetic bundle from a file. Each row below is an assumption
 ## ADR
 
 - [ADR 0001: rules decide, the model only extracts](adr/0001-rules-decide-model-extracts.md). Code sets `conflict` and `outdated`. The model gives a status and a quote, and code checks the quote.
-- [ADR 0002: time limit of 10 s](adr/0002-model-time-limit-10s.md). Over the limit, the check gives the rules-only result.
+- [ADR 0002: hard limit of 10 s, target of 2 s](adr/0002-model-time-limit-10s.md). The 10 s limit covers the model step, retries and the local fallback included. Over the limit, the check gives the rules-only result. The 2 s value is the target for a warm check.
+- [ADR 0007: model choice and local fallback](adr/0007-model-choice-and-local-fallback.md). The local model runs by default. An evaluated OpenRouter model runs on request and gets 6 s. Then the local model answers in the rest of the 10 s.
 
 ## NFR table
 
@@ -102,7 +105,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 
 | NFR | Target and measured |
 |---|---|
-| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.75 s in run 4, 100 calls on the local model. The cold first call took 8.3 s in run 3, so warm the model first |
+| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.778 s on 2026-12-13, 100 calls on the local model. The cold warm-up call took 6.8 s, so warm the model first. Hard limit of the model step: 10 s |
 | Latency of the whole check | Target: 2 s or less. Measured: not yet. Each audit line holds `latency_ms`, so a load test can measure it |
 | Cost per call | Target: under 0.001 USD. Measured: 0 USD on the local model. Estimate for a hosted model: about 0.000135 USD. The gateway gives no token counts |
 | Availability | Target: 99.5 % in office hours. Measured: not yet. An outage gives no findings, and the GP can still send |
@@ -110,7 +113,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 | Access control | Target: the token of the GP, no standing read, the EHR checks the care relationship, mutual TLS to the gateway. Measured: not built. The prototype reads a file |
 | Logging under PDL | Target: one EHR AuditEvent for each read, joined by the HMAC patient reference. Measured: the audit line holds the HMAC. No AuditEvent yet |
 | Logging | Target: one audit line per check, no free text. Measured: 1 line per check, 14 fields, no free text |
-| AI service unavailable | Target: the rules-only result with `degraded: true`, and the send is never blocked. Measured: 0 of 100 eval calls degraded. The tests force each fault |
+| AI service unavailable | Target: after an OpenRouter fault, the local model. Else `degraded: true`, and the send is never blocked. Measured: 0 of 100 eval calls degraded. The tests force each fault |
 
 ### NFR sources
 
@@ -124,7 +127,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 | Access control | `src/cli/main.py` |
 | Logging under PDL | `src/audit/line.py` |
 | Logging | `src/audit/line.py`, `src/audit/tests/test_audit.py` |
-| AI service unavailable | `src/cli/tests/test_cli.py`, `docs/adr/0002-model-time-limit-10s.md` |
+| AI service unavailable | `src/cli/tests/test_cli.py`, `docs/adr/0002-model-time-limit-10s.md`, `docs/adr/0007-model-choice-and-local-fallback.md` |
 
 ## Test, release, monitor
 

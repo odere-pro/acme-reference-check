@@ -23,10 +23,10 @@ Personal data must never reach a model, and a slow model must never block a refe
 
 - **Refusals:** `Gateway.call` raises `PiiRefusedError` when `find_pii` finds personal data in the text. It raises `GatewayRefused("host_refused")` when the host of a client is not in `allowed_hosts`.
 - **Allowed hosts:** `ModelsConfig.allowed_hosts` in `src/config/loader.py` builds the set from the route hosts in `models.yaml`. A new route adds its host. The key `allowed_hosts` in `devkit.toml` is a separate list for the regulation check.
-- **Time limit:** one limit of 10 s covers the whole check, all models of the chain included. A caller can lower the limit, never raise it. A late call raises `GatewayTimeout`.
-- **Chain:** without a `chain` argument, `role_models` gives the primary model only. With a chain, each step answers in turn. A step stops at its `switch_after_s` time from `models.yaml`. The last step gets the rest of the 10 s.
-- **Fallback:** a step error (`model_error`), a step time-out (`time_out`) or an answer that the `accept` check rejects (`bad_schema`) starts the next step. A refusal (`pii_refused`, `host_refused`) stops the call. When each step fails, the call raises the code of the last fault.
-- **Logs and traces:** each step writes one `model_call` log event and one `model_step` span with the model, the route, the time and the outcome code. A switch writes `model_switch`. No prompt and no answer go to a log or a span.
+- **One call, one model:** `Gateway.call` gets the name of one model and calls that model only. `pipeline` decides the fallback to the local model ([ADR 0007](../../docs/adr/0007-model-choice-and-local-fallback.md)).
+- **Time limit:** `TIME_LIMIT_S` is the hard limit of 10 s. A caller can lower the limit, never raise it. `REMOTE_SHARE` (0.6) gives an OpenRouter model 6 s of the 10 s ([ADR 0002](../../docs/adr/0002-model-time-limit-10s.md)). A late call raises `GatewayTimeout`.
+- **Faults:** a model error raises `GatewayFailed` (`model_error`). A late call raises `GatewayTimeout` (`time_out`). A refusal raises `GatewayRefused` (`pii_refused`, `host_refused`). The caller then gives the rules-only result.
+- **Logs and traces:** each call writes one `model_call` log event and one `model_step` span with the model, the route, the time and the outcome code. No prompt and no answer go to a log or a span.
 - **Model settings:** `AgentClient` sets temperature 0, no tools and traces without content. A change needs a new eval run ([spec/04-models.md](../../spec/04-models.md)).
 - **Run:** `uv run pytest src/gateway -q`: runs the gateway tests.
 - **Docs:** [spec/04-models.md](../../spec/04-models.md) lists the models and the data rules.

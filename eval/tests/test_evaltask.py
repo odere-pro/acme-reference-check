@@ -126,9 +126,9 @@ def test_task_uses_the_selected_model(monkeypatch: pytest.MonkeyPatch) -> None:
         return make
 
     monkeypatch.setattr(task, "make_factory", factory)
-    result = asyncio.run(task.run_check(CASES["case-01"], selection("local/qwen3.5:4b")))
-    assert seen == ["qwen3.5:4b"]
-    assert result.calls[0].model == "local/qwen3.5:4b"
+    result = asyncio.run(task.run_check(CASES["case-01"], selection("openrouter/gemini-3.8-flash")))
+    assert seen == ["google/gemini-3.8-flash"]
+    assert result.calls[0].model == "openrouter/gemini-3.8-flash"
 
 
 @pytest.mark.req("R-M11")
@@ -281,7 +281,7 @@ def test_outcome_eval_output_equals_the_cli_stdout(
 def test_eval_models_copy_has_one_model_and_one_route() -> None:
     config = task.one_model_config(MODEL)
     assert list(config.models) == [MODEL]
-    assert config.role_models("extract") == [MODEL]
+    assert config.routes["local"].default_model == MODEL
     assert config.allowed_hosts() == {"localhost"}
 
 

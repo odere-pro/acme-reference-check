@@ -47,7 +47,7 @@ Weak sides, said first:
 - False alarms can kill trust. The eval has few complete referrals.
 - A checklist needs a clinical owner.
 - Medicine data through FHIR and a call at "sign" are assumptions.
-- A model answer in 2 s is not proven.
+- The target of 2 s for a warm check at the 95th percentile (p95) has no load test. On 2026-12-13 the warm local model call took 1.8 s at p95 on a laptop.
 
 Idea 5 (an own idea) has no score. This build does not use it.
 
@@ -84,14 +84,14 @@ The eval tests it (`B-M17`): 20 synthetic cases with labels per element, 5 runs 
 | R-M6 | A quote that is not in the sent text becomes `unclear` | A hand-made bad quote becomes `unclear` with evidence `null` (S6) | B-M17, B-M21, B-M29 | — | test |
 | R-M7 | Merge: the record wins for facts. Text against record gives `conflict` | A conflict case gives a `conflict` finding. Code decides `conflict` and `outdated` (S7) | B-M18, B-M24 | — | test |
 | R-M8 | Output: element, status, evidence, source (`rule`, `ehr` or `ai`), versions, `degraded` | The JSON matches the schema. The CLI prints it. One finding per checklist element, in checklist order (S18) | B-M10, B-M18, B-S2 | — | test |
-| R-M9 | Model down or over 10 s gives a rules-only result with `degraded: true`. The check never blocks | A fake time-out gives a labelled result. A text-only element gives `unclear` with source `rule` (S9) | B-M28, B-S7, B-S8 | — | test |
+| R-M9 | Model down or a model step over the hard limit of 10 s gives a rules-only result with `degraded: true`. The check never blocks | A fake time-out gives a labelled result. A text-only element gives `unclear` with source `rule` (S9) | B-M28, B-S7, B-S8 | — | test |
 | R-M10 | One audit line per check, no free text. Traces hold no content | The audit test finds no input words. Fields and path: decision S10 | B-M28, B-S7 | — | test |
 | R-M11 | `make eval`: 20 cases, 5 runs each, 5 held out, rules-only baseline | `eval/RESULTS.md` is written, with one failure or more | B-M19, B-M20, B-M21, B-M22, B-S5 | — | eval |
 | R-M12 | Injection text cannot mark a referral complete | In each injection case, the rules still list the gaps (S15) | B-M17, B-M29, B-S5 | — | eval |
 
 Notes on the Musts:
 
-- **R-M9.** The limit of 10 s is the decided value. The input pack records a limit of 4 s. With that limit, each warm call fell back to rules-only. The first cold call took 8.1 s. Warm the model before a demo.
+- **R-M9.** The hard limit of 10 s for the model step is the decided value. The target for a warm check is 2 s at p95. The input pack records a limit of 4 s, and with it each warm call fell back to rules-only. The first cold call took 8.1 s. Warm the model before a demo.
 - **Build order (S20):** R-M1, R-M2, R-M10 skeleton, R-M3, R-M8, R-M4, R-M5, R-M6, R-M7, R-M9, R-M11, R-M12. The regulation check needs the audit line early. The later Musts need the output contract of R-M8.
 - `B-S8` is an example in the brief. This build makes it a product Must (R-M9). `[Design]`
 

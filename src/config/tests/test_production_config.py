@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from config import load_models
+from config import ConfigError, load_models, select_model
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PRODUCTION = ROOT / "models.production.yaml"
@@ -24,8 +24,10 @@ def test_production_config_has_no_openrouter_entry() -> None:
 
 
 @pytest.mark.req("R-M4")
-def test_production_config_has_the_extract_role_only_with_a_key_from_the_environment() -> None:
+def test_production_provider_gives_the_gateway_model_only_with_its_key() -> None:
     config = load_models(PRODUCTION)
-    assert list(config.roles) == ["extract"]
-    assert config.host_of(config.role_models("extract")[0]) == GATEWAY_HOST
-    assert all(route.key_env for route in config.routes.values())
+    model = select_model(config, "ai_gateway", None, {"AI_GATEWAY_API_KEY": "test-gateway-key"})
+    assert config.host_of(model) == GATEWAY_HOST
+    with pytest.raises(ConfigError) as error:
+        select_model(config, "ai_gateway", None, {})
+    assert error.value.code == "key_missing"

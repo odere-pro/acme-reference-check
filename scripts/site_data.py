@@ -90,13 +90,9 @@ def section(text: str, heading: str) -> str:
     return text[start : end if end > 0 else len(text)]
 
 
-def _role(name: str, roles: dict[str, dict[str, object]]) -> str:
-    extract = roles.get("extract", {})
-    if extract.get("primary") == name:
-        return "primary"
-    chains = extract.get("chains", {})
-    in_chain = isinstance(chains, dict) and any(name in c.get("models", []) for c in chains.values())
-    return "chain" if in_chain else "candidate"
+def _role(name: str, routes: dict[str, dict[str, object]]) -> str:
+    defaults = {route.get("default_model") for route in routes.values()}
+    return "default" if name in defaults else "listed"
 
 
 def benchmark(spec_file: Path) -> dict[str, tuple[str, str]]:
@@ -116,7 +112,7 @@ def model_rows(models_file: Path, spec_file: Path) -> list[dict[str, str]]:
             {
                 "name": name,
                 "route": entry["route"],
-                "role": _role(name, raw["roles"]),
+                "role": _role(name, raw["routes"]),
                 "open_weights": "yes" if heritage["open_weights"] else "no",
                 "maker": heritage["maker"],
                 "jurisdiction": heritage["jurisdiction"],
@@ -127,7 +123,12 @@ def model_rows(models_file: Path, spec_file: Path) -> list[dict[str, str]]:
                 "why": results[name][1],
             }
         )
+    rows += [_record_row(name, result, why) for name, (result, why) in results.items() if name not in raw["models"]]
     return rows
+
+
+def _record_row(name: str, result: str, why: str) -> dict[str, str]:
+    return {**dict.fromkeys(MODEL_FIELDS, ""), "name": name, "role": "record", "result": result, "why": why}
 
 
 def time_rows(hours_file: Path) -> list[dict[str, str]]:

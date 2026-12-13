@@ -21,7 +21,7 @@ Code, tests and docs trace to one requirement ID here (R-M1 to R-M12, R-S1 to R-
 | `02-compiled-spec.md` | The Musts and Extras with `R-` IDs, the eval targets, the trace check |
 | `02-decisions.md` | The 17 values that the brief left open, with the decision for each |
 | `03-regulations.md` | The regulations that apply, and the reason for each |
-| `04-models.md` | The default model, the two optional chains, the fallback |
+| `04-models.md` | The default model, how a run picks its model, the start checks, the local fallback and the benchmark result of each model |
 | `regulations.yaml` | The regulation list that `make route` and `make regcheck` read |
 | `regulation-profile.yaml` | The profile fields; each cites a line of a spec file |
 
