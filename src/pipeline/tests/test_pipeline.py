@@ -36,3 +36,25 @@ def test_outcome_check_returns_the_output_contract_for_one_bundle() -> None:
     assert parsed.degraded is False
     assert checked.failure is None
     assert checked.route != NO_MODEL
+
+
+@dataclass
+class OffTopic:
+    host: str
+
+    def complete(self, text: str) -> str:
+        items = [{"element": name, "status": "missing", "quote": None} for name in NAMES]
+        items[2] = {"element": "ecg", "status": "present", "quote": "Shortness of breath on stairs"}
+        return json.dumps({"items": items})
+
+
+class OffTopicFactory:
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        return OffTopic(route.host)
+
+
+@pytest.mark.req("R-M12")
+def test_outcome_ecg_quote_without_an_ecg_term_is_unclear() -> None:
+    checked = run_check(BUNDLE, Deps(OffTopicFactory()))
+    ecg = next(f for f in checked.output.findings if f.element == "ecg")
+    assert (ecg.status, ecg.evidence, ecg.source) == ("unclear", None, "ai")

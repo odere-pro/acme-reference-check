@@ -34,7 +34,7 @@ def test_checklist_has_the_four_elements_of_decision_s2_in_order() -> None:
 def test_checklist_loads_from_any_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     rules = load_rules()
-    assert rules.version == "cardiology-v1"
+    assert rules.version == "cardiology-v2"
     assert rules.names() == ["clinical_question", "current_medication", "ecg", "recent_labs"]
 
 
@@ -62,7 +62,7 @@ def test_record_kind_of_each_element() -> None:
 
 
 def test_version_names_the_checklist() -> None:
-    assert _rules().version == "cardiology-v1"
+    assert _rules().version == "cardiology-v2"
 
 
 @pytest.mark.parametrize("change", ["unknown_field", "unknown_top_field"])
@@ -81,3 +81,8 @@ def test_missing_checklist_gives_bad_checklist(tmp_path: Path) -> None:
 def test_unknown_element_name_is_refused() -> None:
     with pytest.raises(KeyError):
         _rules().element("blood_type")
+
+
+@pytest.mark.req("R-M12")
+def test_terms_name_the_ecg_only() -> None:
+    assert _rules().terms() == {"ecg": ("ECG", "EKG", "electrocardiogram", "elektrokardiogram")}

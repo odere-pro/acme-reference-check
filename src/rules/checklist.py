@@ -28,6 +28,9 @@ class Rules:
     def text_only(self) -> list[str]:
         return [e.element for e in self.checklist.elements if e.record == "none"]
 
+    def terms(self) -> dict[str, tuple[str, ...]]:
+        return {e.element: e.terms for e in self.checklist.elements if e.terms}
+
 
 def load_rules(path: Path = CHECKLIST_PATH) -> Rules:
     """Load and schema-check the checklist. A bad file gives the code `bad_checklist`."""

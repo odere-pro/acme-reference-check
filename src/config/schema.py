@@ -13,6 +13,7 @@ class _Closed(BaseModel):
 
 
 Name = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}$")]
+Term = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Route(_Closed):
@@ -75,11 +76,19 @@ class ChecklistElement(_Closed):
     absent_ok: bool
     max_lab_age_days: int | None = Field(default=None, gt=0)
     codes: list[str] = Field(default_factory=list)
+    terms: tuple[Term, ...] = ()
 
     @model_validator(mode="after")
     def _lab_has_a_maximum_age(self) -> ChecklistElement:
         if self.record == "lab" and self.max_lab_age_days is None:
             raise ValueError("lab element needs max_lab_age_days")
+        return self
+
+    @model_validator(mode="after")
+    def _terms_are_unique(self) -> ChecklistElement:
+        folded = [term.casefold() for term in self.terms]
+        if len(set(folded)) != len(folded):
+            raise ValueError("duplicate term")
         return self
 
 

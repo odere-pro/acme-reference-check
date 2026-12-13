@@ -312,3 +312,22 @@ def test_model_name_with_free_text_fails_the_load(tmp_path: Path) -> None:
     with pytest.raises(ConfigError) as error:
         load_models(path)
     assert error.value.code == "bad_config"
+
+
+@pytest.mark.req("R-M12")
+def test_checklist_element_loads_its_terms(tmp_path: Path) -> None:
+    ecg = {**CHECKLIST_DATA["elements"][2], "terms": ["ECG", "EKG"]}
+    data = {**CHECKLIST_DATA, "elements": [*CHECKLIST_DATA["elements"][:2], ecg, CHECKLIST_DATA["elements"][3]]}
+    checklist = load_checklist(_write(tmp_path, "cardiology.yaml", data))
+    assert checklist.elements[2].terms == ("ECG", "EKG")
+    assert checklist.elements[0].terms == ()
+
+
+@pytest.mark.req("R-M12")
+@pytest.mark.parametrize("terms", [[""], ["   "], ["ECG", "ecg"]])
+def test_blank_or_repeated_term_fails(tmp_path: Path, terms: list[str]) -> None:
+    ecg = {**CHECKLIST_DATA["elements"][2], "terms": terms}
+    data = {**CHECKLIST_DATA, "elements": [*CHECKLIST_DATA["elements"][:2], ecg, CHECKLIST_DATA["elements"][3]]}
+    with pytest.raises(ConfigError) as error:
+        load_checklist(_write(tmp_path, "cardiology.yaml", data))
+    assert error.value.code == "bad_checklist"
