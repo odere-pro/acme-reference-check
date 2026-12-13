@@ -126,6 +126,9 @@ def test_unwritable_path_raises_audit_write_failed(tmp_path: Path) -> None:
     assert (error.value.code, error.value.exit_code) == ("audit_write_failed", 4)
 
 
-@pytest.mark.parametrize("code", ["time_out", "model_error", "bad_schema", "host_refused", "key_missing"])
+@pytest.mark.parametrize(
+    "code",
+    ["time_out", "model_error", "bad_schema", "host_refused", "key_missing", "model_missing", "model_not_evaluated"],
+)
 def test_each_model_fault_has_its_own_result_code(code: str) -> None:
     assert replace(_line(), result=code).result == code

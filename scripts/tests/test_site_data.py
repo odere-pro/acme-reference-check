@@ -48,7 +48,15 @@ def test_each_pass_k_equals_its_pass_line(tables: dict[str, list[dict[str, str]]
 
 def test_each_model_of_the_models_file_has_one_row(tables: dict[str, list[dict[str, str]]]) -> None:
     models = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))["models"]
-    assert [row["name"] for row in tables["models"]] == list(models)
+    listed = [row["name"] for row in tables["models"] if row["role"] != "record"]
+    assert listed == list(models)
+
+
+def test_benchmark_models_outside_the_models_file_are_record_rows(tables: dict[str, list[dict[str, str]]]) -> None:
+    records = [row for row in tables["models"] if row["role"] == "record"]
+    assert records
+    assert all(row["route"] == "" and row["result"] for row in records)
+    assert "local/qwen3.5:4b" in {row["name"] for row in records}
 
 
 def test_the_total_row_equals_the_reported_total(tables: dict[str, list[dict[str, str]]]) -> None:
@@ -167,7 +175,7 @@ def test_each_model_has_a_benchmark_result_and_a_reason(tables: dict[str, list[d
 
 def test_a_model_without_a_benchmark_result_stops_the_build(tmp_path: Path) -> None:
     models = tmp_path / "models.yaml"
-    models.write_text("models:\n  local/new:\n    route: local\n    heritage: {}\nroles: {}\n", encoding="utf-8")
+    models.write_text("models:\n  local/new:\n    route: local\n    heritage: {}\nroutes: {}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="no benchmark result") as error:
         model_rows(models, ROOT / "spec" / "04-models.md")
     assert error.value.args[1] == "local/new"

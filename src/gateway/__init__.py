@@ -1,8 +1,8 @@
 from gateway.door import (
+    REMOTE_SHARE,
     TIME_LIMIT_S,
     ClientFactory,
     Gateway,
-    GatewayBadAnswer,
     GatewayError,
     GatewayFailed,
     GatewayRefused,
@@ -13,10 +13,10 @@ from gateway.door import (
 )
 
 __all__ = [
+    "REMOTE_SHARE",
     "TIME_LIMIT_S",
     "ClientFactory",
     "Gateway",
-    "GatewayBadAnswer",
     "GatewayError",
     "GatewayFailed",
     "GatewayRefused",

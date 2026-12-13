@@ -79,9 +79,8 @@ def _one_model(selection: Selection) -> str:
 def _models_copy(model: str) -> Path:
     raw = yaml.safe_load(MODELS.read_text(encoding="utf-8"))
     entry = raw["models"][model]
-    extract = {"owner": raw["roles"]["extract"]["owner"], "primary": model}
-    copy = {**raw, "routes": {entry["route"]: raw["routes"][entry["route"]]}, "models": {model: entry}}
-    copy["roles"] = {"extract": extract}
+    route = {**raw["routes"][entry["route"]], "default_model": model}
+    copy = {**raw, "routes": {entry["route"]: route}, "models": {model: entry}}
     path = Path(tempfile.mkdtemp(prefix="eval-models-")) / "models.yaml"
     path.write_text(yaml.safe_dump(copy, sort_keys=False), encoding="utf-8")
     return path
@@ -126,7 +125,16 @@ def _result(output: Output, before: list[int], after: list[int]) -> dict[str, ob
 
 def _check(case: Case, model: str) -> Traced:
     calls: list[Call] = []
-    deps = Deps(_recording_factory(calls), checklist=CHECKLIST_PATH, models=_models_copy(model), prompt=PROMPT_PATH)
+    copy = _models_copy(model)
+    route = load_models(copy).models[model].route
+    deps = Deps(
+        _recording_factory(calls),
+        checklist=CHECKLIST_PATH,
+        models=copy,
+        prompt=PROMPT_PATH,
+        provider=route,
+        model=model,
+    )
     checked = pipeline_check(ROOT / str(case.bundle), deps)
     body = _body(checked.fenced)
     findings = checked.output.findings

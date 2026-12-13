@@ -13,7 +13,7 @@ import api.main
 from api import MAX_BODY_BYTES, RemoteRouteRefused, create_app
 from audit import AUDIT_FIELDS, AuditKeyMissing
 from cli import main as cli_main
-from config import ModelEntry, Route
+from config import ConfigError, ModelEntry, Route
 from gateway import ModelClient
 from pipeline import Output
 
@@ -62,11 +62,11 @@ class HostLog:
         return Fake(route.host, answer_missing)
 
 
-def with_remote_primary(source: Path, target: Path) -> None:
+def with_remote_default(source: Path, target: Path) -> None:
     text = source.read_text(encoding="utf-8")
-    primary = re.search(r"primary: (local/\S+)", text)
-    assert primary is not None
-    target.write_text(text.replace(primary.group(0), "primary: openrouter/gemma-4-31b", 1), encoding="utf-8")
+    default = re.search(r"default_model: (local/\S+)", text)
+    assert default is not None
+    target.write_text(text.replace(default.group(0), "default_model: openrouter/gemini-3.8-flash", 1), encoding="utf-8")
 
 
 class BrokenFactory:
@@ -279,16 +279,29 @@ def test_api_does_not_start_without_the_audit_key(tmp_path: Path) -> None:
 
 @pytest.mark.req("R-M4")
 def test_api_does_not_start_on_a_remote_model_route(tmp_path: Path) -> None:
+    env = {**ENV, "REFGAP_PROVIDER": "ai_gateway", "AI_GATEWAY_API_KEY": "test-gateway-key"}
     with pytest.raises(RemoteRouteRefused):
-        create_app(FakeFactory(), env=ENV, models=PRODUCTION, audit=tmp_path / "audit.jsonl")
+        create_app(FakeFactory(), env=env, models=PRODUCTION, audit=tmp_path / "audit.jsonl")
 
 
 @pytest.mark.req("R-M4")
-def test_api_does_not_start_on_an_openrouter_primary(tmp_path: Path) -> None:
-    remote = tmp_path / "models.yaml"
-    with_remote_primary(MODELS, remote)
+def test_api_does_not_start_on_a_selected_openrouter_model(tmp_path: Path) -> None:
+    env = {
+        **ENV,
+        "REFGAP_PROVIDER": "openrouter",
+        "REFGAP_MODEL": "openrouter/gemini-3.8-flash",
+        "ROUTER_API_KEY": "test-router-key",
+    }
     with pytest.raises(RemoteRouteRefused):
-        create_app(FakeFactory(), env=ENV, models=remote, audit=tmp_path / "audit.jsonl")
+        create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M9")
+def test_api_does_not_start_on_openrouter_without_a_model(tmp_path: Path) -> None:
+    env = {**ENV, "REFGAP_PROVIDER": "openrouter", "ROUTER_API_KEY": "test-router-key"}
+    with pytest.raises(ConfigError) as error:
+        create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl")
+    assert error.value.code == "model_missing"
 
 
 @pytest.mark.req("R-M8")
@@ -305,7 +318,7 @@ def test_a_models_edit_after_start_does_not_reach_a_remote_host(tmp_path: Path) 
     models.write_bytes(MODELS.read_bytes())
     log = HostLog([])
     app = create_app(log, env=ENV, models=models, audit=tmp_path / "audit.jsonl")
-    with_remote_primary(MODELS, models)
+    with_remote_default(MODELS, models)
     response = post(TestClient(app, raise_server_exceptions=False), raw(8))
     assert response.status_code == 200
     assert log.hosts
@@ -340,13 +353,6 @@ def test_server_binds_to_the_loopback_host_only(monkeypatch: pytest.MonkeyPatch)
     api.main.main()
     assert seen["host"] == "127.0.0.1"
     assert seen["port"] == 8000
-
-
-@pytest.mark.req("R-M9")
-def test_api_refuses_a_chain_with_a_cloud_step(tmp_path: Path) -> None:
-    env = {**ENV, "REFGAP_CHAIN": "1", "ROUTER_API_KEY": "test-router-key"}
-    with pytest.raises(RemoteRouteRefused):
-        create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl")
 
 
 @pytest.mark.req("R-M10")

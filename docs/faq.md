@@ -62,7 +62,7 @@ Login, access control, TLS and a rate limit. The API is for local tests only. So
 ## AI engineer
 
 **Which model, and why?**
-`gemma4:e4b-mlx` on the local Ollama. It passed each threshold, costs USD 0 and keeps the data on the machine. Source: `spec/04-models.md`, `models.yaml`.
+`gemma4:e4b-mlx` on the local Ollama, by default. It passed each threshold, costs USD 0 and keeps the data on the machine. On request, a run can use 1 of 3 OpenRouter models that passed the eval, on synthetic data only. When that model fails, the local model answers. Source: `spec/04-models.md`, `models.yaml`, ADR 0007.
 
 **How do you evaluate a model that is not deterministic?**
 20 labelled cases, 5 runs each, a rules-only baseline and 5 held-out cases. `pass_k` needs each run of a case to pass. The intervals are wide, and the page says so. Source: `eval/RESULTS.md`, `eval/evidence.md`.
@@ -74,7 +74,7 @@ The referral text is data inside tags. Code refuses a quote from a sentence that
 Case-20 in Swedish. The model reads the short form "ua" as "not done". It stays a FAIL on purpose. Source: `eval/evidence.md`.
 
 **How do you change the model?**
-Edit `models.yaml` and run `make eval` again. No model name is in the code. Source: `src/config/AGENTS.md`.
+Set `REFGAP_PROVIDER` and `REFGAP_MODEL`, or the CLI options `--provider` and `--model`. To add a model, edit `models.yaml` and run `make eval` again. An OpenRouter model needs an `eval` record with `result: pass`. No model name is in the code. Source: `docs/guide-models.md`, `src/config/AGENTS.md`.
 
 ## General practitioner (GP)
 
@@ -88,7 +88,7 @@ Each finding shows its evidence: a quote from your text or a record reference. A
 The finding is `conflict`. The record wins for facts, and you decide which fact is true. Source: `docs/usage.md`.
 
 **Does it slow me down?**
-The model has a limit of 10 s. Over the limit you get the rules-only result. Source: ADR 0002.
+The target is a result in 2 s or less at the 95th percentile (p95) on a warm model. On 2026-12-13 the warm local call took 1.8 s at p95. The model step has a hard limit of 10 s. After the limit you get the rules-only result, and you can always send. Source: ADR 0002, `eval/RESULTS.md`.
 
 **Does my patient data go to the cloud?**
 Not in this prototype: the model runs on the local machine, and the mask removes personal data before the gateway. Source: `src/privacy/mask.py`, `models.yaml`.

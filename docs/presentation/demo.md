@@ -19,7 +19,7 @@ timestamp: 2026-12-08T21:07:53Z
 
 ## Before the talk
 
-1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 8.3 s in eval run 3. A warm call took 1.746 s at p95 in run 4.
+1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 8.3 s in eval run 3. A warm call took 1.778 s at p95 in the eval run of 13 Dec. The talk uses the local model only, so no fallback model runs.
 2. Load the audit key: copy `.env.example` to `.env`, set `AUDIT_HMAC_KEY` and run `direnv allow` ([docs/usage.md](../usage.md#set-up-the-project)). Without the key the check exits 3.
 3. Run `make demo-check`. It must print `demo-check: 5 of 5 steps ok`.
 

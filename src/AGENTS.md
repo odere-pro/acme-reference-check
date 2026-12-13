@@ -26,7 +26,7 @@ A small folder per feature keeps each change local and each rule easy to find. I
 | `extract` | The model step: finds text and quotes | `gateway`, `privacy` |
 | `validate` | Checks each quote against the text | `extract` |
 | `merge` | One finding per element | `extract`, `rules` |
-| `pipeline` | Wires one check, checks the chain and its keys before the start, defines the output and writes the audit line of a check | all features above, `audit` included, except `cli` |
+| `pipeline` | Wires one check, checks the selected model, its route key and its eval before the start, runs the local fallback, defines the output and writes the audit line of a check | all features above, `audit` included, except `cli` |
 | `api` | Local HTTP API with Swagger, for tests | `pipeline`, `audit`, `bundle`, `config`, `gateway`, `observe`, `rules` |
 | `cli` | Command `refgap check` and its exit codes | `pipeline`, `audit`, `bundle`, `config`, `extract`, `gateway`, `observe`, `rules` |
 

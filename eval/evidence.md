@@ -120,7 +120,7 @@ Changes from run 2:
 
 ## Run 4
 
-Run 4 measured the code after the fallback chain change of 10 Dec (commit `875d811`). The default route has no chain, so each call went to the primary model only.
+Run 4 measured the code after the fallback chain change of 10 Dec (commit `875d811`). The default route had no chain, so each call went to the primary model only. Later, architecture decision record (ADR) 0007 removed the chains. The local model runs by default, and it is the fallback of an evaluated OpenRouter model.
 
 | Fact | Run 4 |
 |---|---|

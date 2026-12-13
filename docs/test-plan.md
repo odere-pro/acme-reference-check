@@ -6,7 +6,7 @@ timestamp: 2026-12-08T15:31:39Z
 
 # Test plan
 
-**Bottom line:** each Must R-M1 to R-M10 has one outcome test. The outcome test runs the CLI on a synthetic bundle with the fake model. Seven failure paths have their own tests. Twelve tests use a failing or hanging model and expect `degraded: true`. R-M11 and R-M12 trace to the eval thresholds of `eval/thresholds.yaml`. Each test lives beside its code, and a golden test pins the outputs of the 20 synthetic bundles.
+**Bottom line:** each Must R-M1 to R-M10 has one outcome test. The outcome test runs the CLI on a synthetic bundle with the fake model. Thirteen failure paths have their own tests, with the fallback from an OpenRouter model to the local model. Thirteen tests use a failing or hanging model and expect `degraded: true`. R-M11 and R-M12 trace to the eval thresholds of `eval/thresholds.yaml`. Each test lives beside its code, and a golden test pins the outputs of the 20 synthetic bundles.
 
 | Field | Value |
 |---|---|
@@ -25,24 +25,25 @@ timestamp: 2026-12-08T15:31:39Z
 
 ## Where the tests live
 
-Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 552 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
+Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 670 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
 
 | Folder | Tests | What they prove |
 |---|---:|---|
-| `src/api/tests/` | 39 | The HTTP API: the same output as the CLI, the degraded result, 13 corrupted bundles, the size and media type limits also for a chunked body, a frozen model config, no request text in a response or an audit line, one audit line per request and the start guards |
-| `src/cli/tests/` | 41 | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests and the golden test. `test_e2e_model.py` holds the 7 tests with the real model |
+| `src/api/tests/` | 41 | The HTTP API: the same output as the CLI, the degraded result, 13 corrupted bundles, the size and media type limits also for a chunked body, a frozen model config, no request text in a response or an audit line, one audit line per request and the start guards |
+| `src/cli/tests/` | 60 | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests, the fallback to the local model and the golden test. `test_e2e_model.py` holds the 7 tests with the real model |
 | `src/bundle/tests/` | 32 | Each synthetic bundle loads into one `Referral`. A bad bundle gives `bad_bundle`, and the error holds no bundle text |
 | `src/rules/tests/` | 22 | The checklist of decisions S2 and S16, and the record check: lab age and active medicines |
-| `src/validate/tests/` | 64 | The quote check, also for a quote in a sentence that speaks to the checker, in English and Swedish |
+| `src/validate/tests/` | 68 | The quote check, also for a quote in a sentence that speaks to the checker, in English and Swedish |
 | `src/extract/tests/` | 15 | The closed schema, the retries, the degraded results and the digest of the prompt body |
-| `src/audit/tests/` | 14 | The audit line: the design fields, no free text, the keyed hash and the audit key |
-| `src/config/tests/` | 14 | The closed schemas and the loaders of `models.yaml` and the checklist |
+| `src/audit/tests/` | 22 | The audit line: the design fields, no free text, the keyed hash and the audit key |
+| `src/config/tests/` | 37 | The closed schemas and the loaders of `models.yaml` and the checklist, the model choice, the eval gate of OpenRouter models and the fallback model |
 | `src/merge/tests/` | 12 | One finding per element, `conflict` and `outdated` |
-| `src/gateway/tests/` | 9 | The model door: refusals, the allowlist, the time limit and the fallback model |
+| `src/gateway/tests/` | 13 | The model door: refusals, the allowlist, the time limit and the call to the selected model |
 | `src/privacy/tests/` | 9 | The mask of planted personal data |
+| `src/observe/tests/` | 7 | The JSON log lines, the log level and the trace modes |
 | `src/pipeline/tests/` | 2 | The output contract for one bundle, and one top-level package for each feature |
-| `scripts/tests/` | 192 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
-| `eval/tests/` | 22 | The eval task, the scorer and the cost script |
+| `scripts/tests/` | 275 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
+| `eval/tests/` | 29 | The eval task, the scorer and the cost script |
 | `data/tests/` | 26 | The case counts, the split, the frozen hash of the test split and valid FHIR bundles |
 
 ## Golden test
@@ -101,6 +102,11 @@ Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fak
 | Empty input | R-M1 | `src/bundle/tests/test_bundle.py::test_empty_bundle_gives_bad_bundle`, `src/cli/tests/test_cli.py::test_empty_referral_text_gives_missing_without_a_model_call` | An empty bundle gives `bad_bundle`. An empty referral text gives `missing` for each text-only element, with no model call |
 | Corrupted bundle over HTTP | R-M1 | `src/api/tests/test_api.py::test_corrupted_input_gives_bad_bundle_with_reason` | 422 with `bad_bundle` and a closed `reason`. The response and the audit line hold no request text |
 | Missing audit key | R-M10 | `src/cli/tests/test_cli.py::test_missing_audit_key_exits_3` | Without `AUDIT_HMAC_KEY` the check exits 3 with `audit_key_missing`. It writes no output and calls no model |
+| Bad model choice | R-M9 | `src/config/tests/test_config.py::test_unknown_provider_stops_the_start`, `src/config/tests/test_config.py::test_unlisted_model_stops_the_start`, `src/config/tests/test_config.py::test_model_of_another_route_stops_the_start` | An unknown route, an unlisted model or a model on another route stops the start with `bad_config` |
+| No model on OpenRouter | R-M9 | `src/config/tests/test_config.py::test_openrouter_without_a_model_stops_the_start` | The route has no `default_model`. The start stops with `model_missing` |
+| No route key | R-M9 | `src/config/tests/test_config.py::test_openrouter_without_a_key_stops_the_start` | The start stops with `key_missing`. The app uses no default key |
+| OpenRouter model without a passing eval | R-M9 | `src/config/tests/test_config.py::test_openrouter_model_without_a_passing_eval_stops_the_start`, `src/cli/tests/test_cli.py::test_openrouter_model_without_a_passing_eval_stops_before_a_model_call` | The start stops with `model_not_evaluated` and exit 2. The audit line has `result=model_not_evaluated`. No model call |
+| OpenRouter model fails | R-M9 | `src/cli/tests/test_cli.py::test_openrouter_down_falls_back_to_the_local_model`, `src/cli/tests/test_cli.py::test_openrouter_bad_answer_falls_back_to_the_local_model`, `src/cli/tests/test_cli.py::test_slow_openrouter_falls_back_inside_the_one_time_limit` | The local default model answers inside the one time limit. `degraded: false`. The output and the audit line name the local model. The log event `model_fallback` names the 2 models and the fault code |
 
 ## Personal data never reaches the model
 
@@ -112,7 +118,7 @@ Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fak
 
 ## Degraded tests
 
-Twelve tests use a failing or hanging model and expect `degraded: true`. The design asks for 10 or more. Ten is the floor, not the target.
+Thirteen tests use a failing or hanging model and expect `degraded: true`. The design asks for 10 or more. Ten is the floor, not the target.
 
 | # | Test | Fault |
 |---:|---|---|
@@ -121,13 +127,14 @@ Twelve tests use a failing or hanging model and expect `degraded: true`. The des
 | 3 | `src/gateway/tests/test_gateway.py::test_hanging_model_stops_at_time_limit` | Hang |
 | 4 | `src/gateway/tests/test_gateway.py::test_gateway_refuses_unmasked_text` | Refusal |
 | 5 | `src/gateway/tests/test_gateway.py::test_host_off_allowlist_is_refused` | Refusal |
-| 6 | `src/gateway/tests/test_gateway.py::test_fallback_model_used_when_primary_fails` | Primary down, backup down |
+| 6 | `src/cli/tests/test_cli.py::test_local_model_down_gives_degraded_result_without_a_second_model` | Local model down: no fallback model |
 | 7 | `src/extract/tests/test_extract.py::test_bad_json_after_retries_gives_degraded` | Bad JSON |
 | 8 | `src/extract/tests/test_extract.py::test_schema_break_gives_degraded` | Closed schema broken |
 | 9 | `src/cli/tests/test_cli.py::test_degraded_result_never_blocks` | Down: exit 0 and a full output |
 | 10 | `src/cli/tests/test_cli.py::test_degraded_text_only_element_is_unclear_rule` | Down: S9 status |
 | 11 | `src/cli/tests/test_cli.py::test_degraded_audit_line_has_route_rules_only` | Down: audit fields |
 | 12 | `src/cli/tests/test_cli.py::test_degraded_record_findings_still_come_from_ehr` | Hang: `outdated` still from code |
+| 13 | `src/cli/tests/test_cli.py::test_openrouter_and_local_down_gives_degraded_result` | OpenRouter model and local fallback model down |
 
 ## Eval thresholds: R-M11 and R-M12
 

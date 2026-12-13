@@ -16,11 +16,14 @@ Model names and hosts live in one file, so a model change needs no code change. 
 
 | File | What it holds |
 |---|---|
-| `schema.py` | Closed pydantic schemas: `ModelsFile`, `Route`, `ModelEntry`, `Role` and `Checklist` |
-| `loader.py` | `load_models`, `load_checklist`, `ModelsConfig` and `ConfigError` |
+| `schema.py` | Closed pydantic schemas: `ModelsFile`, `Route`, `ModelEntry` and `Checklist` |
+| `loader.py` | `load_models`, `pick_model`, `select_model`, `load_checklist`, `ModelsConfig` and `ConfigError` |
 
 - **Rules:** a `ConfigError` has a code and field places. It never holds a file value.
+- **Model selection:** `select_model` gives the one model of a run. The route is `REFGAP_PROVIDER`, else `local`. The model is `REFGAP_MODEL`, else the `default_model` of the route.
+- **Start faults:** an unknown route or an unlisted model gives `bad_config`. A route without a default model and no model gives `model_missing`. An empty route key gives `key_missing`. `pick_model` does the same without the key check.
+- **Eval gate and fallback:** `require_eval` stops an OpenRouter model without `eval.result: pass` on the current prompt version (`model_not_evaluated`). `fallback_model` gives the local default model for a model on another route, else none ([ADR 0007](../../docs/adr/0007-model-choice-and-local-fallback.md)).
 - **Rules:** `MODELS_PATH` is `models.yaml` relative to the current folder. Run the command from the repo root.
 - **Run:** `uv run pytest src/config/tests -q`: loads the repo models file and bad files.
-- **Tests:** `src/config/tests/test_config.py`: closed schemas, links between roles, models and routes, error codes.
+- **Tests:** `src/config/tests/test_config.py`: closed schemas, links between routes and models, the model selection, error codes.
 - **Docs:** `spec/04-models.md`, `spec/02-decisions.md`.

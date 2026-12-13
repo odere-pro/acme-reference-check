@@ -54,7 +54,7 @@ Time: 2 min
 - Recall on missing elements: model 65 of 65 (0.94-1.00), baseline 55 of 65 (0.74-0.91). False alarms: model 0 of 20 (0.00-0.16), baseline 20 of 20.
 - Limits: synthetic text, one specialty, one model at temperature 0, and unchecked labels.
 
-Notes: Run 4 scores the output of `refgap check` on the fallback-chain code of 10 Dec, with 20 cases, 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The labels are unchecked: no second person labelled the cases, so there is no kappa. The p95 latency of the model call is 1.746 s.
+Notes: Run 4 scores the output of `refgap check` on the code of 10 Dec, with 20 cases, 5 runs each and 5 held-out cases. The intervals are 95 % Wilson intervals and they are wide. The labels are unchecked: no second person labelled the cases, so there is no kappa. The p95 latency of the warm model call was 1.746 s in run 4 and 1.778 s in the run of 13 Dec.
 
 ## Slide 4: One failure: case, cause step, before and after
 
@@ -72,7 +72,7 @@ Notes: The fix is in code, not in the prompt, so it holds for each model. The qu
 Source: `docs/presentation/demo.md`, `docs/adr/0002-model-time-limit-10s.md`, `docs/guide-models.md`
 Time: 1 min
 
-- Model down, over 10 s or a bad answer: the check tries the next model of the chain, if one is set. Then it gives the rules-only result with `degraded: true`.
+- A fault of an OpenRouter model: the local model answers in the rest of the 10 s. A fault of the local model: the rules-only result with `degraded: true`.
 - Each text-only element is `unclear` with source `rule`. The exit code is 0.
 - In the eval, 0 of 100 calls were degraded.
 
@@ -105,7 +105,7 @@ Notes: The prototype builds the pipeline from the adapter to the audit line, and
 Source: `docs/architecture.md`, `eval/cost.py`
 Time: 2 min
 
-- Latency p95: 1.746 s against 2 s in run 4, PASS for warm calls. Cold first call: 8.3 s in run 3, FAIL. Cost: an `[Estimate]` of 0.000135 dollars (USD) per call on a hosted model.
+- Latency p95 of the warm model call: 1.778 s on 13 Dec against the target of 2 s, PASS. The hard limit of the model step is 10 s. Cold first call: 8.3 s in run 3, FAIL. Cost: an `[Estimate]` of 0.000135 dollars (USD) per call on a hosted model.
 - Access control and logging under PDL: the GP token, the care relationship check in the EHR and an AuditEvent per read. Both are not built.
 - 5 changed assumptions: cloud-only model, volume times 100, HL7 v2 only, own checklist per clinic, real data.
 

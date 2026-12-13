@@ -25,7 +25,7 @@ timestamp: 2026-12-08T21:03:43Z
 | Tests first, traced | Each Must has a test or an eval threshold | `make verify` | 0 | 12 of 12 Musts have tests. 11 Musts: `intent not approved`. R-M11: `eval failed` (dev split). 3 Shoulds: `not built` | `out/gate-verify.log` |
 | Test quality | Mutation score. Gate 80 %, target 90 % | `make mutation` | 0 | 94.9 %: 258 of 272 mutants killed in `src/validate/`, `src/merge/` and `src/rules/`. 14 survivors | `docs/mutation.md` |
 | Test determinism | No sleep, network or unseeded random in tests | `make lint-tests` | 0 | 0 problems in 17 test files | `out/gate-lint-tests.log` |
-| One model door | A model call outside the gateway fails | `make ai-inventory`, `gateway-guard` hook | 2 | 0 call sites and 6 chains. 1 problem: the inventory file docs/ai-inventory.md is not written | `out/gate-ai-inventory.log` |
+| One model door | A model call outside the gateway fails | `make ai-inventory`, `gateway-guard` hook | 0 | 0 call sites and 0 problems on 13 Dec. Since ADR 0007, the models file lists 4 models, and only the local default model is a fallback | `out/gate-ai-inventory.log` |
 | No personal data | Hooks and a scan | `make pii-scan`, `make secrets` | 0, 0 | 0 PII-shaped strings outside synthetic data. No leaks found | `out/gate-pii-scan.log`, `out/gate-secrets.log` |
 | Prototype label | Intended purpose and "synthetic data only" in the README | `make regcheck REG=mdr` | 0 | FAIL 10, PASS 2, REVIEW 2. The 10 FAIL rows were MDR-03 on the stage trail records in the old folder docs/prompts. The stage is `scaffold`, thus no gate. The records are now in `docs/history/stages.md`, and the command gives PASS 3, REVIEW 2 and no FAIL | `out/gate-regcheck-mdr.log` |
 

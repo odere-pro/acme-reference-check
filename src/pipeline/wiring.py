@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -7,9 +8,9 @@ from pathlib import Path
 from opentelemetry.trace import TracerProvider
 
 from bundle import Referral, load_bundle
-from config import MODELS_PATH, ModelsConfig, load_models, require_keys
-from extract import PROMPT_PATH, PROMPT_VERSION, ExtractFailed, extract, fence, load_prompt
-from gateway import TIME_LIMIT_S, ClientFactory, Gateway
+from config import MODELS_PATH, ModelsConfig, fallback_model, load_models, pick_model, require_eval, select_model
+from extract import PROMPT_PATH, PROMPT_VERSION, ExtractFailed, Extraction, extract, fence, load_prompt
+from gateway import REMOTE_SHARE, TIME_LIMIT_S, ClientFactory, Gateway
 from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
@@ -19,8 +20,9 @@ from validate import validate
 
 NO_MODEL = "none"
 RULES_ONLY = "rules_only"
-ROLE = "extract"
-CHAIN_ENV = "REFGAP_CHAIN"
+PROVIDER_ENV = "REFGAP_PROVIDER"
+MODEL_ENV = "REFGAP_MODEL"
+REFUSALS = frozenset({"pii_refused", "host_refused"})
 
 
 @dataclass(frozen=True)
@@ -30,21 +32,22 @@ class Deps:
     models: Path = MODELS_PATH
     prompt: Path = PROMPT_PATH
     time_limit_s: float = TIME_LIMIT_S
-    chain: str | None = None
+    provider: str | None = None
+    model: str | None = None
     tracer_provider: TracerProvider | None = None
 
 
-def chain_from(env: Mapping[str, str]) -> str | None:
-    return env.get(CHAIN_ENV, "").strip() or None
+def selection_from(env: Mapping[str, str]) -> tuple[str | None, str | None]:
+    return env.get(PROVIDER_ENV, "").strip() or None, env.get(MODEL_ENV, "").strip() or None
 
 
 def preflight(deps: Deps, env: Mapping[str, str]) -> ModelsConfig:
-    """Before the first check: the models file loads, the chosen chain exists and each route key is set."""
+    """Before the first check: the models file loads, the selected model is listed and its route key is set."""
     config = load_models(deps.models)
-    names = config.role_models(ROLE, deps.chain)
-    require_keys(config, ROLE, deps.chain, env)
-    routes = sorted({config.models[name].route for name in names})
-    event("app_start", chain=deps.chain or "none", primary=names[0], routes=len(routes))
+    name = select_model(config, deps.provider, deps.model, env)
+    require_eval(config, name, PROMPT_VERSION)
+    fallback = fallback_model(config, name) or "none"
+    event("app_start", provider=config.models[name].route, model=name, fallback=fallback)
     return config
 
 
@@ -67,6 +70,24 @@ def _output(referral: Referral, rules: Rules, findings: list[Finding], model: st
     return Output(request_id=referral.request_id, degraded=degraded, findings=findings, versions=versions)
 
 
+def _extract(gateway: Gateway, config: ModelsConfig, deps: Deps, names: list[str], referral: Referral) -> Extraction:
+    """A remote model gets 60 % of the limit. On a fault the local default model gets the rest. A refusal stops."""
+    deadline = time.monotonic() + deps.time_limit_s
+    masked = mask(referral.text, referral.identity).text
+    prompt = load_prompt(deps.prompt)
+    model = pick_model(config, deps.provider, deps.model)
+    fallback = fallback_model(config, model)
+    if fallback is None:
+        return extract(gateway, model, names, masked, referral.identity, prompt, deadline - time.monotonic())
+    try:
+        return extract(gateway, model, names, masked, referral.identity, prompt, deps.time_limit_s * REMOTE_SHARE)
+    except ExtractFailed as error:
+        if error.code in REFUSALS:
+            raise
+        event("model_fallback", from_model=model, to_model=fallback, reason=error.code)
+    return extract(gateway, fallback, names, masked, referral.identity, prompt, deadline - time.monotonic())
+
+
 def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
     """Run one check on a loaded referral. A model fault gives the rules-only result with `degraded: true`."""
     facts = record_facts(rules, referral)
@@ -75,9 +96,10 @@ def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
     if not referral.text.strip():
         output = _output(referral, rules, _empty_text(rules, facts), NO_MODEL, False)
         return Checked(output, NO_MODEL, None, fenced, referral.patient_ref)
-    gateway = Gateway(load_models(deps.models), deps.factory, deps.time_limit_s, deps.tracer_provider)
+    config = load_models(deps.models)
+    gateway = Gateway(config, deps.factory, deps.time_limit_s, deps.tracer_provider)
     try:
-        result = extract(gateway, rules.names(), masked, referral.identity, load_prompt(deps.prompt), deps.chain)
+        result = _extract(gateway, config, deps, rules.names(), referral)
     except ExtractFailed as error:
         output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
         return Checked(output, RULES_ONLY, error.code, fenced, referral.patient_ref)

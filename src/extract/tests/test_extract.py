@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from config import ModelEntry, ModelsConfig, Route, load_models
+from config import ModelEntry, ModelsConfig, Route, load_models, select_model
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, Item, extract, fence, load_prompt
 from gateway import Gateway, ModelClient
 from gateway.clients import AgentClient, real_factory
@@ -73,10 +73,14 @@ def _config() -> ModelsConfig:
     return load_models(ROOT / "models.yaml")
 
 
+def _model() -> str:
+    return select_model(_config(), None, None, {})
+
+
 def _run(reply: Callable[[int, str], str], limit: float = 10.0) -> tuple[Factory, Callable[[], Extraction]]:
     factory = Factory(reply)
     gateway = Gateway(_config(), factory, time_limit_s=limit)
-    return factory, lambda: extract(gateway, NAMES, TEXT)
+    return factory, lambda: extract(gateway, _model(), NAMES, TEXT)
 
 
 def test_outcome_model_statuses_are_schema_valid() -> None:
@@ -85,7 +89,7 @@ def test_outcome_model_statuses_are_schema_valid() -> None:
     assert result.items["ecg"] == Item(element="ecg", status="stated_absent", quote="ECG not done.")
     assert {item.status for item in result.items.values()} <= {"present", "stated_absent", "missing", "unclear"}
     assert result.prompt == PROMPT_VERSION == "extract@v1"
-    assert result.model == _config().roles["extract"].primary
+    assert result.model == _model()
     assert len(factory.calls()) == 1
 
 
@@ -160,7 +164,7 @@ def test_unmasked_text_is_refused_before_the_model() -> None:
     factory = Factory(lambda n, text: GOOD)
     gateway = Gateway(_config(), factory)
     with pytest.raises(ExtractFailed) as error:
-        extract(gateway, NAMES, TEXT + " " + _planted())
+        extract(gateway, _model(), NAMES, TEXT + " " + _planted())
     assert error.value.code == "pii_refused"
     assert factory.calls() == []
 
@@ -187,7 +191,7 @@ def test_prompt_loads_from_any_folder(tmp_path: Path, monkeypatch: pytest.Monkey
 
 def test_real_factory_sets_the_model_door_settings() -> None:
     config = _config()
-    name = config.roles["extract"].primary
+    name = _model()
     entry = config.models[name]
     client = real_factory({})(name, entry, config.routes[entry.route])
     assert client.host == "localhost"

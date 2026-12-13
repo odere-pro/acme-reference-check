@@ -59,7 +59,7 @@ To test the real model end to end, run `make test-model`. `make test` and `make 
 | Case | Exit code | Output |
 |---|---:|---|
 | The check ran | 0 | The findings |
-| The model is down or slow | 0 | `degraded: true`. Each text element is `unclear` with source `rule` |
+| The local model is down or slow | 0 | `degraded: true`. Each text element is `unclear` with source `rule` |
 | The bundle is not valid or not found | 2 | `{"error_code": "bad_bundle"}` |
 | `AUDIT_HMAC_KEY` is not set | 3 | `audit_key_missing` |
 
