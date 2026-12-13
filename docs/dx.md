@@ -30,10 +30,8 @@ timestamp: 2026-12-10T13:00:00Z
 | Code before model | Code decides each fact. The model only finds text and gives an exact quote | ADR 0001, `src/validate/` |
 | One model door | Each model call goes through one gateway, so one place controls hosts, keys and time limits | Hard rule 2, `src/gateway/tests/test_one_door.py` |
 | No personal data to a model | The mask removes personal data before the gateway. The gateway refuses unmasked text | `src/privacy/mask.py`, `make pii-scan` |
-| A person owns each decision | Thresholds, labels, the intended purpose and the release stay with the owner | `docs/history/ai-work-log.md`, "What I did not let AI do" |
+| A person owns each decision | Thresholds, labels, the intended purpose and the release stay with the owner | `site/pages/built.md`, "What I did not let AI do" |
 | Evidence, not claims | An agent pastes the command and its output. A number without a command does not go on a slide | `house-rules:verify` skill |
-| A work log of the AI use | Each row tells what the agent did, what the owner kept and why | `docs/history/ai-work-log.md`, `work-log` plugin |
-| A measured clock | A script writes each time from the system clock, never from a model | `scripts/timelog.py`, `docs/history/hours.md` |
 | Feature folders with a small blast radius | One feature is one folder, as in a Unix tree. An agent reads and changes one folder, so a change cannot break the other features | Hard rule 11, `make lint-structure`, `src/AGENTS.md` |
 | A `TODO.md` in each folder | The next improvements of a folder stay next to its code, with their evidence. An agent finds them without a search | Hard rule 12, `src/api/TODO.md` |
 | No comments in code | A comment can go out of date and mislead the next agent. Names, tests and the `TODO.md` hold that text | Hard rule 12, `make lint-code` |
@@ -88,7 +86,7 @@ The rules have 4 layers. Each layer stops a fault earlier and cheaper than the n
 
 ## The role of the marketplace and the skills
 
-The repo pins one marketplace, `agentic-dev-kit` at tag `v0.3.0`, in `.claude/settings.json` (architecture decision record (ADR) [0005](adr/0005-plugin-marketplace.md)). It turns on 7 plugins. Each person and each agent gets the same rules, hooks and skills from one pinned version.
+The repo pins one marketplace, `agentic-dev-kit` at tag `v0.3.0`, in `.claude/settings.json` (architecture decision record (ADR) [0005](adr/0005-plugin-marketplace.md)). It turns on 6 plugins. Each person and each agent gets the same rules, hooks and skills from one pinned version.
 
 | Plugin | Role |
 |---|---|
@@ -97,7 +95,6 @@ The repo pins one marketplace, `agentic-dev-kit` at tag `v0.3.0`, in `.claude/se
 | `pii-guard` | Hooks and a scan that stop personal data. Skill: `check-privacy` |
 | `gateway-guard` | A hook that stops a model call or a host outside the gateway |
 | `eval-kit` | The eval runner, the label check and the frozen test split |
-| `work-log` | The AI work log and the hours |
 | `team-build` | Role agents for a team run: developer, QA, privacy officer, product manager |
 
 - A skill holds the steps of one task, for example how to split a card. The agent loads a skill only when the task needs it.

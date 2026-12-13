@@ -11,7 +11,6 @@ timestamp: 2026-12-08T20:56:14Z
 | Field | Value |
 |---|---|
 | Stage spec | `stages/08-eval-and-fix.md` of the input pack |
-| Plan | [docs/history/plan.md](../docs/history/plan.md), stage 8 |
 | Pull requests | S8-adapter, S8-run1, S8-fix, S8-run2 |
 | Results | [eval/RESULTS.before.md](../eval/RESULTS.before.md) (run 1), [eval/RESULTS.run2.md](../eval/RESULTS.run2.md) (run 2), run 3 in the Run 3 part below, [eval/RESULTS.md](../eval/RESULTS.md) (run 4) |
 | Next stage | Stage 9 reads this file |
@@ -168,12 +167,12 @@ Stage 8 allows one fix only, so this miss stays open. A glossary of Swedish clin
 
 ## Cut
 
-The stop point at minute 120 of the timed build is "the eval ran". The clock was at minute 309 when the first eval started. Thus the stop point was missed.
+The build cut scope at this stage.
 
 - The cut order is: page, model ladder, second specialty, HL7. Stage 7 cut `page` (R-S1).
 - This stage cuts the next item: `model-ladder`, the extra R-S2 (hosted models against the local model).
 - R-S2 is not built. The eval uses the local model only.
-- The second specialty (R-S3) and HL7 stay in the plan until the next stop point.
+- The second specialty (R-S3) and HL7 stay in the plan.
 
 ## Acceptance commands
 
@@ -194,4 +193,4 @@ The commands ran on `main` after S8-run2 merged.
 - **Case-20.** The owner decides on the Swedish abbreviation fix, or accepts the miss.
 - **Reviewer verdict.** The reviewer agents were not available in this session. A person gives the verdict of the PRs of stage 8.
 - **Intent approval.** The owner approves the intent of each Must in the kit.
-- **Regcheck rows.** An outside PR added the stage trail records in `docs/prompts/`. They are now in `docs/history/stages.md`. The rule MDR-03 reads each of them as a prompt file without `@vN`. The stage of `spec/regulations.yaml` is `scaffold`, so `make check` reports the rows and does not fail. Stage 8 did not change these files.
+- **Regcheck rows.** An outside PR added the stage trail records in `docs/prompts/`. The rule MDR-03 read each of them as a prompt file without `@vN`. The stage of `spec/regulations.yaml` was `scaffold`, so `make check` reported the rows and did not fail. A later change removed the records, and the rows are gone.

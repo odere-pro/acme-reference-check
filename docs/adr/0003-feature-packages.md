@@ -13,7 +13,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Status | Accepted |
 | Date | 2026-12-08 |
 | Requirement | None. The layout does not change the behaviour of the product |
-| Source | The final decisions of [stage-04.md](../stage-prompts/stage-04.md), `pyproject.toml`, `src/AGENTS.md` |
+| Source | `pyproject.toml`, `src/AGENTS.md` |
 
 ## Context
 

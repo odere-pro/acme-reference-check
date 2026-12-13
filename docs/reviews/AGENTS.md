@@ -10,7 +10,7 @@ timestamp: 2026-12-09T23:59:00Z
 
 ## Why
 
-No PR of the timed build had a reviewer verdict from a person. A review that an agent writes is still useful, but it must not look like the review of a person.
+No PR of the build had a reviewer verdict from a person. A review that an agent writes is still useful, but it must not look like the review of a person.
 
 ## How
 

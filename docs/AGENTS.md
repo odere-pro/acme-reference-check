@@ -1,5 +1,5 @@
 ---
-description: "The living docs of the referral check, and the folders of records, the presentation and the stage prompts."
+description: "The living docs of the referral check, and the folders of the presentation and the agent reviews."
 tags: [agents, docs]
 timestamp: 2026-12-08T15:23:51Z
 ---
@@ -14,7 +14,7 @@ A developer reads the design and the test plan before a change to the code. The 
 
 ## How
 
-The files in this folder and in `adr/` are living docs. The sub-folders `history/`, `presentation/` and `stage-prompts/` have their own purpose.
+The files in this folder and in `adr/` are living docs. The sub-folders `presentation/` and `reviews/` have their own purpose.
 
 | File | What it holds |
 |---|---|
@@ -35,11 +35,9 @@ The files in this folder and in `adr/` are living docs. The sub-folders `history
 | `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
 | `adr/` | The decision records 0001 to 0006 |
 | `presentation/` | The 12 slides and the demo script of the talk |
-| `history/` | The records of the build: stage trail, plan, times, hours, core trace and work log |
 | `reviews/` | The agent review of the validate diffs. An agent review is not the review of a person |
-| `stage-prompts/` | The prompts that build the product, stage by stage |
 
-- **Rules:** a change that moves a file, renames a command or changes a number updates each living doc in the same change. A record in `history/` keeps its measured facts. Do not change them to match new code. A Source cell in `architecture.md` and a Source line of a slide cite a path that exists, or the word `expected`. Never change the `timestamp` of a file.
+- **Rules:** a change that moves a file, renames a command or changes a number updates each living doc in the same change. A Source cell in `architecture.md` and a Source line of a slide cite a path that exists, or the word `expected`. Never change the `timestamp` of a file.
 - **Decision record:** copy the form of `adr/0002-model-time-limit-10s.md` and use the next free number. Fill the table, Context, Options, Decision and Consequences. Add a link in `system-design.md`.
 - **Run:** `make docs`: the spec lint on the Source cells and the slides, and the frontmatter check of each Markdown file.
 - **Tests:** `scripts/tests/test_spec_lint.py` and `scripts/tests/test_md_frontmatter.py`: the doc checks. `scripts/tests/test_demo_check.py`: the 5 demo steps.

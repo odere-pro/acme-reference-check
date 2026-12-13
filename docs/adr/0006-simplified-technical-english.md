@@ -6,7 +6,7 @@ timestamp: 2026-12-10T10:27:49Z
 
 # ADR 0006: Simplified Technical English for all text
 
-**Bottom line:** all text of the project is in Simplified Technical English (STE). STE is the standard of the AeroSpace and Defence Industries Association of Europe (ASD), ASD-STE100. The lint `make lint-style` checks each Markdown file in `make check`. Only the generated `docs/history/ai-work-log.md` turns the lint off.
+**Bottom line:** all text of the project is in Simplified Technical English (STE). STE is the standard of the AeroSpace and Defence Industries Association of Europe (ASD), ASD-STE100. The lint `make lint-style` checks each Markdown file in `make check`. No file turns the lint off.
 
 | Field | Value |
 |---|---|
@@ -36,7 +36,7 @@ Option 3.
 - `make lint-style` runs `devkit_lints.lint_style` from the `agentic-dev-kit` on each Markdown file. `make check` runs it.
 - The skill `house-rules:ste` writes, rewrites and audits text in STE.
 - A quote from a source document keeps its words. Tables, code blocks and command lines are not checked for sentence length.
-- Only the generated `docs/history/ai-work-log.md` has the line `lint-style: off`.
+- No file has the line `lint-style: off`.
 
 ## Consequences
 

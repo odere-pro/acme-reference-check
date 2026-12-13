@@ -10,7 +10,7 @@ timestamp: 2026-12-10T12:00:00Z
 
 ## Which idea and why
 
-The input pack scored 4 ideas of the backlog. The referral check got 29 of 30, and the next ideas got 22 (`spec/02-compiled-spec.md`).
+The input pack scored 4 ideas of the backlog. The referral check got 24 of 25, and the next idea got 19 (`spec/02-compiled-spec.md`).
 
 - **A real problem.** About 1 in 5 referrals comes back because information is missing **[Brief]**. Each return adds weeks before care.
 - **One user at one moment.** The GP, immediately before the send.

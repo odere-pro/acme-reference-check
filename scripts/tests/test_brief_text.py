@@ -36,7 +36,7 @@ def plain(tmp_path: Path) -> Path:
     doc.add_paragraph("Build a small prototype.")
     table = doc.add_table(rows=1, cols=2)
     table.rows[0].cells[0].text = "Step"
-    table.rows[0].cells[1].text = "About 3 hours"
+    table.rows[0].cells[1].text = "About 2 pages"
     doc.add_paragraph("Last line.")
     return save(doc, tmp_path)
 
@@ -48,7 +48,7 @@ def test_sha256_is_the_file_hash(tmp_path: Path) -> None:
 
 def test_lines_hold_paragraphs_and_table_cells_in_order(tmp_path: Path) -> None:
     texts = [line.text for line in brief_text.body_lines(plain(tmp_path))]
-    assert texts == ["Part 1", "Build a small prototype.", "Step", "About 3 hours", "Last line."]
+    assert texts == ["Part 1", "Build a small prototype.", "Step", "About 2 pages", "Last line."]
 
 
 def test_lines_have_a_style_and_a_number(tmp_path: Path) -> None:

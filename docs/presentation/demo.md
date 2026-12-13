@@ -97,7 +97,7 @@ The rule fixed one dev case, case-06, where "Please assess." came back `present`
 
 ### Why are the labels unchecked?
 
-The owner wrote the 20 cases and their labels in the timed build. No second person labelled them, so there is no kappa. Each case has the tag `unchecked`, and slide 3 says so. The next step is a second labeller, ideally a GP or a cardiologist, and a kappa value before the eval decides a release.
+The owner wrote the 20 cases and their labels in the build. No second person labelled them, so there is no kappa. Each case has the tag `unchecked`, and slide 3 says so. The next step is a second labeller, ideally a GP or a cardiologist, and a kappa value before the eval decides a release.
 
 ### Why does the check never block the send?
 
@@ -112,7 +112,7 @@ Code counts the spoken words of each part at 130 words per minute. A part holds 
 | 1 | 1 | 287 | 2.2 | 3 | -0.8 |
 | 2 | 2 to 6 | 916 | 7.0 | 10 | -3.0 |
 | 3 | 7 to 9 | 448 | 3.4 | 7 | -3.6 |
-| 4 | 10 | 136 | 1.0 | 4 | -3.0 |
+| 4 | 10 | 81 | 0.6 | 4 | -3.4 |
 | 5 | 11 to 12 | 220 | 1.7 | 6 | -4.3 |
 
 - **Runs over:** no part. Nothing is cut.

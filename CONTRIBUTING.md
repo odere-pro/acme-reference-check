@@ -16,7 +16,6 @@ timestamp: 2026-12-08T15:31:13Z
 | Design | [docs/system-design.md](docs/system-design.md) |
 | Tests | [docs/test-plan.md](docs/test-plan.md) |
 | GitHub setup | [docs/github-setup.md](docs/github-setup.md) |
-| Plan of stages 6 to 10 | [docs/history/plan.md](docs/history/plan.md), a record |
 
 ## How a change flows
 
@@ -109,7 +108,6 @@ A third failure of a card moves it to `BLOCKED.md`. The PR stays open as a draft
 | `reg-check:compliance-officer` | Agent | Runs the regulation checks on a PR diff |
 | `reg-check:<id>` | Skill | Checks one regulation, for example `reg-check:gdpr` or `reg-check:osl` |
 | `pii-guard:check-privacy` | Skill | Checks a change for personal data before the push |
-| `work-log:work-log` | Skill | Adds one work-log row per card |
 
 ## Before each push
 

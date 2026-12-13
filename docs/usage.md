@@ -167,7 +167,7 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 
 ## How the kit helped to build it
 
-The project used the plugins of the **agentic-dev-kit** marketplace, tag `v0.3.0`: [github.com/odere-pro/agentic-dev-kit](https://github.com/odere-pro/agentic-dev-kit). `.claude/settings.json` turns on 7 plugins: `house-rules`, `reg-check`, `pii-guard`, `eval-kit`, `work-log`, `gateway-guard` and `team-build`.
+The project used the plugins of the **agentic-dev-kit** marketplace, tag `v0.3.0`: [github.com/odere-pro/agentic-dev-kit](https://github.com/odere-pro/agentic-dev-kit). `.claude/settings.json` turns on 6 plugins: `house-rules`, `reg-check`, `pii-guard`, `eval-kit`, `gateway-guard` and `team-build`.
 
 | Plugin | What it gave | Effect on the work | Evidence |
 |---|---|---|---|
@@ -176,10 +176,7 @@ The project used the plugins of the **agentic-dev-kit** marketplace, tag `v0.3.0
 | `pii-guard` | Hooks and a scan for personal data | The hooks stop personal data before it reaches a log, a commit or the agent. The scan finds 0 PII-shaped strings outside synthetic data | `make pii-scan`, [docs/guardrails.md](guardrails.md) |
 | `gateway-guard` | A hook that stops a model call outside `src/gateway` | One model door without a review of each import. The AI inventory finds 0 call sites outside the gateway | `make ai-inventory`, [docs/guardrails.md](guardrails.md) |
 | `eval-kit` | The eval runner, the label check and the frozen test split | One command runs the 20 cases 5 times against a rules-only baseline | `make eval`, [eval/RESULTS.md](../eval/RESULTS.md) |
-| `work-log` | The work-log rows and the time tools | The hours come from commands, not from memory | [docs/history/hours.md](history/hours.md) |
-| `team-build` | Role agents and a task-file runner | Planned cards for each role. The stage sessions did not have the role agents | [docs/history/tools.md](history/tools.md) |
-
-**Time.** The timed build took 177 min, inside a box of 180 min (`docs/history/hours.md`). The kit gave the gates, the rules and the checks as ready parts, so the build time went to the product.
+| `team-build` | Role agents and a task-file runner | Planned cards for each role. The stage sessions did not have the role agents | Slide 10 of [docs/presentation/slides.md](presentation/slides.md) |
 
 **Developer experience (DX).**
 
