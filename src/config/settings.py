@@ -11,6 +11,7 @@ TRACE_ENV = "REFGAP_TRACE"
 METRICS_ENV = "REFGAP_METRICS"
 OTLP_ENDPOINT_ENV = "OTEL_EXPORTER_OTLP_ENDPOINT"
 AUDIT_KEY_ENV = "AUDIT_HMAC_KEY"
+AUDIT_KEY_ID_ENV = "AUDIT_HMAC_KEY_ID"
 API_USER_ENV = "REFGAP_API_USER"
 API_PASSWORD_ENV = "REFGAP_API_PASSWORD"  # noqa: S105
 TLS_CERT_ENV = "REFGAP_TLS_CERT"
@@ -29,6 +30,7 @@ class Settings:
     metrics_mode: str = ""
     otlp_endpoint: str = ""
     audit_key: str = field(default="", repr=False)
+    audit_key_id: str = ""
     api_user: str = field(default="", repr=False)
     api_password: str = field(default="", repr=False)
     tls_cert: str = ""
@@ -46,6 +48,7 @@ class Settings:
             metrics_mode=env.get(METRICS_ENV, ""),
             otlp_endpoint=env.get(OTLP_ENDPOINT_ENV, ""),
             audit_key=env.get(AUDIT_KEY_ENV, ""),
+            audit_key_id=env.get(AUDIT_KEY_ID_ENV, ""),
             api_user=env.get(API_USER_ENV, ""),
             api_password=env.get(API_PASSWORD_ENV, ""),
             tls_cert=env.get(TLS_CERT_ENV, ""),

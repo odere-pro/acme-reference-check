@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from audit import AUDIT_RESULTS, AuditFieldError, AuditLine, AuditSink, AuditWriteFailed
+from audit import AUDIT_RESULTS, AuditFieldError, AuditKey, AuditLine, AuditSink, AuditWriteFailed
 from bundle import Referral
 from kernel import INPUT_FAULTS, CheckState, Clock, Code, CodedError
 from observe import event
@@ -34,7 +34,7 @@ Prepare = Callable[[], tuple[Referral, Deps]]
 
 @dataclass(frozen=True)
 class Trail:
-    key: bytes
+    key: AuditKey
     user: str
     sink: AuditSink
     clock: Clock

@@ -41,7 +41,7 @@ def _rank(values: Sequence[int], share: float) -> int:
 
 def _env(env: Mapping[str, str]) -> dict[str, str]:
     local = {"REFGAP_API_USER": USER, "REFGAP_API_PASSWORD": secrets.token_hex(16)}
-    return {"AUDIT_HMAC_KEY": secrets.token_hex(32), **env, **local}
+    return {"AUDIT_HMAC_KEY": secrets.token_hex(32), "AUDIT_HMAC_KEY_ID": "k-bench", **env, **local}
 
 
 def _client(factory: ClientFactory | None, env: dict[str, str], clock: Clock, audit: Path) -> TestClient:

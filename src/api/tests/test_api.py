@@ -30,7 +30,12 @@ PRODUCTION = ROOT / "models.production.yaml"
 KEY = "test-key-not-a-secret"
 API_USER = "demo-user"
 API_PASSWORD = "test-password-not-a-secret"
-ENV = {"AUDIT_HMAC_KEY": KEY, "REFGAP_API_USER": API_USER, "REFGAP_API_PASSWORD": API_PASSWORD}
+ENV = {
+    "AUDIT_HMAC_KEY": KEY,
+    "AUDIT_HMAC_KEY_ID": "k-test",
+    "REFGAP_API_USER": API_USER,
+    "REFGAP_API_PASSWORD": API_PASSWORD,
+}
 CREDENTIAL = {"authorization": "Basic " + base64.b64encode(f"{API_USER}:{API_PASSWORD}".encode()).decode()}
 FHIR = "application/fhir+json"
 PRODUCT_LABELS = {"cardiology"}

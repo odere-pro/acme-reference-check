@@ -91,6 +91,7 @@ AUDIT: dict[str, Path] = {}
 @pytest.fixture(autouse=True)
 def audit_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("AUDIT_HMAC_KEY", KEY)
+    monkeypatch.setenv("AUDIT_HMAC_KEY_ID", "k-test")
     for name in ("REFGAP_PROVIDER", "REFGAP_MODEL", "REFGAP_TRACE", "REFGAP_LOG_LEVEL", "ROUTER_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     AUDIT["path"] = tmp_path / "out" / "audit.jsonl"

@@ -82,7 +82,7 @@ def main(
         return EXIT_CODES[Code.BAD_REQUEST]
     settings = Settings.from_env(os.environ if env is None else env)
     try:
-        key = audit_key(settings.audit_key)
+        key = audit_key(settings.audit_key, settings.audit_key_id)
         setup_logging(settings.log_level)
         provider = setup_tracing(settings.trace_mode, endpoint=settings.otlp_endpoint)
         setup_metrics(settings.metrics_mode, METRICS_TABLE, endpoint=settings.otlp_endpoint)

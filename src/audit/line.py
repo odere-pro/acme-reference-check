@@ -5,7 +5,7 @@ import hmac
 import json
 import os
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -39,11 +39,17 @@ class AuditFieldError(CodedError):
         self.field = field
 
 
-def audit_key(value: str) -> bytes:
-    value = value.strip()
-    if len(value) < MIN_KEY_CHARS:
+@dataclass(frozen=True)
+class AuditKey:
+    secret: bytes = field(repr=False)
+    key_id: str
+
+
+def audit_key(value: str, key_id: str) -> AuditKey:
+    value, key_id = value.strip(), key_id.strip()
+    if len(value) < MIN_KEY_CHARS or not TOKEN_RE.fullmatch(key_id):
         raise AuditKeyMissing
-    return value.encode("utf-8")
+    return AuditKey(value.encode("utf-8"), key_id)
 
 
 def patient_ref_hash(key: bytes, patient_ref: str) -> str:
@@ -89,6 +95,7 @@ class AuditEvent(BaseModel):
     request_id: Token
     user: Token
     patient_ref: Hex64
+    key_id: Token
     rules: Token
     prompt: Token
     model: Token
@@ -107,6 +114,7 @@ class AuditLine:
     request_id: str
     user: str
     patient_ref: str
+    key_id: str
     rules: str
     prompt: str
     model: str

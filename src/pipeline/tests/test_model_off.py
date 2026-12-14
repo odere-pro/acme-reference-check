@@ -1,5 +1,6 @@
 import pytest
 
+from audit import AuditKey
 from audit.fakes import MemoryAuditSink
 from bundle import load_bundle
 from config import Settings, load_models, resolve
@@ -32,7 +33,7 @@ def test_outcome_with_the_flag_on_the_audit_line_has_the_result_model_off() -> N
     sink = MemoryAuditSink()
     clock = FixedClock()
     deps = _deps(FlakyFactory(fails=0), model_off=True)
-    outcome = run(lambda: (load_bundle(BUNDLE), deps), Trail(b"k", "u", sink, clock), 0.0)
+    outcome = run(lambda: (load_bundle(BUNDLE), deps), Trail(AuditKey(b"k", "k-test"), "u", sink, clock), 0.0)
     assert outcome.result is CheckState.DEGRADED
     assert [(line.result, line.route, line.degraded) for line in sink.lines] == [("model_off", RULES_ONLY, True)]
 

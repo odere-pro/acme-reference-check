@@ -286,7 +286,12 @@ def test_outcome_eval_output_equals_the_cli_stdout(
     printed: list[str] = []
     argv = ["check", str(ROOT / str(CASES[case_id].bundle)), "--models", str(ROOT / "models.yaml")]
     argv += ["--audit", str(tmp_path / "audit.jsonl")]
-    code = refgap(argv, factory=FakeFactory(answer_with_quotes), out=printed.append, env={"AUDIT_HMAC_KEY": "k" * 64})
+    code = refgap(
+        argv,
+        factory=FakeFactory(answer_with_quotes),
+        out=printed.append,
+        env={"AUDIT_HMAC_KEY": "k" * 64, "AUDIT_HMAC_KEY_ID": "k-test"},
+    )
     result = run_with(monkeypatch, answer_with_quotes, case_id)
     assert code == 0
     assert isinstance(result.output, dict)
