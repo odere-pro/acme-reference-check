@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,7 +18,7 @@ from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
-from resilience import Breakers, CircuitOpen, Wait, first_good, retry
+from resilience import Breakers, CircuitOpen, CodeFault, Wait, first_good, retry
 from resilience import Clock as Timer
 from rules import RecordFact, Rules, record_facts
 from validate import validate
@@ -150,8 +151,10 @@ def check(referral: Referral, deps: Deps) -> Checked:
     gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider)
     try:
         result = _extract(gateway, deps, rules.names(), masked, referral.identity)
-    except ExtractFailed as error:
-        return _rules_only(referral, rules, facts, error.code, fenced)
+    except (ExtractFailed, CodeFault) as error:
+        if isinstance(error, CodeFault):
+            event("model_code_fault", logging.WARNING, error_type=error.kind)
+        return _rules_only(referral, rules, facts, Code(error.code), fenced)
     findings = merge(rules, facts, validate(result.items, masked, terms=rules.terms()).items)
     output = _output(referral, rules, findings, result.model, False)
     return Checked(output, result.route, None, fenced, referral.patient_ref)

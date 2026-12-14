@@ -18,6 +18,14 @@ class CallFailed(ResilienceError):
     code = codes.CALL_FAILED
 
 
+class CodeFault(ResilienceError):
+    code = codes.CALL_FAILED
+
+    def __init__(self, kind: str) -> None:
+        super().__init__()
+        self.kind = kind
+
+
 class BadRetryPolicy(ResilienceError):
     code = codes.BAD_CONFIG
 

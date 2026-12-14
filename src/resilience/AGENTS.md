@@ -23,13 +23,14 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 | `breaker.py` | `State`, `Breaker(policy, clock)` and `Breakers(policy, clock)`: one breaker for each key, with a lock |
 | `config.py` | `RetryPolicy(tries, base_s, factor, cap_s, min_try_s)` and `BreakerPolicy(faults, cool_s)`: frozen dataclasses with `from_mapping(mapping)` and their checks. The pure function `backoff(policy, n)` |
 | `codes.py` | The code strings of `resilience` |
-| `errors.py` | The plain error classes. Each class has its code string in `code` |
+| `errors.py` | The plain error classes. Each class has its code string in `code`. `CodeFault` also has the name of the error type in `kind` |
 | `ports.py` | The `Clock` protocol with `monotonic` and `sleep` |
 | `fakes.py` | `FakeClock`: a clock that moves only when a test sleeps |
 | `__init__.py` | The public names. Import from `resilience` |
 | `tests/` | The tests of the limit, the retry, the chain, the breaker, the configuration and the clock |
 
 - **Time limit:** `call_with_limit` raises `TimedOut` when the call is late. It raises `CallFailed` when the call raises one of the listed errors.
+- **Code fault:** when the call raises an error that is not in the list, the thread stops the wait at once. `call_with_limit` raises `CodeFault` with the code `model_error` and the name of the error type in `kind`. Python prints no traceback. The pipeline gives a degraded result with the failure `model_error` and writes the WARNING event `model_code_fault` with the field `error_type`. The breaker does not count a code fault, the retry stops and the chain does not go to the next model.
 - **Retry:** `classify(error)` gives a `Wait`: `STOP`, `AT_ONCE` or `BACKOFF`. The value `STOP` raises the error. The value `AT_ONCE` retries with no sleep. The value `BACKOFF` sleeps `min(backoff(policy, n), deadline - now)` on `clock`, and then retries.
 - **Retry limits:** a retry starts only when at least `min_try_s` is left after its sleep, and more than 0 s. Else `retry` raises the error, so a try with no time cannot hide the real fault as a time-out. `tries` counts the first call. After the last try, `retry` raises the last error. `on_retry(n, error, pause_s)` runs before each retry.
 - **Backoff:** `backoff(policy, n)` gives `min(cap_s, base_s * factor ** (n - 1))`, the wait after try `n`. The value of `tries` is 1 to 10. The values of `base_s`, `cap_s` and `min_try_s` are 0 or more. The value of `factor` is 1 or more. A bad value or an unknown name raises `BadRetryPolicy`.

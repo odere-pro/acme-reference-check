@@ -1,13 +1,15 @@
 import threading
+import time
 
 import pytest
 
-from resilience import CallFailed, TimedOut, call_with_limit, codes
+from resilience import CallFailed, CodeFault, TimedOut, call_with_limit, codes
 
 pytestmark = pytest.mark.req("R-M10")
 
 ERRORS = (OSError, ValueError)
 SHORT_S = 0.05
+LONG_S = 30.0
 
 
 def test_outcome_a_fast_call_gives_its_answer() -> None:
@@ -34,3 +36,16 @@ def test_outcome_a_listed_error_gives_call_failed() -> None:
     with pytest.raises(CallFailed) as error:
         call_with_limit(down, 1.0, ERRORS)
     assert error.value.code == codes.CALL_FAILED
+
+
+@pytest.mark.req("R-M9")
+def test_outcome_an_unlisted_error_ends_the_wait_at_once_with_code_fault(capfd: pytest.CaptureFixture[str]) -> None:
+    def broken() -> str:
+        raise TypeError("bad code")
+
+    started = time.monotonic()
+    with pytest.raises(CodeFault) as error:
+        call_with_limit(broken, LONG_S, ERRORS)
+    assert time.monotonic() - started < LONG_S / 2
+    assert (error.value.code, error.value.kind) == (codes.CALL_FAILED, "TypeError")
+    assert capfd.readouterr().err == ""

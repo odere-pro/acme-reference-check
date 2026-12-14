@@ -82,6 +82,7 @@ max-complexity = 10
 "scripts/build_site.py" = ["S603", "S607"]
 "src/api/app.py" = ["BLE001"]
 "src/pipeline/service.py" = ["BLE001"]
+"src/resilience/limit.py" = ["BLE001"]
 
 [tool.mypy]
 strict = true
