@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0017](adr/0017-audit-fail-closed.md): no result without an audit line. |
 | Tests | [test-plan.md](test-plan.md) |
 | Patterns | [patterns.md](patterns.md): the code, the decision record and the gate of each pattern, with the diagrams of the model call, the retry and the breaker |
 
@@ -182,6 +182,7 @@ The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A fail
 | `latency_ms` | Time of the check in ms |
 | `in_hash` | SHA-256 of the masked fenced text |
 | `out_hash` | SHA-256 of the result JSON |
+| `result` | The result code: `ok`, a fault code or a start code |
 
 - The line has no free text: no referral text, no record text, no quote and no error message.
 - The audit key `AUDIT_HMAC_KEY` is required. It has no default value. Without the key the check exits 3 with `audit_key_missing`. It then calls no model and writes no output.
@@ -193,6 +194,7 @@ The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A fail
 | 0 | A result. It can have `degraded: true` |
 | 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist. A failed start check: `bad_config`, `model_missing`, `key_missing`, `model_not_evaluated`, `bad_log_level`, `bad_trace_mode` or `bad_metrics_mode`. For the API also `remote_route_refused`, `api_auth_missing` or `bad_tls_config` |
 | 3 | `audit_key_missing` |
+| 4 | `audit_write_failed`: the audit line cannot be written, so the check gives no result ([ADR 0017](adr/0017-audit-fail-closed.md)) |
 
 ## HTTP status codes
 
@@ -206,6 +208,7 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 | 415 | `{"error_code": "unsupported_media_type"}`: the media type is not `application/fhir+json` or `application/json` |
 | 422 | `{"error_code": "bad_bundle", "reason": ...}`. The reason is `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 500 | `{"error_code": "error"}` |
+| 503 | `{"error_code": "audit_unavailable"}`: the audit line cannot be written, so the API gives no result ([ADR 0017](adr/0017-audit-fail-closed.md)) |
 
 - The API does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
