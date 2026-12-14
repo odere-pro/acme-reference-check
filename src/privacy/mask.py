@@ -29,7 +29,11 @@ class Identity:
 
     def values(self) -> dict[str, str]:
         kinds = (("name", self.names), ("pnr", self.pnrs), ("phone", self.phones), ("address", self.addresses))
-        return {value.strip(): kind for kind, values in kinds for value in values if value.strip()}
+        return {_norm(value): kind for kind, values in kinds for value in values if value.strip()}
+
+
+def _norm(value: str) -> str:
+    return " ".join(value.split()).casefold()
 
 
 @dataclass(frozen=True)
@@ -54,14 +58,25 @@ class _Placeholders:
 def _known_re(values: dict[str, str]) -> re.Pattern[str] | None:
     if not values:
         return None
-    words = "|".join(re.escape(v) for v in sorted(values, key=len, reverse=True))
-    return re.compile(rf"(?<!\w)(?:{words})(?!\w)")
+    words = "|".join(_spaced(v) for v in sorted(values, key=len, reverse=True))
+    return re.compile(rf"(?<!\w)(?:{words})(?!\w)", re.IGNORECASE)
+
+
+def _spaced(value: str) -> str:
+    return r"\s+".join(re.escape(part) for part in value.split())
+
+
+def _known_kind(values: dict[str, str]) -> Callable[[str], str]:
+    def kind_of(value: str) -> str:
+        return values[_norm(value)]
+
+    return kind_of
 
 
 def _replace(kind_of: Callable[[str], str], tokens: _Placeholders) -> Callable[[re.Match[str]], str]:
     def sub(match: re.Match[str]) -> str:
         value = match.group(0)
-        return tokens.token(kind_of(value), value)
+        return tokens.token(kind_of(value), _norm(value))
 
     return sub
 
@@ -78,7 +93,7 @@ def mask(text: str, identity: Identity | None = None) -> Masked:
     values = (identity or Identity()).values()
     known = _known_re(values)
     if known is not None:
-        text = known.sub(_replace(values.__getitem__, tokens), text)
+        text = known.sub(_replace(_known_kind(values), tokens), text)
     for kind, pattern in PATTERNS:
         text = pattern.sub(_replace(_fixed(kind), tokens), text)
     return Masked(text=MaskedText(text), counts=dict(tokens.counts))
@@ -91,7 +106,7 @@ def insert(template: str, slot: str, masked: MaskedText) -> MaskedText:
 def find_pii(text: str, identity: Identity | None = None) -> list[str]:
     values = (identity or Identity()).values()
     known = _known_re(values)
-    kinds = sorted({values[m.group(0)] for m in known.finditer(text)}) if known is not None else []
+    kinds = sorted({values[_norm(m.group(0))] for m in known.finditer(text)}) if known is not None else []
     return kinds + [kind for kind, pattern in PATTERNS if pattern.search(text) and kind not in kinds]
 
 

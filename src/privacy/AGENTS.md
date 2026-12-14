@@ -20,8 +20,9 @@ A model call must not carry a name, a personal identity number, a phone number o
 | `mask.py` | The patterns, the `Identity` type, the `MaskedText` type and the functions. |
 | `tests/test_mask.py` | The tests of the mask. |
 | `tests/fixtures/planted_identity.json` | A synthetic bundle with planted personal data. Do not edit it. |
+| `tests/fixtures/case_spacing.json` | A synthetic name in other letter case and spacing. |
 
-- **Removes:** each known value of the `Identity` (names, identity numbers, phones, addresses). It also removes each hit of the patterns for identity number, phone, street and postcode.
+- **Removes:** each known value of the `Identity` (names, identity numbers, phones, addresses), in each letter case and with each kind and count of spaces. It also removes each hit of the patterns for identity number, phone, street and postcode.
 - **Output:** a stable placeholder such as `[PNR-1]`. `Masked.counts` holds the count of each kind.
 - **Type:** `mask()` gives `Masked.text` as a `MaskedText`. `insert()` puts a `MaskedText` into a template from code. The gateway and `extract` accept only `MaskedText`, and only this folder makes one (architecture decision record (ADR) [0012](../../docs/adr/0012-masked-text-type.md)).
 - **Rules:** `find_pii` returns kinds and never values. Keep the placeholders stable: the same value gives the same placeholder.

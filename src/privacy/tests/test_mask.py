@@ -86,3 +86,29 @@ def test_find_pii_names_the_kinds_and_no_values() -> None:
     assert set(kinds) == {"name", "pnr", "phone", "address"}
     assert not [value for value in data["planted"] if value in " ".join(kinds)]
     assert find_pii(mask(data["text"], _identity()).text, _identity()) == []
+
+
+CASE_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "case_spacing.json"
+
+
+def _case_data() -> tuple[str, Identity, list[str]]:
+    data: dict[str, Any] = json.loads(CASE_FIXTURE.read_text(encoding="utf-8"))
+    return data["text"], Identity(names=tuple(data["identity"]["names"])), list(data["planted"])
+
+
+def test_a_known_name_in_any_case_and_spacing_is_masked() -> None:
+    text, identity, planted = _case_data()
+    masked = mask(text, identity)
+    assert not [value for value in planted if value in masked.text]
+    assert masked.counts == {"name": 2}
+
+
+def test_the_same_name_in_other_case_gets_the_same_placeholder() -> None:
+    _text, identity, _planted = _case_data()
+    assert mask("ANDERSSON, Andersson", identity).text == "[NAME-1], [NAME-1]"
+
+
+def test_find_pii_finds_a_known_name_in_any_case_and_spacing() -> None:
+    _text, identity, _planted = _case_data()
+    assert find_pii("Question from PATIENT ANDERSSON.", identity) == ["name"]
+    assert find_pii("Seen with anna\nANDERSSON.", identity) == ["name"]

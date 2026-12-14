@@ -24,6 +24,7 @@ pytestmark = pytest.mark.req("R-M4")
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 FIXTURE = ROOT / "src" / "privacy" / "tests" / "fixtures" / "planted_identity.json"
+CASE_FIXTURE = ROOT / "src" / "privacy" / "tests" / "fixtures" / "case_spacing.json"
 TEST_LIMIT_S = 0.05
 ANSWER = '{"items": []}'
 CLEAN = mask("Question: stable angina?").text
@@ -94,6 +95,28 @@ def test_masked_text_reaches_the_model() -> None:
     received = factory.received()
     assert len(received) == 1
     assert not [value for value in data["planted"] if value in received[0]]
+
+
+def test_outcome_a_name_in_other_case_and_spacing_never_reaches_the_model() -> None:
+    data = json.loads(CASE_FIXTURE.read_text(encoding="utf-8"))
+    identity = Identity(names=tuple(data["identity"]["names"]))
+    masked = mask(data["text"], identity).text
+    factory = FakeFactory()
+    Gateway(_config(), factory).call(_remote(), masked, identity)
+    received = factory.received()
+    assert len(received) == 1
+    assert "[NAME-1]" in masked
+    assert not [value for value in data["planted"] if value in received[0]]
+
+
+def test_gateway_refuses_a_name_in_other_case_and_spacing() -> None:
+    data = json.loads(CASE_FIXTURE.read_text(encoding="utf-8"))
+    factory = FakeFactory()
+    with pytest.raises(PiiRefusedError):
+        Gateway(_config(), factory).call(
+            _remote(), data["upper_text"], Identity(names=tuple(data["identity"]["names"]))
+        )
+    assert factory.received() == []
 
 
 def test_gateway_refuses_unmasked_text() -> None:
