@@ -378,3 +378,27 @@ def test_a_bad_resilience_block_fails_the_load(tmp_path: Path, block: dict[str, 
         load_models(_write(tmp_path, "models.yaml", data))
     assert error.value.code == "bad_config"
     assert field in error.value.fields
+
+
+def _drop_a_model(config: ModelsConfig) -> None:
+    del config.models[next(iter(config.models))]  # type: ignore[attr-defined]
+
+
+def _add_a_route(config: ModelsConfig) -> None:
+    config.routes["extra"] = config.routes["local"]  # type: ignore[index]
+
+
+def _turn_off_zdr(config: ModelsConfig) -> None:
+    config.routes["openrouter"].provider["zdr"] = False  # type: ignore[index]
+
+
+def _change_a_setting(config: ModelsConfig) -> None:
+    next(iter(config.models.values())).settings["temperature"] = 2  # type: ignore[index]
+
+
+@pytest.mark.parametrize("change", [_drop_a_model, _add_a_route, _turn_off_zdr, _change_a_setting])
+def test_the_loaded_models_config_is_read_only(change: Any) -> None:
+    config = load_models(MODELS)
+    with pytest.raises(TypeError):
+        change(config)
+    assert load_models(MODELS) == config

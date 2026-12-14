@@ -1,10 +1,21 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictFloat,
+    StrictInt,
+    StringConstraints,
+    model_validator,
+)
 
 
 class _Closed(BaseModel):
@@ -13,6 +24,7 @@ class _Closed(BaseModel):
 
 Name = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}$")]
 KeyName = Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9_]*_API_KEY$")]
+ReadOnly = Annotated[Mapping[str, Any], AfterValidator(MappingProxyType)]
 Term = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
@@ -20,7 +32,7 @@ class Route(_Closed):
     kind: Literal["ollama", "openrouter", "openai_compatible"]
     base_url: str
     key_env: KeyName | None = None
-    provider: dict[str, Any] | None = None
+    provider: ReadOnly | None = None
     default_model: Name | None = None
 
     @property
@@ -53,8 +65,8 @@ class Eval(_Closed):
 class ModelEntry(_Closed):
     route: str
     id: str
-    settings: dict[str, Any] = Field(default_factory=dict)
-    provider: dict[str, Any] | None = None
+    settings: ReadOnly = Field(default_factory=dict)
+    provider: ReadOnly | None = None
     heritage: Heritage
     price: Price | None = None
     eval: Eval | None = None
@@ -128,9 +140,13 @@ class Checklist(_Closed):
 
 @dataclass(frozen=True)
 class ModelsConfig:
-    routes: dict[str, Route]
-    models: dict[str, ModelEntry]
+    routes: Mapping[str, Route]
+    models: Mapping[str, ModelEntry]
     resilience: ResilienceBlock
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "routes", MappingProxyType(dict(self.routes)))
+        object.__setattr__(self, "models", MappingProxyType(dict(self.models)))
 
     def host_of(self, model: str) -> str:
         return self.routes[self.models[model].route].host

@@ -48,3 +48,4 @@ Each row is a product rule of one part of the code.
 | `loader.py` | `attempts` | A remote model gets 60 % of the limit. The local default model then gets the rest of the limit. |
 | `schema.py` | module | A schema is closed. An unknown field fails. |
 | `schema.py` | `ModelsFile` | A route name and a model name go into the audit line and the log, so each one is a plain token. |
+| `schema.py` | `ModelsConfig` | The loaded config is read-only. The routes, the models, the provider settings and the model settings are read-only mappings, because the API keeps one config for the life of the process. |
