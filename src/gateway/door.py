@@ -20,7 +20,7 @@ CALL_ERRORS = (OSError, RuntimeError, ValueError)
 class ModelClient(Protocol):
     host: str
 
-    def complete(self, text: str) -> str: ...
+    def complete(self, text: str, timeout_s: float) -> str: ...
 
 
 ClientFactory = Callable[[str, ModelEntry, Route], ModelClient]
@@ -57,7 +57,7 @@ class Reply:
 def _run(client: ModelClient, text: str, wait_s: float) -> str:
     def attempt() -> str | GatewayFailed:
         try:
-            return client.complete(text)
+            return client.complete(text, wait_s)
         except GatewayFailed as fault:
             return fault
 

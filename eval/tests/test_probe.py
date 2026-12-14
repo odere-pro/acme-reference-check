@@ -46,7 +46,7 @@ class Oracle:
     host: str
     labels: list[dict[str, str]]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         return _answer(self.labels.pop(0), text)
 
 
@@ -110,7 +110,7 @@ def answer_down(text: str) -> str:
 class Down:
     host: str
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         return answer_down(text)
 
 

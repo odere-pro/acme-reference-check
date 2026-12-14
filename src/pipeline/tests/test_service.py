@@ -140,7 +140,7 @@ def test_an_unexpected_error_logs_its_type_and_never_its_message() -> None:
 class AuthFailed:
     host = "openrouter.ai"
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         raise GatewayFailed(Code.MODEL_AUTH_ERROR)
 
 

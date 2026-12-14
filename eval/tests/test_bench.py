@@ -40,7 +40,7 @@ class Slow:
     clock: FixedClock
     latencies: list[float]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.clock.advance(self.latencies.pop())
         return answer()
 

@@ -58,7 +58,7 @@ class Fake:
     host: str
     reply: Callable[[str], str]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         return self.reply(text)
 
 
@@ -162,7 +162,7 @@ def test_recording_client_survives_a_late_answer() -> None:
     calls: list[Any] = []
     client = task.Recording(Fake("localhost", slow), MODEL, calls)
     gate.set()
-    assert client.complete("x") == "late"
+    assert client.complete("x", 1.0) == "late"
     assert calls[0].reply == "late"
 
 

@@ -63,7 +63,7 @@ class Fake:
     reply: Callable[[str], str]
     received: list[str] = field(default_factory=list)
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.received.append(text)
         return self.reply(text)
 
