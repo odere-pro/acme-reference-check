@@ -58,6 +58,25 @@ def test_newest_matching_lab_decides() -> None:
     assert fact.count == 2
 
 
+def test_outcome_a_lab_dated_after_the_referral_is_outdated() -> None:
+    fact = _lab_fact(replace(_labs(Lab("2345-7", date(2027, 3, 1))), authored_on=date(2026, 12, 1)))
+    assert fact.outdated is True
+    assert fact.count == 1
+
+
+def test_a_lab_after_the_referral_does_not_hide_a_recent_lab() -> None:
+    recent, later = Lab("2093-3", ASKED - timedelta(days=10)), Lab("2160-0", ASKED + timedelta(days=1))
+    fact = _lab_fact(_labs(recent, later))
+    assert fact.newest == recent.effective
+    assert fact.outdated is False
+    assert fact.count == 2
+
+
+def test_a_lab_on_the_referral_date_is_recent() -> None:
+    fact = _lab_fact(_labs(Lab("2345-7", ASKED)))
+    assert fact.outdated is False
+
+
 def test_lab_with_a_code_off_the_checklist_does_not_count() -> None:
     fact = _lab_fact(_labs(Lab("9999-9", ASKED)))
     assert fact.count == 0
