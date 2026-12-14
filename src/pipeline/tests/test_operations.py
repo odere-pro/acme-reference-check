@@ -40,5 +40,5 @@ def test_the_kernel_clocks_are_resilience_clocks() -> None:
 
 
 def test_the_fixed_clock_refuses_a_negative_sleep() -> None:
-    with pytest.raises(ValueError, match="negative_step"):
+    with pytest.raises(ValueError, match="negative_sleep"):
         FixedClock().sleep(-1.0)

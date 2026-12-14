@@ -49,7 +49,7 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 - **Breaker set:** `api.create_app` puts one `Breakers` in `pipeline.Deps`, so the breakers live for all checks of the API. When `Deps.breakers` is empty, each check makes a new set. Thus a CLI run makes one check and the breaker has no effect there. The breaker counts `time_out` and `model_error` for each model.
 - **Imports:** the import-linter contract "resilience imports no package of this app" in `make lint-layers` stops a change that imports a package of this app.
 - **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`.
-- **Clock:** `kernel.SystemClock` and `kernel.fakes.FixedClock` have `monotonic` and `sleep`, so they satisfy `Clock`. The protocol `kernel.Clock` keeps 2 methods, because ADR [0008](../../docs/adr/0008-ports-and-fakes.md) allows 1 or 2 methods for each port. Thus `pipeline.Deps` has a second field `timer` with the type `resilience.Clock`. The functions `cli.main` and `api.create_app` give it the system clock.
+- **Clock:** `kernel.Timer` has `monotonic` and `sleep`, so each `kernel.Clock` satisfies `resilience.Clock`. `pipeline.Deps` has one field `clock`. The deadline, the retry waits and the breaker use that one clock, so they use one time base. A test gives `FixedClock` to all of them.
 - **Configuration:** `resilience` reads no environment variable and no file.
 - **Threads:** only `resilience` imports `threading`. The test `test_only_resilience_imports_threading` in `src/pipeline/tests/test_architecture.py` stops a different module that imports it.
 - **Run:** `uv run pytest src/resilience -q`.

@@ -22,7 +22,6 @@ def _client(tmp_path: Path, feedback: Path | None = None) -> TestClient:
         models=MODELS,
         audit=tmp_path / "audit.jsonl",
         feedback=feedback or tmp_path / "feedback.jsonl",
-        timer=FixedClock(),
         clock=FixedClock(),
     )
     return TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)

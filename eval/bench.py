@@ -11,7 +11,6 @@ import sys
 import tempfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Protocol
 
 from evaltask.stamp import code_hash, commit
 from fastapi.testclient import TestClient
@@ -20,7 +19,6 @@ from api import create_app
 from config import MODELS_PATH, Settings, load_models, resolve
 from gateway import ClientFactory
 from kernel import SYSTEM_CLOCK, Clock
-from resilience import Clock as Timer
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLES = sorted((ROOT / "data" / "synthetic").glob("bundle-*.json"))
@@ -28,9 +26,6 @@ TARGET_MS = 2000
 FHIR = "application/fhir+json"
 TIMING = re.compile(r"check;dur=(\d+)")
 USER = "bench"
-
-
-class BenchClock(Clock, Timer, Protocol): ...
 
 
 def p95(values: Sequence[int]) -> int:
@@ -49,8 +44,8 @@ def _env(env: Mapping[str, str]) -> dict[str, str]:
     return {"AUDIT_HMAC_KEY": secrets.token_hex(32), **env, **local}
 
 
-def _client(factory: ClientFactory | None, env: dict[str, str], clock: BenchClock, audit: Path) -> TestClient:
-    app = create_app(factory, env=env, audit=audit, clock=clock, timer=clock)
+def _client(factory: ClientFactory | None, env: dict[str, str], clock: Clock, audit: Path) -> TestClient:
+    app = create_app(factory, env=env, audit=audit, clock=clock)
     token = base64.b64encode(f"{env['REFGAP_API_USER']}:{env['REFGAP_API_PASSWORD']}".encode()).decode()
     return TestClient(app, raise_server_exceptions=False, headers={"authorization": f"Basic {token}"})
 
@@ -85,7 +80,7 @@ def _row(results: list[tuple[int | None, bool]], model: str, clock: Clock) -> di
 
 
 def run_bench(
-    factory: ClientFactory | None, env: Mapping[str, str], clock: BenchClock, runs: int, out: Path, warm: int = 1
+    factory: ClientFactory | None, env: Mapping[str, str], clock: Clock, runs: int, out: Path, warm: int = 1
 ) -> dict[str, object]:
     model = resolve(load_models(MODELS_PATH), Settings.from_env(env)).model
     with tempfile.TemporaryDirectory(prefix="bench-audit-") as audit_dir:

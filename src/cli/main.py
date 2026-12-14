@@ -26,7 +26,6 @@ from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import ObserveError, setup_logging, setup_metrics, setup_tracing, stop_metrics
 from pipeline.service import METRICS_TABLE, Deps, Trail, preflight, run
-from resilience import Clock as Timer
 from rules import CHECKLIST_PATH, Rules
 
 DEFAULT_USER = "cli-user"
@@ -74,7 +73,6 @@ def main(
     time_limit_s: float = TIME_LIMIT_S,
     env: Mapping[str, str] | None = None,
     clock: Clock = SYSTEM_CLOCK,
-    timer: Timer = SYSTEM_CLOCK,
 ) -> int:
     args = _parser().parse_args(argv)
     settings = Settings.from_env(os.environ if env is None else env)
@@ -94,7 +92,6 @@ def main(
         time_limit_s=time_limit_s,
         tracer_provider=provider,
         clock=clock,
-        timer=timer,
         model_off=settings.model_off,
     )
     try:
