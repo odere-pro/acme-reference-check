@@ -1,0 +1,20 @@
+---
+import { BulletChart } from "odere_ds";
+import { siteData } from "../../data";
+import Source from "../presentation/Source.astro";
+import { SIGNAL_LEGEND, signals } from "./signals";
+
+const texts = {
+  scale: "Scale 0 to",
+  value: "Baseline",
+  valueKey: SIGNAL_LEGEND.value,
+  targetKey: SIGNAL_LEGEND.target,
+};
+---
+
+<BulletChart
+  title="Signals: the baseline of this repo against the target"
+  rows={signals(siteData.signals)}
+  texts={texts}
+/>
+<Source name="signals" />

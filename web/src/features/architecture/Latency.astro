@@ -1,0 +1,28 @@
+---
+import { BarChart } from "odere_ds";
+import { siteData } from "../../data";
+import Source from "../presentation/Source.astro";
+import { latencyProps } from "./latency";
+
+const { steps, target, measured } = latencyProps(
+  siteData.latency,
+  siteData.key,
+  siteData.architecture.latency_target_s,
+);
+const texts = {
+  budget: "Budget for each step",
+  measured: "Model call, measured p95",
+  target: "Target",
+  measuredKey: "Measured",
+};
+---
+
+<BarChart
+  title="Latency budget against the target"
+  steps={steps.map((step) => ({ label: step.label, value: step.seconds }))}
+  target={target}
+  measured={measured}
+  unit="s"
+  texts={texts}
+/>
+<Source name="latency" />

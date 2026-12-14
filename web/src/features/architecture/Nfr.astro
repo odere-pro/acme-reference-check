@@ -1,0 +1,14 @@
+---
+import { siteData } from "../../data";
+import { markdownNodes } from "../presentation/markdown";
+import Markdown from "../presentation/Markdown.astro";
+import Nodes from "../presentation/Nodes.astro";
+import { markNfr } from "./nfr";
+
+const { table, sources } = siteData.architecture.nfr;
+const nodes = markNfr(await markdownNodes(table, "docs"));
+const files = sources.map((path) => `\`${path}\``).join(", ");
+---
+
+<Nodes nodes={nodes} />
+<Markdown markdown={`Sources: ${files}.`} base="docs" />

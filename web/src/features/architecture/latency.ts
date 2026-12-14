@@ -1,0 +1,33 @@
+import type { Dataset } from "../../data/schema";
+
+export type LatencyProps = {
+  steps: { label: string; seconds: number }[];
+  target: number;
+  measured: number;
+  modelBudget: number;
+};
+
+export function latencyProps(
+  rows: Dataset<"latency">,
+  key: Dataset<"key">,
+  target: number,
+): LatencyProps {
+  const steps = rows.map((row) => ({
+    label: row.step,
+    seconds: Number(row.budget_s),
+  }));
+  const model = steps.find((step) =>
+    step.label.toLowerCase().includes("model"),
+  );
+  const p95 = key.find((row) => row.metric === "p95_latency_s");
+  if (model === undefined)
+    throw new Error("the latency budget has no model step");
+  if (p95 === undefined)
+    throw new Error("the key eval rows have no p95 latency");
+  return {
+    steps,
+    target,
+    measured: Number(p95.model),
+    modelBudget: model.seconds,
+  };
+}

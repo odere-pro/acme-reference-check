@@ -1,0 +1,92 @@
+---
+import { DataTable, FilterBar } from "odere_ds";
+import { siteData } from "../../data";
+import { csvOf } from "../../data/csv";
+import Source from "../presentation/Source.astro";
+import { facets, reviewNotes } from "./review";
+import { filterLabel, spacedHead, STATUS_TONES } from "./tones";
+
+const rows = siteData.review;
+const filters = facets(rows).filters.map((value) => ({
+  value: value === "All" ? "" : value,
+  label: filterLabel(value),
+}));
+const notes = reviewNotes(rows, siteData.notes);
+---
+
+<div class="review">
+  <FilterBar
+    target="review-cases"
+    label="Filter"
+    count="{shown} of {total} cases"
+    filters={filters}
+  />
+  <DataTable
+    csv={spacedHead(csvOf("review"))}
+    id="review-cases"
+    badges={STATUS_TONES}
+    tagColumns={["result", "tags"]}
+  />
+  <div class="case-view" data-case-panel aria-live="polite" hidden></div>
+  {notes.map((note) => (
+    <template id={note.id}>
+      <div>
+        <h4>Referral text, masked</h4>
+        <blockquote>{note.text}</blockquote>
+        <h4>Medicines in the record</h4>
+        <ul>
+          {note.medications.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+        <h4>Labs in the record</h4>
+        <ul>
+          {note.labs.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h4>Input: the FHIR bundle, masked</h4>
+        <pre class="bundle" tabindex="0"><code>{note.bundle}</code></pre>
+      </div>
+    </template>
+  ))}
+</div>
+<Source name="review" />
+
+<script>
+  import { bindCases } from "./cases";
+  const table = document.getElementById("review-cases");
+  const panel = document.querySelector<HTMLElement>("[data-case-panel]");
+  if (table && panel) bindCases(table, panel);
+</script>
+
+<style>
+  .review :global(#review-cases tbody tr[tabindex]) {
+    cursor: pointer;
+  }
+  .review :global(#review-cases tbody tr[data-open] td) {
+    background: var(--ui-color-raised);
+  }
+  .case-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--ui-gap-16);
+    padding: var(--ui-space-1) var(--ui-gap-16);
+    background: var(--ui-color-raised);
+  }
+  .bundle {
+    max-height: var(--ui-size-tail);
+    margin: 0;
+    overflow: auto;
+    font-size: var(--ui-size-font-ui);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (width <= 767px) {
+    .case-view {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

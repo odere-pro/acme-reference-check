@@ -1,0 +1,115 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { siteData } from "../../data";
+import type { UiNode } from "../../lib/nodes";
+import { repoRoot } from "../../lib/repo-files";
+import { markWidgets, partText } from "../../lib/segments";
+import { sidecarNodes } from "../architecture/nodes";
+import { todoNodes } from "../backlog/nodes";
+import { faqNodes } from "../faq/nodes";
+import { markdownNodes, PARTS_BASE } from "./markdown";
+
+export type HomeSection = { id: string; label: string; nodes: UiNode[] };
+export type HomePart = {
+  id: string;
+  number: string;
+  label: string;
+  kicker: string;
+  title: string;
+  lead: string;
+  intro: UiNode[];
+  sections: HomeSection[];
+};
+
+const SECTION_WIDGETS: Record<string, () => Promise<UiNode[]>> = {
+  faq: faqNodes,
+  sidecar: sidecarNodes,
+  todos: todoNodes,
+};
+
+export function textOf(nodes: UiNode[]): string {
+  return nodes
+    .map((node) =>
+      node.type === "text"
+        ? node.value
+        : node.type === "element"
+          ? textOf(node.children)
+          : "",
+    )
+    .join("");
+}
+
+export function unique(text: string, seen: Set<string>): string {
+  const base =
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "section";
+  let name = base;
+  for (let count = 2; seen.has(name); count++) name = `${base}-${count}`;
+  seen.add(name);
+  return name;
+}
+
+function withIds(node: UiNode, seen: Set<string>): UiNode {
+  if (node.type !== "element") return node;
+  const attrs = /^h[34]$/.test(node.tag)
+    ? { ...node.attrs, id: unique(textOf(node.children), seen) }
+    : node.attrs;
+  return {
+    ...node,
+    attrs,
+    children: node.children.map((child) => withIds(child, seen)),
+  };
+}
+
+export function sectionsOf(
+  nodes: UiNode[],
+  seen: Set<string>,
+): { intro: UiNode[]; sections: HomeSection[] } {
+  const intro: UiNode[] = [];
+  const sections: HomeSection[] = [];
+  for (const node of nodes) {
+    if (node.type === "element" && node.tag === "h2") {
+      const title = textOf(node.children);
+      sections.push({ id: unique(title, seen), label: title, nodes: [] });
+    } else (sections.at(-1)?.nodes ?? intro).push(withIds(node, seen));
+  }
+  return { intro, sections };
+}
+
+async function expand(nodes: UiNode[]): Promise<UiNode[]> {
+  const out: UiNode[] = [];
+  for (const node of nodes) {
+    const nodesOf = node.type === "widget" && SECTION_WIDGETS[node.name];
+    out.push(...(nodesOf ? await nodesOf() : [node]));
+  }
+  return out;
+}
+
+const readPart = (name: string): string =>
+  readFileSync(join(repoRoot(), PARTS_BASE, `${name}.md`), "utf8");
+
+export async function homeParts(read = readPart): Promise<HomePart[]> {
+  const seen = new Set<string>();
+  const out: HomePart[] = [];
+  for (const [at, part] of siteData.parts.entries()) {
+    const { title, lead, body } = partText(read(part.name));
+    const nodes = await expand(
+      await markdownNodes(markWidgets(body), PARTS_BASE),
+    );
+    const id = unique(`part ${part.label}`, seen);
+    const number = String(at + 1);
+    const minutes = `${part.minutes} min`;
+    out.push({
+      id,
+      number,
+      label: `${number} ${part.label} · ${minutes}`,
+      kicker: `${number} · ${part.label} · ${minutes}`,
+      title,
+      lead,
+      ...sectionsOf(nodes, seen),
+    });
+  }
+  return out;
+}

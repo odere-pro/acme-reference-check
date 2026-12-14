@@ -1,0 +1,10 @@
+---
+import { markdownNodes } from "./markdown";
+import Nodes from "./Nodes.astro";
+
+type Props = { markdown: string; base?: string };
+const { markdown, base } = Astro.props;
+const nodes = await markdownNodes(markdown, base);
+---
+
+<Nodes nodes={nodes} />

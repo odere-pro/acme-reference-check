@@ -1,0 +1,12 @@
+---
+import { widgetComponents } from "./components";
+import { widgetOf } from "./registry";
+
+type Props = { name: string; arg: string; caption?: string | undefined };
+const { name, arg, caption } = Astro.props;
+const Component = widgetComponents[widgetOf(name)];
+if (Component === undefined)
+  throw new Error(`the widget {{${name}}} has no component yet`);
+---
+
+<Component arg={arg} caption={caption} />
