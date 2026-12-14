@@ -22,7 +22,7 @@ A small folder per feature keeps each change local and each rule easy to find. I
 | `audit` | The audit line, the `AuditSink` port and its file adapter | `kernel` |
 | `observe` | Operations layer: the app log, the traces, the metrics and `model_step`, with codes only | none |
 | `bundle` | Reads a FHIR bundle into a `Referral` | `kernel`, `privacy` |
-| `rules` | Checklist rules and the record check | `bundle`, `config` |
+| `rules` | The checklist schema, the checklist rules and the record check | `bundle` |
 | `secure` | Operations layer: the checks of the local route, the host allowlist and the body limits, basic authentication and the TLS pair | none |
 | `resilience` | Operations layer: the time limit, the retry with backoff, the minimum try time, the circuit breaker and the fallback helper | none |
 | `gateway` | The one door to a model | `config`, `kernel`, `observe`, `privacy`, `resilience`, `secure` |
