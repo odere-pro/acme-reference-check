@@ -97,8 +97,10 @@ def main(
         clock=clock,
         timer=timer,
     )
-    outcome = run(partial(_prepare, args, make, settings), trail, started)
-    stop_metrics()
+    try:
+        outcome = run(partial(_prepare, args, make, settings), trail, started)
+    finally:
+        stop_metrics()
     if outcome.text:
         out(outcome.text)
     else:

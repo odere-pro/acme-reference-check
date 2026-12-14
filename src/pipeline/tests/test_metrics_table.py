@@ -12,6 +12,9 @@ pytestmark = pytest.mark.req("R-M10")
 
 SRC = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()) / "src"
 CONSTANTS = {"EVENT": step.EVENT}
+TOKEN_LABELS = frozenset(
+    {"provider", "model", "fallback", "from_model", "to_model", "reason", "result", "route", "degraded", "outcome"}
+)
 
 
 def _name(node: ast.expr) -> str:
@@ -24,15 +27,36 @@ def _name(node: ast.expr) -> str:
     raise AssertionError(f"event name is not a literal, a Code or a known constant: {ast.dump(node)}")
 
 
+def _is_event(node: ast.Call) -> bool:
+    func = node.func
+    return (isinstance(func, ast.Name) and func.id == "event") or (
+        isinstance(func, ast.Attribute) and func.attr == "event"
+    )
+
+
+def _sources() -> list[ast.AST]:
+    return [ast.parse(p.read_text(encoding="utf-8")) for p in SRC.rglob("*.py") if "tests" not in p.parts]
+
+
 def _event_names() -> set[str]:
     names: set[str] = set()
-    for path in SRC.rglob("*.py"):
-        if "tests" in path.parts:
-            continue
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "event":
+    for tree in _sources():
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and _is_event(node):
                 names.add(_name(node.args[0]))
     return names
+
+
+def test_no_code_imports_event_under_another_name() -> None:
+    aliases = [
+        alias.asname
+        for tree in _sources()
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+        if alias.name == "event" and alias.asname not in (None, "event")
+    ]
+    assert aliases == []
 
 
 def test_each_event_in_the_code_has_one_row_and_each_row_has_an_event() -> None:
@@ -41,7 +65,7 @@ def test_each_event_in_the_code_has_one_row_and_each_row_has_an_event() -> None:
     assert names == set(METRICS_TABLE)
 
 
-def test_no_row_has_a_free_id_as_a_label() -> None:
+def test_each_label_is_on_the_closed_list_of_token_labels() -> None:
     labels = {label for row in METRICS_TABLE.values() for label in row.labels}
     assert all(isinstance(row, MetricRow) for row in METRICS_TABLE.values())
-    assert not labels & {"request_id", "patient_ref", "in_hash", "out_hash", "user"}
+    assert labels <= TOKEN_LABELS

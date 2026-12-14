@@ -1,4 +1,5 @@
 import hashlib
+import importlib
 import json
 import re
 import subprocess
@@ -15,6 +16,7 @@ from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
 from cli import main
 from config import ModelEntry, Route
 from gateway import ModelClient
+from observe import event
 from pipeline import Output
 from privacy import Masked
 from rules import CHECKLIST_PATH
@@ -839,3 +841,18 @@ def test_bad_metrics_mode_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytes
     assert code == 2
     assert printed == []
     assert "bad_metrics_mode" in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+def test_a_crash_in_the_check_still_prints_the_metrics(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def crash(*_args: object) -> object:
+        event("app_start", provider="local", model="local/x", fallback="none")
+        raise RuntimeError("crash")
+
+    monkeypatch.setenv("REFGAP_METRICS", "console")
+    monkeypatch.setattr(importlib.import_module("cli.main"), "run", crash)
+    with pytest.raises(RuntimeError):
+        main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory())
+    assert '"name": "refgap.app_start"' in capsys.readouterr().err
