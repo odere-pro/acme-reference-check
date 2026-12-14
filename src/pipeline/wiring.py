@@ -7,7 +7,7 @@ from pathlib import Path
 from opentelemetry.trace import TracerProvider
 
 from bundle import Referral, load_bundle
-from config import ModelsConfig, fallback_model, pick_model, require_eval, select_model
+from config import ModelsConfig, RunConfig, fallback_model, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
 from gateway import REMOTE_SHARE, TIME_LIMIT_S, ClientFactory, Gateway
 from kernel import SYSTEM_CLOCK, Clock, Code
@@ -29,9 +29,8 @@ class Deps:
     config: ModelsConfig
     rules: Rules
     prompt: str
+    run: RunConfig
     time_limit_s: float = TIME_LIMIT_S
-    provider: str | None = None
-    model: str | None = None
     tracer_provider: TracerProvider | None = None
     clock: Clock = SYSTEM_CLOCK
 
@@ -39,8 +38,8 @@ class Deps:
 def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
     """Before the first check: the selected model is listed and its route key is set."""
     config = deps.config
-    name = select_model(config, deps.provider, deps.model, keys)
-    require_eval(config, name, PROMPT_VERSION)
+    name = deps.run.model
+    validate_run(config, deps.run, keys, PROMPT_VERSION)
     fallback = fallback_model(config, name) or "none"
     event("app_start", provider=config.models[name].route, model=name, fallback=fallback)
 
@@ -71,7 +70,7 @@ def _extract(
     clock = deps.clock
     deadline = clock.monotonic() + deps.time_limit_s
     prompt = deps.prompt
-    model = pick_model(config, deps.provider, deps.model)
+    model = deps.run.model
     fallback = fallback_model(config, model)
     if fallback is None:
         return extract(gateway, model, names, masked, prompt, identity, deadline - clock.monotonic(), clock)

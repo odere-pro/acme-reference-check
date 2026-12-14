@@ -11,7 +11,17 @@ from pathlib import Path
 from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BadBundle
 from cli.trail import check_line, failure_line, record
-from config import MODEL_ENV, MODELS_PATH, PROVIDER_ENV, ConfigError, ModelsConfig, Settings, load_models
+from config import (
+    MODEL_ENV,
+    MODELS_PATH,
+    PROVIDER_ENV,
+    ConfigError,
+    ModelsConfig,
+    RunConfig,
+    Settings,
+    load_models,
+    resolve,
+)
 from config.files import load_prompt, load_rules
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
@@ -57,15 +67,17 @@ def _ms(clock: Clock, started: float) -> int:
 
 def _outcome(
     args: argparse.Namespace,
-    make: Callable[[ModelsConfig, Rules, str], Deps],
-    keys: Mapping[str, str],
+    make: Callable[[ModelsConfig, Rules, str, RunConfig], Deps],
+    settings: Settings,
     key: bytes,
     started: float,
     clock: Clock,
 ) -> tuple[AuditLine, str, int]:
     try:
-        deps = make(load_models(args.models), load_rules(args.checklist), load_prompt())
-        preflight(deps, keys)
+        config = load_models(args.models)
+        run = resolve(config, settings, args.provider, args.model)
+        deps = make(config, load_rules(args.checklist), load_prompt(), run)
+        preflight(deps, settings.keys)
         checked = run_check(args.bundle, deps)
     except (BadBundle, ConfigError) as error:
         line = failure_line(error.code, key, args.user, _ms(clock, started), clock.now())
@@ -98,13 +110,11 @@ def main(
         Deps,
         factory or real_factory(settings.keys, provider),
         time_limit_s=time_limit_s,
-        provider=args.provider or settings.provider,
-        model=args.model or settings.model,
         tracer_provider=provider,
         clock=clock,
     )
     try:
-        line, text, code = _outcome(args, make, settings.keys, key, started, clock)
+        line, text, code = _outcome(args, make, settings, key, started, clock)
     except Exception:
         record(failure_line(INTERNAL_ERROR, key, args.user, _ms(clock, started), clock.now()), sink)
         raise

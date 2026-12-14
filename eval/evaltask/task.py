@@ -15,7 +15,7 @@ from devkit_evals.cases import Case
 from devkit_evals.selection import Selection
 
 from bundle import load_bundle
-from config import ModelEntry, ModelsConfig, Route, load_models
+from config import ModelEntry, ModelsConfig, Route, RunConfig, load_models
 from config.files import load_prompt, load_rules
 from extract import PROMPT_PATH, PROMPT_VERSION, parse
 from gateway import ClientFactory, ModelClient
@@ -133,8 +133,7 @@ def _check(case: Case, model: str) -> Traced:
         load_models(copy),
         load_rules(CHECKLIST_PATH),
         load_prompt(PROMPT_PATH),
-        provider=route,
-        model=model,
+        RunConfig(route, model),
     )
     checked = pipeline_check(ROOT / str(case.bundle), deps)
     body = _body(checked.fenced)

@@ -7,12 +7,15 @@ from config.loader import (
     MODEL_NOT_EVALUATED,
     MODELS_PATH,
     ConfigError,
+    RunConfig,
     fallback_model,
     load_checklist,
     load_models,
     pick_model,
     require_eval,
+    resolve,
     select_model,
+    validate_run,
 )
 from config.schema import Checklist, ChecklistElement, ModelEntry, ModelsConfig, Route
 from config.settings import MODEL_ENV, PROVIDER_ENV, Settings
@@ -33,11 +36,14 @@ __all__ = [
     "ModelEntry",
     "ModelsConfig",
     "Route",
+    "RunConfig",
     "Settings",
     "fallback_model",
     "load_checklist",
     "load_models",
     "pick_model",
     "require_eval",
+    "resolve",
     "select_model",
+    "validate_run",
 ]

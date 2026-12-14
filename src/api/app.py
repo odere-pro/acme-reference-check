@@ -17,7 +17,7 @@ from api.guard import refuse_remote
 from api.intake import Refused, check_length, check_media_type, check_size, decode, read
 from audit import DEFAULT_PATH, AuditLine, AuditSink, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BAD_BUNDLE
-from config import MODELS_PATH, Settings, load_models, pick_model
+from config import MODELS_PATH, Settings, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import ClientFactory
 from gateway.clients import real_factory
@@ -115,17 +115,16 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings.from_env(os.environ if env is None else env)
     key = audit_key(settings.audit_key)
-    route, model = settings.provider, settings.model
     config = load_models(models)
-    refuse_remote(config, pick_model(config, route, model))
+    run = resolve(config, settings)
+    refuse_remote(config, run.model)
     provider = setup_tracing(settings.trace_mode)
     deps = Deps(
         factory or real_factory(settings.keys, provider),
         config,
         load_rules(CHECKLIST_PATH),
         load_prompt(),
-        provider=route,
-        model=model,
+        run,
         tracer_provider=provider,
         clock=clock,
     )

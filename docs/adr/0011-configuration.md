@@ -10,8 +10,8 @@ timestamp: 2026-12-14T00:40:59Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed. It becomes Accepted when the 3 configuration cards add their gates |
-| Date | 2026-12-14, changed 2026-12-14: `from_env(env)`, the `_API_KEY` suffix, and a separate card for the import gate |
+| Status | Accepted |
+| Date | 2026-12-14, changed 2026-12-14: `from_env(env)`, the `_API_KEY` suffix, and a separate card for the import gate. Accepted 2026-12-14 with the precedence table test |
 | Requirement | R-M10 |
 | Source | `src/config/loader.py`, `src/pipeline/wiring.py`, `src/api/app.py`, `src/cli/main.py`, `src/audit/line.py`, `src/observe/log.py`, `src/observe/trace.py`, `src/gateway/clients.py` |
 
@@ -41,8 +41,8 @@ Option 3. The code will obey these rules:
 - `models.yaml`, the checklist and the prompt load one time, at the start. `Deps` holds the 3 loaded values.
 - `cli`, `api` and the eval task load the 3 files and give the values to `Deps`.
 - `pipeline.run_check(bundle, deps)` stays. It reads the bundle of one check, and that bundle is the input, not configuration.
-- `config.resolve(options, settings, models) -> RunConfig` is the only place of the precedence: CLI option, then variable, then the default model of the route.
-- `preflight` calls one `validate_run(run_config)`. It reuses `_check_links`, `select_model` and `require_eval`.
+- `config.resolve(config, settings, provider, model) -> RunConfig` is the only place of the precedence: CLI option, then variable, then the default model of the route. `Deps` holds the `RunConfig`.
+- `preflight` calls one `validate_run(config, run, keys, prompt)`. It reuses `select_model` for the key check and `require_eval`. `load_models` already runs `_check_links`.
 - Each environment has one models file, such as `models.yaml` or `models.production.yaml`. The repo will not use overlays, a reload while the server runs, or a configuration server.
 - The regcheck anchor `config:load_models` stays.
 
@@ -62,6 +62,6 @@ Option 3. The code will obey these rules:
 | The precedence | A table test of `resolve()` in `make test` | One row of the precedence gives a different model |
 | A key has no default | A test in `make test` | A route with an empty key does not stop the start |
 
-The settings card added the environment gate and the key name rule. The load-once card added the `Deps` gate. The core files card moved `load_rules` and `load_prompt` to `config/files.py`, and `ModelsConfig` to `config.schema`. It added `config.loader` and `config.files` to the forbidden list of architecture decision record (ADR) 0003. `config/__init__.py` does not import `config.files`, because `config.files` imports the core. The precedence card adds the table test.
+The settings card added the environment gate and the key name rule. The load-once card added the `Deps` gate. The core files card moved `load_rules` and `load_prompt` to `config/files.py`, and `ModelsConfig` to `config.schema`. It added `config.loader` and `config.files` to the forbidden list of architecture decision record (ADR) 0003. `config/__init__.py` does not import `config.files`, because `config.files` imports the core. The precedence card added the table test, in `src/config/tests/test_resolve.py`.
 
 **Reviewer checks:** the reviewer checks that a new variable is a field of `Settings` and that the variable is in `docs/guide-models.md`.

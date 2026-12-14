@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, ValidationError
 
 from config.schema import Checklist, ModelEntry, ModelsConfig, ModelsFile, Route
+from config.settings import Settings
 from kernel import Code, CodedError
 
 MODELS_PATH = Path("models.yaml")
@@ -103,6 +105,26 @@ def require_eval(config: ModelsConfig, model: str, prompt: str) -> None:
     record = entry.eval
     if record is None or record.result != "pass" or record.prompt != prompt:
         raise ConfigError(MODEL_NOT_EVALUATED, ("models",))
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    route: str
+    model: str
+
+
+def resolve(
+    config: ModelsConfig, settings: Settings, provider: str | None = None, model: str | None = None
+) -> RunConfig:
+    """A CLI option wins over its variable. Without a model, the run uses the default model of the route."""
+    route = _clean(provider) or settings.provider or DEFAULT_PROVIDER
+    name = pick_model(config, route, _clean(model) or settings.model)
+    return RunConfig(config.models[name].route, name)
+
+
+def validate_run(config: ModelsConfig, run: RunConfig, keys: Mapping[str, str], prompt: str) -> None:
+    select_model(config, run.route, run.model, keys)
+    require_eval(config, run.model, prompt)
 
 
 def fallback_model(config: ModelsConfig, model: str) -> str | None:
