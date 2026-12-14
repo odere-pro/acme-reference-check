@@ -21,6 +21,7 @@ from gateway import ModelClient
 from kernel.fakes import FixedClock
 from observe import setup_logging
 from pipeline import Output
+from pipeline.wiring import WARM_UP_TEXT
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 SYNTHETIC = ROOT / "data" / "synthetic"
@@ -413,6 +414,8 @@ class Gated:
 
     def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
         def reply(prompt: str) -> str:
+            if prompt == WARM_UP_TEXT:
+                return answer_missing(prompt)
             self.entered.set()
             self.gate.wait()
             return answer_missing(prompt)
