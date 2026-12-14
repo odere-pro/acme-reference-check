@@ -72,6 +72,7 @@ TAGS = frozenset(
         "rules",
         "extract",
         "validate",
+        "kernel",
         "merge",
         "audit",
         "data",

@@ -20,14 +20,15 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 | Package | Folder | What it does | Imports from |
 |---|---|---|---|
-| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract. `trail.py` builds the audit line | `audit`, `bundle`, `config`, `extract`, `gateway`, `merge`, `privacy`, `rules`, `validate` |
-| `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)) | `audit`, `bundle`, `config`, `gateway`, `pipeline`, `rules` |
-| `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `extract`, `gateway`, `pipeline`, `rules` |
+| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract. `trail.py` builds the audit line | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `merge`, `privacy`, `rules`, `validate` |
+| `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)) | `audit`, `bundle`, `config`, `gateway`, `kernel`, `pipeline`, `rules` |
+| `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `pipeline`, `rules` |
 | `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `privacy` |
 | `rules` | `src/rules/` | The checklist rules and the record check. The checklist is `src/rules/checklists/cardiology.yaml` | `bundle`, `config` |
+| `kernel` | `src/kernel/` | The clock port, its real adapter and its fake ([ADR 0008](adr/0008-ports-and-fakes.md)) | None |
 | `privacy` | `src/privacy/` | The mask of personal data | None |
 | `gateway` | `src/gateway/` | The one model door | `config`, `privacy` |
-| `extract` | `src/extract/` | The model step. The prompt is `src/extract/prompts/extract@v1.md` | `gateway`, `privacy` |
+| `extract` | `src/extract/` | The model step. The prompt is `src/extract/prompts/extract@v1.md` | `gateway`, `kernel`, `privacy` |
 | `validate` | `src/validate/` | The quote check | `extract` |
 | `merge` | `src/merge/` | One finding per element | `extract`, `rules` |
 | `audit` | `src/audit/` | The audit line | None |

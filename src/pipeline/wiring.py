@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,6 +10,7 @@ from bundle import Referral, load_bundle
 from config import MODELS_PATH, ModelsConfig, fallback_model, load_models, pick_model, require_eval, select_model
 from extract import PROMPT_PATH, PROMPT_VERSION, ExtractFailed, Extraction, extract, fence, load_prompt
 from gateway import REMOTE_SHARE, TIME_LIMIT_S, ClientFactory, Gateway
+from kernel import SYSTEM_CLOCK, Clock
 from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
@@ -35,6 +35,7 @@ class Deps:
     provider: str | None = None
     model: str | None = None
     tracer_provider: TracerProvider | None = None
+    clock: Clock = SYSTEM_CLOCK
 
 
 def selection_from(env: Mapping[str, str]) -> tuple[str | None, str | None]:
@@ -72,20 +73,23 @@ def _output(referral: Referral, rules: Rules, findings: list[Finding], model: st
 
 def _extract(gateway: Gateway, config: ModelsConfig, deps: Deps, names: list[str], referral: Referral) -> Extraction:
     """A remote model gets 60 % of the limit. On a fault the local default model gets the rest. A refusal stops."""
-    deadline = time.monotonic() + deps.time_limit_s
+    clock = deps.clock
+    deadline = clock.monotonic() + deps.time_limit_s
     masked = mask(referral.text, referral.identity).text
     prompt = load_prompt(deps.prompt)
     model = pick_model(config, deps.provider, deps.model)
     fallback = fallback_model(config, model)
     if fallback is None:
-        return extract(gateway, model, names, masked, referral.identity, prompt, deadline - time.monotonic())
+        return extract(gateway, model, names, masked, referral.identity, prompt, deadline - clock.monotonic(), clock)
     try:
-        return extract(gateway, model, names, masked, referral.identity, prompt, deps.time_limit_s * REMOTE_SHARE)
+        return extract(
+            gateway, model, names, masked, referral.identity, prompt, deps.time_limit_s * REMOTE_SHARE, clock
+        )
     except ExtractFailed as error:
         if error.code in REFUSALS:
             raise
         event("model_fallback", from_model=model, to_model=fallback, reason=error.code)
-    return extract(gateway, fallback, names, masked, referral.identity, prompt, deadline - time.monotonic())
+    return extract(gateway, fallback, names, masked, referral.identity, prompt, deadline - clock.monotonic(), clock)
 
 
 def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:

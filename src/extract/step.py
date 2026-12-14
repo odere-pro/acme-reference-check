@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import re
-import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -10,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from gateway import Gateway, GatewayError
+from kernel import SYSTEM_CLOCK, Clock
 from privacy import Identity
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "extract@v1.md"
@@ -84,16 +84,17 @@ def extract(
     identity: Identity | None = None,
     template: str | None = None,
     time_limit_s: float | None = None,
+    clock: Clock = SYSTEM_CLOCK,
 ) -> Extraction:
     """A bad schema gets 2 retries on the same model, inside the one time limit."""
     fenced = fence(masked)
     elements = ", ".join(f"`{name}`" for name in names)
     prompt = (template or load_prompt()).replace("{elements}", elements).replace("{text}", fenced)
     limit = gateway.time_limit_s if time_limit_s is None else min(time_limit_s, gateway.time_limit_s)
-    deadline = time.monotonic() + limit
+    deadline = clock.monotonic() + limit
     for _attempt in range(RETRIES + 1):
         try:
-            reply = gateway.call(model, prompt, identity, time_limit_s=deadline - time.monotonic())
+            reply = gateway.call(model, prompt, identity, time_limit_s=deadline - clock.monotonic())
         except GatewayError as error:
             raise ExtractFailed(error.code) from None
         try:

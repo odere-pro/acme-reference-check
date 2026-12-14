@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import os
 import tempfile
-import time
 from collections.abc import Mapping
-from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
@@ -23,6 +21,7 @@ from bundle import BAD_BUNDLE
 from config import MODELS_PATH, load_models, pick_model
 from gateway import ClientFactory
 from gateway.clients import real_factory
+from kernel import SYSTEM_CLOCK, Clock
 from observe import setup_tracing
 from pipeline import Deps, check, preflight, render, selection_from
 from pipeline.trail import check_line, failure_line, record
@@ -37,12 +36,8 @@ TITLE = "refgap: referral check (local test API)"
 SUMMARY = "Lists what a draft GP referral misses, with evidence. Synthetic data only. Local model only."
 
 
-def _now() -> datetime:
-    return datetime.now(UTC)
-
-
-def _ms(started: float) -> int:
-    return int((time.monotonic() - started) * 1000)
+def _ms(clock: Clock, started: float) -> int:
+    return int((clock.monotonic() - started) * 1000)
 
 
 def _headers(line: AuditLine) -> dict[str, str]:
@@ -78,20 +73,20 @@ class Checker:
             check_length(request.headers.get("content-length"))
             referral = read(decode(await _body(request)))
         except Refused as error:
-            line = failure_line(BAD_BUNDLE, self.key, USER, _ms(started), _now())
+            line = failure_line(BAD_BUNDLE, self.key, USER, _ms(self.deps.clock, started), self.deps.clock.now())
             return JSONResponse(error.body(), status_code=error.status, headers=_headers(line)), line
         checked = await run_in_threadpool(check, referral, self.rules, self.deps)
         text = render(checked.output)
-        line = check_line(checked, self.key, USER, text, _ms(started), _now())
+        line = check_line(checked, self.key, USER, text, _ms(self.deps.clock, started), self.deps.clock.now())
         return Response(text, media_type=FHIR_JSON, headers=_headers(line)), line
 
     async def __call__(self, request: Request) -> Response:
         """The response goes out only after its audit line is written. A failed audit write gives 503."""
-        started = time.monotonic()
+        started = self.deps.clock.monotonic()
         try:
             response, line = await self._answer(request, started)
         except Exception:
-            line = failure_line(INTERNAL_ERROR, self.key, USER, _ms(started), _now())
+            line = failure_line(INTERNAL_ERROR, self.key, USER, _ms(self.deps.clock, started), self.deps.clock.now())
             response = JSONResponse({"error_code": INTERNAL_ERROR}, status_code=500, headers=_headers(line))
         try:
             record(line, self.audit)
@@ -122,6 +117,7 @@ def create_app(
     models: Path = MODELS_PATH,
     audit: Path = DEFAULT_PATH,
     examples: Path = EXAMPLES_DIR,
+    clock: Clock = SYSTEM_CLOCK,
 ) -> FastAPI:
     environ = os.environ if env is None else env
     key = audit_key(environ)
@@ -131,7 +127,12 @@ def create_app(
     refuse_remote(config, pick_model(config, route, model))
     provider = setup_tracing(environ)
     deps = Deps(
-        factory or real_factory(environ, provider), models=frozen, provider=route, model=model, tracer_provider=provider
+        factory or real_factory(environ, provider),
+        models=frozen,
+        provider=route,
+        model=model,
+        tracer_provider=provider,
+        clock=clock,
     )
     preflight(deps, environ)
     checker = Checker(deps, load_rules(deps.checklist), key, audit)
