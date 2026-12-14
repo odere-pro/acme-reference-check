@@ -115,13 +115,14 @@ also_copy = ["src/", "data/", "models.yaml", "devkit.toml"]
 pytest_add_cli_args_test_selection = ["src/validate/tests", "src/merge/tests", "src/rules/tests"]
 
 [tool.importlinter]
+include_external_packages = true
 root_packages = ["api", "audit", "bundle", "cli", "config", "extract", "gateway", "merge", "observe", "pipeline", "privacy", "rules", "validate"]
 
 [[tool.importlinter.contracts]]
-name = "ADR 0003: the core does not import the entry points, pipeline or the model clients"
+name = "ADR 0003: the core does not import the entry points, pipeline, the model clients or the FHIR reader"
 type = "forbidden"
-source_modules = ["privacy", "rules", "validate", "merge", "extract", "bundle"]
-forbidden_modules = ["cli", "api", "pipeline", "gateway.clients"]
+source_modules = ["privacy", "rules", "validate", "merge", "extract", "bundle.model"]
+forbidden_modules = ["cli", "api", "pipeline", "gateway.clients", "bundle.adapter", "fhir"]
 
 [[tool.importlinter.contracts]]
 name = "ADR 0003: only the entry points import pipeline"

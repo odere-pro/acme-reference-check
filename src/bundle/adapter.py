@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 from typing import Any
 
 from fhir.resources.R4B.bundle import Bundle
 from pydantic import ValidationError
 
+from bundle.model import Lab, Medication, Referral
 from privacy import Identity
 
 BAD_BUNDLE = "bad_bundle"
@@ -20,29 +19,6 @@ class BadBundle(Exception):
 
     def __init__(self) -> None:
         super().__init__(self.code)
-
-
-@dataclass(frozen=True)
-class Medication:
-    text: str
-    status: str
-
-
-@dataclass(frozen=True)
-class Lab:
-    code: str
-    effective: date
-
-
-@dataclass(frozen=True)
-class Referral:
-    request_id: str
-    patient_ref: str
-    authored_on: date
-    text: str
-    identity: Identity
-    medications: tuple[Medication, ...]
-    labs: tuple[Lab, ...]
 
 
 def _texts(values: Any) -> list[str]:
