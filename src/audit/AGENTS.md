@@ -24,7 +24,7 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `tests/test_sink_contract.py` | The contract test. It runs the same assertions on `FileAuditSink` and `MemoryAuditSink`. |
 
 - **Fields:** `ts`, `request_id`, `user`, `patient_ref`, `rules`, `prompt`, `model`, `route`, `degraded`, `n_findings`, `latency_ms`, `in_hash`, `out_hash`, `result`. `AUDIT_FIELDS` lists them.
-- **Values:** an ID, a code, a count, a hash or a time. `patient_ref` is a keyed hash (HMAC) made with the key from `AUDIT_HMAC_KEY`. A bad value raises `AuditFieldError`.
+- **Values:** an ID, a code, a count, a hash or a time. `patient_ref` is a keyed hash (HMAC) made with the key from `AUDIT_HMAC_KEY`. A bad value raises `AuditFieldError`, a `CodedError` with the code `audit_bad_field`.
 - **Port:** `pipeline.trail.record` writes through an `AuditSink`. `cli` and `api` give it a `FileAuditSink`. A failed write raises `AuditWriteFailed`, which has exit code 4 (architecture decision record (ADR) [0008](../../docs/adr/0008-ports-and-fakes.md)).
 - **Rules:** the schema forbids extra fields. A missing key or a key with fewer than `MIN_KEY_CHARS` (16) characters raises `AuditKeyMissing`, which has exit code 3.
 - **File mode:** `write_line` makes a new audit file with mode 0600, so only its owner can read it. It does not change the mode of a file that exists.

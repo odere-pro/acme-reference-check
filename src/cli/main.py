@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from pathlib import Path
 
-from audit import DEFAULT_PATH, AuditKeyMissing, FileAuditSink, audit_key
+from audit import DEFAULT_PATH, TOKEN_RE, AuditKeyMissing, FileAuditSink, audit_key
 from bundle import Referral, load_bundle
 from cli.exits import EXIT_CODES
 from config import (
@@ -77,6 +77,9 @@ def main(
     timer: Timer = SYSTEM_CLOCK,
 ) -> int:
     args = _parser().parse_args(argv)
+    if not TOKEN_RE.fullmatch(args.user):
+        print(Code.BAD_REQUEST, file=sys.stderr)
+        return EXIT_CODES[Code.BAD_REQUEST]
     settings = Settings.from_env(os.environ if env is None else env)
     try:
         key = audit_key(settings.audit_key)

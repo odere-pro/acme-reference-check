@@ -59,6 +59,6 @@ The repo will not use a DI container, a generic repository, a saga, a state-mach
 | The core does no file access | `test_architecture.py` in `make test` | A core module calls `open`, `Path.read_text`, `Path.read_bytes` or `Path.open` |
 | A port has a narrow interface | `test_architecture.py` in `make test` | A `Protocol` in a `ports.py` has more than 2 methods |
 
-The time gate, the port gate and the narrow interface gate are in `src/pipeline/tests/test_architecture.py`. The configuration card of architecture decision record (ADR) [0011](0011-configuration.md) adds the file gate. `gateway.door.ModelClient` is not yet in a `ports.py`. `src/gateway/TODO.md` holds that item.
+The time gate, the port gate and the narrow interface gate are in `src/pipeline/tests/test_architecture.py`. The configuration card of architecture decision record (ADR) [0011](0011-configuration.md) adds the file gate. The pattern-fix card moved `ModelClient` to `gateway/ports.py` and `ModelDoor` to `extract/ports.py`, each with a fake and a contract test. A gate now fails on a `Protocol` outside a `ports.py`. A property of a `Protocol` is data, so the narrow interface gate does not count it.
 
 **Reviewer checks:** the reviewer checks that a contract test makes the same assertions on the fake and on the real adapter.

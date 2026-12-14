@@ -12,7 +12,7 @@ from typing import Annotated, Any
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
-from kernel import Code, CodedError
+from kernel import MODEL_FAULTS, SETUP_FAULTS, Code, CodedError
 
 DEFAULT_PATH = Path("out/audit.jsonl")
 MIN_KEY_CHARS = 16
@@ -31,11 +31,11 @@ class AuditWriteFailed(CodedError):
     code = Code.AUDIT_WRITE_FAILED
 
 
-class AuditFieldError(ValueError):
+class AuditFieldError(CodedError):
     code = Code.AUDIT_BAD_FIELD
 
     def __init__(self, field: str) -> None:
-        super().__init__(f"{self.code}: {field}")
+        super().__init__()
         self.field = field
 
 
@@ -68,28 +68,11 @@ Stamp = Annotated[str, StringConstraints(pattern=_whole(TS_RE))]
 Count = Annotated[int, Field(ge=0)]
 
 
-AUDIT_RESULTS = frozenset(
-    {
-        Code.OK,
-        Code.PII_REFUSED,
-        Code.TIME_OUT,
-        Code.MODEL_ERROR,
-        Code.MODEL_AUTH_ERROR,
-        Code.MODEL_NOT_FOUND,
-        Code.CIRCUIT_OPEN,
-        Code.MODEL_OFF,
-        Code.MODEL_BUSY,
-        Code.TEXT_TOO_LONG,
-        Code.BAD_SCHEMA,
-        Code.HOST_REFUSED,
-        Code.BAD_BUNDLE,
-        Code.BAD_CHECKLIST,
-        Code.BAD_CONFIG,
-        Code.KEY_MISSING,
-        Code.MODEL_MISSING,
-        Code.MODEL_NOT_EVALUATED,
-        Code.INTERNAL_ERROR,
-    }
+AUDIT_RESULTS = (
+    frozenset({Code.OK, Code.INTERNAL_ERROR, Code.BAD_BUNDLE})
+    | MODEL_FAULTS
+    | SETUP_FAULTS
+    | frozenset({Code.BAD_CHECKLIST, Code.BAD_CONFIG, Code.MODEL_MISSING, Code.MODEL_NOT_EVALUATED})
 )
 
 
