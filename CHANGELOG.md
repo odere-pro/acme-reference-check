@@ -8,6 +8,10 @@ timestamp: 2026-12-08T21:41:08Z
 
 **Bottom line:** this file lists the changes of each release. Each stage has one line with its cards. Stages 1 to 4 have no PR, because the repo was local until stage 4 and stage 4 pushed `main` directly. From stage 5, each card is one PR.
 
+## Unreleased: daily probe (2026-12-14)
+
+- Added: `make probe` and `eval/probe.py` (R-M11). The probe sends the 5 test cases of `eval/cases.yaml` through the gateway and scores them with `evaltask/scorer.py`. It prints case IDs and codes only, and exits 1 when a case does not give its label. The "Daily probe" row of `docs/architecture.md` now names the command.
+
 ## Unreleased: bench of the whole check (2026-12-14)
 
 - Added: `make bench` and `eval/bench.py` (R-M9). The bench sends N checks through the local API and gives the p95 of the whole check from the `Server-Timing` header. It adds one row with the code hash to `eval/bench.jsonl`. It is opt-in: `make check` does not run it.
