@@ -11,7 +11,7 @@ from typing import Any
 
 import site_charts
 import yaml
-from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, link, md, part_of, read
+from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, file_url, md, part_of, read
 from site_code import colour_shell
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
@@ -266,7 +266,7 @@ def todo_rows(folder: str) -> list[tuple[str, str]]:
 def todo_items(folder: str) -> str:
     source = f"{folder}/TODO.md" if folder else "TODO.md"
     label = html.escape(folder or "root")
-    target = link(source, f"<code>{label}</code>", ".")
+    target = f'<a href="{file_url(source)}" target="_blank" rel="noopener"><code>{label}</code></a>'
     base = folder or "."
     return "".join(
         f'<li class="todo">{target}: {md(item, base).strip().removeprefix("<p>").removesuffix("</p>")}</li>'

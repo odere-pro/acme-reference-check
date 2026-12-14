@@ -378,3 +378,17 @@ def test_the_rules_package_loads_no_boundary_and_no_operations_module() -> None:
     env = {**os.environ, "PYTHONPATH": str(SRC)}
     done = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, env=env, check=True)
     assert done.stdout.strip() == "[]"
+
+
+@pytest.mark.req("R-M10")
+@pytest.mark.parametrize("core", ["rules", "bundle", "validate", "merge", "extract"])
+def test_an_import_of_the_core_does_not_load_the_fhir_reader(core: str) -> None:
+    probe = f"import sys, {core}; print(sorted(n for n in sys.modules if n == 'fhir' or n == 'bundle.adapter'))"
+    done = subprocess.run(
+        [sys.executable, "-c", probe],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={**os.environ, "PYTHONPATH": str(SRC)},
+    )
+    assert done.stdout.strip() == "[]"

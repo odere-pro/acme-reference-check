@@ -8,7 +8,8 @@ from functools import partial
 from pathlib import Path
 
 from audit import TOKEN_RE, AuditKeyMissing, audit_key, audit_sink
-from bundle import Referral, load_bundle
+from bundle.adapter import load_bundle
+from bundle.model import Referral
 from cli.exits import EXIT_CODES
 from config import (
     MODEL_ENV,

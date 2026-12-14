@@ -14,7 +14,7 @@ from devkit_evals.calls import Traced, traced
 from devkit_evals.cases import Case
 from devkit_evals.selection import Selection
 
-from bundle import load_bundle
+from bundle.adapter import load_bundle
 from config import ModelEntry, ModelsConfig, Route, RunConfig, load_models
 from config.files import load_prompt, load_rules
 from extract import PROMPT_PATH, PROMPT_VERSION, parse

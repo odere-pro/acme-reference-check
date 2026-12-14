@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from bundle import Lab, Medication, Referral, load_bundle
+from bundle.adapter import load_bundle
+from bundle.model import Lab, Medication, Referral
 from config.files import load_rules
 from rules import CHECKLIST_PATH, RecordFact, Rules, record_check, record_facts
 
@@ -105,3 +106,14 @@ def test_record_facts_cover_each_record_element() -> None:
     assert list(facts) == ["current_medication", "recent_labs"]
     assert facts["recent_labs"].outdated is True
     assert facts["current_medication"].count == 2
+
+
+def test_record_facts_keep_the_lab_fact_when_no_lab_matches() -> None:
+    facts = record_facts(_rules(), _labs(Lab("9999-9", ASKED)))
+    assert facts["recent_labs"] == RecordFact(element="recent_labs", count=0)
+
+
+def test_record_facts_keep_the_lab_fact_when_each_lab_is_after_the_referral() -> None:
+    later = date(2027, 3, 1)
+    facts = record_facts(_rules(), replace(_labs(Lab("2345-7", later)), authored_on=date(2026, 12, 1)))
+    assert facts["recent_labs"] == RecordFact(element="recent_labs", count=1, newest=later, outdated=True)

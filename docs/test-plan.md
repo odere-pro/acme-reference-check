@@ -168,6 +168,19 @@ R-M11 and R-M12 trace to the eval, not to a unit test. The values come from `eva
 - `data/tests/test_data.py` (S6-data) checks the case counts and the hash of the test split. The eval itself is not in `make check`.
 - [Assumption] `eval/test.sha256` contains only a hash. It has no file name. The hash is the SHA-256 of the 5 test cases as canonical JSON (`devkit_evals.cases.held_out_digest`). It is not the hash of a file. Thus `shasum -a 256 -c eval/test.sha256` cannot pass: it stops with "no properly formatted SHA checksum lines found". Do not edit the file to make `shasum` pass. Use `make test-hash` in place of `shasum -a 256 -c eval/test.sha256`. The target prints `OK` and gives exit code 0 when the test split agrees with the frozen hash.
 
+## Mutation test
+
+`make mutation` changes the code of `validate`, `merge` and `rules` and runs the tests. The run of 2026-12-14 kills 294 of 300 mutants (98.0 %). [mutation.md](mutation.md) lists the 6 survivors. Each survivor is equivalent: no input of the check gives a different output.
+
+| Mutant | Why it is equivalent |
+|---|---|
+| `validate.quotes.x__check__mutmut_28` | The mutant removes `quote=None`. `None` is the default of `Item.quote`, so the result is the same. |
+| `validate.quotes.x__question__mutmut_9` | `_question` runs after `_check`. After `_check`, an item with the status `present` always has a quote, so `item.quote or "XXXX"` never uses `"XXXX"`. |
+| `validate.quotes.x__sentence_around__mutmut_19` | The search for the sentence end starts 1 character earlier. A match there needs a space at the last character of the quote. `validate` gives `in_instruction` a collapsed quote, which never ends with a space. |
+| `validate.quotes.x__sentence_around__mutmut_8` | The mutant ignores a sentence end at position 0. Then the sentence starts with that mark and a space. The forms of `speaks_to_checker` read no mark: the form with `^` starts with `\W*`. |
+| `validate.quotes.x_validate__mutmut_12` | `terms.get(name, None)` replaces `terms.get(name, ())`. `names_element` tests `not terms`, which is true for `None` and for `()`. |
+| `validate.quotes.x_validate__mutmut_14` | `terms.get(name)` gives `None`. The reason is the same as for `x_validate__mutmut_12`. |
+
 ## Trace
 
 | Req | Unit or outcome test | Eval |

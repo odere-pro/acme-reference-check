@@ -13,7 +13,7 @@ from kernel import Code, CodedError
 from resilience import BadBreakerPolicy, BadLimitPolicy, BadRetryPolicy, BreakerPolicy, LimitPolicy, RetryPolicy
 from rules.schema import Checklist
 
-MODELS_PATH = Path("models.yaml")
+MODELS_PATH = Path(__file__).resolve().parents[2] / "models.yaml"
 BAD_CONFIG = Code.BAD_CONFIG
 BAD_CHECKLIST = Code.BAD_CHECKLIST
 KEY_MISSING = Code.KEY_MISSING

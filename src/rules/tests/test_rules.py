@@ -22,6 +22,10 @@ def _copy(tmp_path: Path, change: str) -> Path:
         raw["elements"][0]["priority"] = "high"
     if change == "unknown_top_field":
         raw["owner"] = "someone"
+    if change == "lab_without_codes":
+        raw["elements"][3].pop("codes")
+    if change == "lab_with_empty_codes":
+        raw["elements"][3]["codes"] = []
     path = tmp_path / "checklist.yaml"
     path.write_text(yaml.safe_dump(raw), encoding="utf-8")
     return path
@@ -80,8 +84,16 @@ def test_missing_checklist_gives_bad_checklist(tmp_path: Path) -> None:
 
 
 def test_unknown_element_name_is_refused() -> None:
-    with pytest.raises(KeyError):
+    with pytest.raises(KeyError) as error:
         _rules().element("blood_type")
+    assert error.value.args == ("blood_type",)
+
+
+@pytest.mark.parametrize("change", ["lab_without_codes", "lab_with_empty_codes"])
+def test_lab_element_without_codes_gives_bad_checklist(tmp_path: Path, change: str) -> None:
+    with pytest.raises(ConfigError) as error:
+        load_rules(_copy(tmp_path, change))
+    assert error.value.code == "bad_checklist"
 
 
 @pytest.mark.req("R-M12")

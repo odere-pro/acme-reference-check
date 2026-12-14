@@ -9,7 +9,8 @@ from typing import cast
 
 from opentelemetry.trace import TracerProvider
 
-from bundle import Referral, load_bundle
+from bundle.adapter import load_bundle
+from bundle.model import Referral
 from config import Attempt, DigestSource, ModelsConfig, RunConfig, attempts, breaker_policy, retry_policy, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
 from gateway import TIME_LIMIT_S, ClientFactory, Gateway, GatewayError

@@ -131,6 +131,13 @@ source_modules = ["kernel", "privacy", "rules", "validate", "merge", "extract", 
 forbidden_modules = ["cli", "api", "pipeline", "gateway.clients", "bundle.adapter", "fhir", "config.loader", "config.files"]
 
 [[tool.importlinter.contracts]]
+name = "ADR 0003: the bundle package exports bundle.model only, so an import of bundle does not load the FHIR reader"
+type = "forbidden"
+source_modules = ["bundle"]
+forbidden_modules = ["bundle.adapter", "fhir"]
+as_packages = false
+
+[[tool.importlinter.contracts]]
 name = "ADR 0003: only the entry points import pipeline"
 type = "forbidden"
 source_modules = ["audit", "bundle", "config", "extract", "gateway", "merge", "observe", "privacy", "rules", "validate"]

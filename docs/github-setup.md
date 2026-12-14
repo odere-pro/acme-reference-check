@@ -1,12 +1,12 @@
 ---
-description: "The GitHub setup of the repo: the merge settings and the branch rule that GitHub refused."
+description: "The GitHub setup of the repo: the merge settings, the branch rule that GitHub refused, and the ruleset on main."
 tags: [github, docs]
 timestamp: 2026-12-08T15:24:19Z
 ---
 
 # GitHub setup
 
-**Bottom line:** the repo `oleksandrderechei-ai/acme-reference-check` is private. `main` is pushed and the merge settings are set. GitHub refused the branch rule on `main`, because a private repo on this plan has no branch protection. This refusal is recorded here and is not a failure of stage 4.
+**Bottom line:** the repo `odere-pro/acme-reference-check` is public now. On 2026-12-14 a ruleset on `main` makes the merge rule a GitHub gate. It asks for a PR, green `check` and `privacy` checks and a squash merge. It stops a force push and a delete. The older branch rule failed on 2026-12-08, because the repo was private on a free plan.
 
 | Field | Value |
 |---|---|
@@ -54,7 +54,29 @@ The request asked for these values:
 }
 ```
 
-## What replaces the rule
+## Ruleset on `main` (2026-12-14)
+
+The repo moved to `odere-pro/acme-reference-check` and is public. A public repo can have a branch rule and a ruleset on the free plan. The owner chose a ruleset with 0 approvals, because GitHub does not let the author approve the PR of the author.
+
+| Command | Exit code |
+|---|---:|
+| `gh api repos/odere-pro/acme-reference-check/branches/main/protection` (before) | 1 (`Branch not protected`) |
+| `gh api repos/odere-pro/acme-reference-check/rulesets` (before) | 0 (`[]`) |
+| `gh api -X POST repos/odere-pro/acme-reference-check/rulesets --input -` | 0 (ruleset `main`, ID 29523510, active) |
+| `gh api repos/odere-pro/acme-reference-check/rules/branches/main` | 0 (4 rules) |
+
+| Rule | Value |
+|---|---|
+| Target | The default branch (`main`). No bypass actor |
+| `pull_request` | A PR is necessary. 0 approvals. Squash merge only |
+| `required_status_checks` | `check` and `privacy` of GitHub Actions must pass |
+| `non_fast_forward` | No force push |
+| `deletion` | `main` cannot be deleted |
+
+- The branch protection API still gives `Branch not protected`, because a ruleset is not a branch rule. Use `gh api repos/odere-pro/acme-reference-check/rules/branches/main` to see the rules.
+- The ruleset does not ask for a review by a person. The root `TODO.md` keeps this item open.
+
+## Before the ruleset
 
 - Each agent obeys the merge rule of `AGENTS.md`. From stage 5, each card is one PR. A squash merge needs a green `check` and `privacy`.
 - Do not push to `main` directly after stage 4.

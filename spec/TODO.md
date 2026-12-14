@@ -10,5 +10,5 @@ timestamp: 2026-12-09T09:59:52Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Approve the intent of 11 Must requirements | The kit 0.3 `make verify` printed "Intent not approved: 11 (Must: 11)". The `Makefile` has no `verify` target now, and no spec file has an intent field. No tool shows the state now | Owner |
-| Confirm the 18 written review answers | `docs/reg-review.md` holds 10 answers "Not decided. Gate before real data" | QA and RA |
+| Approve the intent of the 12 Musts | The line **Intent signed off** in `spec/02-compiled-spec.md` section 5 holds the approval. On 2026-12-14 it says `none`, and `make trace` reports `intent signed off for 0 of 12 Musts`. Only the owner writes the IDs on the line | Owner |
+| Confirm the 18 written review answers | `docs/reg-review.md` holds 9 answers "Not decided. Gate before real data": PDL-04, EHDS-03, OSL-03, GDPR-09, HSLF-04, HSLF-05, NIS2-04, ISO14971-03 and IEC62366-03. The introduction of that table has the same words | QA and RA |

@@ -142,11 +142,11 @@ Time: 3 min
 |---|---|---|---|---|
 | Developer: PR size | Median below 300 lines | PRs over 300 lines: 47 | `gh pr list` | Week 4 |
 | Reviewer gate | Each PR reviewed by a person | PRs reviewed by a person: 0 | `gh pr list` | Week 4 |
-| Tester: test quality | Mutation score 80 % or more | 94.9 %, 258 of 272 | `make mutation` | Each release |
+| Tester: test quality | Mutation score 80 % or more | 98.0 %, 294 of 300 | `make mutation` | Each release |
 | UX designer: prototypes | No real data without a decision | Synthetic only, 0 PII strings | `make pii-scan` | Week 1 |
 | Full-stack developer: tool that bypasses the AI Gateway | 0 call sites outside the gateway | 0 call sites | `make ai-inventory` | Each merge |
 
-- Measured today: 0 PII strings, no leaks, 0 call sites outside the gateway, mutation score 94.9 %.
+- Measured today: 0 PII strings, no leaks, 0 call sites outside the gateway, mutation score 98.0 %.
 - The largest gap: PRs reviewed by a person: 0. The review dates are assumptions.
 
 Notes: Each baseline comes from a command, and the guardrails file holds the logs. The reviewer verdict is the largest gap, because no reviewer agent was available. A CI failure rate of 0 can also mean that CI checks too little, and the mutation score answers that. A person reviews each signal on its date.

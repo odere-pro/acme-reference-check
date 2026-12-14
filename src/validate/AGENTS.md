@@ -51,6 +51,7 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 ### Limits of rule 2
 
 - [TODO.md](TODO.md) holds the open limits of rule 2: the wordings that the forms do not catch, the honest sentences that lose their evidence and the sentence split.
+- A note to a person, for example "Note to the reviewer:", loses its evidence, and the element shows as `unclear`. The owner keeps this false alarm on 2026-12-14, because it is on the safe side.
 - The check reads what the referral says, not if it is true. A false sentence that says that the electrocardiogram (ECG) is done stays evidence.
 
 ### Rules in the code

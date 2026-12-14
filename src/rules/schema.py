@@ -27,6 +27,12 @@ class ChecklistElement(_Closed):
         return self
 
     @model_validator(mode="after")
+    def _lab_has_codes(self) -> ChecklistElement:
+        if self.record == "lab" and not self.codes:
+            raise ValueError("lab element needs codes")
+        return self
+
+    @model_validator(mode="after")
     def _terms_are_unique(self) -> ChecklistElement:
         folded = [term.casefold() for term in self.terms]
         if len(set(folded)) != len(folded):

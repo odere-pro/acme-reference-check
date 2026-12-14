@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -9,6 +10,10 @@ FIXED_AGENTS = ("", "src", "data", "eval", "spec", "docs", "scripts")
 BANNED_PATHS = ("src/refgap", "tests", "prompts", "rules")
 PROMPT_HOME = "src/extract/prompts"
 SECTIONS = ("## Why", "## How")
+TODO_BOTTOM = re.compile(r"^\*\*Bottom line:\*\* (\d+) open (items?)\. Remove an item when it is done\.$")
+TODO_HEADER = "| Item | Why it is open | Who decides |"
+TODO_RULE = "|---|---|---|"
+STYLE_OFF = "<!-- lint-style: off"
 
 
 def visible(root: Path, pattern: str) -> Iterator[Path]:
@@ -63,11 +68,50 @@ def tests_problems(root: Path) -> list[str]:
     return out
 
 
+def _todo_rows(lines: list[str]) -> int | None:
+    for index, line in enumerate(lines[:-1]):
+        if line == TODO_HEADER and lines[index + 1] == TODO_RULE:
+            rest = lines[index + 2 :]
+            return next((n for n, row in enumerate(rest) if not row.startswith("|")), len(rest))
+    return None
+
+
+def _todo_count(lines: list[str]) -> int | None:
+    for line in lines:
+        found = TODO_BOTTOM.match(line)
+        if found and (found.group(2) == "item") == (found.group(1) == "1"):
+            return int(found.group(1))
+    return None
+
+
+def _todo_format(label: str, path: Path) -> list[str]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    count, rows = _todo_count(lines), _todo_rows(lines)
+    if count is None:
+        return [f"{label}: no line **Bottom line:** N open items. Remove an item when it is done."]
+    if rows is None:
+        return [f"{label}: no table header {TODO_HEADER}"]
+    if count != rows:
+        noun = "row" if rows == 1 else "rows"
+        return [f"{label}: the Bottom line gives {count} open items, and the table has {rows} {noun}"]
+    return []
+
+
 def todo_problems(root: Path) -> list[str]:
+    out: list[str] = []
+    for path in visible(root, "TODO.md"):
+        label = rel(root, path)
+        if not (path.parent / "AGENTS.md").is_file():
+            out.append(f"{label}: no AGENTS.md in the same folder")
+        out.extend(_todo_format(label, path))
+    return out
+
+
+def style_off_problems(root: Path) -> list[str]:
     return [
-        f"{rel(root, path)}: no AGENTS.md in the same folder"
-        for path in visible(root, "TODO.md")
-        if not (path.parent / "AGENTS.md").is_file()
+        f"{rel(root, path)}: a lint-style opt-out line (hard rule 14)"
+        for path in visible(root, "*.md")
+        if STYLE_OFF in path.read_text(encoding="utf-8")
     ]
 
 
@@ -96,6 +140,7 @@ def lint(root: Path) -> list[str]:
         *agents_problems(root),
         *tests_problems(root),
         *todo_problems(root),
+        *style_off_problems(root),
         *prompt_problems(root),
         *old_path_problems(root),
     ]
