@@ -1,0 +1,11 @@
+---
+import DataTable from "../../components/DataTable/DataTable.astro";
+import { fixtures as table } from "../../components/DataTable/DataTable.fixtures.ts";
+import type { Props as TableProps } from "../../components/DataTable/DataTable.types.ts";
+import FilterBar from "../../components/FilterBar/FilterBar.astro";
+import { fixtures as bar } from "../../components/FilterBar/FilterBar.fixtures.ts";
+import type { Props as BarProps } from "../../components/FilterBar/FilterBar.types.ts";
+---
+
+<FilterBar {...(bar["default"] as BarProps)} />
+<DataTable {...(table["default"] as TableProps)} />

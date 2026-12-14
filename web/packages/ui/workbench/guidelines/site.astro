@@ -1,0 +1,28 @@
+---
+import Link from "../../components/Link/Link.astro";
+import settings from "virtual:odere_ds/workbench";
+import { fromPage } from "../links.ts";
+import Page from "./Page.astro";
+import { siteFiles, sitePages } from "./site.ts";
+
+const PAGE = "site/";
+const pages = await sitePages(siteFiles);
+---
+
+<Page
+  title="Site pages"
+  page={PAGE}
+  description="A link to each page of the site that uses the design system."
+>
+  <h1>Site pages</h1>
+  <ul>
+    {pages.map((page) => (
+      <li>
+        <Link
+          href={fromPage(`${settings.base}/${PAGE}`, page)}
+          label={`/${page}`}
+        />
+      </li>
+    ))}
+  </ul>
+</Page>

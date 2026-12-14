@@ -1,0 +1,40 @@
+.ui-theme-panel {
+  position: fixed;
+  inset-block: var(--ui-gap-16);
+  inset-inline-end: var(--ui-gap-16);
+  z-index: calc(var(--ui-layer-sticky) + 1);
+  display: grid;
+  gap: var(--ui-gap-12);
+  align-content: start;
+  width: var(--ui-width-right);
+  padding: var(--ui-gap-16);
+  overflow-y: auto;
+  color: var(--ui-color-text);
+  background: var(--ui-color-raised);
+  border: var(--ui-border-thin) solid var(--ui-color-line);
+  border-radius: var(--ui-radius-sm);
+  font: var(--ui-size-font-sm) / var(--ui-leading-side) var(--ui-font-mono);
+}
+
+.ui-theme-panel h2,
+.ui-theme-panel ul {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+
+.ui-theme-panel fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ui-gap-4) var(--ui-gap-10);
+  align-items: center;
+  margin: 0;
+  padding: var(--ui-gap-10);
+  border: var(--ui-border-thin) solid var(--ui-color-line);
+}
+
+.ui-theme-panel input[type="text"] {
+  width: var(--ui-gap-80);
+  font: inherit;
+}
