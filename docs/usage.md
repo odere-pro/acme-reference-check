@@ -151,7 +151,7 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 - **Events:** `app_start` (with `provider` and `model`), `model_call`, `check_done` and `audit_write_failed`.
 - **One check ID:** the `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. The output `request_id` is the ID of the ServiceRequest in the bundle.
 - **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer.
-- **Metrics:** `REFGAP_METRICS=console` prints one counter for each event and the time histograms of `model_call` and `check_done`. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`. The API prints the metrics every 60 s and when the process stops.
+- **Metrics:** `REFGAP_METRICS=console` prints one counter for each event, the time histograms of `model_call` and `check_done`, and the token sums `model_call.in_tokens` and `model_call.out_tokens`. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`. The API prints the metrics every 60 s and when the process stops.
 - **Backend:** the mode `otlp` sends the spans and the metrics over the OpenTelemetry Protocol (OTLP) on HTTP to `OTEL_EXPORTER_OTLP_ENDPOINT`, on the paths `/v1/traces` and `/v1/metrics`. Without the endpoint, the start stops with `bad_trace_mode` or `bad_metrics_mode`. The export holds the same tokens as the console output and no referral text. Add the collector host to the allowlist of the network ([ADR 0016](adr/0016-metrics.md)).
 
 ```bash

@@ -17,10 +17,17 @@ TIME_LIMIT_S = 10.0
 CALL_ERRORS = (OSError, RuntimeError, ValueError)
 
 
+@dataclass(frozen=True)
+class Completion:
+    text: str
+    in_tokens: int = 0
+    out_tokens: int = 0
+
+
 class ModelClient(Protocol):
     host: str
 
-    def complete(self, text: str, timeout_s: float) -> str: ...
+    def complete(self, text: str, timeout_s: float) -> str | Completion: ...
 
 
 ClientFactory = Callable[[str, ModelEntry, Route], ModelClient]
@@ -56,10 +63,12 @@ class Reply:
     text: str
     model: str
     route: str
+    in_tokens: int = 0
+    out_tokens: int = 0
 
 
-def _run(client: ModelClient, text: str, wait_s: float, slots: Slots | None) -> str:
-    def attempt() -> str | GatewayFailed:
+def _run(client: ModelClient, text: str, wait_s: float, slots: Slots | None) -> Completion:
+    def attempt() -> str | Completion | GatewayFailed:
         try:
             return client.complete(text, wait_s)
         except GatewayFailed as fault:
@@ -75,7 +84,11 @@ def _run(client: ModelClient, text: str, wait_s: float, slots: Slots | None) -> 
         raise GatewayFailed from None
     if isinstance(answer, GatewayFailed):
         raise GatewayFailed(answer.code) from None
-    return answer
+    return answer if isinstance(answer, Completion) else Completion(answer)
+
+
+def _reply(answer: Completion, model: str, route: str) -> Reply:
+    return Reply(answer.text, model, route, answer.in_tokens, answer.out_tokens)
 
 
 class Gateway:
@@ -117,6 +130,7 @@ class Gateway:
             self.tracer,
             model,
             entry.route,
-            lambda: Reply(text=_run(client, text, limit, self.slots), model=model, route=entry.route),
+            lambda: _reply(_run(client, text, limit, self.slots), model, entry.route),
             (GatewayError,),
+            counts=lambda reply: (reply.in_tokens, reply.out_tokens),
         )

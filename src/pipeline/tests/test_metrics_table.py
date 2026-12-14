@@ -81,3 +81,8 @@ def test_each_label_is_on_the_closed_list_of_token_labels() -> None:
     labels = {label for row in METRICS_TABLE.values() for label in row.labels}
     assert all(isinstance(row, MetricRow) for row in METRICS_TABLE.values())
     assert labels <= TOKEN_LABELS
+
+
+@pytest.mark.req("R-S2")
+def test_the_model_call_row_sums_the_token_counts() -> None:
+    assert METRICS_TABLE["model_call"].sums == ("in_tokens", "out_tokens")

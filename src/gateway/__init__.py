@@ -1,6 +1,7 @@
 from gateway.door import (
     TIME_LIMIT_S,
     ClientFactory,
+    Completion,
     Gateway,
     GatewayError,
     GatewayFailed,
@@ -14,6 +15,7 @@ from gateway.door import (
 __all__ = [
     "TIME_LIMIT_S",
     "ClientFactory",
+    "Completion",
     "Gateway",
     "GatewayError",
     "GatewayFailed",
