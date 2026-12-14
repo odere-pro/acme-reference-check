@@ -337,18 +337,21 @@ def test_blank_or_repeated_term_fails(tmp_path: Path, terms: list[str]) -> None:
 
 @pytest.mark.req("R-M9")
 def test_the_resilience_block_gives_the_retry_policy() -> None:
-    assert retry_policy(load_models(MODELS)) == RetryPolicy(tries=3, base_s=0.5, factor=2, cap_s=2)
+    assert retry_policy(load_models(MODELS)) == RetryPolicy(tries=3, base_s=0.5, factor=2, cap_s=2, min_try_s=1)
+
+
+GOOD_RETRY = {"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1}
 
 
 @pytest.mark.req("R-M9")
 @pytest.mark.parametrize(
     ("block", "field"),
     [
-        ({"retry": {"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2, "jitter": 1}}, "resilience.retry.jitter"),
-        ({"retry": {"tries": 3, "base_s": 0.5, "factor": 2}}, "resilience.retry.cap_s"),
-        ({"retry": {"tries": "3", "base_s": 0.5, "factor": 2, "cap_s": 2}}, "resilience.retry.tries"),
-        ({"retry": {"tries": 0, "base_s": 0.5, "factor": 2, "cap_s": 2}}, "resilience.retry"),
-        ({"retry": {"tries": 3, "base_s": 0.5, "factor": 0.5, "cap_s": 2}}, "resilience.retry"),
+        ({"retry": {**GOOD_RETRY, "jitter": 1}}, "resilience.retry.jitter"),
+        ({"retry": {"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2}}, "resilience.retry.min_try_s"),
+        ({"retry": {"tries": "3", "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1}}, "resilience.retry.tries"),
+        ({"retry": {"tries": 0, "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1}}, "resilience.retry"),
+        ({"retry": {"tries": 3, "base_s": 0.5, "factor": 0.5, "cap_s": 2, "min_try_s": 1}}, "resilience.retry"),
         (None, "resilience"),
     ],
 )

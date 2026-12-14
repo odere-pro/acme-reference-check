@@ -25,11 +25,10 @@ def _quiet(n: int, error: Exception, pause_s: float) -> None:
 def _pause(policy: RetryPolicy, clock: Clock, wait: Wait, n: int, deadline: float) -> float | None:
     if wait is Wait.STOP or n >= policy.tries:
         return None
-    if wait is Wait.AT_ONCE:
-        return 0.0
     left = deadline - clock.monotonic()
-    pause = min(backoff(policy, n), left)
-    return pause if pause < left else None
+    pause = 0.0 if wait is Wait.AT_ONCE else min(backoff(policy, n), left)
+    rest = left - pause
+    return pause if rest > 0 and rest >= policy.min_try_s else None
 
 
 def retry[T](

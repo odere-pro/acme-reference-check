@@ -10,12 +10,12 @@ POLICY = RetryPolicy(tries=4, base_s=0.5, factor=2, cap_s=2)
 
 
 def test_empty_mapping_gives_3_tries_with_no_wait() -> None:
-    assert RetryPolicy.from_mapping({}) == RetryPolicy(tries=3, base_s=0.0, factor=1.0, cap_s=0.0)
+    assert RetryPolicy.from_mapping({}) == RetryPolicy(tries=3, base_s=0.0, factor=1.0, cap_s=0.0, min_try_s=0.0)
 
 
 def test_a_mapping_sets_each_value() -> None:
-    mapping = {"tries": 4, "base_s": 0.5, "factor": 2, "cap_s": 2}
-    assert RetryPolicy.from_mapping(mapping) == POLICY
+    mapping = {"tries": 4, "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1}
+    assert RetryPolicy.from_mapping(mapping) == RetryPolicy(tries=4, base_s=0.5, factor=2, cap_s=2, min_try_s=1)
 
 
 def test_policy_is_frozen() -> None:
@@ -39,6 +39,9 @@ def test_policy_is_frozen() -> None:
         {"factor": float("inf")},
         {"cap_s": -1},
         {"cap_s": False},
+        {"min_try_s": -0.5},
+        {"min_try_s": "1"},
+        {"min_try_s": float("inf")},
         {"retries": 2},
     ],
 )

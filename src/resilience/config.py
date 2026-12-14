@@ -21,13 +21,14 @@ class RetryPolicy:
     base_s: float = 0.0
     factor: float = 1.0
     cap_s: float = 0.0
+    min_try_s: float = 0.0
 
     def __post_init__(self) -> None:
         if isinstance(self.tries, bool) or not isinstance(self.tries, int) or not 1 <= self.tries <= MAX_TRIES:
             raise BadRetryPolicy
-        if not all(_number(value) for value in (self.base_s, self.factor, self.cap_s)):
+        if not all(_number(value) for value in (self.base_s, self.factor, self.cap_s, self.min_try_s)):
             raise BadRetryPolicy
-        if self.base_s < 0 or self.factor < 1 or self.cap_s < 0:
+        if self.base_s < 0 or self.factor < 1 or self.cap_s < 0 or self.min_try_s < 0:
             raise BadRetryPolicy
 
     @classmethod

@@ -20,7 +20,7 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 |---|---|
 | `limit.py` | `call_with_limit(fn, wait_s, errors)`: one call in a thread, with a time limit |
 | `retry.py` | `Wait`, `retry(fn, policy, clock, classify, deadline, on_retry)` and `first_good(steps, stop, on_next)` |
-| `config.py` | `RetryPolicy(tries, base_s, factor, cap_s)`: a frozen dataclass with `from_mapping(mapping)` and its checks. The pure function `backoff(policy, n)` |
+| `config.py` | `RetryPolicy(tries, base_s, factor, cap_s, min_try_s)`: a frozen dataclass with `from_mapping(mapping)` and its checks. The pure function `backoff(policy, n)` |
 | `codes.py` | The code strings of `resilience` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
 | `ports.py` | The `Clock` protocol with `monotonic` and `sleep` |
@@ -30,8 +30,8 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 
 - **Time limit:** `call_with_limit` raises `TimedOut` when the call is late. It raises `CallFailed` when the call raises one of the listed errors.
 - **Retry:** `classify(error)` gives a `Wait`: `STOP`, `AT_ONCE` or `BACKOFF`. `STOP` raises the error. `AT_ONCE` retries with no sleep. `BACKOFF` sleeps `min(backoff(policy, n), deadline - now)` on `clock`, and then retries.
-- **Retry limits:** when the sleep leaves no time for one more try, `retry` raises the error. `tries` counts the first call. After the last try, `retry` raises the last error. `on_retry(n, error, pause_s)` runs before each retry.
-- **Backoff:** `backoff(policy, n)` gives `min(cap_s, base_s * factor ** (n - 1))`, the wait after try `n`. `tries` is 1 to 10, `base_s` and `cap_s` are 0 or more, and `factor` is 1 or more. A bad value or an unknown name raises `BadRetryPolicy`.
+- **Retry limits:** a retry starts only when at least `min_try_s` is left after its sleep, and more than 0 s. Else `retry` raises the error, so a try with no time cannot hide the real fault as a time-out. `tries` counts the first call. After the last try, `retry` raises the last error. `on_retry(n, error, pause_s)` runs before each retry.
+- **Backoff:** `backoff(policy, n)` gives `min(cap_s, base_s * factor ** (n - 1))`, the wait after try `n`. `tries` is 1 to 10, `base_s`, `cap_s` and `min_try_s` are 0 or more, and `factor` is 1 or more. A bad value or an unknown name raises `BadRetryPolicy`.
 - **Chain:** `first_good` runs each step in order and gives the first good result. When `stop(error)` is true, the chain stops and raises the error. Else `on_next(index, error)` runs and the next step starts. The last step raises its error. An empty list of steps raises `ValueError`.
 - **Glue:** `gateway` gives the errors of a model call. `config` builds the `RetryPolicy` from the closed `resilience:` block of `models.yaml`. `pipeline` gives the classify table, the stop function, the retry event `model_retry` and the fallback event.
 - **Classify table:** a bad schema retries at once. A model error retries with backoff. A time-out stops the retry and goes to the next attempt. A refusal stops the chain.

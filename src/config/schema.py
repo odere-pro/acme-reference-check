@@ -67,6 +67,7 @@ class RetryBlock(_Closed):
     base_s: StrictFloat | StrictInt
     factor: StrictFloat | StrictInt
     cap_s: StrictFloat | StrictInt
+    min_try_s: StrictFloat | StrictInt
 
 
 class ResilienceBlock(_Closed):
