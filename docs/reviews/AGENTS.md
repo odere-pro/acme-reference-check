@@ -17,6 +17,7 @@ No PR of the build had a reviewer verdict from a person. A review that an agent 
 | File | What it holds |
 |---|---|
 | `agent-review.md` | The agent review of the 2 changes to the validate step: the question rule and the checker-talk rule |
+| `2026-12-pattern-review.md` | The agent review of the design patterns at `b709559`: the gaps between each stated pattern and the code, and the slice plan for the fixes |
 
 - **Name:** each file says "agent review" or the name of the person.
 - **Verdict:** each verdict is "keep", "change" or "revert", with the reason and the open items.
