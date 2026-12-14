@@ -4,7 +4,8 @@
 # REFGAP_MODEL picks the model (default: the default_model of the route).
 # The openrouter route has no default_model: it needs REFGAP_MODEL and ROUTER_API_KEY.
 # A model of a route that is not ollama runs only with eval.result pass on the current prompt version
-# and an eval.model that is the id of the model.
+# and an eval.model that is the id of the model, and an eval.digest equal to the build that the route serves now (ADR 0018).
+# The OpenRouter records have no digest yet: each OpenRouter model stops until a new eval run writes its digest.
 # When it fails, the check falls back to the local default model (ADR 0007).
 # OpenRouter is for synthetic benchmarks only (brief ground rules). It never gets real data.
 # Production uses models.production.yaml: one route, the AI Gateway of the company.

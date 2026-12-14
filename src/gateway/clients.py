@@ -17,12 +17,18 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.settings import ModelSettings
 
-from config import ModelEntry, Route
+from config import DigestSource, ModelEntry, Route
 from gateway.door import ClientFactory, Completion, GatewayFailed, ModelClient
 from kernel import Code
 
 TEMPERATURE = 0
 INCLUDE_CONTENT = False
+DIGEST_TIMEOUT_S = 5.0
+DIGEST_ERRORS = (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError)
+LISTINGS: Mapping[str, tuple[str, str, str, str]] = {
+    "ollama": ("/api/tags", "models", "name", "digest"),
+    "openrouter": ("/models", "data", "id", "canonical_slug"),
+}
 
 
 def _provider(
@@ -82,6 +88,36 @@ class AgentClient:
             raise GatewayFailed(Code.MODEL_NOT_FOUND) from None
         except AgentRunError:
             raise RuntimeError(Code.MODEL_ERROR) from None
+
+
+def _listing_url(route: Route, path: str) -> str:
+    base = route.base_url.rstrip("/")
+    return (base.removesuffix("/v1") if route.kind == "ollama" else base) + path
+
+
+def model_digest(
+    entry: ModelEntry, route: Route, keys: Mapping[str, str], http_client: httpx.Client | None = None
+) -> str | None:
+    listing = LISTINGS.get(route.kind)
+    if listing is None:
+        return None
+    path, items, name_field, digest_field = listing
+    key = keys.get(route.key_env or "", "").strip()
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    client = http_client or httpx.Client(timeout=DIGEST_TIMEOUT_S)
+    try:
+        body = client.get(_listing_url(route, path), headers=headers).raise_for_status().json()
+        found = next((item.get(digest_field) for item in body[items] if item.get(name_field) == entry.id), None)
+    except DIGEST_ERRORS:
+        return None
+    return found if isinstance(found, str) and found else None
+
+
+def real_digests(keys: Mapping[str, str]) -> DigestSource:
+    def source(entry: ModelEntry, route: Route) -> str | None:
+        return model_digest(entry, route, keys)
+
+    return source
 
 
 def real_factory(keys: Mapping[str, str], tracer_provider: TracerProvider | None = None) -> ClientFactory:
