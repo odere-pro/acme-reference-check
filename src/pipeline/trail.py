@@ -5,13 +5,14 @@ from datetime import datetime
 
 from audit import AuditLine, AuditSink, AuditWriteFailed, patient_ref_hash, sha256_text
 from extract import PROMPT_VERSION
-from kernel import Code
+from kernel import SETUP_FAULTS, Code
 from observe import event
 from pipeline.wiring import NO_MODEL, Checked
 
 PII_REFUSED = Code.PII_REFUSED
 FAULT_CODES = frozenset(
     {Code.PII_REFUSED, Code.TIME_OUT, Code.MODEL_ERROR, Code.CIRCUIT_OPEN, Code.BAD_SCHEMA, Code.HOST_REFUSED}
+    | SETUP_FAULTS
 )
 UNKNOWN_FAULT = Code.INTERNAL_ERROR
 

@@ -6,7 +6,7 @@ from typing import Any, cast
 from opentelemetry.trace import TracerProvider
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import Instrumentation
-from pydantic_ai.exceptions import AgentRunError
+from pydantic_ai.exceptions import AgentRunError, ModelAuthenticationError, ModelNotFoundError
 from pydantic_ai.models.instrumented import InstrumentationSettings
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.ollama import OllamaProvider
@@ -15,7 +15,7 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.settings import ModelSettings
 
 from config import ModelEntry, Route
-from gateway.door import ClientFactory, ModelClient
+from gateway.door import ClientFactory, GatewayFailed, ModelClient
 from kernel import Code
 
 TEMPERATURE = 0
@@ -25,7 +25,7 @@ INCLUDE_CONTENT = False
 def _provider(route: Route, keys: Mapping[str, str]) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
     key = keys.get(route.key_env or "", "").strip() or None
     if route.key_env and key is None:
-        raise RuntimeError(Code.KEY_MISSING)
+        raise GatewayFailed(Code.KEY_MISSING)
     if route.kind == "ollama":
         return OllamaProvider(base_url=route.base_url)
     if route.kind == "openrouter":
@@ -52,6 +52,10 @@ class AgentClient:
     def complete(self, text: str) -> str:
         try:
             return self.agent.run_sync(text).output
+        except ModelAuthenticationError:
+            raise GatewayFailed(Code.MODEL_AUTH_ERROR) from None
+        except ModelNotFoundError:
+            raise GatewayFailed(Code.MODEL_NOT_FOUND) from None
         except AgentRunError:
             raise RuntimeError(Code.MODEL_ERROR) from None
 

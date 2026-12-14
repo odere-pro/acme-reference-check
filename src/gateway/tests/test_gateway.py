@@ -2,12 +2,13 @@ import json
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from pydantic_ai.exceptions import ModelAuthenticationError, ModelConnectionError, ModelNotFoundError
 
 from config import ModelEntry, ModelsConfig, Route, load_models, select_model
 from gateway import (
@@ -18,6 +19,7 @@ from gateway import (
     ModelClient,
     PiiRefusedError,
 )
+from gateway.clients import AgentClient, real_factory
 from privacy import Identity, mask
 
 pytestmark = pytest.mark.req("R-M4")
@@ -192,3 +194,38 @@ def test_client_that_cannot_start_is_a_model_error() -> None:
     with pytest.raises(GatewayFailed) as error:
         Gateway(_config(), KeyMissingFactory()).call(_remote(), CLEAN)
     assert error.value.code == "model_error"
+
+
+@dataclass
+class Rejecting:
+    error: Exception
+
+    def run_sync(self, text: str) -> None:
+        raise self.error
+
+
+@pytest.mark.req("R-M10")
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        (ModelAuthenticationError("m", "rejected"), "model_auth_error"),
+        (ModelNotFoundError("m", "unknown"), "model_not_found"),
+        (ModelConnectionError("m", "refused"), "model_error"),
+    ],
+)
+def test_each_rejected_call_keeps_its_closed_code(error: Exception, code: str) -> None:
+    name = _local()
+    entry = _config().models[name]
+    client = real_factory({})(name, entry, _config().routes[entry.route])
+    assert isinstance(client, AgentClient)
+    cast(Any, client).agent = Rejecting(error)
+    with pytest.raises(GatewayFailed) as failed:
+        Gateway(_config(), lambda *_: client).call(name, CLEAN)
+    assert failed.value.code == code
+
+
+@pytest.mark.req("R-M10")
+def test_a_missing_key_keeps_its_code_at_call_time() -> None:
+    with pytest.raises(GatewayFailed) as error:
+        Gateway(_config(), real_factory({})).call(_remote(), CLEAN)
+    assert error.value.code == "key_missing"

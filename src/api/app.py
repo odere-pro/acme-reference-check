@@ -24,7 +24,7 @@ from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
 from observe import event, setup_metrics, setup_tracing
-from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, preflight, run
+from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, failed, preflight, run
 from resilience import Breakers
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
@@ -93,7 +93,7 @@ def refused(reason: str) -> None:
     event(Code.UNAUTHORIZED, logging.WARNING, reason=reason)
 
 
-def _codes_only(app: FastAPI) -> None:
+def _codes_only(app: FastAPI, trail: Trail) -> None:
     async def http_error(request: Request, exc: Exception) -> Response:
         status = exc.status_code if isinstance(exc, HTTPException) else HTTP_STATUS[Code.HTTP_ERROR]
         return JSONResponse({"error_code": HTTP_CODES.get(status, Code.HTTP_ERROR)}, status_code=status)
@@ -102,7 +102,9 @@ def _codes_only(app: FastAPI) -> None:
         return JSONResponse({"error_code": Code.BAD_REQUEST}, status_code=HTTP_STATUS[Code.BAD_REQUEST])
 
     async def internal(request: Request, exc: Exception) -> Response:
-        return JSONResponse({"error_code": INTERNAL_ERROR}, status_code=HTTP_STATUS[INTERNAL_ERROR])
+        outcome = await run_in_threadpool(failed, trail, exc)
+        status = HTTP_STATUS[INTERNAL_ERROR]
+        return JSONResponse({"error_code": INTERNAL_ERROR}, status_code=status, headers=_headers(outcome.line))
 
     app.add_exception_handler(HTTPException, http_error)
     app.add_exception_handler(RequestValidationError, bad_request)
@@ -139,9 +141,10 @@ def create_app(
         breakers=Breakers(breaker_policy(config), timer),
     )
     preflight(deps, settings.keys)
-    checker = Checker(deps, Trail(key, USER, FileAuditSink(audit), clock))
+    trail = Trail(key, USER, FileAuditSink(audit), clock)
+    checker = Checker(deps, trail)
     app = FastAPI(title=TITLE, summary=SUMMARY)
-    _codes_only(app)
+    _codes_only(app, trail)
     app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused)
 
     @app.get("/health")

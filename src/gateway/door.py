@@ -55,12 +55,21 @@ class Reply:
 
 
 def _run(client: ModelClient, text: str, wait_s: float) -> str:
+    def attempt() -> str | GatewayFailed:
+        try:
+            return client.complete(text)
+        except GatewayFailed as fault:
+            return fault
+
     try:
-        return call_with_limit(lambda: client.complete(text), wait_s, CALL_ERRORS)
+        answer = call_with_limit(attempt, wait_s, CALL_ERRORS)
     except TimedOut:
         raise GatewayTimeout from None
     except CallFailed:
         raise GatewayFailed from None
+    if isinstance(answer, GatewayFailed):
+        raise GatewayFailed(answer.code) from None
+    return answer
 
 
 class Gateway:
@@ -88,6 +97,9 @@ class Gateway:
         entry = self.config.models[model]
         try:
             client = self.factory(model, entry, self.config.routes[entry.route])
+        except GatewayFailed as fault:
+            event("model_call", model=model, route=entry.route, ms=0, outcome=fault.code)
+            raise GatewayFailed(fault.code) from None
         except CALL_ERRORS:
             event("model_call", model=model, route=entry.route, ms=0, outcome=GatewayFailed.code)
             raise GatewayFailed from None
