@@ -11,6 +11,7 @@ from pydantic_ai.capabilities import Instrumentation
 from pydantic_ai.exceptions import AgentRunError, ModelAuthenticationError, ModelNotFoundError
 from pydantic_ai.models.instrumented import InstrumentationSettings
 from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.providers.ollama import OllamaProvider
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
@@ -58,10 +59,11 @@ class AgentClient:
         self.host = urlsplit(provider.base_url).hostname or ""
         self.settings: dict[str, Any] = {**entry.settings, "temperature": TEMPERATURE}
         if routing:
-            self.settings["extra_body"] = {"provider": routing}
+            self.settings["openrouter_provider"] = routing
+        model_class = OpenRouterModel if isinstance(provider, OpenRouterProvider) else OpenAIChatModel
         self.include_content = INCLUDE_CONTENT
         self.agent: Agent[None, str] = Agent(
-            OpenAIChatModel(entry.id, provider=provider),
+            model_class(entry.id, provider=provider),
             output_type=str,
             model_settings=cast(ModelSettings, self.settings),
             capabilities=[
