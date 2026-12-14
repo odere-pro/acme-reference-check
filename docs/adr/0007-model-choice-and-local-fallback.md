@@ -14,6 +14,9 @@ timestamp: 2026-12-13T20:28:29Z
 | Date | 2026-12-13, changed 2026-12-14: the fallback chain as data, the end states and the gates |
 | Requirement | R-M4, R-M9 |
 | Source | `models.yaml`, `src/config/loader.py`, `src/pipeline/wiring.py`, `src/pipeline/tests/test_architecture.py` |
+| Revised | [ADR 0014](0014-resilience-policy.md), 2026-12-14 (Proposed) |
+
+**Revised:** [ADR 0014](0014-resilience-policy.md) moves the fallback loop to `resilience.first_good` and the loop gate to ADR 0014. An open circuit breaker also starts the fallback. The model choice and the chain as data do not change.
 
 ## Context
 
@@ -40,7 +43,7 @@ The start check stops the start in this order:
 2. If no model is set and the route has no `default_model`, the code is `model_missing`. The `openrouter` route has no default model.
 3. If the model is not listed or is on another route, the code is `bad_config`.
 4. If the route has a key name and the key is empty, the code is `key_missing`. No default key.
-5. If an OpenRouter model has no eval record with `result: pass` on the prompt version of the code, the code is `model_not_evaluated`.
+5. If an OpenRouter model has no eval record with `result: pass` for the prompt version in use, the code is `model_not_evaluated`.
 
 The fallback:
 
