@@ -16,6 +16,7 @@ from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
 from cli import main
 from config import ModelEntry, Route
 from gateway import ModelClient
+from kernel import SYSTEM_CLOCK, Clock
 from kernel.fakes import FixedClock
 from observe import event
 from pipeline import Output
@@ -609,10 +610,12 @@ class ByModel:
         return Fake(route.host, self.replies.get(name, answer_ok))
 
 
-def run_selected(factory: ByModel, *extra: str, limit: float = 10.0) -> tuple[int, dict[str, Any]]:
+def run_selected(
+    factory: ByModel, *extra: str, limit: float = 10.0, clock: Clock | None = None
+) -> tuple[int, dict[str, Any]]:
     printed: list[str] = []
     argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), *extra]
-    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit, timer=FixedClock())
+    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit, clock=clock or FixedClock())
     return code, json.loads(printed[-1])
 
 
@@ -711,7 +714,7 @@ def test_refused_openrouter_call_gives_no_fallback(monkeypatch: pytest.MonkeyPat
 def test_local_fallback_gets_only_the_rest_of_the_time_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
     factory = ByModel({REMOTE: hang, LOCAL: slower_than_the_rest})
-    _code, output = run_selected(factory, *OPENROUTER, limit=1.0)
+    _code, output = run_selected(factory, *OPENROUTER, limit=1.0, clock=SYSTEM_CLOCK)
     assert factory.asked == [REMOTE, LOCAL]
     assert output["degraded"] is True
     assert audit_lines()[0]["result"] == "time_out"

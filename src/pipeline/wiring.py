@@ -19,7 +19,6 @@ from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
 from resilience import Breakers, CircuitOpen, CodeFault, Slots, State, Wait, first_good, retry
-from resilience import Clock as Timer
 from rules import RecordFact, Rules, record_facts
 from validate import validate
 
@@ -46,7 +45,6 @@ class Deps:
     time_limit_s: float = TIME_LIMIT_S
     tracer_provider: TracerProvider | None = None
     clock: Clock = SYSTEM_CLOCK
-    timer: Timer = SYSTEM_CLOCK
     breakers: Breakers | None = None
     model_off: bool = False
     slots: Slots | None = None
@@ -125,7 +123,7 @@ def _stops(error: Exception) -> bool:
 def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText, identity: Identity) -> Extraction:
     deadline = deps.clock.monotonic() + deps.time_limit_s
     chain = attempts(deps.config, deps.run, deps.time_limit_s)
-    breakers = deps.breakers or Breakers(breaker_policy(deps.config), deps.timer, breaker_event)
+    breakers = deps.breakers or Breakers(breaker_policy(deps.config), deps.clock, breaker_event)
 
     def step(attempt: Attempt) -> Callable[[], Extraction]:
         return lambda: _attempt(gateway, deps, breakers, attempt, deadline, names, masked, identity)
@@ -153,11 +151,11 @@ def _attempt(
     masked: MaskedText,
     identity: Identity,
 ) -> Extraction:
-    timer = deps.timer
-    end = timer.monotonic() + min(attempt.budget_s, deadline - deps.clock.monotonic())
+    clock = deps.clock
+    end = clock.monotonic() + min(attempt.budget_s, deadline - clock.monotonic())
 
     def call() -> Extraction:
-        return extract(gateway, attempt.model, names, masked, deps.prompt, identity, end - timer.monotonic())
+        return extract(gateway, attempt.model, names, masked, deps.prompt, identity, end - clock.monotonic())
 
     def once() -> Extraction:
         try:
@@ -176,7 +174,7 @@ def _attempt(
             wait_ms=round(pause_s * MS_PER_S),
         )
 
-    return retry(once, retry_policy(deps.config), timer, _classify, end, told)
+    return retry(once, retry_policy(deps.config), clock, _classify, end, told)
 
 
 def _rules_only(referral: Referral, rules: Rules, facts: dict[str, RecordFact], code: Code, fenced: str) -> Checked:

@@ -38,7 +38,6 @@ from pipeline.service import (
     warm_up,
 )
 from resilience import Breakers, Slots
-from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
 from secure import BasicAuthMiddleware, Throttle
 
@@ -142,7 +141,6 @@ def create_app(
     examples: Path = EXAMPLES_DIR,
     feedback: Path = FEEDBACK_PATH,
     clock: Clock = SYSTEM_CLOCK,
-    timer: Timer = SYSTEM_CLOCK,
     settings: Settings | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env(os.environ if env is None else env)
@@ -161,8 +159,7 @@ def create_app(
         run,
         tracer_provider=provider,
         clock=clock,
-        timer=timer,
-        breakers=Breakers(breaker_policy(config), timer, breaker_event),
+        breakers=Breakers(breaker_policy(config), clock, breaker_event),
         slots=Slots(limit_policy(config)),
         model_off=settings.model_off,
     )
@@ -175,7 +172,7 @@ def create_app(
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app, trail)
     app.add_middleware(
-        BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=Throttle(timer.monotonic)
+        BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=Throttle(clock.monotonic)
     )
 
     @app.get(HEALTH_PATH)

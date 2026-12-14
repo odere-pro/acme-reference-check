@@ -33,7 +33,7 @@ class Counting:
 
 def _client(tmp_path: Path, factory: Counting, env: dict[str, str] | None = None) -> TestClient:
     app = create_app(
-        factory, env={**ENV, **(env or {})}, models=MODELS, audit=tmp_path / "audit.jsonl", timer=FixedClock()
+        factory, env={**ENV, **(env or {})}, models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock()
     )
     return TestClient(app, raise_server_exceptions=False)
 

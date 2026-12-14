@@ -38,7 +38,7 @@ Option 3. The features will obey these rules:
 - A real adapter is a module of the same feature. `FileAuditSink` in `audit/line.py` is one.
 - A fake is in `<feature>/fakes.py`. `MemoryAuditSink` and `FixedClock` are 2 fakes. The tests of each feature use the same fake.
 - One contract test in `<feature>/tests/` runs the same assertions against the real adapter and the fake.
-- The core gets time only from `kernel.Clock`. `Clock.now()` gives a UTC datetime with its offset.
+- The core gets time only from `kernel.Clock`. `Clock.now()` gives a UTC datetime with its offset. `Clock` extends `kernel.Timer` (`monotonic` and `sleep`), so `pipeline.Deps` carries one clock for each time reading and each wait.
 - `pipeline` makes the adapters and puts them in `Deps`. Only `cli` and `api` select the real adapters.
 
 The repo will not use a DI container, a generic repository, a saga, a state-machine library, a publish and subscribe library or a Result library. The app has one synchronous use case, one write and no shared state.
