@@ -61,6 +61,8 @@ Option 3. The code will obey these rules:
 
 The codes card added the first gate and the third gate. The tables card added the exhaustive test for `Code`, with a test that the fault groups do not overlap. The use-case service card added the rows of `CheckState`.
 
+The pattern-fix card made `AuditFieldError` a `CodedError`, removed the unused code `gateway_error` and built the audit results from the fault groups. A bad audit field now gives `audit_bad_field` and one failure line. The CLI refuses a user ID that is not a token with `bad_request` (exit 2).
+
 The literal gate skips 2 values: `ok` and `error`. These are plain words, and a health answer or a log outcome also uses `ok`. The code uses `Code.OK` and `Code.INTERNAL_ERROR` for them, but no gate can find a plain `"ok"`.
 
 **Reviewer checks:** the reviewer checks that a new code has a clear name and that its value does not change the audit line.

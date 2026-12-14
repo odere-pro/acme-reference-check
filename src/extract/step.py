@@ -4,10 +4,11 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from extract.ports import ModelDoor
 from kernel import Code, CodedError
 from privacy import Identity, MaskedText, insert
 
@@ -37,23 +38,6 @@ class Answer(BaseModel):
 
 class ExtractFailed(CodedError):
     pass
-
-
-class ModelReply(Protocol):
-    @property
-    def text(self) -> str: ...
-
-    @property
-    def model(self) -> str: ...
-
-    @property
-    def route(self) -> str: ...
-
-
-class ModelDoor(Protocol):
-    def call(
-        self, model: str, text: MaskedText, identity: Identity | None = None, time_limit_s: float | None = None
-    ) -> ModelReply: ...
 
 
 @dataclass(frozen=True)
