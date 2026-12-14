@@ -84,7 +84,7 @@ ADR 0011 decides "no reload". The service reads the models file and the keys one
 | New API password | 1. Put the new value of `REFGAP_API_PASSWORD` in the environment. 2. Stop the service. 3. Start the service. 4. Give the new value to each client |
 | New audit key | 1. Put the new value of `AUDIT_HMAC_KEY` in the environment. 2. Stop the service. 3. Start the service. 4. Write the time of the change in the audit review record. The new key gives a new patient hash, so lines before and after the change do not join |
 
-- A restart resets the circuit breakers (ADR 0014). After a restart, the first call to a down model waits for its time-out again.
+- A restart resets the circuit breakers (ADR 0014). The start sends one warm-up call to the model. Send checks only after `GET /ready` gives 200.
 - Do not change a key while the service runs. The service does not read the new value.
 
 ## Time source

@@ -105,7 +105,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 
 | NFR | Target and measured |
 |---|---|
-| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.778 s on 2026-12-13, 100 calls on the local model. The cold warm-up call took 6.8 s, so warm the model first. Hard limit of the model step: 10 s |
+| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.778 s on 2026-12-13, 100 calls on the local model. Cold first call: 6.8 s, so the API start sends a warm-up call. Hard limit of the model step: 10 s |
 | Latency of the whole check | Target: 2 s or less. Measured: not yet. Each audit line holds `latency_ms`, so a load test can measure it |
 | Cost per call | Target: under 0.001 USD. Measured: 0 USD on the local model. Hosted estimate: about 0.000135 USD. The `model_call` event holds `in_tokens` and `out_tokens` |
 | Availability | Target: 99.5 % in office hours. Measured: not yet. An outage gives no findings, and the GP can still send |

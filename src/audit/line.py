@@ -79,6 +79,7 @@ AUDIT_RESULTS = frozenset(
         Code.CIRCUIT_OPEN,
         Code.MODEL_OFF,
         Code.MODEL_BUSY,
+        Code.TEXT_TOO_LONG,
         Code.BAD_SCHEMA,
         Code.HOST_REFUSED,
         Code.BAD_BUNDLE,

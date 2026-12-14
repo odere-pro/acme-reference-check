@@ -17,6 +17,7 @@ class Code(StrEnum):
     CIRCUIT_OPEN = "circuit_open"
     MODEL_OFF = "model_off"
     MODEL_BUSY = "model_busy"
+    TEXT_TOO_LONG = "text_too_long"
     BAD_BUNDLE = "bad_bundle"
     BAD_CHECKLIST = "bad_checklist"
     BAD_CONFIG = "bad_config"
@@ -44,6 +45,7 @@ class Code(StrEnum):
     HTTP_ERROR = "http_error"
     BAD_REQUEST = "bad_request"
     UNAUTHORIZED = "unauthorized"
+    MODEL_NOT_READY = "model_not_ready"
     API_AUTH_MISSING = "api_auth_missing"
     BAD_TLS_CONFIG = "bad_tls_config"
 
@@ -68,6 +70,7 @@ MODEL_FAULTS = frozenset(
         Code.CIRCUIT_OPEN,
         Code.MODEL_OFF,
         Code.MODEL_BUSY,
+        Code.TEXT_TOO_LONG,
     }
 )
 SETUP_FAULTS = frozenset({Code.KEY_MISSING, Code.MODEL_AUTH_ERROR, Code.MODEL_NOT_FOUND})
@@ -100,7 +103,9 @@ INPUT_FAULTS = frozenset(
         Code.NO_AUTHORED_ON,
     }
 )
-HTTP_FAULTS = frozenset({Code.NOT_FOUND, Code.METHOD_NOT_ALLOWED, Code.HTTP_ERROR, Code.UNAUTHORIZED})
+HTTP_FAULTS = frozenset(
+    {Code.NOT_FOUND, Code.METHOD_NOT_ALLOWED, Code.HTTP_ERROR, Code.UNAUTHORIZED, Code.MODEL_NOT_READY}
+)
 AUDIT_FAULTS = frozenset({Code.AUDIT_WRITE_FAILED, Code.AUDIT_UNAVAILABLE})
 CODE_FAULTS = frozenset({Code.INTERNAL_ERROR, Code.AUDIT_BAD_FIELD, Code.LOG_BAD_FIELD})
 FAULT_GROUPS = (MODEL_FAULTS, START_FAULTS, INPUT_FAULTS, HTTP_FAULTS, AUDIT_FAULTS, CODE_FAULTS)

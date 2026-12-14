@@ -12,7 +12,7 @@ from opentelemetry.trace import TracerProvider
 from bundle import Referral, load_bundle
 from config import Attempt, ModelsConfig, RunConfig, attempts, breaker_policy, retry_policy, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
-from gateway import TIME_LIMIT_S, ClientFactory, Gateway
+from gateway import TIME_LIMIT_S, ClientFactory, Gateway, GatewayError
 from kernel import SETUP_FAULTS, SYSTEM_CLOCK, Clock, Code
 from merge import Finding, merge
 from observe import event
@@ -32,6 +32,8 @@ RETRY_TABLE: Mapping[Code, Wait] = MappingProxyType(
 )
 BREAKER_FAULTS = frozenset({Code.TIME_OUT, Code.MODEL_ERROR})
 MS_PER_S = 1000
+MAX_TEXT_CHARS = 8000
+WARM_UP_TEXT = "Synthetic warm-up text. Referral to cardiology for chest pain on effort."
 
 
 @dataclass(frozen=True)
@@ -64,6 +66,29 @@ def breaker_event(model: str, state: State) -> None:
         event("breaker_open", logging.WARNING, model=model)
     else:
         event("breaker_closed", model=model)
+
+
+def warm_up(deps: Deps) -> bool:
+    if deps.model_off:
+        return True
+    gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider, deps.slots)
+    try:
+        gateway.call(deps.run.model, mask(WARM_UP_TEXT).text)
+    except GatewayError as error:
+        return _warmed(deps, error.code)
+    return _warmed(deps, Code.OK)
+
+
+def _warmed(deps: Deps, outcome: Code) -> bool:
+    event("warm_up", model=deps.run.model, outcome=outcome)
+    return outcome is Code.OK
+
+
+def is_ready(deps: Deps, warmed: bool) -> bool:
+    if deps.model_off:
+        return True
+    breakers = deps.breakers
+    return warmed and (breakers is None or breakers.get(deps.run.model).state is State.CLOSED)
 
 
 def _empty_text(rules: Rules, facts: dict[str, RecordFact]) -> list[Finding]:
@@ -169,6 +194,8 @@ def check(referral: Referral, deps: Deps) -> Checked:
         return Checked(output, NO_MODEL, None, fenced, referral.patient_ref)
     if deps.model_off:
         return _rules_only(referral, rules, facts, Code.MODEL_OFF, fenced)
+    if len(masked) > MAX_TEXT_CHARS:
+        return _rules_only(referral, rules, facts, Code.TEXT_TOO_LONG, fenced)
     gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider, deps.slots)
     try:
         result = _extract(gateway, deps, rules.names(), masked, referral.identity)

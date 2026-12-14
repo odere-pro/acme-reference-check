@@ -111,6 +111,7 @@ What happens after a fault:
 - A refusal stops the model step at once, with no fallback. The refusal codes are `pii_refused` and `host_refused`.
 - A local run has no fallback model.
 - The rules-only result never blocks the send.
+- A masked referral text of more than 8,000 characters (`MAX_TEXT_CHARS` in `src/pipeline/wiring.py`) gets no model call. The check gives the rules-only result with `degraded: true` and `result=text_too_long`.
 
 ## Turn the model step off
 

@@ -24,6 +24,7 @@ def test_each_code_and_each_state_has_one_http_status() -> None:
         (Code.UNAUTHORIZED, 401),
         (Code.INTERNAL_ERROR, 500),
         (Code.AUDIT_UNAVAILABLE, 503),
+        (Code.MODEL_NOT_READY, 503),
     ],
 )
 def test_the_http_status_values_stay_the_same(code: Code, status: int) -> None:

@@ -135,7 +135,7 @@ Each code cell has the form `path::name`. The gate in `make test` fails when a p
 
 ### Authentication middleware
 
-- **Use:** `BasicAuthMiddleware` wraps the web app in `create_app`. Each path except `/health` needs the credential.
+- **Use:** `BasicAuthMiddleware` wraps the web app in `create_app`. Each path except `/health` and `/ready` needs the credential.
 - **Extend:** a sign-on can replace `BasicAuth` behind the same middleware. Keep the 401 body and the `unauthorized` event. Never put a credential in a log line.
 
 ### Metrics from events
