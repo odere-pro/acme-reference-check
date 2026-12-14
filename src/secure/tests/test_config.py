@@ -84,11 +84,13 @@ def test_direct_construction_is_validated() -> None:
         lambda: LocalRoutePolicy(kind=" ollama"),
     ],
 )
+@pytest.mark.req("R-M10")
 def test_direct_construction_refuses_a_name_that_from_mapping_would_change(build: Callable[[], object]) -> None:
     with pytest.raises(BadSecureConfig):
         build()
 
 
+@pytest.mark.req("R-M10")
 def test_both_paths_give_the_same_policy() -> None:
     mapped = LocalRoutePolicy.from_mapping({"kind": " ollama ", "hosts": ["LocalHost "]})
     assert mapped == LocalRoutePolicy(kind="ollama", hosts=frozenset({"localhost"}))
