@@ -17,7 +17,6 @@ from observe import event
 from privacy import Identity, MaskedText, find_pii
 
 TIME_LIMIT_S = 10.0
-REMOTE_SHARE = 0.6
 CALL_ERRORS = (OSError, RuntimeError, ValueError)
 
 

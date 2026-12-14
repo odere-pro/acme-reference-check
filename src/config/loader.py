@@ -21,6 +21,7 @@ MODEL_MISSING = Code.MODEL_MISSING
 MODEL_NOT_EVALUATED = Code.MODEL_NOT_EVALUATED
 EVALUATED_KINDS = frozenset({"openrouter"})
 DEFAULT_PROVIDER = "local"
+REMOTE_SHARE = 0.6
 
 
 class ConfigError(CodedError):
@@ -133,6 +134,20 @@ def fallback_model(config: ModelsConfig, model: str) -> str | None:
         return None
     local = config.routes.get(DEFAULT_PROVIDER)
     return local.default_model if local else None
+
+
+@dataclass(frozen=True)
+class Attempt:
+    model: str
+    budget_s: float
+
+
+def attempts(config: ModelsConfig, run: RunConfig, time_limit_s: float) -> tuple[Attempt, ...]:
+    """A remote model gets 60 % of the limit. The local default model then gets the rest of the limit."""
+    fallback = fallback_model(config, run.model)
+    if fallback is None:
+        return (Attempt(run.model, time_limit_s),)
+    return (Attempt(run.model, time_limit_s * REMOTE_SHARE), Attempt(fallback, time_limit_s))
 
 
 def load_checklist(path: Path) -> Checklist:
