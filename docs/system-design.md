@@ -51,7 +51,7 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) gives th
 | Module | Holds | Attached by | Decision |
 |---|---|---|---|
 | `observe` | `event` and the JSON log, `setup_tracing`, the metrics (`MetricRow`, `setup_metrics`, `stop_metrics`) and `model_step`: the span, the timer and the `model_call` event of one model call | `gateway` (`model_step`), `pipeline` (events and the metrics table), `cli` and `api` (the start of the log, the traces and the metrics) | [ADR 0016](adr/0016-metrics.md) |
-| `secure` | `allowed_host`, `has_local_route`, `media_type_ok`, `size_ok`, `BasicAuth`, the middleware `BasicAuthMiddleware` and `TlsConfig` | `gateway` (`allowed_host`), `api` (the route check, the body limits, basic authentication and TLS) | [ADR 0015](adr/0015-api-access.md) |
+| `secure` | `allowed_host`, `has_local_route`, `has_gateway_route`, `media_type_ok`, `size_ok`, `BasicAuth`, the middleware `BasicAuthMiddleware` and `TlsConfig` | `gateway` (`allowed_host`), `api` (the route check, the body limits, basic authentication and TLS) | [ADR 0015](adr/0015-api-access.md) |
 | `resilience` | `call_with_limit`, `retry` with `RetryPolicy` and `backoff`, the minimum try time `min_try_s`, `Breakers` with `BreakerPolicy`, and the fallback helper `first_good` | `gateway` (`call_with_limit`), `config` (the policies), `pipeline` (the retry, the breakers and the fallback chain), `api` (one breaker set for all checks), `cli` (the system clock) | [ADR 0014](adr/0014-resilience-policy.md) |
 
 - The 3 modules import only the standard library and their own third-party library. `observe` imports `opentelemetry`. They import no package of this app, also not `kernel`.
@@ -150,7 +150,7 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 - A refusal of the host or of personal data (`host_refused`, `pii_refused`) stops the model step at once. No fallback follows.
 - When the local model fails, the step raises `ExtractFailed`. The check gives the rules-only result with `degraded: true`.
 - The output and the audit line name the model that answered. After a fallback, that is the local model.
-- The API refuses a model that is not local (`remote_route_refused`). [guide-models.md](guide-models.md) tells how to pick a model.
+- The API refuses a model that is not local (`remote_route_refused`). It accepts the AI Gateway route on an allowed host with a passing eval record ([ADR 0019](adr/0019-production-route-in-the-api.md)). [guide-models.md](guide-models.md) tells how to pick a model.
 - Traces have `include_content=False`. A trace holds no prompt text and no answer text (R-M10, the public access and secrecy act (OSL)).
 - The model has no tools. It reads untrusted text (Open Worldwide Application Security Project (OWASP) top 10 for large language model (LLM) apps).
 

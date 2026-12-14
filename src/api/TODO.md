@@ -6,7 +6,7 @@ timestamp: 2026-12-09T22:43:07Z
 
 # TODO: api
 
-**Bottom line:** 16 open items. Remove an item when it is done.
+**Bottom line:** 17 open items. Remove an item when it is done.
 
 Each one blocks a deployment and a test with real data.
 
@@ -28,3 +28,4 @@ Each one blocks a deployment and a test with real data.
 | Connect an API alert to the incident process | [docs/runbook.md](../../docs/runbook.md) gives the alert table and the incident path with the 72 h clock (NIS2-04). No code sends an alert yet, and QA/RA must confirm the path | owner |
 | Decide the gates for real data | Real bundles need a DPIA and a legal basis (GDPR Art 9, OSL). Decide where `out/audit.jsonl` lives and how long. Never commit real data | owner |
 | Keep CORS closed and add security headers | No CORS middleware and no security headers. A browser client needs both | owner |
+| Add mutual TLS to the AI Gateway | The API accepts the AI Gateway route (ADR 0019), but the connection has no client certificate. Real data waits for mutual TLS | owner |

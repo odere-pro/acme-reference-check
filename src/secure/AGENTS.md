@@ -6,7 +6,7 @@ timestamp: 2026-12-14T10:42:00Z
 
 # secure
 
-**Bottom line:** `secure` gives 4 checks that return `True` or `False`: `has_local_route`, `allowed_host`, `media_type_ok` and `size_ok`. It also gives `BasicAuth`, a pure Asynchronous Server Gateway Interface (ASGI) middleware and `TlsConfig`. The caller raises its own error, so the module knows no code of this app.
+**Bottom line:** `secure` gives 5 checks that return `True` or `False`: `has_local_route`, `has_gateway_route`, `allowed_host`, `media_type_ok` and `size_ok`. It also gives `BasicAuth`, a pure Asynchronous Server Gateway Interface (ASGI) middleware and `TlsConfig`. The caller raises its own error, so the module knows no code of this app.
 
 ## Why
 
@@ -18,7 +18,7 @@ The local API sends referral text only to a model on this computer (architecture
 
 | File | What it holds |
 |---|---|
-| `checks.py` | `has_local_route(kind, host, policy)`, `allowed_host(host, allowed)`, `media_type_ok(content_type, policy)` and `size_ok(size, policy)` |
+| `checks.py` | `has_local_route(kind, host, policy)`, `has_gateway_route(kind, host, policy)`, `allowed_host(host, allowed)`, `media_type_ok(content_type, policy)` and `size_ok(size, policy)` |
 | `auth.py` | `BasicAuth(user, password)` with `check(header)`, and `BasicAuthMiddleware`: a pure ASGI middleware with no web framework import |
 | `config.py` | `BodyPolicy`, `LocalRoutePolicy` and `TlsConfig`: frozen dataclasses with `from_mapping(mapping)` and their checks |
 | `codes.py` | The code strings of `secure` |
@@ -27,6 +27,7 @@ The local API sends referral text only to a model on this computer (architecture
 | `tests/` | The tests of the checks and of the configuration |
 
 - **Local route:** `has_local_route` is true only for the kind `ollama` on `localhost`, `127.0.0.1` or `::1`. A `LocalRoutePolicy` changes the kind and the hosts.
+- **Gateway route:** `has_gateway_route` is true only for the kind `openai_compatible` on an allowed AI Gateway host. The default host is `ai-gateway.acme.example`. A `GatewayRoutePolicy` changes the kind and the hosts ([ADR 0019](../../docs/adr/0019-production-route-in-the-api.md)).
 - **Allowlist:** `allowed_host` is true only for a host in the given set. The gateway gives the set from `ModelsConfig.allowed_hosts`.
 - **Body:** `media_type_ok` reads the media type before the first `;` and ignores the case. `size_ok` is true for a size up to `BodyPolicy.max_bytes`.
 - **Basic authentication:** `check` compares the user and the password with `hmac.compare_digest`. An empty user or a password with fewer than `MIN_PASSWORD_CHARS` (16) characters raises `BadSecureConfig`. `repr` shows no credential.

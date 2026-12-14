@@ -1,6 +1,15 @@
 import pytest
 
-from secure import BodyPolicy, LocalRoutePolicy, allowed_host, has_local_route, media_type_ok, size_ok
+from secure import (
+    BodyPolicy,
+    GatewayRoutePolicy,
+    LocalRoutePolicy,
+    allowed_host,
+    has_gateway_route,
+    has_local_route,
+    media_type_ok,
+    size_ok,
+)
 
 pytestmark = pytest.mark.req("R-M10")
 
@@ -24,6 +33,30 @@ def test_a_policy_changes_the_local_route() -> None:
     policy = LocalRoutePolicy(kind="llamafile", hosts=frozenset({"box.local"}))
     assert has_local_route("llamafile", "box.local", policy) is True
     assert has_local_route("ollama", "localhost", policy) is False
+
+
+@pytest.mark.req("R-M4")
+@pytest.mark.parametrize(
+    ("kind", "host", "expected"),
+    [
+        ("openai_compatible", "ai-gateway.acme.example", True),
+        ("openai_compatible", "evil.example", False),
+        ("openai_compatible", "openrouter.ai", False),
+        ("openrouter", "ai-gateway.acme.example", False),
+        ("ollama", "ai-gateway.acme.example", False),
+    ],
+)
+def test_only_the_gateway_kind_on_an_allowed_gateway_host_is_a_gateway_route(
+    kind: str, host: str, expected: bool
+) -> None:
+    assert has_gateway_route(kind, host) is expected
+
+
+@pytest.mark.req("R-M4")
+def test_a_policy_changes_the_gateway_hosts() -> None:
+    policy = GatewayRoutePolicy(hosts=frozenset({"Gateway.Example"}))
+    assert has_gateway_route("openai_compatible", "gateway.example", policy) is True
+    assert has_gateway_route("openai_compatible", "ai-gateway.acme.example", policy) is False
 
 
 def test_a_host_must_be_in_the_allowlist() -> None:
