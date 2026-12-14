@@ -16,6 +16,7 @@ class Code(StrEnum):
     GATEWAY_ERROR = "gateway_error"
     CIRCUIT_OPEN = "circuit_open"
     MODEL_OFF = "model_off"
+    MODEL_BUSY = "model_busy"
     BAD_BUNDLE = "bad_bundle"
     BAD_CHECKLIST = "bad_checklist"
     BAD_CONFIG = "bad_config"
@@ -66,6 +67,7 @@ MODEL_FAULTS = frozenset(
         Code.GATEWAY_ERROR,
         Code.CIRCUIT_OPEN,
         Code.MODEL_OFF,
+        Code.MODEL_BUSY,
     }
 )
 SETUP_FAULTS = frozenset({Code.KEY_MISSING, Code.MODEL_AUTH_ERROR, Code.MODEL_NOT_FOUND})

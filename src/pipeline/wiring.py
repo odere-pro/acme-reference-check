@@ -18,7 +18,7 @@ from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
-from resilience import Breakers, CircuitOpen, CodeFault, Wait, first_good, retry
+from resilience import Breakers, CircuitOpen, CodeFault, Slots, Wait, first_good, retry
 from resilience import Clock as Timer
 from rules import RecordFact, Rules, record_facts
 from validate import validate
@@ -47,6 +47,7 @@ class Deps:
     timer: Timer = SYSTEM_CLOCK
     breakers: Breakers | None = None
     model_off: bool = False
+    slots: Slots | None = None
 
 
 def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
@@ -148,7 +149,7 @@ def check(referral: Referral, deps: Deps) -> Checked:
         return Checked(output, NO_MODEL, None, fenced, referral.patient_ref)
     if deps.model_off:
         return _rules_only(referral, rules, facts, Code.MODEL_OFF, fenced)
-    gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider)
+    gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider, deps.slots)
     try:
         result = _extract(gateway, deps, rules.names(), masked, referral.identity)
     except (ExtractFailed, CodeFault) as error:
