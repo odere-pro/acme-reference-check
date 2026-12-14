@@ -1,8 +1,9 @@
 import dataclasses
+from collections.abc import Callable
 
 import pytest
 
-from secure import BadSecureConfig, BodyPolicy, LocalRoutePolicy, SecureError, codes
+from secure import BadSecureConfig, BodyPolicy, LocalRoutePolicy, SecureError, codes, has_local_route
 
 pytestmark = pytest.mark.req("R-M10")
 
@@ -71,3 +72,24 @@ def test_direct_construction_is_validated() -> None:
         BodyPolicy(max_bytes=0)
     with pytest.raises(BadSecureConfig):
         LocalRoutePolicy(hosts=frozenset())
+
+
+@pytest.mark.parametrize(
+    "build",
+    [
+        lambda: BodyPolicy(media_types=frozenset({"Application/JSON"})),
+        lambda: BodyPolicy(media_types=frozenset({" application/json"})),
+        lambda: LocalRoutePolicy(hosts=frozenset({"LocalHost"})),
+        lambda: LocalRoutePolicy(hosts=frozenset({"localhost "})),
+        lambda: LocalRoutePolicy(kind=" ollama"),
+    ],
+)
+def test_direct_construction_refuses_a_name_that_from_mapping_would_change(build: Callable[[], object]) -> None:
+    with pytest.raises(BadSecureConfig):
+        build()
+
+
+def test_both_paths_give_the_same_policy() -> None:
+    mapped = LocalRoutePolicy.from_mapping({"kind": " ollama ", "hosts": ["LocalHost "]})
+    assert mapped == LocalRoutePolicy(kind="ollama", hosts=frozenset({"localhost"}))
+    assert has_local_route("ollama", "localhost", mapped) is True

@@ -28,7 +28,8 @@ The local API sends referral text only to a model on this computer (architecture
 - **Local route:** `has_local_route` is true only for the kind `ollama` on `localhost`, `127.0.0.1` or `::1`. A `LocalRoutePolicy` changes the kind and the hosts.
 - **Allowlist:** `allowed_host` is true only for a host in the given set. The gateway gives the set from `ModelsConfig.allowed_hosts`.
 - **Body:** `media_type_ok` reads the media type before the first `;` and ignores the case. `size_ok` is true for a size up to `BodyPolicy.max_bytes`.
-- **Configuration:** a bad value in a policy raises `BadSecureConfig` with the code `bad_config`. `secure` reads no environment variable and no file.
+- **Configuration:** a bad value in a policy raises `BadSecureConfig` with the code `bad_config`.
+- **Names:** a policy holds each kind, host and media type in lower case. No name has a space at the start or the end. `from_mapping` changes each name to this form. Direct construction refuses a name in a different form, so both paths give the same policy. `secure` reads no environment variable and no file.
 - **Glue:** `api.guard` raises `RemoteRouteRefused`. `api.intake` raises `Refused` with `unsupported_media_type` or `body_too_large`. `gateway` raises `GatewayRefused` with `host_refused`.
 - **Personal data:** the gateway calls `privacy.find_pii` itself, because `secure` cannot import `privacy`.
 - **Imports:** the import-linter contracts of ADR 0013 in `make lint-layers` stop a change that imports a package of this app.

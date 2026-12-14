@@ -19,6 +19,14 @@ def _is_name(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _clean(name: str) -> str:
+    return name.strip().lower()
+
+
+def _is_clean(value: object) -> bool:
+    return isinstance(value, str) and bool(value) and value == _clean(value)
+
+
 def _names(value: object, default: frozenset[str]) -> frozenset[str]:
     if value is None:
         return default
@@ -26,11 +34,11 @@ def _names(value: object, default: frozenset[str]) -> frozenset[str]:
         raise BadSecureConfig
     if not all(_is_name(item) for item in value):
         raise BadSecureConfig
-    return frozenset(str(item).strip().lower() for item in value)
+    return frozenset(_clean(str(item)) for item in value)
 
 
 def _check_names(names: frozenset[str]) -> None:
-    if not names or not all(_is_name(name) for name in names):
+    if not names or not all(_is_clean(name) for name in names):
         raise BadSecureConfig
 
 
@@ -58,7 +66,7 @@ class LocalRoutePolicy:
     hosts: frozenset[str] = DEFAULT_LOCAL_HOSTS
 
     def __post_init__(self) -> None:
-        if not _is_name(self.kind):
+        if not _is_clean(self.kind):
             raise BadSecureConfig
         _check_names(self.hosts)
 
@@ -67,7 +75,7 @@ class LocalRoutePolicy:
         kind = mapping.get("kind", DEFAULT_LOCAL_KIND)
         if not isinstance(kind, str) or not _is_name(kind):
             raise BadSecureConfig
-        return cls(kind=kind.strip(), hosts=_names(mapping.get("hosts"), DEFAULT_LOCAL_HOSTS))
+        return cls(kind=_clean(kind), hosts=_names(mapping.get("hosts"), DEFAULT_LOCAL_HOSTS))
 
 
 DEFAULT_BODY = BodyPolicy()
