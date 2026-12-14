@@ -37,3 +37,19 @@ def test_the_fixed_clock_refuses_a_naive_start_and_a_step_back() -> None:
         FixedClock(datetime(2026, 12, 1, 9, 0))
     with pytest.raises(ValueError, match="negative_step"):
         FixedClock().advance(-1.0)
+
+
+def test_a_sleep_of_zero_keeps_the_time_and_a_negative_sleep_is_refused(clock: Clock) -> None:
+    first = clock.monotonic()
+    clock.sleep(0.0)
+    assert clock.monotonic() >= first
+    with pytest.raises(ValueError, match="negative_sleep"):
+        clock.sleep(-1.0)
+
+
+def test_the_fixed_clock_records_each_wait() -> None:
+    clock = FixedClock()
+    clock.sleep(1.5)
+    clock.advance(1.0)
+    clock.sleep(0.5)
+    assert (clock.monotonic(), clock.sleeps) == (3.0, (1.5, 0.5))
