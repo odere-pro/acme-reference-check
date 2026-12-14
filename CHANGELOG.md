@@ -8,6 +8,10 @@ timestamp: 2026-12-08T21:41:08Z
 
 **Bottom line:** this file lists the changes of each release. Each stage has one line with its cards. Stages 1 to 4 have no PR, because the repo was local until stage 4 and stage 4 pushed `main` directly. From stage 5, each card is one PR.
 
+## Unreleased: bench of the whole check (2026-12-14)
+
+- Added: `make bench` and `eval/bench.py` (R-M9). The bench sends N checks through the local API and gives the p95 of the whole check from the `Server-Timing` header. It adds one row with the code hash to `eval/bench.jsonl`. It is opt-in: `make check` does not run it.
+
 ## Unreleased: agentic-dev-kit 0.4 (2026-12-14)
 
 - Changed: the kit pin moves from tag `v0.3.0` to commit `9ff45d7` (package 0.4.0, no tag yet), in `pyproject.toml`, `uv.lock` and `.claude/settings.json`. This commit holds the kit fix of FS-04 for the root `TODO.md` (kit PR 27, merged), so `make check` passes in a git worktree.

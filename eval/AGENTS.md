@@ -22,9 +22,10 @@ The eval measures if the model step finds the gaps of a referral and gives quote
 | `RESULTS.md`, `RESULTS.before.md` | The generated results of run 2 and run 1. Do not edit by hand |
 | `calls.jsonl` | The log of the model calls: IDs, times and token counts. No text |
 | `evaltask/` | The adapter of the kit: `task.py` (the model task and the rules-only baseline), `scorer.py`, `notes.py` |
+| `bench.py` | The p95 of the whole check through the local API, from the `Server-Timing` header. It adds one row with the code hash to `bench.jsonl`. Opt-in: `make bench` |
 | `cost.py` | The cost per model call. It reads `eval/calls.jsonl` and the prices of `models.yaml`. It marks a model with 0 tokens `tokens=not_measured` |
 | `evidence.md` | The record of the 2 runs of stage 8 |
-| `eval/tests/` | Tests of `cost.py` and of `evaltask/` |
+| `eval/tests/` | Tests of `cost.py`, `bench.py` and of `evaltask/` |
 | `TODO.md` | Open items of the eval |
 
 - **Rules:** do not change `cases.yaml`, `thresholds.yaml` or the test split to get a pass. `task.py` runs `pipeline.wiring.check`, the same code as the CLI, and keeps each model reply in memory only.

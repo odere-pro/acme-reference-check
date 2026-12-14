@@ -24,7 +24,7 @@ timestamp: 2026-12-08T15:31:39Z
 
 ## Where the tests live
 
-Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 670 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
+Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 951 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
 
 | Folder | Tests | What they prove |
 |---|---:|---|
@@ -42,7 +42,7 @@ Each feature has its tests in its own `tests` folder. The counts come from `uv r
 | `src/observe/tests/` | 7 | The JSON log lines, the log level and the trace modes |
 | `src/pipeline/tests/` | 2 | The output contract for one bundle, and one top-level package for each feature |
 | `scripts/tests/` | 275 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
-| `eval/tests/` | 29 | The eval task, the scorer and the cost script |
+| `eval/tests/` | 33 | The eval task, the scorer, the cost script and the bench |
 | `data/tests/` | 26 | The case counts, the split, the frozen hash of the test split and valid FHIR bundles |
 
 ## Golden test
@@ -107,6 +107,12 @@ Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fak
 | No route key | R-M9 | `src/config/tests/test_config.py::test_openrouter_without_a_key_stops_the_start` | The start stops with `key_missing`. The app uses no default key |
 | OpenRouter model without a passing eval | R-M9 | `src/config/tests/test_config.py::test_openrouter_model_without_a_passing_eval_stops_the_start`, `src/cli/tests/test_cli.py::test_openrouter_model_without_a_passing_eval_stops_before_a_model_call` | The start stops with `model_not_evaluated` and exit 2. The audit line has `result=model_not_evaluated`. No model call |
 | OpenRouter model fails | R-M9 | `src/cli/tests/test_cli.py::test_openrouter_down_falls_back_to_the_local_model`, `src/cli/tests/test_cli.py::test_openrouter_bad_answer_falls_back_to_the_local_model`, `src/cli/tests/test_cli.py::test_slow_openrouter_falls_back_inside_the_one_time_limit` | The local default model answers inside the one time limit. `degraded: false`. The output and the audit line name the local model. The log event `model_fallback` names the 2 models and the fault code |
+
+## Latency of the whole check
+
+| Measure | Req | Command | Test | Expected result |
+|---|---|---|---|---|
+| p95 of the whole check | R-M9 | `make bench BENCH_RUNS=20` (opt-in, real local model) | `eval/tests/test_bench.py::test_bench_gives_the_p95_of_the_whole_check_from_server_timing` | The bench sends 20 checks through the local API and reads `Server-Timing`. It adds one row to `eval/bench.jsonl` with the code hash. It exits 1 when the p95 is more than 2 s, or when a check fails or is degraded |
 
 ## Personal data never reaches the model
 
