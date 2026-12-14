@@ -16,7 +16,7 @@ from devkit_evals.selection import Selection
 
 from bundle import load_bundle
 from config import ModelEntry, ModelsConfig, Route, load_models
-from extract import PROMPT_PATH, PROMPT_VERSION, parse
+from extract import PROMPT_PATH, PROMPT_VERSION, load_prompt, parse
 from gateway import ClientFactory, ModelClient
 from gateway.clients import real_factory
 from merge import Finding, merge
@@ -129,9 +129,9 @@ def _check(case: Case, model: str) -> Traced:
     route = load_models(copy).models[model].route
     deps = Deps(
         _recording_factory(calls),
-        checklist=CHECKLIST_PATH,
-        models=copy,
-        prompt=PROMPT_PATH,
+        load_models(copy),
+        load_rules(CHECKLIST_PATH),
+        load_prompt(PROMPT_PATH),
         provider=route,
         model=model,
     )

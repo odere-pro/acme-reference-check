@@ -4,9 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from config import ModelEntry, Route
-from gateway import ModelClient
+from config import ModelEntry, Route, load_models
+from extract import load_prompt
+from gateway import ClientFactory, ModelClient
 from pipeline import NO_MODEL, Deps, Output, run_check
+from rules import load_rules
 
 pytestmark = pytest.mark.req("R-M8")
 
@@ -24,13 +26,17 @@ class Fake:
         return json.dumps({"items": items})
 
 
+def _deps(factory: ClientFactory) -> Deps:
+    return Deps(factory, load_models(), load_rules(), load_prompt())
+
+
 class FakeFactory:
     def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
         return Fake(route.host)
 
 
 def test_outcome_check_returns_the_output_contract_for_one_bundle() -> None:
-    checked = run_check(BUNDLE, Deps(FakeFactory()))
+    checked = run_check(BUNDLE, _deps(FakeFactory()))
     parsed = Output.model_validate(checked.output.model_dump())
     assert [f.element for f in parsed.findings] == NAMES
     assert parsed.degraded is False
@@ -55,6 +61,6 @@ class OffTopicFactory:
 
 @pytest.mark.req("R-M12")
 def test_outcome_ecg_quote_without_an_ecg_term_is_unclear() -> None:
-    checked = run_check(BUNDLE, Deps(OffTopicFactory()))
+    checked = run_check(BUNDLE, _deps(OffTopicFactory()))
     ecg = next(f for f in checked.output.findings if f.element == "ecg")
     assert (ecg.status, ecg.evidence, ecg.source) == ("unclear", None, "ai")

@@ -11,7 +11,7 @@ timestamp: 2026-12-14T00:40:59Z
 | Field | Value |
 |---|---|
 | Status | Proposed. It becomes Accepted when the 3 configuration cards add their gates |
-| Date | 2026-12-14, changed 2026-12-14: `from_env(env)` and the `_API_KEY` suffix |
+| Date | 2026-12-14, changed 2026-12-14: `from_env(env)`, the `_API_KEY` suffix, and a separate card for the import gate |
 | Requirement | R-M10 |
 | Source | `src/config/loader.py`, `src/pipeline/wiring.py`, `src/api/app.py`, `src/cli/main.py`, `src/audit/line.py`, `src/observe/log.py`, `src/observe/trace.py`, `src/gateway/clients.py` |
 
@@ -38,7 +38,9 @@ Option 3. The code will obey these rules:
 - `Settings` holds the raw values. The feature that uses a value checks it, such as `audit_key()`, `setup_logging()` and `setup_tracing()`. The codes and the exit codes thus do not change.
 - A secret field has `repr=False`. A missing key stops the start with a code. A key has no default value.
 - `cli` and `api` call `Settings.from_env()` one time. Each other feature gets values.
-- `models.yaml`, the checklist and the prompt load one time, at the start. `Deps` holds `ModelsConfig`, `Rules`, the prompt text and `Settings`.
+- `models.yaml`, the checklist and the prompt load one time, at the start. `Deps` holds the 3 loaded values.
+- `cli`, `api` and the eval task load the 3 files and give the values to `Deps`.
+- `pipeline.run_check(bundle, deps)` stays. It reads the bundle of one check, and that bundle is the input, not configuration.
 - `config.resolve(options, settings, models) -> RunConfig` is the only place of the precedence: CLI option, then variable, then the default model of the route.
 - `preflight` calls one `validate_run(run_config)`. It reuses `_check_links`, `select_model` and `require_eval`.
 - Each environment has one models file, such as `models.yaml` or `models.production.yaml`. The repo will not use overlays, a reload while the server runs, or a configuration server.
@@ -60,6 +62,6 @@ Option 3. The code will obey these rules:
 | The precedence | A table test of `resolve()` in `make test` | One row of the precedence gives a different model |
 | A key has no default | A test in `make test` | A route with an empty key does not stop the start |
 
-The settings card added the environment gate and the key name rule. The load-once card adds the `Deps` gate and the import gate. The precedence card adds the table test.
+The settings card added the environment gate and the key name rule. The load-once card added the `Deps` gate. The import gate needs a separate card, because `rules.load_rules` and `extract.load_prompt` read files in the core, and many tests use them. That card moves the 2 file reads to `config`, then adds `config.loader` to the forbidden list of architecture decision record (ADR) 0003. The precedence card adds the table test.
 
 **Reviewer checks:** the reviewer checks that a new variable is a field of `Settings` and that the variable is in `docs/guide-models.md`.
