@@ -26,7 +26,7 @@ Personal data must never reach a model, and a slow model must never block a refe
 - **One call, one model:** `Gateway.call` gets the name of one model and calls that model only. The feature `pipeline` decides the fallback to the local model ([architecture decision record (ADR) 0007](../../docs/adr/0007-model-choice-and-local-fallback.md)).
 - **Time limit:** `TIME_LIMIT_S` is the hard limit of 10 s. A caller can lower the limit, never raise it. The value `REMOTE_SHARE` (0.6) in `config` gives an OpenRouter model 6 s of the 10 s ([ADR 0002](../../docs/adr/0002-model-time-limit-10s.md)). The function `resilience.call_with_limit` runs the call in a thread. A late call raises `GatewayTimeout`.
 - **Faults:** a model error raises `GatewayFailed` (`model_error`). A late call raises `GatewayTimeout` (`time_out`). A refusal raises `GatewayRefused` (`pii_refused`, `host_refused`). The caller then gives the rules-only result.
-- **Logs and traces:** each call writes one `model_call` log event and one `model_step` span with the model, the route, the time and the outcome code. No prompt and no answer go to a log or a span.
+- **Logs and traces:** `observe.model_step` wraps each call. Each call writes one `model_call` log event and one `model_step` span with the model, the route, the time and the outcome code. No prompt and no answer go to a log or a span.
 - **Model settings:** `AgentClient` sets temperature 0, no tools and traces without content. A change needs a new eval run ([spec/04-models.md](../../spec/04-models.md)).
 - **Run:** `uv run pytest src/gateway -q`: runs the gateway tests.
 - **Docs:** [spec/04-models.md](../../spec/04-models.md) lists the models and the data rules.
