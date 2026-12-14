@@ -37,7 +37,8 @@ The rule "the audit line comes before the output" is thus in 2 places. A change 
 
 Option 3. The code will obey these rules:
 
-- `pipeline/service.py` holds `run(request, deps) -> Outcome`. `Outcome` holds the audit line, the output text, the end state and the code.
+- `pipeline/service.py` holds `run(prepare, trail, started) -> Outcome`. The entry point gives `prepare`, which loads the referral and the `Deps`. `Trail` holds the audit key, the user, the sink and the clock.
+- `Outcome` holds the audit line, the result, the output text and an optional reason. The result is a `CheckState` or a `Code`.
 - `run()` writes the audit line through the `AuditSink` port (architecture decision record (ADR) [0008](0008-ports-and-fakes.md)) before it gives the output.
 - If the audit write fails, `Outcome` has no output text.
 - `cli` changes `Outcome` into stdout and an exit code. `api` changes `Outcome` into an HTTP response. Each one uses one table ([ADR 0010](0010-error-codes-and-end-states.md)).

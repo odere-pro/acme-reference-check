@@ -46,7 +46,7 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `key_missing` | The route of the selected model has no key in the environment |
 | `error` | An unknown fault. Read the log of the same `request_id` |
 
-- **Fail closed:** `write_line` raises `AuditWriteFailed` (exit code 4) when it cannot write. The CLI then prints no result, and the API answers 503 `audit_unavailable`.
+- **Fail closed:** `write_line` raises `AuditWriteFailed` when it cannot write. `pipeline.service.run` then gives no output. The CLI exits 4, and the API answers 503 `audit_unavailable`.
 - **Run:** `make test`: runs the tests of this folder.
 - **Tests:** `src/audit/tests/test_audit.py`: R-M10.
 - **Docs:** `docs/system-design.md` and `docs/guardrails.md`.
