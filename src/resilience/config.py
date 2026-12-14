@@ -5,13 +5,15 @@ from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from typing import Any
 
-from resilience.errors import BadBreakerPolicy, BadRetryPolicy
+from resilience.errors import BadBreakerPolicy, BadLimitPolicy, BadRetryPolicy
 
 DEFAULT_TRIES = 3
 MAX_TRIES = 10
 DEFAULT_FAULTS = 3
 MAX_FAULTS = 100
 DEFAULT_COOL_S = 30.0
+DEFAULT_THREADS = 8
+MAX_THREADS = 64
 
 
 def _number(value: object) -> bool:
@@ -59,6 +61,23 @@ class BreakerPolicy:
         names = {field.name for field in fields(cls)}
         if not set(mapping) <= names:
             raise BadBreakerPolicy
+        values: dict[str, Any] = {name: mapping[name] for name in names if name in mapping}
+        return cls(**values)
+
+
+@dataclass(frozen=True)
+class LimitPolicy:
+    threads: int = DEFAULT_THREADS
+
+    def __post_init__(self) -> None:
+        if isinstance(self.threads, bool) or not isinstance(self.threads, int) or not 1 <= self.threads <= MAX_THREADS:
+            raise BadLimitPolicy
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, object]) -> LimitPolicy:
+        names = {field.name for field in fields(cls)}
+        if not set(mapping) <= names:
+            raise BadLimitPolicy
         values: dict[str, Any] = {name: mapping[name] for name in names if name in mapping}
         return cls(**values)
 

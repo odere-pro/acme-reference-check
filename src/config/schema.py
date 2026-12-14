@@ -73,9 +73,14 @@ class BreakerBlock(_Closed):
     cool_s: StrictFloat | StrictInt
 
 
+class LimitBlock(_Closed):
+    threads: StrictInt
+
+
 class ResilienceBlock(_Closed):
     retry: RetryBlock
     breaker: BreakerBlock
+    limit: LimitBlock | None = None
 
 
 class ModelsFile(_Closed):
