@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -19,13 +18,14 @@ from api.intake import Refused, check_length, check_media_type, check_size, deco
 from audit import DEFAULT_PATH, AuditLine, AuditSink, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BAD_BUNDLE
 from config import MODELS_PATH, Settings, load_models, pick_model
+from extract import load_prompt
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import setup_tracing
 from pipeline import Deps, check, preflight, render
 from pipeline.trail import check_line, failure_line, record
-from rules import Rules, load_rules
+from rules import CHECKLIST_PATH, load_rules
 
 USER = "api-user"
 INTERNAL_ERROR = Code.INTERNAL_ERROR
@@ -54,16 +54,9 @@ async def _body(request: Request) -> bytes:
     return b"".join(chunks)
 
 
-def _freeze(models: Path) -> Path:
-    frozen = Path(tempfile.mkdtemp(prefix="refgap-api-")) / "models.yaml"
-    frozen.write_bytes(models.read_bytes())
-    return frozen
-
-
 class Checker:
-    def __init__(self, deps: Deps, rules: Rules, key: bytes, audit: AuditSink) -> None:
+    def __init__(self, deps: Deps, key: bytes, audit: AuditSink) -> None:
         self.deps = deps
-        self.rules = rules
         self.key = key
         self.audit = audit
 
@@ -75,7 +68,7 @@ class Checker:
         except Refused as error:
             line = failure_line(BAD_BUNDLE, self.key, USER, _ms(self.deps.clock, started), self.deps.clock.now())
             return JSONResponse(error.body(), status_code=error.status, headers=_headers(line)), line
-        checked = await run_in_threadpool(check, referral, self.rules, self.deps)
+        checked = await run_in_threadpool(check, referral, self.deps)
         text = render(checked.output)
         line = check_line(checked, self.key, USER, text, _ms(self.deps.clock, started), self.deps.clock.now())
         return Response(text, media_type=FHIR_JSON, headers=_headers(line)), line
@@ -122,21 +115,22 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings.from_env(os.environ if env is None else env)
     key = audit_key(settings.audit_key)
-    frozen = _freeze(models)
     route, model = settings.provider, settings.model
-    config = load_models(frozen)
+    config = load_models(models)
     refuse_remote(config, pick_model(config, route, model))
     provider = setup_tracing(settings.trace_mode)
     deps = Deps(
         factory or real_factory(settings.keys, provider),
-        models=frozen,
+        config,
+        load_rules(CHECKLIST_PATH),
+        load_prompt(),
         provider=route,
         model=model,
         tracer_provider=provider,
         clock=clock,
     )
     preflight(deps, settings.keys)
-    checker = Checker(deps, load_rules(deps.checklist), key, FileAuditSink(audit))
+    checker = Checker(deps, key, FileAuditSink(audit))
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app)
 

@@ -7,15 +7,15 @@ from pathlib import Path
 from opentelemetry.trace import TracerProvider
 
 from bundle import Referral, load_bundle
-from config import MODELS_PATH, ModelsConfig, fallback_model, load_models, pick_model, require_eval, select_model
-from extract import PROMPT_PATH, PROMPT_VERSION, ExtractFailed, Extraction, extract, fence, load_prompt
+from config import ModelsConfig, fallback_model, pick_model, require_eval, select_model
+from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
 from gateway import REMOTE_SHARE, TIME_LIMIT_S, ClientFactory, Gateway
 from kernel import SYSTEM_CLOCK, Clock, Code
 from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
-from rules import CHECKLIST_PATH, RecordFact, Rules, load_rules, record_facts
+from rules import RecordFact, Rules, record_facts
 from validate import validate
 
 NO_MODEL = "none"
@@ -26,9 +26,9 @@ REFUSALS = frozenset({Code.PII_REFUSED, Code.HOST_REFUSED})
 @dataclass(frozen=True)
 class Deps:
     factory: ClientFactory
-    checklist: Path = CHECKLIST_PATH
-    models: Path = MODELS_PATH
-    prompt: Path = PROMPT_PATH
+    config: ModelsConfig
+    rules: Rules
+    prompt: str
     time_limit_s: float = TIME_LIMIT_S
     provider: str | None = None
     model: str | None = None
@@ -36,14 +36,13 @@ class Deps:
     clock: Clock = SYSTEM_CLOCK
 
 
-def preflight(deps: Deps, keys: Mapping[str, str]) -> ModelsConfig:
-    """Before the first check: the models file loads, the selected model is listed and its route key is set."""
-    config = load_models(deps.models)
+def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
+    """Before the first check: the selected model is listed and its route key is set."""
+    config = deps.config
     name = select_model(config, deps.provider, deps.model, keys)
     require_eval(config, name, PROMPT_VERSION)
     fallback = fallback_model(config, name) or "none"
     event("app_start", provider=config.models[name].route, model=name, fallback=fallback)
-    return config
 
 
 def _empty_text(rules: Rules, facts: dict[str, RecordFact]) -> list[Finding]:
@@ -71,7 +70,7 @@ def _extract(
     """A remote model gets 60 % of the limit. On a fault the local default model gets the rest. A refusal stops."""
     clock = deps.clock
     deadline = clock.monotonic() + deps.time_limit_s
-    prompt = load_prompt(deps.prompt)
+    prompt = deps.prompt
     model = pick_model(config, deps.provider, deps.model)
     fallback = fallback_model(config, model)
     if fallback is None:
@@ -85,15 +84,16 @@ def _extract(
     return extract(gateway, fallback, names, masked, identity, prompt, deadline - clock.monotonic(), clock)
 
 
-def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
+def check(referral: Referral, deps: Deps) -> Checked:
     """Run one check on a loaded referral. A model fault gives the rules-only result with `degraded: true`."""
+    rules = deps.rules
     facts = record_facts(rules, referral)
     masked = mask(referral.text, referral.identity).text
     fenced = fence(masked)
     if not referral.text.strip():
         output = _output(referral, rules, _empty_text(rules, facts), NO_MODEL, False)
         return Checked(output, NO_MODEL, None, fenced, referral.patient_ref)
-    config = load_models(deps.models)
+    config = deps.config
     gateway = Gateway(config, deps.factory, deps.time_limit_s, deps.tracer_provider)
     try:
         result = _extract(gateway, config, deps, rules.names(), masked, referral.identity)
@@ -106,5 +106,4 @@ def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
 
 
 def run_check(bundle: Path, deps: Deps) -> Checked:
-    rules = load_rules(deps.checklist)
-    return check(load_bundle(bundle), rules, deps)
+    return check(load_bundle(bundle), deps)

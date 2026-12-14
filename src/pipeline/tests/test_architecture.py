@@ -198,3 +198,12 @@ def test_only_the_entry_points_read_the_environment() -> None:
 @pytest.mark.req("R-M10")
 def test_the_environment_gate_finds_each_form() -> None:
     assert _env_reads(ast.parse("import os\na = os.environ\nb = os.getenv('X')\nfrom os import environ\n")) == 3
+
+
+@pytest.mark.req("R-M10")
+def test_deps_hold_values_and_no_path() -> None:
+    from typing import get_type_hints
+
+    from pipeline import Deps
+
+    assert [name for name, hint in get_type_hints(Deps).items() if Path in (hint, *getattr(hint, "__args__", ()))] == []
