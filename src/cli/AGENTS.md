@@ -16,12 +16,16 @@ A user needs one command and an audit record that holds no content. It serves R-
 
 | File | What it holds |
 |---|---|
-| `main.py` | Argument parser and `main` |
+| `main.py` | Argument parser and `main`. `main` gives the load step to `pipeline.service.run` and changes the `Outcome` into stdout and an exit code |
 | `exits.py` | `EXIT_CODES`: the one table from each `Code` to its exit code |
-| `trail.py` | Gives `check_line` and `failure_line` from `src/pipeline/trail.py` to `main.py` |
 | `__main__.py` | Entry for `python -m cli check <bundle>` |
 
-- **Exit codes:** 0 for a result. 2 for a bad bundle or a bad config; stdout has `{"error_code": ...}`. 3 when the audit key is missing.
+- **Exit codes:** `EXIT_CODES` in `exits.py` gives each value.
+  - Exit 0 gives a result.
+  - Exit 1 is an unexpected error. Only the code goes to stderr.
+  - Exit 2 is a bad bundle or a bad config. Stdout has `{"error_code": ...}`.
+  - Exit 3 tells that the audit key is missing.
+  - Exit 4 tells that the audit write failed. No output goes to stdout.
 - **Rules:** an audit line holds IDs, codes, counts, hashes and times. It holds no free text.
 - **Run:** `uv run refgap check <bundle>`: options `--checklist`, `--models`, `--audit` and `--user`. `make run BUNDLE=<bundle>` runs the same check with the default options.
 - **Tests:** `src/cli/tests/test_cli.py` uses a fake model. `src/cli/tests/test_e2e_model.py` starts the command as a subprocess with the real local model and compares each finding with `eval/cases.yaml`. Run it with `make test-model`. `make test` skips it.

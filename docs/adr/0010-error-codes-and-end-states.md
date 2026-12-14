@@ -10,8 +10,8 @@ timestamp: 2026-12-14T00:40:59Z
 
 | Field | Value |
 |---|---|
-| Status | Accepted for `Code`, `CodedError`, the fault groups and the 2 tables. `CheckState` stays Proposed until the use-case service card |
-| Date | 2026-12-14, changed 2026-12-14: the tables card adds the fault groups and the 2 tables. `CheckState` moves to the use-case service card |
+| Status | Accepted |
+| Date | 2026-12-14, changed 2026-12-14: the tables card added the fault groups and the 2 tables. The use-case service card added `CheckState` |
 | Requirement | R-M8 |
 | Source | `src/kernel/codes.py`, `src/cli/exits.py`, `src/api/status.py`, `src/audit/line.py`, `src/pipeline/trail.py`, `src/pipeline/wiring.py`, `src/config/loader.py`, `src/gateway/door.py`, `src/api/app.py` |
 
@@ -35,7 +35,7 @@ A typo in a code string passes the type check and the tests. The audit line, the
 
 Option 3. The code will obey these rules:
 
-- `kernel/codes.py` holds `Code(StrEnum)` and `CodedError(Exception)`. The use-case service card adds `CheckState(StrEnum)`.
+- `kernel/codes.py` holds `Code(StrEnum)` and `CodedError(Exception)`. The use-case service card added `CheckState(StrEnum)`.
 - `audit/line.py` builds the list of audit results from `Code` members. It holds no code strings.
 - `CheckState` has 4 members: `ok`, `degraded`, `empty_text` and `refused`.
 - Each error class extends `CodedError` and holds one `Code`.
@@ -43,7 +43,7 @@ Option 3. The code will obey these rules:
 - `kernel` puts each code except `ok` in exactly 1 fault group: model, start, input, HTTP, audit or code faults.
 - `cli/exits.py` holds one table from `Code` to the exit code. `api/status.py` holds one table from `Code` to the HTTP status. Each table maps the fault groups.
 - An error class has no `exit_code` and no HTTP status. The entry point gets each value from its table.
-- The use-case service card of architecture decision record (ADR) [0009](0009-one-use-case-service.md) adds the rows of `CheckState` to the 2 tables.
+- The use-case service card of architecture decision record (ADR) [0009](0009-one-use-case-service.md) added the rows of `CheckState` to the 2 tables.
 
 ## Consequences
 
@@ -59,7 +59,7 @@ Option 3. The code will obey these rules:
 | Each code and each state has a row in each table | An exhaustive test in `make test` | A member of `Code` or `CheckState` has no row in the `cli` table or in the `api` table |
 | Each error has a code | `mypy --strict` in `make type` | An error class sets `code` to a value that is not a `Code` |
 
-The codes card added the first gate and the third gate. The tables card added the exhaustive test for `Code`, with a test that the fault groups do not overlap. The use-case service card adds the rows of `CheckState`.
+The codes card added the first gate and the third gate. The tables card added the exhaustive test for `Code`, with a test that the fault groups do not overlap. The use-case service card added the rows of `CheckState`.
 
 The literal gate skips 2 values: `ok` and `error`. These are plain words, and a health answer or a log outcome also uses `ok`. The code uses `Code.OK` and `Code.INTERNAL_ERROR` for them, but no gate can find a plain `"ok"`.
 

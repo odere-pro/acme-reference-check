@@ -3,13 +3,14 @@ from __future__ import annotations
 from collections.abc import Mapping
 from types import MappingProxyType
 
-from kernel import AUDIT_FAULTS, CODE_FAULTS, INPUT_FAULTS, MODEL_FAULTS, START_FAULTS, Code
+from kernel import AUDIT_FAULTS, CODE_FAULTS, INPUT_FAULTS, MODEL_FAULTS, START_FAULTS, CheckState, Code
 
 EXIT_BAD_CONFIG = 2
 EXIT_AUDIT_KEY_MISSING = 3
 
-HTTP_STATUS: Mapping[Code, int] = MappingProxyType(
+HTTP_STATUS: Mapping[Code | CheckState, int] = MappingProxyType(
     {
+        **dict.fromkeys(CheckState, 200),
         Code.OK: 200,
         **dict.fromkeys(INPUT_FAULTS, 422),
         Code.UNSUPPORTED_MEDIA_TYPE: 415,

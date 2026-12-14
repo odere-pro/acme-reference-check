@@ -79,6 +79,7 @@ max-complexity = 10
 "scripts/site_bundle.py" = ["S603", "S607"]
 "scripts/build_site.py" = ["S603", "S607"]
 "src/api/app.py" = ["BLE001"]
+"src/pipeline/service.py" = ["BLE001"]
 
 [tool.mypy]
 strict = true
@@ -136,6 +137,13 @@ name = "ADR 0003: no feature imports an entry point"
 type = "forbidden"
 source_modules = ["audit", "bundle", "config", "extract", "gateway", "merge", "observe", "pipeline", "privacy", "rules", "validate"]
 forbidden_modules = ["cli", "api"]
+
+[[tool.importlinter.contracts]]
+name = "ADR 0009: the entry points use pipeline only through pipeline.service"
+type = "forbidden"
+source_modules = ["cli", "api"]
+forbidden_modules = ["pipeline.wiring", "pipeline.trail", "pipeline.contract"]
+allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "ADR 0003: the 2 entry points are independent"

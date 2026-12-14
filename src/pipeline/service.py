@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from audit import AUDIT_RESULTS, AuditLine, AuditSink, AuditWriteFailed
+from bundle import Referral
+from kernel import INPUT_FAULTS, CheckState, Clock, Code, CodedError
+from pipeline.contract import render
+from pipeline.trail import check_line, failure_line, record
+from pipeline.wiring import NO_MODEL, REFUSALS, Checked, Deps, check, preflight
+
+__all__ = ["Deps", "Outcome", "Prepare", "Trail", "end_state", "preflight", "run"]
+
+Prepare = Callable[[], tuple[Referral, Deps]]
+
+
+@dataclass(frozen=True)
+class Trail:
+    key: bytes
+    user: str
+    sink: AuditSink
+    clock: Clock
+
+
+@dataclass(frozen=True)
+class Outcome:
+    line: AuditLine
+    result: Code | CheckState
+    text: str = ""
+    reason: Code | None = None
+
+    def body(self) -> dict[str, str]:
+        found = {"error_code": str(self.result)}
+        return found if self.reason is None else {**found, "reason": str(self.reason)}
+
+
+def end_state(checked: Checked) -> CheckState:
+    if checked.failure in REFUSALS:
+        return CheckState.REFUSED
+    if checked.output.degraded:
+        return CheckState.DEGRADED
+    if checked.route == NO_MODEL:
+        return CheckState.EMPTY_TEXT
+    return CheckState.OK
+
+
+def run(prepare: Prepare, trail: Trail, started: float) -> Outcome:
+    """The output goes out only after its audit line is written. A failed audit write gives no output."""
+    outcome = _outcome(prepare, trail, started)
+    try:
+        record(outcome.line, trail.sink)
+    except AuditWriteFailed:
+        return Outcome(outcome.line, Code.AUDIT_WRITE_FAILED)
+    return outcome
+
+
+def _ms(trail: Trail, started: float) -> int:
+    return int((trail.clock.monotonic() - started) * 1000)
+
+
+def _fault(trail: Trail, started: float, error: CodedError | None) -> Outcome:
+    if error is None:
+        line = failure_line(Code.INTERNAL_ERROR, trail.key, trail.user, _ms(trail, started), trail.clock.now())
+        return Outcome(line, Code.INTERNAL_ERROR)
+    logged = Code.BAD_BUNDLE if error.code in INPUT_FAULTS else error.code
+    line = failure_line(logged, trail.key, trail.user, _ms(trail, started), trail.clock.now())
+    outcome = Outcome(line, error.code, reason=error.reason)
+    return Outcome(line, error.code, json.dumps(outcome.body()), error.reason)
+
+
+def _outcome(prepare: Prepare, trail: Trail, started: float) -> Outcome:
+    try:
+        referral, deps = prepare()
+        checked = check(referral, deps)
+    except CodedError as error:
+        known = error.code in INPUT_FAULTS or error.code in AUDIT_RESULTS
+        return _fault(trail, started, error if known else None)
+    except Exception:
+        return _fault(trail, started, None)
+    text = render(checked.output)
+    line = check_line(checked, trail.key, trail.user, text, _ms(trail, started), trail.clock.now())
+    return Outcome(line, end_state(checked), text)

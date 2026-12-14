@@ -19,7 +19,7 @@ The core must not read the system clock directly. A test of a time limit then ne
 | `ports.py` | The `Clock` port: `monotonic()` and `now()` |
 | `clock.py` | `SystemClock` and `SYSTEM_CLOCK`, the real adapter. It is the only core file that reads the system clock |
 | `fakes.py` | `FixedClock`, the fake for tests. It moves only when a test calls `advance()` |
-| `codes.py` | `Code`, the closed list of each error code and result code, the 6 fault groups, and `CodedError`, the base of each error with a code |
+| `codes.py` | `Code`, the closed list of each error code and result code, the 6 fault groups, `CheckState`, the 4 end states of a check, and `CodedError`, the base of each error with a code and an optional reason |
 | `tests/test_codes.py` | The test that each code except `ok` is in exactly 1 fault group |
 | `tests/test_clock_contract.py` | The contract test. It runs the same assertions on both clocks |
 

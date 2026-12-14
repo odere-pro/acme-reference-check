@@ -1,13 +1,14 @@
 import pytest
 
 from cli.exits import EXIT_CODES
-from kernel import Code
+from kernel import CheckState, Code
 
 pytestmark = pytest.mark.req("R-M8")
 
 
-def test_each_code_has_one_exit_code() -> None:
-    assert set(EXIT_CODES) == set(Code)
+def test_each_code_and_each_state_has_one_exit_code() -> None:
+    assert set(EXIT_CODES) == set(Code) | set(CheckState)
+    assert {EXIT_CODES[state] for state in CheckState} == {0}
 
 
 @pytest.mark.parametrize(

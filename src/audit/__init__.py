@@ -2,6 +2,7 @@
 
 from audit.line import (
     AUDIT_FIELDS,
+    AUDIT_RESULTS,
     DEFAULT_PATH,
     TOKEN_RE,
     AuditFieldError,
@@ -18,6 +19,7 @@ from audit.ports import AuditSink
 
 __all__ = [
     "AUDIT_FIELDS",
+    "AUDIT_RESULTS",
     "DEFAULT_PATH",
     "TOKEN_RE",
     "AuditFieldError",

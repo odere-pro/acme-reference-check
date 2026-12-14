@@ -20,7 +20,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 | Package | Folder | What it does | Imports from |
 |---|---|---|---|
-| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract. `trail.py` builds the audit line | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `merge`, `privacy`, `rules`, `validate` |
+| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract. `trail.py` builds the audit line. `service.py` is the one flow of a check for `cli` and `api` | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `merge`, `privacy`, `rules`, `validate` |
 | `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)) | `audit`, `bundle`, `config`, `gateway`, `kernel`, `pipeline`, `rules` |
 | `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `pipeline`, `rules` |
 | `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `privacy` |
