@@ -52,6 +52,7 @@ packages = [
     "src/observe",
     "src/pipeline",
     "src/privacy",
+    "src/resilience",
     "src/rules",
     "src/validate",
 ]
@@ -118,7 +119,7 @@ pytest_add_cli_args_test_selection = ["src/validate/tests", "src/merge/tests", "
 
 [tool.importlinter]
 include_external_packages = true
-root_packages = ["api", "audit", "bundle", "cli", "config", "extract", "gateway", "kernel", "merge", "observe", "pipeline", "privacy", "rules", "validate"]
+root_packages = ["api", "audit", "bundle", "cli", "config", "extract", "gateway", "kernel", "merge", "observe", "pipeline", "privacy", "resilience", "rules", "validate"]
 
 [[tool.importlinter.contracts]]
 name = "ADR 0003: the core does not import the entry points, pipeline, the model clients or the FHIR reader"
@@ -155,6 +156,12 @@ name = "ADR 0013: observe imports no package of this app"
 type = "forbidden"
 source_modules = ["observe"]
 forbidden_modules = ["api", "audit", "bundle", "cli", "config", "extract", "gateway", "kernel", "merge", "pipeline", "privacy", "rules", "validate"]
+
+[[tool.importlinter.contracts]]
+name = "ADR 0013: resilience imports no package of this app"
+type = "forbidden"
+source_modules = ["resilience"]
+forbidden_modules = ["api", "audit", "bundle", "cli", "config", "extract", "gateway", "kernel", "merge", "observe", "pipeline", "privacy", "rules", "validate"]
 
 [[tool.importlinter.contracts]]
 name = "ADR 0013: the core does not import observe"

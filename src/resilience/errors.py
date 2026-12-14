@@ -1,0 +1,22 @@
+from __future__ import annotations
+
+from resilience import codes
+
+
+class ResilienceError(Exception):
+    code: str
+
+    def __init__(self) -> None:
+        super().__init__(self.code)
+
+
+class TimedOut(ResilienceError):
+    code = codes.TIME_OUT
+
+
+class CallFailed(ResilienceError):
+    code = codes.CALL_FAILED
+
+
+class BadRetryPolicy(ResilienceError):
+    code = codes.BAD_CONFIG

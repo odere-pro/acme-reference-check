@@ -64,3 +64,28 @@ def test_outcome_ecg_quote_without_an_ecg_term_is_unclear() -> None:
     checked = run_check(BUNDLE, _deps(OffTopicFactory()))
     ecg = next(f for f in checked.output.findings if f.element == "ecg")
     assert (ecg.status, ecg.evidence, ecg.source) == ("unclear", None, "ai")
+
+
+@dataclass
+class GoodOnThird:
+    host: str
+    calls: list[str]
+
+    def complete(self, text: str) -> str:
+        self.calls.append(text)
+        return Fake(self.host).complete(text) if len(self.calls) == 3 else "not json"
+
+
+@dataclass
+class GoodOnThirdFactory:
+    calls: list[str]
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        return GoodOnThird(route.host, self.calls)
+
+
+@pytest.mark.req("R-M10")
+def test_outcome_a_bad_schema_gets_2_retries_on_the_same_model() -> None:
+    calls: list[str] = []
+    checked = run_check(BUNDLE, _deps(GoodOnThirdFactory(calls)))
+    assert (len(calls), checked.output.degraded, checked.failure) == (3, False, None)

@@ -118,18 +118,12 @@ def test_answer_in_a_code_fence_is_read() -> None:
     assert len(run().items) == 4
 
 
-def test_bad_json_is_retried_two_times() -> None:
-    factory, run = _run(lambda n, text: GOOD if n == 3 else "not json")
-    assert len(run().items) == 4
-    assert len(factory.calls()) == 3
-
-
-def test_bad_json_after_retries_gives_degraded() -> None:
+def test_bad_json_gives_bad_schema_after_one_call() -> None:
     factory, run = _run(lambda n, text: "not json")
     with pytest.raises(ExtractFailed) as error:
         run()
     assert error.value.code == "bad_schema"
-    assert len(factory.calls()) == 3
+    assert len(factory.calls()) == 1
 
 
 def test_schema_break_gives_degraded() -> None:

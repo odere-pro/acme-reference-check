@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import queue
-import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,6 +13,7 @@ from config.schema import ModelEntry, ModelsConfig, Route
 from kernel import Code, CodedError
 from observe import event
 from privacy import Identity, MaskedText, find_pii
+from resilience import CallFailed, TimedOut, call_with_limit
 
 TIME_LIMIT_S = 10.0
 CALL_ERRORS = (OSError, RuntimeError, ValueError)
@@ -58,22 +57,12 @@ class Reply:
 
 
 def _run(client: ModelClient, text: str, wait_s: float) -> str:
-    box: queue.Queue[tuple[bool, str]] = queue.Queue(maxsize=1)
-
-    def work() -> None:
-        try:
-            box.put((True, client.complete(text)))
-        except CALL_ERRORS:
-            box.put((False, ""))
-
-    threading.Thread(target=work, daemon=True).start()
     try:
-        good, answer = box.get(timeout=wait_s)
-    except queue.Empty:
+        return call_with_limit(lambda: client.complete(text), wait_s, CALL_ERRORS)
+    except TimedOut:
         raise GatewayTimeout from None
-    if not good:
-        raise GatewayFailed
-    return answer
+    except CallFailed:
+        raise GatewayFailed from None
 
 
 def _ms(started: float) -> int:
