@@ -23,7 +23,8 @@ A small folder per feature keeps each change local and each rule easy to find. I
 | `observe` | The app log and the traces, with codes only | `audit`, `kernel` |
 | `bundle` | Reads a FHIR bundle into a `Referral` | `kernel`, `privacy` |
 | `rules` | Checklist rules and the record check | `bundle`, `config` |
-| `gateway` | The one door to a model | `config`, `kernel`, `observe`, `privacy` |
+| `secure` | The checks of the local route, the host allowlist and the body limits | none |
+| `gateway` | The one door to a model | `config`, `kernel`, `observe`, `privacy`, `resilience`, `secure` |
 | `extract` | The model step: finds text and quotes | `gateway`, `kernel`, `privacy` |
 | `validate` | Checks each quote against the text | `extract` |
 | `merge` | One finding per element | `extract`, `rules` |
@@ -34,7 +35,7 @@ A small folder per feature keeps each change local and each rule easy to find. I
 - **Call order of one check:** `bundle` reads the referral, `rules` gives the facts and `privacy` masks the text. Then `extract` calls the model through `gateway`, `validate` checks the quotes and `merge` makes one finding per element. Last, `pipeline.service.run` writes the audit line before the entry point gives the output.
 - **Import rules:** use absolute imports only. `pipeline` is the one composition root. Only an entry point (`cli` or `api`) imports `pipeline`, and only `pipeline.service`. No feature imports an entry point.
 - **Core and boundary:** architecture decision record (ADR) [0003](../docs/adr/0003-feature-packages.md) puts each feature in the core or at the boundary. The core takes values and gives values. `make lint-layers` stops an import from the core to the boundary.
-- **Operations layer:** `observe`, `secure` and `resilience` will hold all operational logic ([ADR 0013](../docs/adr/0013-operations-layer.md), Proposed). They import no package of this app. The core does not import them. Only `gateway`, `pipeline`, `cli` and `api` attach them.
+- **Operations layer:** `observe`, `secure` and `resilience` will hold all operational logic ([ADR 0013](../docs/adr/0013-operations-layer.md), Accepted). They import no package of this app. The core does not import them. Only `gateway`, `pipeline`, `cli` and `api` attach them.
   - `observe` gives the log events, the traces and the metrics ([ADR 0016](../docs/adr/0016-metrics.md)).
   - `secure` gives the host check, the local-route check, the body limits, basic authentication and TLS ([ADR 0015](../docs/adr/0015-api-access.md)).
   - `resilience` gives the time limit, the retry with backoff, the fallback loop and the circuit breaker ([ADR 0014](../docs/adr/0014-resilience-policy.md)).

@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. Proposed: [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0013](adr/0013-operations-layer.md): the operations layer. Proposed: [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. |
 | Tests | [test-plan.md](test-plan.md) |
 
 ## Module layout
@@ -40,7 +40,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 ### Operations layer
 
-Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) (Proposed) plans the operations layer. It holds all operational logic in 3 self-contained modules. The table gives the planned state. The module layout above gives the current state.
+Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) (Accepted) gives the operations layer. It holds all operational logic in 3 self-contained modules. The table gives the planned state. The module layout above gives the current state.
 
 | Module | Holds | Decision |
 |---|---|---|
@@ -49,7 +49,7 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) (Propose
 | `resilience` | The time limit, the retry with backoff, the fallback loop and the circuit breaker | [ADR 0014](adr/0014-resilience-policy.md) |
 
 - The 3 modules import only the standard library and their own third-party library. They import no package of this app, also not `kernel`.
-- Each module has its own `config.py`, `codes.py`, `ports.py` and `fakes.py`. A different project can reuse one folder with its own mapping.
+- Each module has its own `config.py` and `codes.py`. A module with a port also has `ports.py` and `fakes.py`. A different project can reuse one folder with its own mapping.
 - The core does not import the 3 modules. Only `gateway`, `pipeline`, `cli` and `api` attach them.
 - `Gateway.call` will run the check for personal data, `secure.allowed_host`, `observe.model_step` and `resilience.call_with_limit`, in this order.
 - Each retry and each sleep stay inside the one limit of 10 s ([ADR 0002](adr/0002-model-time-limit-10s.md)).

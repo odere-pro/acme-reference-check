@@ -7,9 +7,11 @@ from typing import Any
 
 from bundle import BAD_BUNDLE, BadBundle, Referral, read_bundle
 from kernel import Code, CodedError
+from secure import BodyPolicy, media_type_ok, size_ok
 
-MAX_BODY_BYTES = 1_048_576
-MEDIA_TYPES = frozenset({"application/fhir+json", "application/json"})
+BODY = BodyPolicy()
+MAX_BODY_BYTES = BODY.max_bytes
+MEDIA_TYPES = BODY.media_types
 UNSUPPORTED_MEDIA_TYPE = Code.UNSUPPORTED_MEDIA_TYPE
 BODY_TOO_LARGE = Code.BODY_TOO_LARGE
 NOT_JSON = Code.NOT_JSON
@@ -24,17 +26,17 @@ class Refused(CodedError):
 
 
 def check_media_type(content_type: str) -> None:
-    if content_type.split(";")[0].strip().lower() not in MEDIA_TYPES:
+    if not media_type_ok(content_type, BODY):
         raise Refused(UNSUPPORTED_MEDIA_TYPE)
 
 
 def check_length(content_length: str | None) -> None:
-    if content_length and content_length.isdigit() and int(content_length) > MAX_BODY_BYTES:
+    if content_length and content_length.isdigit() and not size_ok(int(content_length), BODY):
         raise Refused(BODY_TOO_LARGE)
 
 
 def check_size(size: int) -> None:
-    if size > MAX_BODY_BYTES:
+    if not size_ok(size, BODY):
         raise Refused(BODY_TOO_LARGE)
 
 

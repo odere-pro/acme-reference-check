@@ -14,6 +14,7 @@ from kernel import Code, CodedError
 from observe import event
 from privacy import Identity, MaskedText, find_pii
 from resilience import CallFailed, TimedOut, call_with_limit
+from secure import allowed_host
 
 TIME_LIMIT_S = 10.0
 CALL_ERRORS = (OSError, RuntimeError, ValueError)
@@ -98,7 +99,7 @@ class Gateway:
         except CALL_ERRORS:
             event("model_call", model=model, route=entry.route, ms=0, outcome=GatewayFailed.code)
             raise GatewayFailed from None
-        if client.host not in self.allowed_hosts:
+        if not allowed_host(client.host, self.allowed_hosts):
             raise GatewayRefused(Code.HOST_REFUSED)
         started = time.monotonic()
         outcome: str = Code.OK

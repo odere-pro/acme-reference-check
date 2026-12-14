@@ -233,3 +233,73 @@ def test_one_loop_runs_the_chain_and_the_chain_comes_from_config() -> None:
 def test_the_chain_gate_finds_a_second_branch() -> None:
     code = "x = fallback_model(c, m)\n" + "try:\n    pass\nexcept ExtractFailed:\n    pass\n" * 3
     assert _chain_problems(ast.parse(code)) == ["fallback_model", "more than 2 ExtractFailed handlers"]
+
+
+READ_CALLS = frozenset({"read_text", "read_bytes"})
+MODULE_PARTS = ("config.py", "codes.py")
+
+
+def _io_reads(tree: ast.AST) -> list[str]:
+    found: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "os":
+            found += [f"os.{node.attr}"] if node.attr in {"environ", "getenv"} else []
+        if isinstance(node, ast.ImportFrom) and node.module == "os":
+            found += [f"from os import {a.name}" for a in node.names if a.name in {"environ", "getenv"}]
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open":
+            found.append("open")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in READ_CALLS:
+            found.append(node.func.attr)
+    return found
+
+
+def _operation_files(src: Path) -> list[Path]:
+    return [
+        path
+        for name in OPERATIONS
+        for path in sorted((src / name).rglob("*.py"))
+        if "tests" not in path.relative_to(src).parts
+    ]
+
+
+@pytest.mark.req("R-M10")
+def test_the_operation_modules_read_no_environment_and_no_file() -> None:
+    hits = {
+        str(path.relative_to(SRC)): found
+        for path in _operation_files(SRC)
+        if (found := _io_reads(ast.parse(path.read_text(encoding="utf-8"))))
+    }
+    assert _operation_files(SRC)
+    assert hits == {}
+
+
+@pytest.mark.req("R-M10")
+def test_the_read_gate_finds_each_form() -> None:
+    text = "import os\na = os.environ\nb = os.getenv('X')\nfrom os import environ\n"
+    text += "c = open('f')\nd = Path('f').read_text()\ne = p.read_bytes()\nf = p.write_text('x')\n"
+    assert sorted(_io_reads(ast.parse(text))) == [
+        "from os import environ",
+        "open",
+        "os.environ",
+        "os.getenv",
+        "read_bytes",
+        "read_text",
+    ]
+
+
+def _missing_parts(src: Path) -> list[str]:
+    return [f"{name}: no {part}" for name in OPERATIONS for part in MODULE_PARTS if not (src / name / part).is_file()]
+
+
+@pytest.mark.req("R-M10")
+def test_each_operation_module_owns_its_config_and_its_codes() -> None:
+    assert _missing_parts(SRC) == []
+
+
+@pytest.mark.req("R-M10")
+def test_the_parts_gate_finds_a_missing_part(tmp_path: Path) -> None:
+    for name in OPERATIONS:
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "codes.py").write_text("", encoding="utf-8")
+    (tmp_path / "secure" / "config.py").write_text("", encoding="utf-8")
+    assert _missing_parts(tmp_path) == ["observe: no config.py", "resilience: no config.py"]

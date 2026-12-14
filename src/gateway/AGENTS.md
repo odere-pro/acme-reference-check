@@ -21,7 +21,7 @@ Personal data must never reach a model, and a slow model must never block a refe
 | `__init__.py` | The public names. Import from `gateway`, not from `gateway.door` |
 | `src/gateway/tests/test_gateway.py` | Tests with a fake client |
 
-- **Refusals:** `Gateway.call` raises `PiiRefusedError` when `find_pii` finds personal data in the text. It raises `GatewayRefused("host_refused")` when the host of a client is not in `allowed_hosts`.
+- **Refusals:** `Gateway.call` raises `PiiRefusedError` when `find_pii` finds personal data in the text. It raises `GatewayRefused("host_refused")` when `secure.allowed_host` finds that the host of a client is not in `allowed_hosts`.
 - **Allowed hosts:** `ModelsConfig.allowed_hosts` in `src/config/schema.py` builds the set from the route hosts in `models.yaml`. A new route adds its host. The key `allowed_hosts` in `devkit.toml` is a separate list for the regulation check.
 - **One call, one model:** `Gateway.call` gets the name of one model and calls that model only. The feature `pipeline` decides the fallback to the local model ([architecture decision record (ADR) 0007](../../docs/adr/0007-model-choice-and-local-fallback.md)).
 - **Time limit:** `TIME_LIMIT_S` is the hard limit of 10 s. A caller can lower the limit, never raise it. The value `REMOTE_SHARE` (0.6) in `config` gives an OpenRouter model 6 s of the 10 s ([ADR 0002](../../docs/adr/0002-model-time-limit-10s.md)). The function `resilience.call_with_limit` runs the call in a thread. A late call raises `GatewayTimeout`.
