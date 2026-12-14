@@ -81,8 +81,8 @@ def main(
     try:
         key = audit_key(settings.audit_key)
         setup_logging(settings.log_level)
-        provider = setup_tracing(settings.trace_mode)
-        setup_metrics(settings.metrics_mode, METRICS_TABLE)
+        provider = setup_tracing(settings.trace_mode, endpoint=settings.otlp_endpoint)
+        setup_metrics(settings.metrics_mode, METRICS_TABLE, endpoint=settings.otlp_endpoint)
     except (AuditKeyMissing, ObserveError) as error:
         print(error.code, file=sys.stderr)
         return EXIT_CODES[Code(error.code)]

@@ -855,6 +855,23 @@ def test_bad_metrics_mode_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytes
 
 
 @pytest.mark.req("R-M10")
+@pytest.mark.parametrize(
+    ("variable", "code"), [("REFGAP_METRICS", "bad_metrics_mode"), ("REFGAP_TRACE", "bad_trace_mode")]
+)
+def test_otlp_without_an_endpoint_exits_2(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], variable: str, code: str
+) -> None:
+    monkeypatch.setenv(variable, "otlp")
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    printed: list[str] = []
+    exit_code = main(
+        ["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=printed.append
+    )
+    assert (exit_code, printed) == (2, [])
+    assert code in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
 def test_a_crash_in_the_check_still_prints_the_metrics(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

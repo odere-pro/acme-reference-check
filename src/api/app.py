@@ -127,8 +127,8 @@ def create_app(
     config = load_models(models)
     run = resolve(config, settings)
     refuse_remote(config, run.model)
-    provider = setup_tracing(settings.trace_mode)
-    setup_metrics(settings.metrics_mode, METRICS_TABLE)
+    provider = setup_tracing(settings.trace_mode, endpoint=settings.otlp_endpoint)
+    setup_metrics(settings.metrics_mode, METRICS_TABLE, endpoint=settings.otlp_endpoint)
     deps = Deps(
         factory or real_factory(settings.keys, provider),
         config,

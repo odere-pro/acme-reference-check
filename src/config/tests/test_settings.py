@@ -10,6 +10,7 @@ ENV = {
     "REFGAP_LOG_LEVEL": "debug",
     "REFGAP_TRACE": "console",
     "REFGAP_METRICS": "console",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "collector.test:4318",
     "AUDIT_HMAC_KEY": "test-audit-key-not-a-secret",
     "REFGAP_API_USER": "test-api-user",
     "REFGAP_API_PASSWORD": "test-api-password",
@@ -27,6 +28,7 @@ def test_settings_read_each_variable_of_the_app_and_no_other() -> None:
     assert (settings.log_level, settings.trace_mode) == ("debug", "console")
     assert settings.audit_key == "test-audit-key-not-a-secret"
     assert settings.metrics_mode == "console"
+    assert settings.otlp_endpoint == "collector.test:4318"
     assert (settings.api_user, settings.api_password) == ("test-api-user", "test-api-password")
     assert (settings.tls_cert, settings.tls_key) == ("synthetic/cert.pem", "synthetic/key.pem")
     assert dict(settings.keys) == {"ROUTER_API_KEY": "test-router-key"}
