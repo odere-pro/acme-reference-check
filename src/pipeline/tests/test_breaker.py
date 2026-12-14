@@ -1,14 +1,21 @@
+import io
+import json
+
 import pytest
 
 from config import Settings, breaker_policy, load_models, resolve
 from config.files import load_prompt, load_rules
 from kernel.fakes import FixedClock
+from observe import setup_logging
 from pipeline import Deps, run_check
 from pipeline.tests.test_pipeline import BUNDLE
 from pipeline.tests.test_retry import FlakyFactory
-from resilience import Breakers
+from pipeline.wiring import breaker_event
+from resilience import Breakers, State
 
 pytestmark = pytest.mark.req("R-M9")
+
+MODEL = "local/gemma4:e4b-mlx"
 
 
 def _deps(factory: FlakyFactory, clock: FixedClock, breakers: Breakers | None) -> Deps:
@@ -59,3 +66,25 @@ def test_outcome_with_no_shared_breakers_each_check_calls_the_model() -> None:
     run_check(BUNDLE, deps)
     second = run_check(BUNDLE, deps)
     assert (second.failure, len(factory.calls)) == ("model_error", 2 * breaker_policy(deps.config).faults)
+
+
+def _down() -> str:
+    raise ConnectionError("down")
+
+
+def test_outcome_a_late_success_keeps_the_breaker_open_and_the_warning_log_tells_the_open() -> None:
+    stream = io.StringIO()
+    setup_logging("warning", stream)
+    policy = breaker_policy(load_models())
+    breakers = Breakers(policy, FixedClock(), breaker_event)
+
+    def slow() -> str:
+        for _ in range(policy.faults):
+            with pytest.raises(ConnectionError):
+                breakers.call(MODEL, _down, lambda error: True)
+        return "late"
+
+    breakers.call(MODEL, slow, lambda error: True)
+    lines = [json.loads(line) for line in stream.getvalue().splitlines()]
+    assert breakers.get(MODEL).state is State.OPEN
+    assert lines == [{"ts": lines[0]["ts"], "level": "warning", "event": "breaker_open", "model": MODEL}]

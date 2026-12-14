@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime
 
@@ -27,7 +28,7 @@ def record(line: AuditLine, sink: AuditSink) -> None:
     try:
         sink.write(line)
     except AuditWriteFailed:
-        event(Code.AUDIT_WRITE_FAILED, request_id=line.request_id, result=line.result)
+        event(Code.AUDIT_WRITE_FAILED, logging.WARNING, request_id=line.request_id, result=line.result)
         raise
     event(
         "check_done",

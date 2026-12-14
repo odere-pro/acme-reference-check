@@ -20,7 +20,7 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 |---|---|
 | `limit.py` | `call_with_limit(fn, wait_s, errors)`: one call in a thread, with a time limit |
 | `retry.py` | `Wait`, `retry(fn, policy, clock, classify, deadline, on_retry)` and `first_good(steps, stop, on_next)` |
-| `breaker.py` | `State`, `Breaker(policy, clock)` and `Breakers(policy, clock)`: one breaker for each key, with a lock |
+| `breaker.py` | `State`, `Breaker(policy, clock, on_change)` and `Breakers(policy, clock, on_change)`: one breaker for each key, with a lock |
 | `config.py` | `RetryPolicy(tries, base_s, factor, cap_s, min_try_s)` and `BreakerPolicy(faults, cool_s)`: frozen dataclasses with `from_mapping(mapping)` and their checks. The pure function `backoff(policy, n)` |
 | `codes.py` | The code strings of `resilience` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
@@ -36,9 +36,11 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 - **Chain:** `first_good` runs each step in order and gives the first good result. When `stop(error)` is true, the chain stops and raises the error. Else `on_next(index, error)` runs and the next step starts. The last step raises its error. An empty list of steps raises `ValueError`.
 - **Breaker:** a breaker is closed, open or half-open. `faults` faults with no good call between them open it. An open breaker refuses each call for `cool_s`. Then it is half-open and lets 1 trial call run. A good call closes it. A failed trial opens it again.
 - **Late fault:** a late fault of an open breaker does not change it.
+- **Late success:** `enter()` gives the number of opens when it lets a call start, and `None` when it refuses the call. `success(opens)` closes the breaker only when the breaker did not open again after the call started. Thus a slow call that started before the open does not cut the cool-down short. `success()` with no value closes the breaker in each state.
+- **State events:** the breaker calls `on_change(state)` after it opens (`State.OPEN`) and after a success closes an open or half-open breaker (`State.CLOSED`). `Breakers` gives `on_change(key, state)`. The call runs outside the lock. `resilience` writes no log line. The pipeline gives `breaker_event`. It writes the WARNING event `breaker_open` or the information (INFO) event `breaker_closed`, with the model name only.
 - **Breaker policy:** `faults` is 1 to 100 and `cool_s` is more than 0. A bad value or an unknown name raises `BadBreakerPolicy`.
-- **Breakers:** `Breakers.call(key, fn, counts)` raises `CircuitOpen` when the breaker of `key` is open. When `counts(error)` is true, the error is a fault. Each other error releases the trial and does not change the count.
-- **Glue:** the gateway gives the errors of a model call. The config package builds the `RetryPolicy` and the `BreakerPolicy` from the closed `resilience:` block of `models.yaml`. The pipeline gives the classify table, the stop function, the retry event `model_retry` and the fallback event.
+- **Breakers:** `Breakers.call(key, fn, counts)` raises `CircuitOpen` when the breaker of `key` is open. A good call gives its number of opens to `success`. When `counts(error)` is true, the error is a fault. Each other error releases the trial and does not change the count.
+- **Glue:** the gateway gives the errors of a model call. The config package builds the `RetryPolicy` and the `BreakerPolicy` from the closed `resilience:` block of `models.yaml`. The pipeline gives the classify table, the stop function, the retry event `model_retry`, the fallback event and the breaker events. The retry and the fallback events use WARNING.
 - **Classify table:** a bad schema retries at once. A model error retries with backoff. A time-out or an open breaker stops the retry and goes to the next attempt. A refusal stops the chain.
 - **Breaker set:** `api.create_app` puts one `Breakers` in `pipeline.Deps`, so the breakers live for all checks of the API. When `Deps.breakers` is empty, each check makes a new set. Thus a CLI run makes one check and the breaker has no effect there. The breaker counts `time_out` and `model_error` for each model.
 - **Imports:** the import-linter contract "resilience imports no package of this app" in `make lint-layers` stops a change that imports a package of this app.
@@ -59,7 +61,7 @@ Copy the folder `src/resilience/` to the source root of the other project. Card 
 3. Register the test mark `req` in the `pytest` configuration, or remove the marks.
 4. Build the policies from a mapping: `RetryPolicy.from_mapping({"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1})` and `BreakerPolicy.from_mapping({"faults": 3, "cool_s": 30})`.
 5. Give a `Clock` with `monotonic()` and `sleep(seconds)`. A test can use `resilience.fakes.FakeClock`.
-6. Give the rules as functions: `classify(error)` returns a `Wait`, `stop(error)` and `counts(error)` return a flag.
+6. Give the rules as functions: `classify(error)` returns a `Wait`, `stop(error)` and `counts(error)` return a flag. `on_change(key, state)` is optional and tells each open and close of a breaker.
 7. Map each code of `codes.py` to a code of the host app: `time_out`, `model_error`, `bad_config` and `circuit_open`.
 
 - **Error codes:** each error class has its code string in `code`. The host app reads `error.code`, and must not compare the message text.
