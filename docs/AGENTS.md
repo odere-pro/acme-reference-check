@@ -30,6 +30,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `present
 | `test-plan.md` | Where each test lives, one outcome test for each Must, the failure paths and the golden test |
 | `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |
 | `guardrails.md` | The 8 guardrails, each with a command, an exit code and a measured baseline |
+| `runbook.md` | The alert table, the incident path with the 72 h clock, the outage steps, the audit log review, the restart steps and the time source |
 | `regulations-result.md` | The result of `make regcheck REG=all`, now and at stage 9 |
 | `reg-review.md` | The written answers to the regulation rules that a person must review, with file and line cites |
 | `mutation.md` | The generated mutation score of validate, merge and rules, from `make mutation` |
