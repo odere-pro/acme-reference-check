@@ -16,6 +16,8 @@ timestamp: 2026-12-08T15:31:44Z
 
 ## Module layout
 
+![Module layout: the entry points, the composition root, the boundary, the core and the operations layer](diagrams/module-layout.svg)
+
 Each feature is one top-level Python package in its folder under `src/`, for example `from gateway import Gateway`. The tests of a feature are in its `tests` folder, beside the code. The table takes the imports from the code, without the tests.
 
 | Package | Folder | What it does | Imports from |
@@ -56,6 +58,7 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) gives th
 - The core does not import the 3 modules. Only `gateway`, `config`, `pipeline`, `cli` and `api` use them. `config` only builds the policies.
 - `Gateway.call` runs the check for personal data, `secure.allowed_host`, `observe.model_step` and `resilience.call_with_limit`, in this order.
 - Each retry and each sleep stay inside the one limit of 10 s ([ADR 0002](adr/0002-model-time-limit-10s.md)).
+- Only `resilience` imports `threading`. A test in `test_architecture.py` checks it ([ADR 0014](adr/0014-resilience-policy.md)).
 - A different project can copy one module folder. The "Reuse in another project" part of the `AGENTS.md` of each module gives the steps.
 
 ## Pipeline

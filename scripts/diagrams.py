@@ -259,6 +259,7 @@ FALLBACK = (
     Message(1, 2, "masked text"),
     Message(2, 3, "extract call"),
     Message(3, 2, "time-out, error, bad JSON", red=True),
+    Note(2, "Retry, breaker", ("inside the 10 s limit",)),
     Message(2, 4, "fallback call"),
     Message(4, 2, "time-out, error, bad JSON", red=True),
     Message(2, 1, "fault, no proposals", red=True),
@@ -306,7 +307,52 @@ def pipeline() -> str:
     return frame(1170, 400, "CI/CD: which check runs where", "\n".join(checked(PIPELINE, body)))
 
 
+MODULES = (
+    Box(40, 78, 350, 64, "cli", ("refgap check, exit codes",)),
+    Box(430, 78, 350, 64, "api", ("local HTTP API, basic auth, TLS",)),
+    Box(40, 218, 740, 64, "pipeline", ("wiring, retry and fallback chain, metrics table, service.run",)),
+    Box(40, 358, 175, 64, "bundle", ("FHIR to referral",)),
+    Box(228, 358, 175, 64, "audit", ("the audit line",)),
+    Box(416, 358, 175, 64, "config", ("settings and policies",)),
+    Box(604, 358, 175, 64, "gateway", ("one model door",), "ai"),
+    Box(40, 498, 115, 64, "kernel", ("codes, clock",)),
+    Box(165, 498, 115, 64, "privacy", ("the mask",)),
+    Box(290, 498, 115, 64, "rules", ("checklist",)),
+    Box(415, 498, 115, 64, "extract", ("model step",)),
+    Box(540, 498, 115, 64, "validate", ("quote check",)),
+    Box(665, 498, 115, 64, "merge", ("one finding",)),
+    Box(840, 86, 290, 110, "observe", ("log events, traces, metrics", "model_step", "library: opentelemetry"), "ext"),
+    Box(840, 236, 290, 110, "secure", ("host and route checks", "body limits", "basic auth, TLS pair"), "ext"),
+    Box(
+        840,
+        386,
+        290,
+        110,
+        "resilience",
+        ("time limit, retry, backoff", "circuit breaker", "fallback helper first_good"),
+        "ext",
+    ),
+)
+
+
+def modules() -> str:
+    body = [
+        group(20, 40, 780, 120, "Entry points", "#c9d3dc", "#f3f6f9"),
+        group(20, 180, 780, 120, "Composition root", "#9cc9ad", "#eef6f1"),
+        group(20, 320, 780, 120, "Boundary", "#9cc9ad", "#eef6f1"),
+        group(20, 460, 780, 120, "Core: imports no operations module", "#9cc9ad", "#eef6f1"),
+        group(820, 40, 330, 540, "Operations layer (ADR 0013)", "#c9d3dc", "#f3f6f9"),
+        *(box_svg(b) for b in MODULES),
+        paths(["M215 142V216", "M605 142V216", "M410 282V356", "M410 422V496"]),
+        paths(["M780 110H818", "M780 250H818", "M779 390H818"], dash=True),
+        labels([(784, 100, "use")]),
+        labels([(840, 540, "Imports no package of this app."), (840, 560, "A project can copy each folder.")], MUTED),
+    ]
+    return frame(1170, 600, "Module layout: the features and the operations layer", "\n".join(checked(MODULES, body)))
+
+
 DIAGRAMS: dict[str, Callable[[], str]] = {
+    "module-layout": modules,
     "target-architecture": target,
     "ci-cd": pipeline,
     "data-flow": lambda: sequence("Data flow: what crosses each line", FLOW_LANES, FLOW, 170),

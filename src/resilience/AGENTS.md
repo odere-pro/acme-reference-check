@@ -45,6 +45,7 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 - **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`.
 - **Clock:** `kernel.SystemClock` and `kernel.fakes.FixedClock` have `monotonic` and `sleep`, so they satisfy `Clock`. The protocol `kernel.Clock` keeps 2 methods, because ADR [0008](../../docs/adr/0008-ports-and-fakes.md) allows 1 or 2 methods for each port. Thus `pipeline.Deps` has a second field `timer` with the type `resilience.Clock`. The functions `cli.main` and `api.create_app` give it the system clock.
 - **Configuration:** `resilience` reads no environment variable and no file.
+- **Threads:** only `resilience` imports `threading`. The test `test_only_resilience_imports_threading` in `src/pipeline/tests/test_architecture.py` stops a different module that imports it.
 - **Run:** `uv run pytest src/resilience -q`.
 
 ### Reuse in another project

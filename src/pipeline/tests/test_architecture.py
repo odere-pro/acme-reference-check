@@ -303,3 +303,42 @@ def test_the_parts_gate_finds_a_missing_part(tmp_path: Path) -> None:
         (tmp_path / name / "codes.py").write_text("", encoding="utf-8")
     (tmp_path / "secure" / "config.py").write_text("", encoding="utf-8")
     assert _missing_parts(tmp_path) == ["observe: no config.py", "resilience: no config.py"]
+
+
+THREAD_OWNER = "resilience"
+
+
+def _thread_imports(tree: ast.AST) -> list[str]:
+    found = [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
+    found += [n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module and n.level == 0]
+    return sorted(name for name in found if name == "threading" or name.startswith("threading."))
+
+
+def _thread_users(src: Path) -> list[str]:
+    return [
+        str(path.relative_to(src))
+        for path in sorted(src.rglob("*.py"))
+        if path.relative_to(src).parts[0] != THREAD_OWNER
+        and "tests" not in path.relative_to(src).parts
+        and _thread_imports(ast.parse(path.read_text(encoding="utf-8")))
+    ]
+
+
+@pytest.mark.req("R-M9")
+def test_only_resilience_imports_threading() -> None:
+    assert _thread_users(SRC) == []
+
+
+THREAD_FORMS = {"a": "import threading\n", "b": "from threading import Lock\n", "c": "import threading.local\n"}
+
+
+@pytest.mark.req("R-M9")
+def test_the_thread_gate_finds_each_form(tmp_path: Path) -> None:
+    for name, text in THREAD_FORMS.items():
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "x.py").write_text(text, encoding="utf-8")
+    (tmp_path / THREAD_OWNER).mkdir()
+    (tmp_path / THREAD_OWNER / "x.py").write_text("import threading\n", encoding="utf-8")
+    (tmp_path / "a" / "tests").mkdir()
+    (tmp_path / "a" / "tests" / "t.py").write_text("import threading\n", encoding="utf-8")
+    assert _thread_users(tmp_path) == ["a/x.py", "b/x.py", "c/x.py"]
