@@ -13,7 +13,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Status | Accepted |
 | Date | 2026-12-08, changed 2026-12-13 |
 | Requirement | R-M9 |
-| Source | `spec/02-compiled-spec.md`, notes on the Musts; `spec/04-models.md`; `src/gateway/door.py` |
+| Source | `spec/02-compiled-spec.md`, notes on the Musts; `spec/04-models.md`; `src/gateway/door.py`; `src/config/loader.py` |
 | Revised | [ADR 0014](0014-resilience-policy.md), 2026-12-14 (Proposed) |
 
 **Revised:** architecture decision record (ADR) [0014](0014-resilience-policy.md) adds a retry with backoff and a circuit breaker. Each retry and each sleep stay inside the 10 s limit of this ADR. The decision of this ADR does not change.
@@ -30,7 +30,7 @@ The input pack records a limit of 4 s. Every warm call of the local model passed
 |---|---|---|
 | 2 s | The target. A warm check gives its result in 2 s or less at p95. The latency budget in `docs/architecture.md` adds up to it | The eval reports `p95_latency_s`. The audit line holds `latency_ms` |
 | 10 s | The hard limit of the model step, retries and the local fallback included. After it, the check gives the rules-only result | The gateway (`TIME_LIMIT_S` in `src/gateway/door.py`) |
-| 6 s | The part of the 10 s for an OpenRouter model. Then the local model gets the rest | `REMOTE_SHARE` (0.6) in `src/gateway/door.py` ([ADR 0007](0007-model-choice-and-local-fallback.md)) |
+| 6 s | The part of the 10 s for an OpenRouter model. Then the local model gets the rest | `REMOTE_SHARE` (0.6) in `src/config/loader.py`, used by `config.attempts` ([ADR 0007](0007-model-choice-and-local-fallback.md)) |
 
 The eval allows 60 s for each call. That value only measures a model. It is not a product limit.
 
