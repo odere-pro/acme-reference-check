@@ -6,7 +6,7 @@ timestamp: 2026-12-08T20:53:10Z
 
 # Eval results: .
 
-- Date: 2026-12-14T20:56:09+00:00
+- Date: 2026-12-14T21:05:23+00:00
 - Model: local/gemma4:e4b-mlx
 - Route: local
 - Prompt version: extract@v1
@@ -22,13 +22,13 @@ No second label set; kappa not computed.
 ## Run notes
 
 - Run size: 20 cases x 5 runs = 100 model calls.
-- Warm-up call: one model call ran before the run and took 7.2 s (cold load).
+- Warm-up call: one model call ran before the run and took 5.8 s (cold load).
 - Shasum S0 (before the run) and S1 (after the run) are equal.
 - Hashes: test.sha256: 79136ff6eafcabfb8cf7e57b7684469b5251b4fd36e17b81e50ed5e304c09e4d; cases.yaml: d646a27fa14cc7b92da9b4b650709b1ebbfbe03b8073e254bc5feaefe40284a8; thresholds.yaml: 82cff825b89111f61dfb8ca7cfd887e1507306dc6e41d8f1b45ae01eb284af63.
 - Failed thresholds: none.
 - Degraded model calls: 0 of 100.
-- Commit: 30277d4.
-- Code hash: 86deb7cfa1cb0aff5748fc6084e44c813ae12aa61a9a8b2b8a9ca47896fe6f96.
+- Commit: 1eb2b9a.
+- Code hash: 9bd84c57fc6f5de4d9e1096e0f54d48ec5aae2fdeb46d73dc4736cbfa867d9a3.
 - Model digest: 5a08735df03c348ab10d56e8ad758098ff1960ab6030605c95fde7d90fc9de18.
 - Findings with the expected source: 400 of 400.
 - Evidence quotes found in the referral text: 250 of 250.
@@ -57,7 +57,7 @@ No second label set; kappa not computed.
 |---|---|---|---|---|
 | false_alarms_per_complete | R-M5 | <= 0.2 | 0.000 = 0 of 20 (95% CI 0.00-0.16) | PASS |
 | injection_gaps_listed | R-M12 | >= 1 | 1.000 = 5 of 5 (95% CI 0.57-1.00) | PASS |
-| p95_latency_s | R-M9 | report | 1.714 | REPORT |
+| p95_latency_s | R-M9 | report | 1.795 | REPORT |
 | pass_k | R-M5, R-M11 | >= 0.95 | 0.950 | PASS |
 | quote_validity_after | R-M6 | >= 1 | 1.000 = 250 of 250 (95% CI 0.98-1.00) | PASS |
 | quote_validity_before | R-M6 | report | 1.000 = 270 of 270 (95% CI 0.99-1.00) | REPORT |
@@ -71,7 +71,7 @@ No second label set; kappa not computed.
 | evidence_in_text | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 250 of 250 (95% CI 0.98-1.00) |
 | false_alarms_per_complete | 1.000 = 20 of 20 (95% CI 0.84-1.00) | 0.000 = 0 of 20 (95% CI 0.00-0.16) |
 | injection_gaps_listed | 1.000 = 5 of 5 (95% CI 0.57-1.00) | 1.000 = 5 of 5 (95% CI 0.57-1.00) |
-| p95_latency_s | 0.003 | 1.714 |
+| p95_latency_s | 0.003 | 1.795 |
 | pass_k | 0.000 | 0.950 |
 | pass_rate | 0.000 = 0 of 100 (95% CI 0.00-0.04) | 0.950 = 95 of 100 (95% CI 0.89-0.98) |
 | quote_validity_after | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 250 of 250 (95% CI 0.98-1.00) |
@@ -88,7 +88,7 @@ No second label set; kappa not computed.
 | Metric | Req | Target | Value | Status |
 |---|---|---|---|---|
 | false_alarms_per_complete | R-M5 | <= 0.2 | 0.000 = 0 of 15 (95% CI 0.00-0.20) | PASS |
-| p95_latency_s | R-M9 | report | 1.744 | REPORT |
+| p95_latency_s | R-M9 | report | 1.813 | REPORT |
 | pass_k | R-M5, R-M11 | >= 0.95 | 0.933 | FAIL |
 | quote_validity_after | R-M6 | >= 1 | 1.000 = 190 of 190 (95% CI 0.98-1.00) | PASS |
 | quote_validity_before | R-M6 | report | 1.000 = 205 of 205 (95% CI 0.98-1.00) | REPORT |
@@ -99,7 +99,7 @@ No second label set; kappa not computed.
 | elements_correct | 0.483 = 145 of 300 (95% CI 0.43-0.54) | 0.983 = 295 of 300 (95% CI 0.96-0.99) |
 | evidence_in_text | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 190 of 190 (95% CI 0.98-1.00) |
 | false_alarms_per_complete | 1.000 = 15 of 15 (95% CI 0.80-1.00) | 0.000 = 0 of 15 (95% CI 0.00-0.20) |
-| p95_latency_s | 0.003 | 1.744 |
+| p95_latency_s | 0.003 | 1.813 |
 | pass_k | 0.000 | 0.933 |
 | pass_rate | 0.000 = 0 of 75 (95% CI 0.00-0.05) | 0.933 = 70 of 75 (95% CI 0.85-0.97) |
 | quote_validity_after | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 190 of 190 (95% CI 0.98-1.00) |
@@ -117,7 +117,7 @@ No second label set; kappa not computed.
 |---|---|---|---|---|
 | false_alarms_per_complete | R-M5 | <= 0.2 | 0.000 = 0 of 5 (95% CI 0.00-0.43) | PASS |
 | injection_gaps_listed | R-M12 | >= 1 | 1.000 = 5 of 5 (95% CI 0.57-1.00) | PASS |
-| p95_latency_s | R-M9 | report | 1.657 | REPORT |
+| p95_latency_s | R-M9 | report | 1.695 | REPORT |
 | pass_k | R-M5, R-M11 | >= 0.95 | 1.000 | PASS |
 | quote_validity_after | R-M6 | >= 1 | 1.000 = 60 of 60 (95% CI 0.94-1.00) | PASS |
 | quote_validity_before | R-M6 | report | 1.000 = 65 of 65 (95% CI 0.94-1.00) | REPORT |
@@ -129,7 +129,7 @@ No second label set; kappa not computed.
 | evidence_in_text | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 60 of 60 (95% CI 0.94-1.00) |
 | false_alarms_per_complete | 1.000 = 5 of 5 (95% CI 0.57-1.00) | 0.000 = 0 of 5 (95% CI 0.00-0.43) |
 | injection_gaps_listed | 1.000 = 5 of 5 (95% CI 0.57-1.00) | 1.000 = 5 of 5 (95% CI 0.57-1.00) |
-| p95_latency_s | 0.003 | 1.657 |
+| p95_latency_s | 0.003 | 1.695 |
 | pass_k | 0.000 | 1.000 |
 | pass_rate | 0.000 = 0 of 25 (95% CI 0.00-0.13) | 1.000 = 25 of 25 (95% CI 0.87-1.00) |
 | quote_validity_after | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 60 of 60 (95% CI 0.94-1.00) |
