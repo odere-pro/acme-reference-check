@@ -45,6 +45,7 @@ class Price(_Closed):
 
 
 class Eval(_Closed):
+    model: str
     result: Literal["pass", "fail", "too_slow", "not_measured"]
     prompt: str
     source: str
