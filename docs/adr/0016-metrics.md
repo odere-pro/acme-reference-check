@@ -13,7 +13,7 @@ timestamp: 2026-12-14T09:59:05Z
 | Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M10 |
-| Source | `src/observe/log.py`, `src/observe/trace.py`, `src/config/settings.py`, [ADR 0011](0011-configuration.md) |
+| Source | `src/observe/log.py`, `src/observe/metrics.py`, `src/observe/trace.py`, `src/config/settings.py`, [ADR 0011](0011-configuration.md) |
 
 ## Context
 
@@ -35,7 +35,8 @@ Option 3. The code will obey these rules:
 - Each row of the table maps one event name to its counter labels and, as an option, one histogram field.
 - `event()` feeds the meter. No other code calls the meter.
 - A label value must obey the same token check as a log field. A label with free text raises an error.
-- `REFGAP_METRICS` sets the mode: `console` or empty. It works the same way as `REFGAP_TRACE`.
+- `REFGAP_METRICS` sets the mode: `console`, `otlp` or empty. It works the same way as `REFGAP_TRACE`. The default is empty, so no metric leaves the process.
+- The mode `otlp` sends the metrics to an OpenTelemetry collector over the OpenTelemetry Protocol (OTLP) on HTTP. It needs `OTEL_EXPORTER_OTLP_ENDPOINT`. `Settings.from_env()` reads the endpoint, and `observe` gets it as a value. Without the endpoint, the start stops with `bad_metrics_mode` or `bad_trace_mode`.
 - `Settings.from_env()` reads `REFGAP_METRICS` ([ADR 0011](0011-configuration.md)). A bad value stops the start with the code `bad_metrics_mode`.
 
 ## Consequences
@@ -43,6 +44,8 @@ Option 3. The code will obey these rules:
 - A new log event needs a row in the table.
 - A count of retries, open breakers and refused requests comes from the meter.
 - A metric cannot hold free text, because each label passes the token check.
+- A backend can read the counters only when the owner sets `otlp` and an endpoint. The collector host is a new network destination, so the owner adds it to the allowlist of the deployment.
+- The package `opentelemetry-exporter-otlp-proto-http` is a new supplier (NIS2). It sends only the metric names, the token labels, the counts, the times and the `service.name` resource.
 
 ## Enforcement
 
@@ -52,7 +55,8 @@ Option 3. The code will obey these rules:
 | A label is a token | A test in `make test` | A label with free text does not raise |
 | No content in metrics | A test in the style of H6 in `make test` | The metric output holds a word of the referral text |
 | A bad mode stops the start | A test in `make test` | A bad `REFGAP_METRICS` value does not stop the start |
+| `otlp` needs an endpoint | A test in `make test` | `otlp` with no endpoint does not stop the start, or the reader does not hold the OTLP exporter |
 
-Card C1 added `metrics.py`, the table, the setting and the 4 tests, and set this ADR to Accepted. The tests are in `src/observe/tests/test_metrics.py`, `src/pipeline/tests/test_metrics_table.py` and `src/cli/tests/test_cli.py`.
+Card C1 added `metrics.py`, the table, the setting and the 4 tests, and set this ADR to Accepted. Card C10 added the mode `otlp` and its tests in `src/observe/tests/test_otlp.py`. The tests are in `src/observe/tests/test_metrics.py`, `src/pipeline/tests/test_metrics_table.py` and `src/cli/tests/test_cli.py`.
 
 **Reviewer checks:** the reviewer checks that a new label value comes from a closed list or a code.

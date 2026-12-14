@@ -139,8 +139,9 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 | `ROUTER_API_KEY` | The OpenRouter key. Required for an OpenRouter model | None |
 | `AI_GATEWAY_API_KEY` | The company AI Gateway key. Required only with `models.production.yaml` and `REFGAP_PROVIDER=ai_gateway` | None |
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error` | `info` |
-| `REFGAP_TRACE` | `console` prints each trace span to stderr | Off |
-| `REFGAP_METRICS` | `console` prints the counters and the histograms to stderr when the run ends | Off |
+| `REFGAP_TRACE` | `console` prints each trace span to stderr. `otlp` sends each span to the collector | Off |
+| `REFGAP_METRICS` | `console` prints the counters and the histograms to stderr when the run ends. `otlp` sends them to the collector | Off |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The base URL of the OpenTelemetry collector, for example `http://localhost:4318`. Required for the mode `otlp` | None |
 
 ## Logs, traces and metrics
 
@@ -148,8 +149,9 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 - **Content:** a log line holds names, IDs, codes, counts and times. It never holds referral text or record text.
 - **Events:** `app_start` (with `provider` and `model`), `model_call`, `check_done` and `audit_write_failed`.
 - **One check ID:** the `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. The output `request_id` is the ID of the ServiceRequest in the bundle.
-- **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer. No export to a backend exists yet ([src/observe/TODO.md](../src/observe/TODO.md)).
+- **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer.
 - **Metrics:** `REFGAP_METRICS=console` prints one counter for each event and the time histograms of `model_call` and `check_done`. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`. The API prints the metrics every 60 s and when the process stops.
+- **Backend:** the mode `otlp` sends the spans and the metrics over the OpenTelemetry Protocol (OTLP) on HTTP to `OTEL_EXPORTER_OTLP_ENDPOINT`, on the paths `/v1/traces` and `/v1/metrics`. Without the endpoint, the start stops with `bad_trace_mode` or `bad_metrics_mode`. The export holds the same tokens as the console output and no referral text. Add the collector host to the allowlist of the network ([ADR 0016](adr/0016-metrics.md)).
 
 ```bash
 REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.log

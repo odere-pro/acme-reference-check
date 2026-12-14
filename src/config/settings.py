@@ -9,6 +9,7 @@ MODEL_ENV = "REFGAP_MODEL"
 LEVEL_ENV = "REFGAP_LOG_LEVEL"
 TRACE_ENV = "REFGAP_TRACE"
 METRICS_ENV = "REFGAP_METRICS"
+OTLP_ENDPOINT_ENV = "OTEL_EXPORTER_OTLP_ENDPOINT"
 AUDIT_KEY_ENV = "AUDIT_HMAC_KEY"
 API_USER_ENV = "REFGAP_API_USER"
 API_PASSWORD_ENV = "REFGAP_API_PASSWORD"  # noqa: S105
@@ -24,6 +25,7 @@ class Settings:
     log_level: str = ""
     trace_mode: str = ""
     metrics_mode: str = ""
+    otlp_endpoint: str = ""
     audit_key: str = field(default="", repr=False)
     api_user: str = field(default="", repr=False)
     api_password: str = field(default="", repr=False)
@@ -39,6 +41,7 @@ class Settings:
             log_level=env.get(LEVEL_ENV, ""),
             trace_mode=env.get(TRACE_ENV, ""),
             metrics_mode=env.get(METRICS_ENV, ""),
+            otlp_endpoint=env.get(OTLP_ENDPOINT_ENV, ""),
             audit_key=env.get(AUDIT_KEY_ENV, ""),
             api_user=env.get(API_USER_ENV, ""),
             api_password=env.get(API_PASSWORD_ENV, ""),

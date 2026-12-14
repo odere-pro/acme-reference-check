@@ -5,16 +5,18 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import IO
 
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
 from opentelemetry.metrics import Counter, Histogram
 from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import ConsoleMetricExporter, PeriodicExportingMetricReader
+from opentelemetry.sdk.metrics.export import ConsoleMetricExporter, MetricExporter, PeriodicExportingMetricReader
 from opentelemetry.sdk.resources import Resource
 
-from observe.config import ObserveConfig
+from observe.config import OTLP, ObserveConfig
 
 SERVICE = "refgap"
 PREFIX = "refgap."
 EXPORT_EVERY_MS = 60_000
+METRICS_PATH = "/v1/metrics"
 
 Value = str | int | float | bool | None
 
@@ -50,11 +52,18 @@ def _instruments(provider: MeterProvider, table: Mapping[str, MetricRow]) -> dic
     return made
 
 
-def setup_metrics(mode: str, table: Mapping[str, MetricRow], stream: IO[str] | None = None) -> MeterProvider | None:
+def setup_metrics(
+    mode: str, table: Mapping[str, MetricRow], stream: IO[str] | None = None, endpoint: str = ""
+) -> MeterProvider | None:
     stop_metrics()
-    if not ObserveConfig.from_mapping({"metrics_mode": mode}).metrics_mode:
+    config = ObserveConfig.from_mapping({"metrics_mode": mode, "otlp_endpoint": endpoint})
+    if not config.metrics_mode:
         return None
-    exporter = ConsoleMetricExporter(out=stream or sys.stderr)
+    exporter: MetricExporter = (
+        OTLPMetricExporter(endpoint=config.otlp_endpoint + METRICS_PATH)
+        if config.metrics_mode == OTLP
+        else ConsoleMetricExporter(out=stream or sys.stderr)
+    )
     reader = PeriodicExportingMetricReader(exporter, export_interval_millis=EXPORT_EVERY_MS)
     provider = MeterProvider(metric_readers=[reader], resource=Resource.create({"service.name": SERVICE}))
     _active.append(_Meters(provider, _instruments(provider, table)))
