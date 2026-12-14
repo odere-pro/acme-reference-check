@@ -10,18 +10,17 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
 
+from kernel import Code, CodedError
+
 TRACE_ENV = "REFGAP_TRACE"
 CONSOLE = "console"
 SERVICE = "refgap"
 EXIT_BAD_TRACE_MODE = 2
 
 
-class BadTraceMode(Exception):
-    code = "bad_trace_mode"
+class BadTraceMode(CodedError):
+    code = Code.BAD_TRACE_MODE
     exit_code = EXIT_BAD_TRACE_MODE
-
-    def __init__(self) -> None:
-        super().__init__(self.code)
 
 
 def setup_tracing(env: Mapping[str, str], stream: IO[str] | None = None) -> TracerProvider | None:

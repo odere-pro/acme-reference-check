@@ -18,6 +18,7 @@ from pydantic_ai.settings import ModelSettings
 
 from config import ModelEntry, Route
 from gateway.door import ClientFactory, ModelClient
+from kernel import Code
 
 TEMPERATURE = 0
 INCLUDE_CONTENT = False
@@ -26,7 +27,7 @@ INCLUDE_CONTENT = False
 def _provider(route: Route, env: Mapping[str, str]) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
     key = env.get(route.key_env or "", "").strip() or None
     if route.key_env and key is None:
-        raise RuntimeError("key_missing")
+        raise RuntimeError(Code.KEY_MISSING)
     if route.kind == "ollama":
         return OllamaProvider(base_url=route.base_url)
     if route.kind == "openrouter":
@@ -54,7 +55,7 @@ class AgentClient:
         try:
             return self.agent.run_sync(text).output
         except AgentRunError:
-            raise RuntimeError("model_error") from None
+            raise RuntimeError(Code.MODEL_ERROR) from None
 
 
 def real_factory(env: Mapping[str, str], tracer_provider: TracerProvider | None = None) -> ClientFactory:

@@ -10,9 +10,11 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+
+from kernel import Code, CodedError
 
 KEY_ENV = "AUDIT_HMAC_KEY"
 EXIT_AUDIT_KEY_MISSING = 3
@@ -23,24 +25,18 @@ HEX64_RE = re.compile(r"[0-9a-f]{64}")
 TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 
 
-class AuditKeyMissing(Exception):
-    code = "audit_key_missing"
+class AuditKeyMissing(CodedError):
+    code = Code.AUDIT_KEY_MISSING
     exit_code = EXIT_AUDIT_KEY_MISSING
 
-    def __init__(self) -> None:
-        super().__init__(self.code)
 
-
-class AuditWriteFailed(Exception):
-    code = "audit_write_failed"
+class AuditWriteFailed(CodedError):
+    code = Code.AUDIT_WRITE_FAILED
     exit_code = EXIT_AUDIT_WRITE_FAILED
-
-    def __init__(self) -> None:
-        super().__init__(self.code)
 
 
 class AuditFieldError(ValueError):
-    code = "audit_bad_field"
+    code = Code.AUDIT_BAD_FIELD
 
     def __init__(self, field: str) -> None:
         super().__init__(f"{self.code}: {field}")
@@ -77,6 +73,31 @@ Stamp = Annotated[str, StringConstraints(pattern=_whole(TS_RE))]
 Count = Annotated[int, Field(ge=0)]
 
 
+AUDIT_RESULTS = frozenset(
+    {
+        Code.OK,
+        Code.PII_REFUSED,
+        Code.TIME_OUT,
+        Code.MODEL_ERROR,
+        Code.BAD_SCHEMA,
+        Code.HOST_REFUSED,
+        Code.BAD_BUNDLE,
+        Code.BAD_CHECKLIST,
+        Code.BAD_CONFIG,
+        Code.KEY_MISSING,
+        Code.MODEL_MISSING,
+        Code.MODEL_NOT_EVALUATED,
+        Code.INTERNAL_ERROR,
+    }
+)
+
+
+def _audit_result(value: str) -> str:
+    if value not in AUDIT_RESULTS:
+        raise ValueError(Code.AUDIT_BAD_FIELD)
+    return value
+
+
 class AuditEvent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
@@ -93,21 +114,7 @@ class AuditEvent(BaseModel):
     latency_ms: Count
     in_hash: Hex64
     out_hash: Hex64
-    result: Literal[
-        "ok",
-        "pii_refused",
-        "time_out",
-        "model_error",
-        "bad_schema",
-        "host_refused",
-        "bad_bundle",
-        "bad_checklist",
-        "bad_config",
-        "key_missing",
-        "model_missing",
-        "model_not_evaluated",
-        "error",
-    ]
+    result: Annotated[str, AfterValidator(_audit_result)]
 
 
 @dataclass(frozen=True)

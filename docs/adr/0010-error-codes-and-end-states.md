@@ -10,10 +10,10 @@ timestamp: 2026-12-14T00:40:59Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed. It becomes Accepted when the codes card adds its gates |
-| Date | 2026-12-14 |
+| Status | Accepted for `Code` and `CodedError`. `CheckState` and the 2 tables stay Proposed until the use-case service card |
+| Date | 2026-12-14, changed 2026-12-14: `CheckState` and the tables move to the use-case service card |
 | Requirement | R-M8 |
-| Source | `src/pipeline/trail.py`, `src/pipeline/wiring.py`, `src/config/loader.py`, `src/gateway/door.py`, `src/api/app.py` |
+| Source | `src/kernel/codes.py`, `src/audit/line.py`, `src/pipeline/trail.py`, `src/pipeline/wiring.py`, `src/config/loader.py`, `src/gateway/door.py`, `src/api/app.py` |
 
 ## Context
 
@@ -35,11 +35,13 @@ A typo in a code string passes the type check and the tests. The audit line, the
 
 Option 3. The code will obey these rules:
 
-- `kernel/codes.py` holds `Code(StrEnum)`, `CheckState(StrEnum)` and `CodedError(Exception)`.
+- `kernel/codes.py` holds `Code(StrEnum)` and `CodedError(Exception)`. The use-case service card adds `CheckState(StrEnum)`.
+- `audit/line.py` builds the list of audit results from `Code` members. It holds no code strings.
 - `CheckState` has 4 members: `ok`, `degraded`, `empty_text` and `refused`.
 - Each error class extends `CodedError` and holds one `Code`.
 - The values of the members stay the same strings as now. The audit line, the log and the output thus do not change.
-- `cli` holds one table from `Code` and `CheckState` to the exit code. `api` holds one table to the HTTP status.
+- `cli` holds one table from `Code` and `CheckState` to the exit code. `api` holds one table to the HTTP status. The use-case service card of architecture decision record (ADR) [0009](0009-one-use-case-service.md) adds the 2 tables, because `Outcome` uses them.
+- Until then, the error classes keep their `exit_code` values, and the API keeps its HTTP status values.
 
 ## Consequences
 
@@ -55,6 +57,8 @@ Option 3. The code will obey these rules:
 | Each code and each state has a row in each table | An exhaustive test in `make test` | A member of `Code` or `CheckState` has no row in the `cli` table or in the `api` table |
 | Each error has a code | `mypy --strict` in `make type` | An error class sets `code` to a value that is not a `Code` |
 
-The codes card adds the 3 gates.
+The codes card added the first gate and the third gate. The use-case service card adds the exhaustive test.
+
+The literal gate skips 2 values: `ok` and `error`. These are plain words, and a health answer or a log outcome also uses `ok`. The code uses `Code.OK` and `Code.INTERNAL_ERROR` for them, but no gate can find a plain `"ok"`.
 
 **Reviewer checks:** the reviewer checks that a new code has a clear name and that its value does not change the audit line.

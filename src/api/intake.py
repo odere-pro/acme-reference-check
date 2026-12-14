@@ -6,23 +6,23 @@ import json
 from typing import Any
 
 from bundle import BAD_BUNDLE, BadBundle, Referral, read_bundle
+from kernel import Code, CodedError
 
 MAX_BODY_BYTES = 1_048_576
 MEDIA_TYPES = frozenset({"application/fhir+json", "application/json"})
-UNSUPPORTED_MEDIA_TYPE = "unsupported_media_type"
-BODY_TOO_LARGE = "body_too_large"
-NOT_JSON = "not_json"
-NOT_FHIR_BUNDLE = "not_fhir_bundle"
-NOT_ONE_SERVICE_REQUEST = "not_one_service_request"
-NOT_ONE_PATIENT = "not_one_patient"
-NO_AUTHORED_ON = "no_authored_on"
+UNSUPPORTED_MEDIA_TYPE = Code.UNSUPPORTED_MEDIA_TYPE
+BODY_TOO_LARGE = Code.BODY_TOO_LARGE
+NOT_JSON = Code.NOT_JSON
+NOT_FHIR_BUNDLE = Code.NOT_FHIR_BUNDLE
+NOT_ONE_SERVICE_REQUEST = Code.NOT_ONE_SERVICE_REQUEST
+NOT_ONE_PATIENT = Code.NOT_ONE_PATIENT
+NO_AUTHORED_ON = Code.NO_AUTHORED_ON
 
 
-class Refused(Exception):
-    def __init__(self, status: int, code: str, reason: str | None = None) -> None:
+class Refused(CodedError):
+    def __init__(self, status: int, code: Code, reason: Code | None = None) -> None:
         super().__init__(code)
         self.status = status
-        self.code = code
         self.reason = reason
 
     def body(self) -> dict[str, str]:
@@ -64,7 +64,7 @@ def _count(resources: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
     return [resource for resource in resources if resource.get("resourceType") == kind]
 
 
-def reason(raw: str) -> str | None:
+def reason(raw: str) -> Code | None:
     try:
         parsed = json.loads(raw)
     except ValueError:

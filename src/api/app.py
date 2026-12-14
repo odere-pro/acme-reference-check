@@ -21,17 +21,17 @@ from bundle import BAD_BUNDLE
 from config import MODELS_PATH, load_models, pick_model
 from gateway import ClientFactory
 from gateway.clients import real_factory
-from kernel import SYSTEM_CLOCK, Clock
+from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import setup_tracing
 from pipeline import Deps, check, preflight, render, selection_from
 from pipeline.trail import check_line, failure_line, record
 from rules import Rules, load_rules
 
 USER = "api-user"
-INTERNAL_ERROR = "error"
-AUDIT_UNAVAILABLE = "audit_unavailable"
+INTERNAL_ERROR = Code.INTERNAL_ERROR
+AUDIT_UNAVAILABLE = Code.AUDIT_UNAVAILABLE
 FHIR_JSON = "application/fhir+json"
-HTTP_CODES = {404: "not_found", 405: "method_not_allowed"}
+HTTP_CODES = {404: Code.NOT_FOUND, 405: Code.METHOD_NOT_ALLOWED}
 TITLE = "refgap: referral check (local test API)"
 SUMMARY = "Lists what a draft GP referral misses, with evidence. Synthetic data only. Local model only."
 
@@ -98,10 +98,10 @@ class Checker:
 def _codes_only(app: FastAPI) -> None:
     async def http_error(request: Request, exc: Exception) -> Response:
         status = exc.status_code if isinstance(exc, HTTPException) else 400
-        return JSONResponse({"error_code": HTTP_CODES.get(status, "http_error")}, status_code=status)
+        return JSONResponse({"error_code": HTTP_CODES.get(status, Code.HTTP_ERROR)}, status_code=status)
 
     async def bad_request(request: Request, exc: Exception) -> Response:
-        return JSONResponse({"error_code": "bad_request"}, status_code=422)
+        return JSONResponse({"error_code": Code.BAD_REQUEST}, status_code=422)
 
     async def internal(request: Request, exc: Exception) -> Response:
         return JSONResponse({"error_code": INTERNAL_ERROR}, status_code=500)
@@ -141,7 +141,7 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok"}
+        return {"status": Code.OK}
 
     @app.post("/v1/check", response_model=None, openapi_extra=request_body(examples))
     async def check_referral(request: Request) -> Response:

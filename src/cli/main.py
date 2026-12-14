@@ -13,7 +13,7 @@ from cli.trail import check_line, failure_line, record
 from config import MODELS_PATH, ConfigError
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
-from kernel import SYSTEM_CLOCK, Clock
+from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
 from pipeline import MODEL_ENV, PROVIDER_ENV, Deps, preflight, render, run_check, selection_from
 from rules import CHECKLIST_PATH
@@ -21,7 +21,7 @@ from rules import CHECKLIST_PATH
 EXIT_OK = 0
 EXIT_BAD_INPUT = 2
 DEFAULT_USER = "cli-user"
-INTERNAL_ERROR = "error"
+INTERNAL_ERROR = Code.INTERNAL_ERROR
 
 
 def _parser() -> argparse.ArgumentParser:

@@ -7,17 +7,18 @@ from datetime import datetime
 
 from audit import AuditLine, AuditSink, AuditWriteFailed, patient_ref_hash, sha256_text
 from extract import PROMPT_VERSION
+from kernel import Code
 from observe import event
 from pipeline.wiring import NO_MODEL, Checked
 
-PII_REFUSED = "pii_refused"
-FAULT_CODES = frozenset({PII_REFUSED, "time_out", "model_error", "bad_schema", "host_refused"})
-UNKNOWN_FAULT = "error"
+PII_REFUSED = Code.PII_REFUSED
+FAULT_CODES = frozenset({Code.PII_REFUSED, Code.TIME_OUT, Code.MODEL_ERROR, Code.BAD_SCHEMA, Code.HOST_REFUSED})
+UNKNOWN_FAULT = Code.INTERNAL_ERROR
 
 
 def _result(failure: str | None) -> str:
     if failure is None:
-        return "ok"
+        return Code.OK
     return failure if failure in FAULT_CODES else UNKNOWN_FAULT
 
 
@@ -26,7 +27,7 @@ def record(line: AuditLine, sink: AuditSink) -> None:
     try:
         sink.write(line)
     except AuditWriteFailed:
-        event("audit_write_failed", request_id=line.request_id, result=line.result)
+        event(Code.AUDIT_WRITE_FAILED, request_id=line.request_id, result=line.result)
         raise
     event(
         "check_done",
