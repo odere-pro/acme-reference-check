@@ -237,7 +237,16 @@ TODO_GROUPS = (
     ("The code", ("src", "src/api", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
     (
         "More code",
-        ("src/gateway", "src/merge", "src/observe", "src/pipeline", "src/privacy", "src/rules", "src/validate"),
+        (
+            "src/gateway",
+            "src/kernel",
+            "src/merge",
+            "src/observe",
+            "src/pipeline",
+            "src/privacy",
+            "src/rules",
+            "src/validate",
+        ),
     ),
     ("Data and eval", ("data", "eval")),
 )

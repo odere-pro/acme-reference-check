@@ -16,6 +16,7 @@ PACKAGES = [
     "config",
     "extract",
     "gateway",
+    "kernel",
     "merge",
     "observe",
     "pipeline",

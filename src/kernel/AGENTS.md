@@ -1,0 +1,27 @@
+---
+description: "Guide to the kernel feature, which holds the clock port and the types that each feature needs."
+tags: [agents, kernel]
+timestamp: 2026-12-14T01:13:29Z
+---
+
+# kernel
+
+**Bottom line:** `kernel` holds the clock port and the types that each feature needs. It imports no feature, so each feature can import it.
+
+## Why
+
+The core must not read the system clock directly. A test of a time limit then needs no wait, and a date never comes from a naive time. This serves R-M9 and architecture decision record (ADR) [0008](../../docs/adr/0008-ports-and-fakes.md).
+
+## How
+
+| File | What it holds |
+|---|---|
+| `ports.py` | The `Clock` port: `monotonic()` and `now()` |
+| `clock.py` | `SystemClock` and `SYSTEM_CLOCK`, the real adapter. It is the only core file that reads the system clock |
+| `fakes.py` | `FixedClock`, the fake for tests. It moves only when a test calls `advance()` |
+| `tests/test_clock_contract.py` | The contract test. It runs the same assertions on both clocks |
+
+- **Rules:** `now()` gives a UTC time with its offset. `FixedClock` refuses a start without an offset and a step back.
+- **Imports:** none. `make lint-layers` stops an import of a feature.
+- **Gate:** `src/pipeline/tests/test_architecture.py` stops a direct call to `time.monotonic`, `datetime.now` or `date.today` in a core module.
+- **Run:** `uv run pytest src/kernel`.

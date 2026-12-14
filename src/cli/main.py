@@ -4,9 +4,7 @@ import argparse
 import json
 import os
 import sys
-import time
 from collections.abc import Callable, Mapping, Sequence
-from datetime import UTC, datetime
 from pathlib import Path
 
 from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, audit_key
@@ -15,6 +13,7 @@ from cli.trail import check_line, failure_line, record
 from config import MODELS_PATH, ConfigError
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
+from kernel import SYSTEM_CLOCK, Clock
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
 from pipeline import MODEL_ENV, PROVIDER_ENV, Deps, preflight, render, run_check, selection_from
 from rules import CHECKLIST_PATH
@@ -50,12 +49,8 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _now() -> datetime:
-    return datetime.now(UTC)
-
-
-def _ms(started: float) -> int:
-    return int((time.monotonic() - started) * 1000)
+def _ms(clock: Clock, started: float) -> int:
+    return int((clock.monotonic() - started) * 1000)
 
 
 def _outcome(
@@ -65,10 +60,10 @@ def _outcome(
         preflight(deps, env)
         checked = run_check(args.bundle, deps)
     except (BadBundle, ConfigError) as error:
-        line = failure_line(error.code, key, args.user, _ms(started), _now())
+        line = failure_line(error.code, key, args.user, _ms(deps.clock, started), deps.clock.now())
         return line, json.dumps({"error_code": error.code}), EXIT_BAD_INPUT
     text = render(checked.output)
-    return check_line(checked, key, args.user, text, _ms(started), _now()), text, EXIT_OK
+    return check_line(checked, key, args.user, text, _ms(deps.clock, started), deps.clock.now()), text, EXIT_OK
 
 
 def main(
@@ -77,6 +72,7 @@ def main(
     out: Callable[[str], object] = print,
     time_limit_s: float = TIME_LIMIT_S,
     env: Mapping[str, str] | None = None,
+    clock: Clock = SYSTEM_CLOCK,
 ) -> int:
     """The output goes to stdout only after its audit line is written. A failed audit write gives exit 4."""
     args = _parser().parse_args(argv)
@@ -88,7 +84,7 @@ def main(
     except (AuditKeyMissing, BadLogLevel, BadTraceMode) as error:
         print(error.code, file=sys.stderr)
         return error.exit_code
-    started = time.monotonic()
+    started = clock.monotonic()
     env_provider, env_model = selection_from(environ)
     deps = Deps(
         factory or real_factory(environ, provider),
@@ -98,11 +94,12 @@ def main(
         provider=args.provider or env_provider,
         model=args.model or env_model,
         tracer_provider=provider,
+        clock=clock,
     )
     try:
         line, text, code = _outcome(args, deps, environ, key, started)
     except Exception:
-        record(failure_line(INTERNAL_ERROR, key, args.user, _ms(started), _now()), args.audit)
+        record(failure_line(INTERNAL_ERROR, key, args.user, _ms(clock, started), clock.now()), args.audit)
         raise
     try:
         record(line, args.audit)

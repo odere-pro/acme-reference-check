@@ -16,6 +16,7 @@ A small folder per feature keeps each change local and each rule easy to find. I
 
 | Feature | What it does | Imports |
 |---|---|---|
+| `kernel` | The clock port and the types that each feature needs | none |
 | `privacy` | Masks identity text, finds personal data | none |
 | `config` | Loads `models.yaml` and the checklist with closed schemas | none |
 | `audit` | Builds and writes the audit line | none |
@@ -23,12 +24,12 @@ A small folder per feature keeps each change local and each rule easy to find. I
 | `bundle` | Reads a FHIR bundle into a `Referral` | `privacy` |
 | `rules` | Checklist rules and the record check | `bundle`, `config` |
 | `gateway` | The one door to a model | `config`, `observe`, `privacy` |
-| `extract` | The model step: finds text and quotes | `gateway`, `privacy` |
+| `extract` | The model step: finds text and quotes | `gateway`, `kernel`, `privacy` |
 | `validate` | Checks each quote against the text | `extract` |
 | `merge` | One finding per element | `extract`, `rules` |
 | `pipeline` | Wires one check, checks the selected model, its route key and its eval before the start, runs the local fallback, defines the output and writes the audit line of a check | all features above, `audit` included, except `cli` |
-| `api` | Local HTTP API with Swagger, for tests | `pipeline`, `audit`, `bundle`, `config`, `gateway`, `observe`, `rules` |
-| `cli` | Command `refgap check` and its exit codes | `pipeline`, `audit`, `bundle`, `config`, `extract`, `gateway`, `observe`, `rules` |
+| `api` | Local HTTP API with Swagger, for tests | `pipeline`, `audit`, `bundle`, `config`, `gateway`, `kernel`, `observe`, `rules` |
+| `cli` | Command `refgap check` and its exit codes | `pipeline`, `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `observe`, `rules` |
 
 - **Call order of one check:** `bundle` reads the referral, `rules` gives the facts and `privacy` masks the text. `extract` calls the model through `gateway`, `validate` checks the quotes and `merge` makes one finding per element. The entry point writes the audit line that `pipeline` builds.
 - **Import rules:** use absolute imports only. `pipeline` is the one composition root. Only an entry point (`cli` or `api`) imports `pipeline`. No feature imports an entry point.
