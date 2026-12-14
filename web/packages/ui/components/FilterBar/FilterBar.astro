@@ -1,0 +1,70 @@
+---
+import Button from "../Button/Button.astro";
+import type { Props } from "./FilterBar.types.ts";
+
+const { target, label, count, filters } = Astro.props;
+---
+
+<div
+  class="filters"
+  role="group"
+  aria-label={label}
+  data-ui-filters
+  data-target={target}
+  data-count={count}
+>
+  <span class="label" aria-hidden="true">
+    {label}
+  </span>
+  {filters.map((filter, i) => (
+    <Button
+      label={filter.label}
+      variant="chip"
+      value={filter.value}
+      pressed={i === 0}
+    />
+  ))}
+  <output class="count" aria-live="polite"></output>
+</div>
+
+<script>
+  import { bindFilters } from "../../behaviours/filters.ts";
+
+  for (const bar of document.querySelectorAll<HTMLElement>(
+    "[data-ui-filters]",
+  )) {
+    const table = document.getElementById(bar.dataset.target ?? "");
+    if (table)
+      bindFilters(bar, [...table.querySelectorAll<HTMLElement>("tbody tr")]);
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    align-items: center;
+    margin: var(--ui-space-3) 0 var(--ui-space-2);
+  }
+
+  .label {
+    margin-right: var(--ui-space-1);
+    font: var(--ui-size-font-xs) var(--ui-font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-caps);
+    color: var(--ui-color-muted);
+  }
+
+  .count {
+    margin-left: auto;
+    font: var(--ui-size-font-ui) var(--ui-font-mono);
+    color: var(--ui-color-muted);
+  }
+
+  @media print {
+    .filters {
+      display: none;
+    }
+  }
+</style>

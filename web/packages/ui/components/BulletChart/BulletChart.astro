@@ -1,0 +1,91 @@
+---
+import { bulletLayout, CHART, general } from "../../behaviours/charts.ts";
+import Legend from "../Legend/Legend.astro";
+import type { Props } from "./BulletChart.types.ts";
+
+const { title, rows, texts } = Astro.props;
+const { rows: layout, height } = bulletLayout(rows);
+const end = CHART.label - 10;
+const items = [
+  { key: "done" as const, label: texts.valueKey },
+  { key: "target" as const, label: texts.targetKey },
+];
+---
+
+<svg
+  class="viz"
+  viewBox={`0 0 ${CHART.width} ${height}`}
+  role="img"
+  aria-label={title}
+>
+  <title>{title}</title>
+  {rows.map((row, i) => {
+    const at = layout[i];
+    if (!at) return null;
+    const text = `${general(row.value)} ${row.unit}`;
+    return (
+      <g>
+        <text class="t" x={end} y={at.y + 15} text-anchor="end">
+          {row.label}
+        </text>
+        <rect
+          class="track"
+          x={CHART.label}
+          y={at.y}
+          width={at.trackW}
+          height="22"
+          rx="3"
+        >
+          <title>{`${texts.scale} ${general(at.top)}`}</title>
+        </rect>
+        <rect
+          data-key="done"
+          x={CHART.label}
+          y={at.y + 7}
+          width={at.valueW}
+          height="8"
+          rx="3"
+        >
+          <title>{`${texts.value}: ${text}`}</title>
+        </rect>
+        <path class="target" d={`M${at.targetX} ${at.y}V${at.y + 22}`}></path>
+        <text class="m" x={at.textX} y={at.y + 15}>
+          {text}
+        </text>
+      </g>
+    );
+  })}
+</svg>
+<Legend items={items} />
+
+<style>
+  .viz {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: var(--ui-gap-16) 0;
+    font: var(--ui-size-font-sm) var(--ui-font-sans);
+  }
+
+  .t {
+    fill: var(--ui-color-text);
+  }
+
+  .m {
+    fill: var(--ui-color-muted);
+  }
+
+  .target {
+    stroke: var(--ui-color-text);
+    stroke-width: var(--ui-border-chart);
+    stroke-dasharray: var(--ui-gap-4) var(--ui-gap-3);
+  }
+
+  [data-key="done"] {
+    fill: var(--ui-color-done);
+  }
+
+  .track {
+    fill: var(--ui-color-raised);
+  }
+</style>
