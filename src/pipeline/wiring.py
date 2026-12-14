@@ -45,6 +45,7 @@ class Deps:
     clock: Clock = SYSTEM_CLOCK
     timer: Timer = SYSTEM_CLOCK
     breakers: Breakers | None = None
+    model_off: bool = False
 
 
 def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
@@ -131,6 +132,11 @@ def _attempt(
     return retry(once, retry_policy(deps.config), timer, _classify, end, told)
 
 
+def _rules_only(referral: Referral, rules: Rules, facts: dict[str, RecordFact], code: Code, fenced: str) -> Checked:
+    output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
+    return Checked(output, RULES_ONLY, code, fenced, referral.patient_ref)
+
+
 def check(referral: Referral, deps: Deps) -> Checked:
     rules = deps.rules
     facts = record_facts(rules, referral)
@@ -139,13 +145,13 @@ def check(referral: Referral, deps: Deps) -> Checked:
     if not referral.text.strip():
         output = _output(referral, rules, _empty_text(rules, facts), NO_MODEL, False)
         return Checked(output, NO_MODEL, None, fenced, referral.patient_ref)
-    config = deps.config
-    gateway = Gateway(config, deps.factory, deps.time_limit_s, deps.tracer_provider)
+    if deps.model_off:
+        return _rules_only(referral, rules, facts, Code.MODEL_OFF, fenced)
+    gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider)
     try:
         result = _extract(gateway, deps, rules.names(), masked, referral.identity)
     except ExtractFailed as error:
-        output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
-        return Checked(output, RULES_ONLY, error.code, fenced, referral.patient_ref)
+        return _rules_only(referral, rules, facts, error.code, fenced)
     findings = merge(rules, facts, validate(result.items, masked, terms=rules.terms()).items)
     output = _output(referral, rules, findings, result.model, False)
     return Checked(output, result.route, None, fenced, referral.patient_ref)

@@ -141,6 +141,7 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error` | `info` |
 | `REFGAP_TRACE` | `console` prints each trace span to stderr | Off |
 | `REFGAP_METRICS` | `console` prints the counters and the histograms to stderr when the run ends | Off |
+| `REFGAP_MODEL_OFF` | `1`, `true`, `on` or `yes` turns the model step off. Each check gives the rules-only result with `result=model_off` | Off |
 
 ## Logs, traces and metrics
 

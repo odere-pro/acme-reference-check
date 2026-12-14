@@ -165,8 +165,8 @@ Each metric comes from a field of the audit line in `src/audit/line.py`, or it i
 
 ### Roll back
 
-- In the target product, one flag turns the model step off. The prototype has no flag yet. The check then gives the rules-only result with `degraded: true`, as in a model fault.
-- The flag needs no new release. The GP still sees the checklist gaps that code finds.
+- One flag, `REFGAP_MODEL_OFF`, turns the model step off (`src/config/settings.py`). The check then makes no model call and gives the rules-only result with `degraded: true`, as in a model fault. The audit line has `route=rules_only` and `result=model_off`.
+- The flag needs a restart and no new release. The GP still sees the checklist gaps that code finds. [guide-models.md](guide-models.md) tells how to set the flag.
 - A failed daily probe or a FAIL of the eval on a new model version turns the flag on.
 
 ## Changed assumptions
