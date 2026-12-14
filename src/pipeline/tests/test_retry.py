@@ -22,11 +22,11 @@ class Flaky:
     fails: int
     calls: list[str]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.calls.append(text)
         if len(self.calls) <= self.fails:
             raise ConnectionError("fake model down")
-        return Fake(self.host).complete(text)
+        return Fake(self.host).complete(text, timeout_s)
 
 
 @dataclass

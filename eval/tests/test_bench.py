@@ -14,6 +14,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml"
 NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 STEP_S = 0.125
 RUNS = 20
+START_WARM_UP = [0.0]
 ROW_KEYS = {
     "date",
     "commit",
@@ -40,7 +41,7 @@ class Slow:
     clock: FixedClock
     latencies: list[float]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.clock.advance(self.latencies.pop())
         return answer()
 
@@ -48,7 +49,7 @@ class Slow:
 @dataclass
 class SlowFactory:
     clock: FixedClock
-    latencies: list[float] = field(default_factory=lambda: [STEP_S * n for n in range(1, RUNS + 1)])
+    latencies: list[float] = field(default_factory=lambda: [STEP_S * n for n in range(1, RUNS + 1)] + START_WARM_UP)
 
     def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
         return Slow(route.host, self.clock, self.latencies)
@@ -73,7 +74,7 @@ def test_bench_gives_the_p95_of_the_whole_check_from_server_timing(tmp_path: Pat
 @pytest.mark.req("R-M9")
 def test_bench_writes_one_row_with_the_code_hash_and_no_text(tmp_path: Path) -> None:
     clock = FixedClock()
-    run(tmp_path, SlowFactory(clock, [STEP_S] * RUNS), clock)
+    run(tmp_path, SlowFactory(clock, [STEP_S] * RUNS + START_WARM_UP), clock)
     lines = (tmp_path / "bench.jsonl").read_text(encoding="utf-8").splitlines()
     row = json.loads(lines[0])
     assert len(lines) == 1

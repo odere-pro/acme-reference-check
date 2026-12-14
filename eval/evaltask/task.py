@@ -18,7 +18,7 @@ from bundle import load_bundle
 from config import ModelEntry, ModelsConfig, Route, RunConfig, load_models
 from config.files import load_prompt, load_rules
 from extract import PROMPT_PATH, PROMPT_VERSION, parse
-from gateway import ClientFactory, ModelClient
+from gateway import ClientFactory, Completion, ModelClient
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK
 from merge import Finding, merge
@@ -57,14 +57,15 @@ class Recording:
         self.model = model
         self.calls = calls
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str | Completion:
         started = time.monotonic()
         try:
-            reply: str = self.inner.complete(text)
+            reply = self.inner.complete(text, timeout_s)
         except Exception:
             self.calls.append(Call(self.model, _ms(started), None, degraded=True))
             raise
-        self.calls.append(Call(self.model, _ms(started), reply))
+        done = reply if isinstance(reply, Completion) else Completion(reply)
+        self.calls.append(Call(self.model, _ms(started), done.text, False, done.in_tokens, done.out_tokens))
         return reply
 
 

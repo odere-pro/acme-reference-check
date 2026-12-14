@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from config.schema import Checklist, ChecklistElement
+from rules.schema import Checklist, ChecklistElement
 
 CHECKLIST_PATH = Path(__file__).resolve().parent / "checklists" / "cardiology.yaml"
 

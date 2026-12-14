@@ -121,7 +121,7 @@ The start check stops the start at the first fault, in this order. Each stop giv
 2. No model is given, and the route has no `default_model`: `model_missing`.
 3. The model is not in the models file, or it is on another route: `bad_config`.
 4. The route has `key_env`, and that key is empty: `key_missing`.
-5. An OpenRouter model has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`): `model_not_evaluated`.
+5. A model on a route that is not `ollama` has no passing `eval` record of its own id on the prompt version `extract@v1`: `model_not_evaluated`.
 
 The route `openrouter` has no default model. Thus OpenRouter always needs `REFGAP_MODEL`. An OpenRouter model gets 6 s of the 10 s limit of the model step. After a fault, the local default model answers in the rest of the 10 s.
 
@@ -133,14 +133,15 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 
 | Variable | What it does | Default |
 |---|---|---|
-| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required | None: the app does not start |
+| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required, with 16 characters or more | None: the app does not start |
 | `REFGAP_PROVIDER` | The route of the run, for example `openrouter`. `--provider` wins over it | `local` |
 | `REFGAP_MODEL` | The model of the run, for example `openrouter/gemini-3.8-flash`. `--model` wins over it | The `default_model` of the route |
 | `ROUTER_API_KEY` | The OpenRouter key. Required for an OpenRouter model | None |
 | `AI_GATEWAY_API_KEY` | The company AI Gateway key. Required only with `models.production.yaml` and `REFGAP_PROVIDER=ai_gateway` | None |
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error` | `info` |
-| `REFGAP_TRACE` | `console` prints each trace span to stderr | Off |
-| `REFGAP_METRICS` | `console` prints the counters and the histograms to stderr when the run ends | Off |
+| `REFGAP_TRACE` | `console` prints each trace span to stderr. `otlp` sends each span to the collector | Off |
+| `REFGAP_METRICS` | `console` prints the counters and the histograms to stderr when the run ends. `otlp` sends them to the collector | Off |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The base URL of the OpenTelemetry collector, for example `http://localhost:4318`. Required for the mode `otlp` | None |
 | `REFGAP_MODEL_OFF` | `1`, `true`, `on` or `yes` turns the model step off. Each check gives the rules-only result with `result=model_off` | Off |
 
 ## Logs, traces and metrics
@@ -149,8 +150,9 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 - **Content:** a log line holds names, IDs, codes, counts and times. It never holds referral text or record text.
 - **Events:** `app_start` (with `provider` and `model`), `model_call`, `check_done` and `audit_write_failed`.
 - **One check ID:** the `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. The output `request_id` is the ID of the ServiceRequest in the bundle.
-- **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer. No export to a backend exists yet ([src/observe/TODO.md](../src/observe/TODO.md)).
-- **Metrics:** `REFGAP_METRICS=console` prints one counter for each event and the time histograms of `model_call` and `check_done`. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`. The API prints the metrics every 60 s and when the process stops.
+- **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer.
+- **Metrics:** `REFGAP_METRICS=console` prints one counter for each event, the time histograms of `model_call` and `check_done`, and the token sums `model_call.in_tokens` and `model_call.out_tokens`. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`. The API prints the metrics every 60 s and when the process stops.
+- **Backend:** the mode `otlp` sends the spans and the metrics over the OpenTelemetry Protocol (OTLP) on HTTP to `OTEL_EXPORTER_OTLP_ENDPOINT`, on the paths `/v1/traces` and `/v1/metrics`. Without the endpoint, the start stops with `bad_trace_mode` or `bad_metrics_mode`. The export holds the same tokens as the console output and no referral text. Add the collector host to the allowlist of the network ([ADR 0016](adr/0016-metrics.md)).
 
 ```bash
 REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.log
@@ -158,7 +160,7 @@ REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.lo
 
 ## Use the API
 
-The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` requires basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the 2 values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
+The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` and `/ready` requires basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the 2 values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
 
 TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths. One path alone stops the start with exit 2 and `bad_tls_config`.
 
@@ -179,7 +181,9 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | Endpoint | What it does |
 |---|---|
 | `POST /v1/check` | One check of one FHIR R4 Bundle. The body is the same JSON as the CLI output |
+| `POST /v1/feedback` | One action of the GP on one finding: `{"request_id": "<X-Request-ID>", "element": "ecg", "action": "dismiss"}`. The action is `dismiss`, `send_anyway` or `accept`. It writes one line of tokens only to `out/feedback.jsonl`. Another field or a value that is not a token gives 422 |
 | `GET /health` | Tells that the server runs. It calls no model |
+| `GET /ready` | 200 with `status: ok` when the start warm-up call passed and the breaker of the model is closed. Else 503 with `model_not_ready`. It calls no model |
 | `GET /docs` | Swagger. `GET /openapi.json` gives the schema |
 
 | Status | Body |
@@ -190,10 +194,11 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | 415 | `unsupported_media_type`: use `application/fhir+json` or `application/json`. HL7 v2 text is refused |
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 500 | `error` |
-| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result |
+| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result. From `/ready` only: `model_not_ready`. From `/v1/feedback` only: `feedback_write_failed` |
 
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
 - Each request writes one line to `out/audit.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
+- At the start, the API sends one constant synthetic text to the model through the gateway. This warm-up call loads the model and writes no audit line. Its log event is `warm_up` with `model` and `outcome`. A failed warm-up does not stop the start, but `/ready` gives 503 until a restart.
 - The local model runs one call at a time. Parallel requests wait. When the model step of a request passes the hard limit of 10 s, the request gets the degraded result.
 
 ## How the kit helped to build it

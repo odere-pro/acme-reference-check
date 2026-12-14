@@ -2,7 +2,7 @@ import dataclasses
 
 import pytest
 
-from resilience import BadRetryPolicy, ResilienceError, RetryPolicy, backoff, codes
+from resilience import BadLimitPolicy, BadRetryPolicy, LimitPolicy, ResilienceError, RetryPolicy, backoff, codes
 
 pytestmark = pytest.mark.req("R-M9")
 
@@ -78,3 +78,15 @@ def test_backoff_table(policy: RetryPolicy, n: int, wait_s: float) -> None:
 def test_backoff_refuses_a_retry_number_below_1(n: int) -> None:
     with pytest.raises(ValueError, match="bad_retry_number"):
         backoff(POLICY, n)
+
+
+@pytest.mark.parametrize("threads", [0, 65, True, 2.0])
+def test_a_bad_thread_cap_raises_bad_limit_policy(threads: object) -> None:
+    with pytest.raises(BadLimitPolicy) as error:
+        LimitPolicy.from_mapping({"threads": threads})
+    assert error.value.code == codes.BAD_CONFIG
+
+
+def test_an_unknown_limit_name_raises_bad_limit_policy() -> None:
+    with pytest.raises(BadLimitPolicy):
+        LimitPolicy.from_mapping({"cap": 2})

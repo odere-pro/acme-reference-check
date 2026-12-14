@@ -13,24 +13,39 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from api.examples import EXAMPLES_DIR, request_body
+from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
 from api.guard import refuse_remote, require_credential
 from api.intake import check_length, check_media_type, check_size, decode, read
 from api.status import HTTP_STATUS
 from audit import DEFAULT_PATH, AuditLine, FileAuditSink, audit_key
 from bundle import Referral
-from config import MODELS_PATH, Settings, breaker_policy, load_models, resolve
+from config import MODELS_PATH, Settings, breaker_policy, limit_policy, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
 from observe import event, setup_metrics, setup_tracing
-from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, failed, preflight, run
-from resilience import Breakers
+from pipeline.service import (
+    METRICS_TABLE,
+    Deps,
+    Outcome,
+    Trail,
+    breaker_event,
+    failed,
+    is_ready,
+    preflight,
+    run,
+    warm_up,
+)
+from resilience import Breakers, Slots
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
-from secure import BasicAuthMiddleware
+from secure import BasicAuthMiddleware, Throttle
 
 USER = "api-user"
+HEALTH_PATH = "/health"
+READY_PATH = "/ready"
+OPEN_PATHS = frozenset({HEALTH_PATH, READY_PATH})
 INTERNAL_ERROR = Code.INTERNAL_ERROR
 AUDIT_UNAVAILABLE = Code.AUDIT_UNAVAILABLE
 FHIR_JSON = "application/fhir+json"
@@ -89,6 +104,14 @@ class Checker:
         return _response(outcome)
 
 
+def _warm_up(deps: Deps) -> bool:
+    try:
+        return warm_up(deps)
+    except Exception as error:
+        event("check_error", logging.ERROR, error_type=type(error).__name__)
+        return False
+
+
 def refused(reason: str) -> None:
     event(Code.UNAUTHORIZED, logging.WARNING, reason=reason)
 
@@ -117,6 +140,7 @@ def create_app(
     models: Path = MODELS_PATH,
     audit: Path = DEFAULT_PATH,
     examples: Path = EXAMPLES_DIR,
+    feedback: Path = FEEDBACK_PATH,
     clock: Clock = SYSTEM_CLOCK,
     timer: Timer = SYSTEM_CLOCK,
     settings: Settings | None = None,
@@ -127,8 +151,8 @@ def create_app(
     config = load_models(models)
     run = resolve(config, settings)
     refuse_remote(config, run.model)
-    provider = setup_tracing(settings.trace_mode)
-    setup_metrics(settings.metrics_mode, METRICS_TABLE)
+    provider = setup_tracing(settings.trace_mode, endpoint=settings.otlp_endpoint)
+    setup_metrics(settings.metrics_mode, METRICS_TABLE, endpoint=settings.otlp_endpoint)
     deps = Deps(
         factory or real_factory(settings.keys, provider),
         config,
@@ -138,22 +162,42 @@ def create_app(
         tracer_provider=provider,
         clock=clock,
         timer=timer,
-        breakers=Breakers(breaker_policy(config), timer),
+        breakers=Breakers(breaker_policy(config), timer, breaker_event),
+        slots=Slots(limit_policy(config)),
         model_off=settings.model_off,
     )
     preflight(deps, settings.keys)
+    warmed = _warm_up(deps)
     trail = Trail(key, USER, FileAuditSink(audit), clock)
     checker = Checker(deps, trail)
+    feedback_sink = FileFeedbackSink(feedback)
+    names = frozenset(deps.rules.names())
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app, trail)
-    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused)
+    app.add_middleware(
+        BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=Throttle(timer.monotonic)
+    )
 
-    @app.get("/health")
+    @app.get(HEALTH_PATH)
     def health() -> dict[str, str]:
         return {"status": Code.OK}
+
+    @app.get(READY_PATH, response_model=None)
+    def ready() -> Response:
+        if is_ready(deps, warmed):
+            return JSONResponse({"status": Code.OK})
+        status = HTTP_STATUS[Code.MODEL_NOT_READY]
+        return JSONResponse({"error_code": Code.MODEL_NOT_READY}, status_code=status)
 
     @app.post("/v1/check", response_model=None, openapi_extra=request_body(examples))
     async def check_referral(request: Request) -> Response:
         return await checker(request)
+
+    @app.post("/v1/feedback", response_model=None)
+    def give_feedback(body: FeedbackIn) -> Response:
+        result = record_feedback(body, names, USER, clock.now(), feedback_sink)
+        if result is Code.OK:
+            return JSONResponse({"status": Code.OK})
+        return JSONResponse({"error_code": result}, status_code=HTTP_STATUS[result])
 
     return app

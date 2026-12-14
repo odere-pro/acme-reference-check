@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import re
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,7 +13,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 import api.main
-from api import MAX_BODY_BYTES, RemoteRouteRefused, create_app
+from api import MAX_BODY_BYTES, ApiAuthMissing, RemoteRouteRefused, create_app
 from audit import AUDIT_FIELDS, AuditKeyMissing
 from cli import main as cli_main
 from config import ConfigError, ModelEntry, Route
@@ -20,6 +21,7 @@ from gateway import ModelClient
 from kernel.fakes import FixedClock
 from observe import setup_logging
 from pipeline import Output
+from pipeline.wiring import WARM_UP_TEXT
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 SYNTHETIC = ROOT / "data" / "synthetic"
@@ -48,7 +50,7 @@ class Fake:
     host: str
     reply: Callable[[str], str]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         return self.reply(text)
 
 
@@ -304,6 +306,19 @@ def test_api_does_not_start_without_the_audit_key(tmp_path: Path) -> None:
         create_app(FakeFactory(), env={}, models=MODELS, audit=tmp_path / "audit.jsonl")
 
 
+@pytest.mark.req("R-M10")
+def test_api_does_not_start_with_a_short_audit_key(tmp_path: Path) -> None:
+    with pytest.raises(AuditKeyMissing):
+        create_app(FakeFactory(), env={**ENV, "AUDIT_HMAC_KEY": "x"}, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M10")
+def test_api_does_not_start_with_a_short_password(tmp_path: Path) -> None:
+    env = {**ENV, "REFGAP_API_PASSWORD": "short-password"}
+    with pytest.raises(ApiAuthMissing):
+        create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
 @pytest.mark.req("R-M4")
 def test_api_does_not_start_on_a_remote_model_route(tmp_path: Path) -> None:
     env = {**ENV, "REFGAP_PROVIDER": "ai_gateway", "AI_GATEWAY_API_KEY": "test-gateway-key"}
@@ -390,3 +405,38 @@ def test_unwritable_audit_gives_503_and_no_result(tmp_path: Path) -> None:
     response = post(TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL), raw(8))
     assert response.status_code == 503
     assert response.json() == {"error_code": "audit_unavailable"}
+
+
+@dataclass
+class Gated:
+    entered: threading.Event
+    gate: threading.Event
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        def reply(prompt: str) -> str:
+            if prompt == WARM_UP_TEXT:
+                return answer_missing(prompt)
+            self.entered.set()
+            self.gate.wait()
+            return answer_missing(prompt)
+
+        return Fake(route.host, reply)
+
+
+@pytest.mark.req("R-M9")
+def test_over_the_thread_cap_of_models_yaml_a_check_is_degraded_at_once(tmp_path: Path) -> None:
+    models = tmp_path / "models.yaml"
+    text = MODELS.read_text(encoding="utf-8")
+    models.write_text(re.sub(r"limit: \{ threads: \d+ \}", "limit: { threads: 1 }", text), encoding="utf-8")
+    factory = Gated(threading.Event(), threading.Event())
+    app = create_app(factory, env=ENV, models=models, audit=tmp_path / "audit.jsonl", timer=FixedClock())
+    api = TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
+    first: list[Any] = []
+    slow = threading.Thread(target=lambda: first.append(post(api, raw(8))))
+    slow.start()
+    factory.entered.wait()
+    second = post(api, raw(8))
+    factory.gate.set()
+    slow.join()
+    assert (second.status_code, second.json()["degraded"]) == (200, True)
+    assert [line["result"] for line in audit_lines(tmp_path)] == ["model_busy", "ok"]

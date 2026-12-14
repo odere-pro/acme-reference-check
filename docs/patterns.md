@@ -21,7 +21,7 @@ Each code cell has the form `path::name`. The gate in `make test` fails when a p
 | Pattern | Code | Decision | Gate |
 |---|---|---|---|
 | Composition root | `src/pipeline/wiring.py::Deps`, `src/pipeline/service.py::run` | [ADR 0009](adr/0009-one-use-case-service.md) | The import contracts of ADR 0003 and ADR 0009 in `pyproject.toml` |
-| Ports and fakes | `src/kernel/ports.py::Clock`, `src/kernel/fakes.py::FixedClock`, `src/extract/step.py::ModelDoor`, `src/audit/ports.py::AuditSink` | [ADR 0008](adr/0008-ports-and-fakes.md) | `src/pipeline/tests/test_architecture.py::test_each_port_has_a_fake_a_contract_test_and_a_narrow_interface` |
+| Ports and fakes | `src/kernel/ports.py::Clock`, `src/kernel/fakes.py::FixedClock`, `src/extract/step.py::ModelDoor`, `src/audit/ports.py::AuditSink`, `src/api/ports.py::FeedbackSink` | [ADR 0008](adr/0008-ports-and-fakes.md) | `src/pipeline/tests/test_architecture.py::test_each_port_has_a_fake_a_contract_test_and_a_narrow_interface` |
 | One model door | `src/gateway/door.py::Gateway.call` | [ADR 0001](adr/0001-rules-decide-model-extracts.md) | `src/gateway/tests/test_one_door.py::test_no_model_door_outside_the_gateway` |
 | Masked text type | `src/privacy/mask.py::MaskedText`, `src/privacy/mask.py::mask` | [ADR 0012](adr/0012-masked-text-type.md) | `src/pipeline/tests/test_architecture.py::test_only_privacy_makes_masked_text_and_the_model_gets_only_masked_text` |
 | Error codes and fault groups | `src/kernel/codes.py::Code`, `src/kernel/codes.py::FAULT_GROUPS`, `src/cli/exits.py::EXIT_CODES`, `src/api/status.py::HTTP_STATUS` | [ADR 0010](adr/0010-error-codes-and-end-states.md) | `src/kernel/tests/test_codes.py::test_each_code_is_in_exactly_one_fault_group_or_is_ok` |
@@ -135,7 +135,7 @@ Each code cell has the form `path::name`. The gate in `make test` fails when a p
 
 ### Authentication middleware
 
-- **Use:** `BasicAuthMiddleware` wraps the web app in `create_app`. Each path except `/health` needs the credential.
+- **Use:** `BasicAuthMiddleware` wraps the web app in `create_app`. Each path except `/health` and `/ready` needs the credential.
 - **Extend:** a sign-on can replace `BasicAuth` behind the same middleware. Keep the 401 body and the `unauthorized` event. Never put a credential in a log line.
 
 ### Metrics from events

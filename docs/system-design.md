@@ -137,11 +137,12 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 | Part | Where | What it does |
 |---|---|---|
 | Model choice | `select_model` in `src/config/loader.py`, called by `preflight` in `src/pipeline/wiring.py` | Picks the model from `REFGAP_PROVIDER` and `REFGAP_MODEL`, or from `--provider` and `--model`. Stops the start with `bad_config`, `model_missing` or `key_missing` |
-| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when an OpenRouter model has no `eval` record with `result: pass` on `extract@v1` |
+| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when a model on a route that is not `ollama` has no `eval` record with `result: pass` on `extract@v1` and its own model id |
 | Fallback model | `attempts` and `fallback_model` in `src/config/loader.py`, run by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
 | Time split | `attempts` and `REMOTE_SHARE` in `src/config/loader.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
 | Retry | `_attempt` and `RETRY_TABLE` in `src/pipeline/wiring.py`, with `resilience.retry` | A bad schema retries at once. A model error retries with backoff. A time-out, an open breaker and a refusal stop the retry. The `retry` part of `models.yaml` gives at most 3 tries for each model |
 | Circuit breaker | `Breakers` in `src/resilience/breaker.py`, called by `_attempt` | 3 faults (`time_out` or `model_error`) open the breaker of a model for 30 s. An open breaker gives `circuit_open`, and the chain goes to the fallback. The API keeps one breaker set for all checks |
+| Thread cap | `Slots` in `src/resilience/limit.py`, given to `Gateway` by `Deps.slots` | The API allows at most 8 live model threads (`limit.threads` in `models.yaml`). A thread frees its place when the model call ends, also after a time-out. A check over the cap gets a degraded result at once with `model_busy` |
 | One call | `Gateway.call` in `src/gateway/door.py` | Calls one model. An error or a time-out ends the call |
 
 - Without a choice, the route is `local` and the model is its `default_model`, `local/gemma4:e4b-mlx`.
@@ -213,7 +214,7 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 - The API does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
 - The API does not start with only one of `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` (exit 2, `bad_tls_config`).
-- A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` needs no credential.
+- A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` and `/ready` need no credential.
 - Each request writes one audit line with the user `api-user`. A refused request writes `result=bad_bundle`.
 
 ## Data rules

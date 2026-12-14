@@ -40,7 +40,7 @@ class FakeModel:
     received: list[str] = field(default_factory=list)
     never: threading.Event = field(default_factory=threading.Event)
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.received.append(text)
         if self.mode == "down":
             raise ConnectionError("fake model down")
@@ -223,7 +223,7 @@ def test_client_that_cannot_start_is_a_model_error() -> None:
 class Rejecting:
     error: Exception
 
-    def run_sync(self, text: str) -> None:
+    def run_sync(self, text: str, model_settings: object = None) -> None:
         raise self.error
 
 

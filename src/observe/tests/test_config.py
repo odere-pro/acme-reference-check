@@ -28,7 +28,7 @@ def test_bad_log_level_is_refused(value: object) -> None:
     assert error.value.code == codes.BAD_LOG_LEVEL
 
 
-@pytest.mark.parametrize("value", ["otlp", 1])
+@pytest.mark.parametrize("value", ["jaeger", 1])
 def test_bad_trace_mode_is_refused(value: object) -> None:
     with pytest.raises(BadTraceMode) as error:
         ObserveConfig.from_mapping({"trace_mode": value})

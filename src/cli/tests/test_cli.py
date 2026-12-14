@@ -63,7 +63,7 @@ class Fake:
     reply: Callable[[str], str]
     received: list[str] = field(default_factory=list)
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.received.append(text)
         return self.reply(text)
 
@@ -662,6 +662,8 @@ def test_openrouter_down_falls_back_to_the_local_model(
     fallback = [line for line in logs if "model_fallback" in line.values()]
     assert len(fallback) == 1
     assert {fallback[0][k] for k in ("from_model", "to_model", "reason")} == {REMOTE, LOCAL, "model_error"}
+    outage = [line["level"] for line in logs if line["event"] in ("model_retry", "model_fallback")]
+    assert outage == ["warning"] * 3
 
 
 @pytest.mark.req("R-M9")
@@ -733,7 +735,7 @@ def test_openrouter_model_without_a_passing_eval_stops_before_a_model_call(
     text = (ROOT / "models.yaml").read_text(encoding="utf-8")
     models = tmp_path / "models.yaml"
     models.write_text(
-        text.replace("{ result: pass, prompt: extract@v1", "{ result: fail, prompt: extract@v1"), encoding="utf-8"
+        text.replace("result: pass, prompt: extract@v1", "result: fail, prompt: extract@v1"), encoding="utf-8"
     )
     factory = FakeFactory()
     code, output, _factory = run(bundle(1), factory, *OPENROUTER, "--models", str(models))
@@ -850,6 +852,23 @@ def test_bad_metrics_mode_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytes
     assert code == 2
     assert printed == []
     assert "bad_metrics_mode" in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+@pytest.mark.parametrize(
+    ("variable", "code"), [("REFGAP_METRICS", "bad_metrics_mode"), ("REFGAP_TRACE", "bad_trace_mode")]
+)
+def test_otlp_without_an_endpoint_exits_2(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], variable: str, code: str
+) -> None:
+    monkeypatch.setenv(variable, "otlp")
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    printed: list[str] = []
+    exit_code = main(
+        ["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=printed.append
+    )
+    assert (exit_code, printed) == (2, [])
+    assert code in capsys.readouterr().err
 
 
 @pytest.mark.req("R-M10")

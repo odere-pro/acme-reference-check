@@ -18,7 +18,7 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.settings import ModelSettings
 
 from config import ModelEntry, Route
-from gateway.door import ClientFactory, GatewayFailed, ModelClient
+from gateway.door import ClientFactory, Completion, GatewayFailed, ModelClient
 from kernel import Code
 
 TEMPERATURE = 0
@@ -71,9 +71,11 @@ class AgentClient:
             ],
         )
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> Completion:
         try:
-            return self.agent.run_sync(text).output
+            result = self.agent.run_sync(text, model_settings=ModelSettings(timeout=timeout_s))
+            usage = result.usage()
+            return Completion(result.output, usage.input_tokens, usage.output_tokens)
         except ModelAuthenticationError:
             raise GatewayFailed(Code.MODEL_AUTH_ERROR) from None
         except ModelNotFoundError:

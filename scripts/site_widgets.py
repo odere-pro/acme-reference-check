@@ -67,7 +67,11 @@ def openapi_schema() -> dict[str, Any]:
     from api.app import create_app
 
     with tempfile.TemporaryDirectory() as folder:
-        env = {"AUDIT_HMAC_KEY": "site-build-only", "REFGAP_API_USER": "site", "REFGAP_API_PASSWORD": "site-build-only"}
+        env = {
+            "AUDIT_HMAC_KEY": "site-build-only-key",
+            "REFGAP_API_USER": "site",
+            "REFGAP_API_PASSWORD": "site-build-only-password",
+        }
         app = create_app(env=env, models=ROOT / "models.yaml", audit=Path(folder) / "audit.jsonl")
         return app.openapi()
 

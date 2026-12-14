@@ -38,7 +38,7 @@ The start check stops the start at the first fault, in this order. Each stop giv
 | 2 | No model is given, and the route has no `default_model` | `model_missing` |
 | 3 | The model is not in the models file, or it is on another route | `bad_config` |
 | 4 | The route has `key_env`, and that key is empty | `key_missing` |
-| 5 | An OpenRouter model has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`) | `model_not_evaluated` |
+| 5 | A model on a route that is not `ollama` has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`), or its record names another model id | `model_not_evaluated` |
 
 - OpenRouter has no default model. Thus OpenRouter always needs `REFGAP_MODEL` or `--model`.
 - The app never uses a default key.
@@ -98,6 +98,7 @@ The model has 1 of 4 faults:
 | Time-out | `time_out` | The call passes its part of the time limit: 6 s for an OpenRouter model, the rest of the 10 s for the local model |
 | Bad schema | `bad_schema` | The answer does not match the closed output schema after 2 retries on the same model |
 | Open breaker | `circuit_open` | The API got 3 errors or time-outs from the model in a row, so it skips the model for 30 s. Then 1 trial call runs |
+| Busy | `model_busy` | The API has 8 model calls in progress, the cap in the `limit` part of `models.yaml`. A late call keeps its place until it ends |
 
 What happens after a fault:
 
@@ -110,6 +111,7 @@ What happens after a fault:
 - A refusal stops the model step at once, with no fallback. The refusal codes are `pii_refused` and `host_refused`.
 - A local run has no fallback model.
 - The rules-only result never blocks the send.
+- A masked referral text of more than 8,000 characters (`MAX_TEXT_CHARS` in `src/pipeline/wiring.py`) gets no model call. The check gives the rules-only result with `degraded: true` and `result=text_too_long`.
 
 ## Turn the model step off
 

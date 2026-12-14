@@ -61,6 +61,15 @@ def test_a_failed_audit_write_gives_no_output() -> None:
     assert (outcome.result, outcome.text) == (Code.AUDIT_WRITE_FAILED, "")
 
 
+@pytest.mark.req("R-M9")
+def test_a_failed_audit_write_reaches_the_warning_log() -> None:
+    stream = io.StringIO()
+    setup_logging("warning", stream)
+    _run(_good, MemoryAuditSink(broken=True))
+    lines = [json.loads(line) for line in stream.getvalue().splitlines()]
+    assert [(line["level"], line["event"]) for line in lines] == [("warning", "audit_write_failed")]
+
+
 def test_a_bad_bundle_gives_its_code_and_an_error_body() -> None:
     sink = MemoryAuditSink()
     outcome = _run(_raises(BadBundle()), sink)
@@ -140,7 +149,7 @@ def test_an_unexpected_error_logs_its_type_and_never_its_message() -> None:
 class AuthFailed:
     host = "openrouter.ai"
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         raise GatewayFailed(Code.MODEL_AUTH_ERROR)
 
 

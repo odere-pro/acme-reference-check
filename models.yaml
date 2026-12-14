@@ -3,7 +3,8 @@
 # A run uses one model: REFGAP_PROVIDER picks the route (default: local),
 # REFGAP_MODEL picks the model (default: the default_model of the route).
 # The openrouter route has no default_model: it needs REFGAP_MODEL and ROUTER_API_KEY.
-# An openrouter model runs only with eval.result pass on the current prompt version.
+# A model of a route that is not ollama runs only with eval.result pass on the current prompt version
+# and an eval.model that is the id of the model.
 # When it fails, the check falls back to the local default model (ADR 0007).
 # OpenRouter is for synthetic benchmarks only (brief ground rules). It never gets real data.
 # Production uses models.production.yaml: one route, the AI Gateway of the company.
@@ -30,7 +31,7 @@ models:
     heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
                 card: https://ai.google.dev/gemma, data_retention: local }
     price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
-    eval: { result: pass, prompt: extract@v1, source: "eval/RESULTS.md, local run of 2026-12-13" }
+    eval: { model: "gemma4:e4b-mlx", result: pass, prompt: extract@v1, source: "eval/RESULTS.md, local run of 2026-12-13" }
 
   # The 3 OpenRouter models that passed the eval. Closed weights, synthetic data only.
   openrouter/gpt-6.2-sol:
@@ -41,7 +42,7 @@ models:
     heritage: { open_weights: false, maker: OpenAI, jurisdiction: US, licence: proprietary API terms,
                 card: https://openai.com/api, data_retention: zdr }
     price: { input_usd_per_mtok: 2, output_usd_per_mtok: 10, source: "OpenRouter, 8 Dec 2026: openai endpoint" }
-    eval: { result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
+    eval: { model: "openai/gpt-6.2-sol", result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
   openrouter/gemini-4-neon:
     route: openrouter
     id: google/gemini-4-neon
@@ -50,7 +51,7 @@ models:
     heritage: { open_weights: false, maker: Google, jurisdiction: US, licence: proprietary API terms,
                 card: https://ai.google.dev/gemini-api, data_retention: zdr }
     price: { input_usd_per_mtok: 3, output_usd_per_mtok: 15, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
-    eval: { result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
+    eval: { model: "google/gemini-4-neon", result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
   openrouter/gemini-3.8-flash:
     route: openrouter
     id: google/gemini-3.8-flash
@@ -59,9 +60,10 @@ models:
     heritage: { open_weights: false, maker: Google, jurisdiction: US, licence: proprietary API terms,
                 card: https://ai.google.dev/gemini-api, data_retention: zdr }
     price: { input_usd_per_mtok: 0.75, output_usd_per_mtok: 3.75, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
-    eval: { result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
+    eval: { model: "google/gemini-3.8-flash", result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
 
-# The retry policy of one model attempt and the circuit breaker of each model: ADR 0014 and src/resilience/AGENTS.md.
+# The retry policy of one model attempt, the circuit breaker of each model and the cap of live model threads: ADR 0014 and src/resilience/AGENTS.md.
 resilience:
   retry: { tries: 3, base_s: 0.5, factor: 2, cap_s: 2, min_try_s: 1 }
   breaker: { faults: 3, cool_s: 30 }
+  limit: { threads: 8 }

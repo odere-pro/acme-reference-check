@@ -65,7 +65,7 @@ class Fake:
         self.host = host
         self.down = down
 
-    def complete(self, text):
+    def complete(self, text, timeout_s):
         if self.down:
             raise RuntimeError("model_error")
         return fake_reply(text)

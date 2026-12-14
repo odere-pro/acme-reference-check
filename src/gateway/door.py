@@ -10,17 +10,24 @@ from config.schema import ModelEntry, ModelsConfig, Route
 from kernel import Code, CodedError
 from observe import event, model_step
 from privacy import Identity, MaskedText, find_pii
-from resilience import CallFailed, TimedOut, call_with_limit
+from resilience import Busy, CallFailed, Slots, TimedOut, call_with_limit
 from secure import allowed_host
 
 TIME_LIMIT_S = 10.0
 CALL_ERRORS = (OSError, RuntimeError, ValueError)
 
 
+@dataclass(frozen=True)
+class Completion:
+    text: str
+    in_tokens: int = 0
+    out_tokens: int = 0
+
+
 class ModelClient(Protocol):
     host: str
 
-    def complete(self, text: str) -> str: ...
+    def complete(self, text: str, timeout_s: float) -> str | Completion: ...
 
 
 ClientFactory = Callable[[str, ModelEntry, Route], ModelClient]
@@ -47,29 +54,41 @@ class GatewayTimeout(GatewayError):
     code = Code.TIME_OUT
 
 
+class GatewayBusy(GatewayError):
+    code = Code.MODEL_BUSY
+
+
 @dataclass(frozen=True)
 class Reply:
     text: str
     model: str
     route: str
+    in_tokens: int = 0
+    out_tokens: int = 0
 
 
-def _run(client: ModelClient, text: str, wait_s: float) -> str:
-    def attempt() -> str | GatewayFailed:
+def _run(client: ModelClient, text: str, wait_s: float, slots: Slots | None) -> Completion:
+    def attempt() -> str | Completion | GatewayFailed:
         try:
-            return client.complete(text)
+            return client.complete(text, wait_s)
         except GatewayFailed as fault:
             return fault
 
     try:
-        answer = call_with_limit(attempt, wait_s, CALL_ERRORS)
+        answer = call_with_limit(attempt, wait_s, CALL_ERRORS, slots)
+    except Busy:
+        raise GatewayBusy from None
     except TimedOut:
         raise GatewayTimeout from None
     except CallFailed:
         raise GatewayFailed from None
     if isinstance(answer, GatewayFailed):
         raise GatewayFailed(answer.code) from None
-    return answer
+    return answer if isinstance(answer, Completion) else Completion(answer)
+
+
+def _reply(answer: Completion, model: str, route: str) -> Reply:
+    return Reply(answer.text, model, route, answer.in_tokens, answer.out_tokens)
 
 
 class Gateway:
@@ -79,8 +98,10 @@ class Gateway:
         factory: ClientFactory,
         time_limit_s: float = TIME_LIMIT_S,
         tracer_provider: trace.TracerProvider | None = None,
+        slots: Slots | None = None,
     ) -> None:
         self.config = config
+        self.slots = slots
         self.factory = factory
         self.time_limit_s = time_limit_s
         self.allowed_hosts = config.allowed_hosts()
@@ -109,6 +130,7 @@ class Gateway:
             self.tracer,
             model,
             entry.route,
-            lambda: Reply(text=_run(client, text, limit), model=model, route=entry.route),
+            lambda: _reply(_run(client, text, limit, self.slots), model, entry.route),
             (GatewayError,),
+            counts=lambda reply: (reply.in_tokens, reply.out_tokens),
         )

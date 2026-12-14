@@ -13,6 +13,7 @@ from config.loader import (
     attempts,
     breaker_policy,
     fallback_model,
+    limit_policy,
     load_checklist,
     load_models,
     pick_model,
@@ -22,8 +23,9 @@ from config.loader import (
     select_model,
     validate_run,
 )
-from config.schema import Checklist, ChecklistElement, ModelEntry, ModelsConfig, Route
+from config.schema import ModelEntry, ModelsConfig, Route
 from config.settings import MODEL_ENV, PROVIDER_ENV, Settings
+from rules.schema import Checklist, ChecklistElement
 
 __all__ = [
     "BAD_CHECKLIST",
@@ -48,6 +50,7 @@ __all__ = [
     "attempts",
     "breaker_policy",
     "fallback_model",
+    "limit_policy",
     "load_checklist",
     "load_models",
     "pick_model",
