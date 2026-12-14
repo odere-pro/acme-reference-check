@@ -8,7 +8,7 @@ COV_MIN ?= 85
 RUNS ?= 5
 BUNDLE ?= data/synthetic/bundle-08.json
 EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
-SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL
+SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL -u REFGAP_TLS_CERT -u REFGAP_TLS_KEY
 
 .PHONY: help setup fmt lint type test test-fast test-model check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
@@ -119,7 +119,7 @@ run: ## Check one bundle: make run BUNDLE=data/synthetic/bundle-08.json. Local m
 	@test -n "$$AUDIT_HMAC_KEY" || { echo 'AUDIT_HMAC_KEY is not set. Run: export AUDIT_HMAC_KEY="$$(openssl rand -hex 32)"' >&2; exit 3; }
 	uv run refgap check $(BUNDLE)
 
-api: ## Start the local test API with Swagger on 127.0.0.1:8000 (needs AUDIT_HMAC_KEY, REFGAP_API_USER, REFGAP_API_PASSWORD and Ollama)
+api: ## Start the local test API with Swagger on 127.0.0.1:8000 (needs AUDIT_HMAC_KEY, REFGAP_API_USER, REFGAP_API_PASSWORD and Ollama; optional TLS pair REFGAP_TLS_CERT and REFGAP_TLS_KEY)
 	@test -n "$$REFGAP_API_USER" && test -n "$$REFGAP_API_PASSWORD" || { echo "api_auth_missing: set REFGAP_API_USER and REFGAP_API_PASSWORD" >&2; exit 2; }
 	uv run refgap-api
 

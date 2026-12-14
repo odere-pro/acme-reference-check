@@ -13,7 +13,7 @@ timestamp: 2026-12-09T22:43:07Z
 | Replace basic authentication with a sign-on | The API has one shared user and password (ADR 0015). Use the sign-on of the EHR (OIDC) or mutual TLS before a deployment | owner |
 | Check the care relationship | No code checks that the user may read this patient (PDL 4 kap 1 §, HSLF-FS 2016:40). The EHR or the service must check it before the check runs | owner |
 | Take the audit user from the token | `USER = "api-user"` in `src/api/app.py` is a constant. The audit line cannot tell who asked | owner |
-| Add TLS | `src/api/main.py` runs plain HTTP on 127.0.0.1. Another host needs TLS | owner |
+| Give a coded exit for a missing TLS file | `main.py` gives the 2 TLS paths to uvicorn without a check. A path to a missing file stops the start with a traceback, not with `bad_tls_config` | owner |
 | Limit the rate and the parallel calls | No limit per caller (OWASP-06, NIS2). Ollama runs one call at a time, so many requests queue and pass the 10 s limit | owner |
 | Turn off Swagger outside tests | `/docs` and `/openapi.json` are always on. They show the API to each caller | owner |
 | Set server timeouts and a queue limit | uvicorn runs with its default timeouts. A slow client can hold a worker | owner |

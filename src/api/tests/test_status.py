@@ -41,3 +41,8 @@ def test_each_start_fault_has_one_exit_code() -> None:
 @pytest.mark.req("R-M10")
 def test_a_missing_api_credential_is_a_start_fault_with_exit_2() -> None:
     assert START_EXIT[Code.API_AUTH_MISSING] == 2
+
+
+@pytest.mark.req("R-M10")
+def test_a_bad_tls_config_is_a_start_fault_with_exit_2_and_status_500() -> None:
+    assert (START_EXIT[Code.BAD_TLS_CONFIG], HTTP_STATUS[Code.BAD_TLS_CONFIG]) == (2, 500)

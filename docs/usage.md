@@ -159,6 +159,8 @@ REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.lo
 
 The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` requires basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the 2 values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
 
+TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths. One path alone stops the start with exit 2 and `bad_tls_config`.
+
 1. Start the server:
 
    ```bash

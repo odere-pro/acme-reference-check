@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from secure.errors import BadSecureConfig
+from secure.errors import BadSecureConfig, BadTlsConfig
 
 DEFAULT_MAX_BODY_BYTES = 1_048_576
 DEFAULT_MEDIA_TYPES = frozenset({"application/fhir+json", "application/json"})
@@ -70,6 +70,33 @@ class LocalRoutePolicy:
         if not isinstance(kind, str) or not _is_name(kind):
             raise BadSecureConfig
         return cls(kind=kind, hosts=_names(mapping.get("hosts"), DEFAULT_LOCAL_HOSTS))
+
+
+def _path(value: object) -> str:
+    if not isinstance(value, str):
+        raise BadTlsConfig
+    return value.strip()
+
+
+@dataclass(frozen=True)
+class TlsConfig:
+    cert: str = ""
+    key: str = ""
+
+    def __post_init__(self) -> None:
+        cert, key = _path(self.cert), _path(self.key)
+        if bool(cert) != bool(key):
+            raise BadTlsConfig
+        object.__setattr__(self, "cert", cert)
+        object.__setattr__(self, "key", key)
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.cert)
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, object]) -> TlsConfig:
+        return cls(cert=_path(mapping.get("cert", "")), key=_path(mapping.get("key", "")))
 
 
 DEFAULT_BODY = BodyPolicy()

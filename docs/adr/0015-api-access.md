@@ -6,11 +6,11 @@ timestamp: 2026-12-14T09:59:05Z
 
 # ADR 0015: basic authentication and optional TLS on the local API
 
-**Bottom line:** the local API will require basic authentication on each route except `/health`. The user and the password come from the environment and have no default. TLS will be optional, as a pair of a certificate file and a key file. The API still binds only to 127.0.0.1.
+**Bottom line:** the local API requires basic authentication on each route except `/health`. The user and the password come from the environment and have no default. TLS is optional, as a pair of a certificate file and a key file. The API still binds only to 127.0.0.1.
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M10 |
 | Source | `src/api/app.py`, `src/api/main.py`, `src/api/guard.py`, `src/api/TODO.md`, [ADR 0004](0004-local-http-api.md) |
@@ -27,7 +27,7 @@ Architecture decision record (ADR) [0004](0004-local-http-api.md) gave the local
 
 ## Decision
 
-Option 3. The code will obey these rules:
+Option 3. The code obeys these rules:
 
 - `secure.BasicAuth.check(header)` compares the user and the password with `hmac.compare_digest`.
 - A pure middleware in `secure` calls `BasicAuth`. It uses the standard Python web interface and imports no web framework.

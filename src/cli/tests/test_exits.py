@@ -21,6 +21,7 @@ def test_each_code_and_each_state_has_one_exit_code() -> None:
         (Code.KEY_MISSING, 2),
         (Code.BAD_LOG_LEVEL, 2),
         (Code.BAD_TRACE_MODE, 2),
+        (Code.BAD_TLS_CONFIG, 2),
         (Code.AUDIT_KEY_MISSING, 3),
         (Code.AUDIT_WRITE_FAILED, 4),
     ],

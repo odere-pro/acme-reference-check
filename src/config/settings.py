@@ -12,6 +12,8 @@ METRICS_ENV = "REFGAP_METRICS"
 AUDIT_KEY_ENV = "AUDIT_HMAC_KEY"
 API_USER_ENV = "REFGAP_API_USER"
 API_PASSWORD_ENV = "REFGAP_API_PASSWORD"  # noqa: S105
+TLS_CERT_ENV = "REFGAP_TLS_CERT"
+TLS_KEY_ENV = "REFGAP_TLS_KEY"
 KEY_SUFFIX = "_API_KEY"
 
 
@@ -25,6 +27,8 @@ class Settings:
     audit_key: str = field(default="", repr=False)
     api_user: str = field(default="", repr=False)
     api_password: str = field(default="", repr=False)
+    tls_cert: str = ""
+    tls_key: str = ""
     keys: Mapping[str, str] = field(default_factory=dict, repr=False)
 
     @classmethod
@@ -38,5 +42,7 @@ class Settings:
             audit_key=env.get(AUDIT_KEY_ENV, ""),
             api_user=env.get(API_USER_ENV, ""),
             api_password=env.get(API_PASSWORD_ENV, ""),
+            tls_cert=env.get(TLS_CERT_ENV, ""),
+            tls_key=env.get(TLS_KEY_ENV, ""),
             keys=MappingProxyType({name: value for name, value in env.items() if name.endswith(KEY_SUFFIX)}),
         )
