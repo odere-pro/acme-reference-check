@@ -26,6 +26,7 @@ from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
 from observe import setup_tracing
 from pipeline.service import Deps, Outcome, Trail, preflight, run
+from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
 
 USER = "api-user"
@@ -111,6 +112,7 @@ def create_app(
     audit: Path = DEFAULT_PATH,
     examples: Path = EXAMPLES_DIR,
     clock: Clock = SYSTEM_CLOCK,
+    timer: Timer = SYSTEM_CLOCK,
     settings: Settings | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env(os.environ if env is None else env)
@@ -127,6 +129,7 @@ def create_app(
         run,
         tracer_provider=provider,
         clock=clock,
+        timer=timer,
     )
     preflight(deps, settings.keys)
     checker = Checker(deps, Trail(key, USER, FileAuditSink(audit), clock))

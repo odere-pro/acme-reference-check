@@ -26,6 +26,7 @@ from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
 from pipeline.service import Deps, Trail, preflight, run
+from resilience import Clock as Timer
 from rules import CHECKLIST_PATH, Rules
 
 DEFAULT_USER = "cli-user"
@@ -73,6 +74,7 @@ def main(
     time_limit_s: float = TIME_LIMIT_S,
     env: Mapping[str, str] | None = None,
     clock: Clock = SYSTEM_CLOCK,
+    timer: Timer = SYSTEM_CLOCK,
 ) -> int:
     """The output goes to stdout only after its audit line is written. A failed audit write gives exit 4."""
     args = _parser().parse_args(argv)
@@ -92,6 +94,7 @@ def main(
         time_limit_s=time_limit_s,
         tracer_provider=provider,
         clock=clock,
+        timer=timer,
     )
     outcome = run(partial(_prepare, args, make, settings), trail, started)
     if outcome.text:

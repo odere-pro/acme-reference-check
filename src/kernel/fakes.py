@@ -18,6 +18,9 @@ class FixedClock:
     def now(self) -> datetime:
         return self._start + timedelta(seconds=self._elapsed_s)
 
+    def sleep(self, seconds: float) -> None:
+        self.advance(seconds)
+
     def advance(self, seconds: float) -> None:
         if seconds < 0:
             raise ValueError("negative_step")

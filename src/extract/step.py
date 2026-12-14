@@ -9,12 +9,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from gateway import Gateway, GatewayError
-from kernel import SYSTEM_CLOCK, Clock, Code, CodedError
+from kernel import Code, CodedError
 from privacy import Identity, MaskedText, insert
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "extract@v1.md"
 PROMPT_VERSION = "extract@v1"
-RETRIES = 2
 BAD_SCHEMA = Code.BAD_SCHEMA
 TEXT_SLOT = "{text}"
 FENCE = f"<untrusted_referral>\n{TEXT_SLOT}\n</untrusted_referral>"
@@ -79,22 +78,16 @@ def extract(
     template: str,
     identity: Identity | None = None,
     time_limit_s: float | None = None,
-    clock: Clock = SYSTEM_CLOCK,
 ) -> Extraction:
-    """A bad schema gets 2 retries on the same model, inside the one time limit."""
     fenced = fence(masked)
     elements = ", ".join(f"`{name}`" for name in names)
     prompt = insert(template.replace("{elements}", elements), TEXT_SLOT, fenced)
-    limit = gateway.time_limit_s if time_limit_s is None else min(time_limit_s, gateway.time_limit_s)
-    deadline = clock.monotonic() + limit
-    for _attempt in range(RETRIES + 1):
-        try:
-            reply = gateway.call(model, prompt, identity, time_limit_s=deadline - clock.monotonic())
-        except GatewayError as error:
-            raise ExtractFailed(error.code) from None
-        try:
-            answer = parse(reply.text)
-        except ValueError:
-            continue
-        return Extraction(_keep(answer, names), reply.model, reply.route, PROMPT_VERSION, fenced)
-    raise ExtractFailed(BAD_SCHEMA)
+    try:
+        reply = gateway.call(model, prompt, identity, time_limit_s=time_limit_s)
+    except GatewayError as error:
+        raise ExtractFailed(error.code) from None
+    try:
+        answer = parse(reply.text)
+    except ValueError:
+        raise ExtractFailed(BAD_SCHEMA) from None
+    return Extraction(_keep(answer, names), reply.model, reply.route, PROMPT_VERSION, fenced)

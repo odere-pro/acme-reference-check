@@ -658,8 +658,7 @@ def test_openrouter_bad_answer_falls_back_to_the_local_model(monkeypatch: pytest
     monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
     factory = ByModel({REMOTE: bad_json})
     _code, output = run_selected(factory, *OPENROUTER)
-    assert factory.asked[-1] == LOCAL
-    assert set(factory.asked[:-1]) == {REMOTE}
+    assert factory.asked == [REMOTE, REMOTE, REMOTE, LOCAL]
     assert output["versions"]["model"] == LOCAL
 
 

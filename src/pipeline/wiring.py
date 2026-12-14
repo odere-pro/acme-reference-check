@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from itertools import pairwise
 from pathlib import Path
+from typing import cast
 
 from opentelemetry.trace import TracerProvider
 
@@ -16,12 +16,16 @@ from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
+from resilience import Clock as Timer
+from resilience import RetryPolicy, first_good, retry
 from rules import RecordFact, Rules, record_facts
 from validate import validate
 
 NO_MODEL = "none"
 RULES_ONLY = "rules_only"
 REFUSALS = frozenset({Code.PII_REFUSED, Code.HOST_REFUSED})
+SCHEMA_RETRY = RetryPolicy(retries=2)
+AT_ONCE_S = 0.0
 
 
 @dataclass(frozen=True)
@@ -34,6 +38,7 @@ class Deps:
     time_limit_s: float = TIME_LIMIT_S
     tracer_provider: TracerProvider | None = None
     clock: Clock = SYSTEM_CLOCK
+    timer: Timer = SYSTEM_CLOCK
 
 
 def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
@@ -65,19 +70,27 @@ def _output(referral: Referral, rules: Rules, findings: list[Finding], model: st
     return Output(request_id=referral.request_id, degraded=degraded, findings=findings, versions=versions)
 
 
+def _schema_retry(error: Exception) -> float | None:
+    return AT_ONCE_S if isinstance(error, ExtractFailed) and error.code == Code.BAD_SCHEMA else None
+
+
+def _stops(error: Exception) -> bool:
+    return not isinstance(error, ExtractFailed) or error.code in REFUSALS
+
+
 def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText, identity: Identity) -> Extraction:
     """Each attempt of the chain gets its budget inside the one limit. A refusal stops. A fault goes to the next."""
-    clock = deps.clock
-    deadline = clock.monotonic() + deps.time_limit_s
+    deadline = deps.clock.monotonic() + deps.time_limit_s
     chain = attempts(deps.config, deps.run, deps.time_limit_s)
-    for attempt, following in pairwise(chain):
-        try:
-            return _attempt(gateway, deps, attempt, deadline, names, masked, identity)
-        except ExtractFailed as error:
-            if error.code in REFUSALS:
-                raise
-            event("model_fallback", from_model=attempt.model, to_model=following.model, reason=error.code)
-    return _attempt(gateway, deps, chain[-1], deadline, names, masked, identity)
+
+    def step(attempt: Attempt) -> Callable[[], Extraction]:
+        return lambda: _attempt(gateway, deps, attempt, deadline, names, masked, identity)
+
+    def told(index: int, error: Exception) -> None:
+        reason = cast(ExtractFailed, error).code
+        event("model_fallback", from_model=chain[index].model, to_model=chain[index + 1].model, reason=reason)
+
+    return first_good([step(attempt) for attempt in chain], _stops, told)
 
 
 def _attempt(
@@ -89,8 +102,13 @@ def _attempt(
     masked: MaskedText,
     identity: Identity,
 ) -> Extraction:
-    limit = min(attempt.budget_s, deadline - deps.clock.monotonic())
-    return extract(gateway, attempt.model, names, masked, deps.prompt, identity, limit, deps.clock)
+    clock = deps.clock
+    end = clock.monotonic() + min(attempt.budget_s, deadline - clock.monotonic())
+
+    def once() -> Extraction:
+        return extract(gateway, attempt.model, names, masked, deps.prompt, identity, end - clock.monotonic())
+
+    return retry(once, SCHEMA_RETRY, deps.timer, _schema_retry)
 
 
 def check(referral: Referral, deps: Deps) -> Checked:
