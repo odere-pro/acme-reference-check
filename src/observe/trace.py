@@ -1,5 +1,3 @@
-"""Traces hold span names, model names, routes, times and codes. They never hold a prompt or an answer."""
-
 from __future__ import annotations
 
 import sys

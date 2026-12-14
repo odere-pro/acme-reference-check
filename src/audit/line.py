@@ -1,5 +1,3 @@
-"""One audit line per check. IDs, codes, counts, hashes and times only: no free text."""
-
 from __future__ import annotations
 
 import hashlib
@@ -38,7 +36,6 @@ class AuditFieldError(ValueError):
 
 
 def audit_key(value: str) -> bytes:
-    """The HMAC key from the environment. It has no default value."""
     value = value.strip()
     if not value:
         raise AuditKeyMissing
@@ -147,7 +144,6 @@ AUDIT_FIELDS = tuple(AuditLine.__dataclass_fields__)
 
 
 def write_line(line: AuditLine, path: Path = DEFAULT_PATH) -> None:
-    """A check whose audit line cannot be written fails closed: the caller gets no result."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as handle:

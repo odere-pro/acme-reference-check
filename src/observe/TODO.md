@@ -1,6 +1,6 @@
 ---
 description: "Open items of observe."
-tags: [todo, src]
+tags: [todo, src, observe]
 timestamp: 2026-12-10T01:59:58Z
 ---
 

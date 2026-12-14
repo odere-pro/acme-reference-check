@@ -34,3 +34,11 @@ The eval measures if the model step finds the gaps of a referral and gives quote
 - **Run:** `python eval/cost.py` prints one cost line per model. Exit code 2 means an input file cannot be read.
 - **Tests:** `eval/tests/` proves the cost script and the adapter with the fake model.
 - **Docs:** [evidence.md](evidence.md), `spec/02-compiled-spec.md` (R-M11, R-S2), `docs/test-plan.md`.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `evaltask/stamp.py` | `code_hash` | The hash covers the code that the eval runs, the prompt, the checklist and models.yaml, not the tests. |

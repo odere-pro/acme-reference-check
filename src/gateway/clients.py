@@ -1,5 +1,3 @@
-"""Real model clients. This is the only file that imports a model provider library."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping

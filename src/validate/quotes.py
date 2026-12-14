@@ -1,9 +1,3 @@
-"""Keep a model quote only when it is in the sent text and no copy of it is in a sentence that speaks to the checker.
-
-A quote of an element with terms must hold one of its terms, in any letter case.
-A `present` clinical question needs a question mark in its quote. Without one it is `unclear`.
-"""
-
 from __future__ import annotations
 
 import re
@@ -56,14 +50,12 @@ def _check(item: Item, body: str, terms: Sequence[str]) -> Item:
 
 
 def _question(item: Item) -> Item:
-    """A request such as "Please assess." asks no question. Code marks it `unclear` and keeps the quote."""
     if item.element != QUESTION_ELEMENT or item.status != "present" or QUESTION_MARK in (item.quote or ""):
         return item
     return item.model_copy(update={"status": "unclear"})
 
 
 def validate(items: dict[str, Item], sent_text: str, *, terms: Mapping[str, Sequence[str]]) -> Validated:
-    """A bad quote gives `unclear` with no quote. Code collapses whitespace before the compare."""
     body = collapse(sent_text)
     checked = {name: _question(_check(item, body, terms.get(name, ()))) for name, item in items.items()}
     rejected = sum(1 for name, item in items.items() if item.status != "missing" and checked[name].quote != item.quote)

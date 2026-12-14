@@ -1,5 +1,3 @@
-"""The local API sends referral text only to a model on this computer."""
-
 from __future__ import annotations
 
 from config import ModelsConfig, Settings
@@ -36,7 +34,6 @@ def require_tls(settings: Settings) -> TlsConfig:
 
 
 def refuse_remote(config: ModelsConfig, model: str) -> None:
-    """The selected model must be local. A cloud model stops the API."""
     route = config.routes[config.models[model].route]
     if not has_local_route(route.kind, route.host):
         raise RemoteRouteRefused

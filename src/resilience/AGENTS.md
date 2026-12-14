@@ -1,6 +1,6 @@
 ---
 description: "Guide to the resilience feature: the time limit of one call, the retry and the fallback chain."
-tags: [agents, src]
+tags: [agents, src, resilience]
 timestamp: 2026-12-14T10:24:48Z
 ---
 
@@ -27,7 +27,7 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 | `ports.py` | The `Clock` protocol with `monotonic` and `sleep` |
 | `fakes.py` | `FakeClock`: a clock that moves only when a test sleeps |
 | `__init__.py` | The public names. Import from `resilience` |
-| `src/resilience/tests/` | The tests of the limit, the retry, the chain, the breaker, the configuration and the clock |
+| `tests/` | The tests of the limit, the retry, the chain, the breaker, the configuration and the clock |
 
 - **Time limit:** `call_with_limit` raises `TimedOut` when the call is late. It raises `CallFailed` when the call raises one of the listed errors.
 - **Retry:** `classify(error)` gives a `Wait`: `STOP`, `AT_ONCE` or `BACKOFF`. The value `STOP` raises the error. The value `AT_ONCE` retries with no sleep. The value `BACKOFF` sleeps `min(backoff(policy, n), deadline - now)` on `clock`, and then retries.

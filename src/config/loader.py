@@ -1,5 +1,3 @@
-"""A config error gives a code and field places. It never gives a file value."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -90,7 +88,6 @@ def _clean(value: str | None) -> str | None:
 
 
 def pick_model(config: ModelsConfig, provider: str | None, model: str | None) -> str:
-    """A run uses one listed model of one route. A route without a default model needs an explicit model."""
     route_name = _clean(provider) or DEFAULT_PROVIDER
     route = config.routes.get(route_name)
     if route is None:
@@ -106,7 +103,6 @@ def pick_model(config: ModelsConfig, provider: str | None, model: str | None) ->
 
 
 def select_model(config: ModelsConfig, provider: str | None, model: str | None, keys: Mapping[str, str]) -> str:
-    """A route with a key name needs that key in the environment before the start. No default key."""
     name = pick_model(config, provider, model)
     route_name = config.models[name].route
     key_env = config.routes[route_name].key_env
@@ -117,7 +113,6 @@ def select_model(config: ModelsConfig, provider: str | None, model: str | None, 
 
 
 def require_eval(config: ModelsConfig, model: str, prompt: str) -> None:
-    """An OpenRouter model runs only after it passed the eval with the prompt version of this code."""
     entry = config.models[model]
     if config.routes[entry.route].kind not in EVALUATED_KINDS:
         return
@@ -135,7 +130,6 @@ class RunConfig:
 def resolve(
     config: ModelsConfig, settings: Settings, provider: str | None = None, model: str | None = None
 ) -> RunConfig:
-    """A CLI option wins over its variable. Without a model, the run uses the default model of the route."""
     route = _clean(provider) or settings.provider or DEFAULT_PROVIDER
     name = pick_model(config, route, _clean(model) or settings.model)
     return RunConfig(config.models[name].route, name)
@@ -147,7 +141,6 @@ def validate_run(config: ModelsConfig, run: RunConfig, keys: Mapping[str, str], 
 
 
 def fallback_model(config: ModelsConfig, model: str) -> str | None:
-    """A model on another route falls back to the default model of the local route, when the file has one."""
     if config.models[model].route == DEFAULT_PROVIDER:
         return None
     local = config.routes.get(DEFAULT_PROVIDER)
@@ -161,7 +154,6 @@ class Attempt:
 
 
 def attempts(config: ModelsConfig, run: RunConfig, time_limit_s: float) -> tuple[Attempt, ...]:
-    """A remote model gets 60 % of the limit. The local default model then gets the rest of the limit."""
     fallback = fallback_model(config, run.model)
     if fallback is None:
         return (Attempt(run.model, time_limit_s),)

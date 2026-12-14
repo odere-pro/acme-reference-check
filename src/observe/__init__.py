@@ -1,5 +1,3 @@
-"""The app log and the traces. They hold names, IDs, codes, counts and times, never referral or record text."""
-
 from observe import codes
 from observe.config import ObserveConfig
 from observe.errors import BadLogLevel, BadMetricsMode, BadTraceMode, LogFieldError, ObserveError

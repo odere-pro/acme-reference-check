@@ -1,5 +1,3 @@
-"""The site data: each number comes from its source file, and the CSV files hold it."""
-
 from __future__ import annotations
 
 import csv

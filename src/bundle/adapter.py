@@ -1,5 +1,3 @@
-"""Read a FHIR R4 bundle into one `Referral`. A bad bundle gives the code `bad_bundle` and no file text."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -59,7 +57,6 @@ def _by_type(bundle: Bundle) -> dict[str, list[Any]]:
 
 
 def read_bundle(raw: str) -> Referral:
-    """Parse the bundle JSON. It needs exactly one ServiceRequest and one Patient."""
     try:
         found = _by_type(Bundle.model_validate_json(raw))
     except (ValidationError, ValueError):

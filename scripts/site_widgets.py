@@ -1,5 +1,3 @@
-"""The parts that the {{name}} lines of a site page expand to. Each part reads its source file."""
-
 from __future__ import annotations
 
 import argparse

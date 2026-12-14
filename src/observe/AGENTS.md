@@ -1,6 +1,6 @@
 ---
 description: "Guide to the observe feature: the app log and the traces, with names, IDs, codes, counts and times only."
-tags: [agents, src]
+tags: [agents, src, observe]
 timestamp: 2026-12-10T01:59:58Z
 ---
 
@@ -26,7 +26,7 @@ An operator must see each model call, each fallback to the local model and each 
 | `codes.py` | The code strings of `observe` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
 | `__init__.py` | The public names. Import from `observe` |
-| `src/observe/tests/` | The tests of the log, the traces, the metrics, the model step and the configuration |
+| `tests/` | The tests of the log, the traces, the metrics, the model step and the configuration |
 
 - **Imports:** the import-linter contract "observe imports no package of this app" in `make lint-layers` stops a change that imports a package of this app.
 - **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`. The entry points convert the string with `Code(error.code)` before the lookup in their exit table.
@@ -60,3 +60,13 @@ Copy the folder `src/observe/` to the source root of the other project. Card D1 
 7. Map each code of `codes.py` to a code of the host app: `bad_log_level`, `bad_trace_mode`, `bad_metrics_mode` and `log_bad_field`.
 
 - **Token pattern:** `log.py` has its own token pattern. If the host app has an audit pattern, add a test that the 2 patterns are equal.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `__init__.py` | module | The app log and the traces. They hold names, IDs, codes, counts and times, never referral or record text. |
+| `log.py` | module | A log line holds an event name, IDs, codes, counts and flags. It holds no referral text and no record text. |
+| `trace.py` | module | Traces hold span names, model names, routes, times and codes. They never hold a prompt or an answer. |

@@ -17,7 +17,6 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | File | What it holds |
 |---|---|
 | `spec_lint.py` | Lints the ID, decision, source and slide tables of `spec/` and `docs/`. Run by `make docs`. |
-| `md_frontmatter.py` | `check`, `stamp` and `restore` for the frontmatter block of each Markdown file. `make check` runs `check`. |
 | `structure_lint.py` | Checks the folder rules: `AGENTS.md`, the tests folders, `TODO.md`, the prompts folder and the old folders. Run `uv run python scripts/structure_lint.py`. |
 | `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
 | `site_charts.py`, `site_widgets.py` | The charts and the parts of the site pages. `build_site.py` calls them |
@@ -27,8 +26,19 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | `demo_check.sh` | Runs the 5 demo steps of `docs/presentation/demo.md` with a fake model. Run by `make demo-check`. Exit 0 when all 5 pass. |
 
 - **Rules:** a script has no code comments and prints counts and paths, not record text. `structure_lint.py` uses the standard library only. `demo_check.sh` reads 3 environment variables: `PYTHON` (default `uv run python`), `DEMO_ROOT` (default the repo) and `DEMO_AUDIT` (default a new temporary file).
-- **Frontmatter exceptions:** `.github/pull_request_template.md` has no block, because GitHub copies it into each PR body. Generated files lose their block when a tool rewrites them. `md_frontmatter.py restore` puts it back: `eval/RESULTS.md` and `docs/mutation.md`.
-- **Exit codes:** 0 is good. A check tool exits 1 when it finds a problem. `md_frontmatter.py` and `brief_text.py` exit 2 when an input file cannot be read.
+- **Frontmatter exceptions:** `.github/pull_request_template.md` has no block, because GitHub copies it into each PR body. Generated files lose their block when a tool rewrites them. `uv run python -m devkit_context restore <path>` puts it back: `eval/RESULTS.md` and `docs/mutation.md`.
+- **Exit codes:** 0 is good. A check tool exits 1 when it finds a problem. `brief_text.py` exits 2 when an input file cannot be read.
 - **Run:** `make demo-check` shows 5 lines `demo-check: step N ... ok` and the total.
 - **Tests:** `scripts/tests/test_*.py` prove each script. They use temporary folders and fixed times.
 - **Docs:** `spec/01-requirements.md` holds the requirement IDs.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `diagrams.py` | module | Write each diagram of the repo as SVG. Each text stays inside its box with PAD pixels of space or more. |
+| `site_charts.py` | module | The charts of the site, as inline SVG. Each chart reads its rows from a site CSV file. |
+| `site_data.py` | module | The site data: each number comes from its source file, and the CSV files hold it. |
+| `site_widgets.py` | module | The parts that the {{name}} lines of a site page expand to. Each part reads its source file. |

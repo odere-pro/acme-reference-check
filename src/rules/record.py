@@ -23,7 +23,6 @@ def _medication(element: ChecklistElement, referral: Referral) -> RecordFact:
 
 
 def _lab(element: ChecklistElement, referral: Referral) -> RecordFact:
-    """A lab older than the limit is outdated; a lab at the limit is recent. Age counts from the referral date."""
     dates = [lab.effective for lab in referral.labs if lab.code in element.codes]
     if not dates or element.max_lab_age_days is None:
         return RecordFact(element.element, len(dates))

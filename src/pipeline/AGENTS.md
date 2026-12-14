@@ -30,3 +30,17 @@ Code decides the facts and the model only finds text. One place holds that order
 - **Run:** `uv run refgap check <bundle>`: prints the `Output` JSON.
 - **Tests:** `src/pipeline/tests/`: the output of one bundle, and each feature is a top-level package.
 - **Docs:** `docs/system-design.md`, `spec/02-compiled-spec.md`.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `service.py` | `run` | The output goes out only after its audit line is written. A failed audit write gives no output. |
+| `trail.py` | module | An audit line holds IDs, codes, counts, hashes and times. It holds no free text. |
+| `trail.py` | `record` | Write the audit line, then log the check with the same random check ID. A failed write is logged and raised. |
+| `wiring.py` | `preflight` | Before the first check: the selected model is listed and its route key is set. |
+| `wiring.py` | `_classify` | A bad schema retries at once. A model error retries after a backoff. Each other fault stops the retry. |
+| `wiring.py` | `_extract` | Each attempt of the chain gets its budget inside the one limit. A refusal stops. A fault goes to the next. |
+| `wiring.py` | `check` | Run one check on a loaded referral. A model fault gives the rules-only result with `degraded: true`. |

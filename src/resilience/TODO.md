@@ -1,6 +1,6 @@
 ---
 description: "Open items of resilience."
-tags: [todo, src]
+tags: [todo, src, resilience]
 timestamp: 2026-12-14T10:24:48Z
 ---
 

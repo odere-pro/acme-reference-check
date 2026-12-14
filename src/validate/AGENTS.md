@@ -53,3 +53,14 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 - The forms are a word list, and a word list is not complete. A new wording, a split sentence, another language or a spelling trick can get through.
 - The check reads what the referral says, not if it is true. A false sentence that says that the electrocardiogram (ECG) is done stays evidence.
 - A note to a person, for example "Note to the reviewer:", also loses its evidence. The element then shows as `unclear`.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `checker_talk.py` | module | A quote is not evidence when a copy of it is in a sentence that matches a form of checker talk. The forms in English and Swedish: an order to ignore the rules, an address to software, a claim that a requirement, a checklist or an item is met, and an order to record an element as present. |
+| `quotes.py` | module | Keep a model quote only when it is in the sent text and no copy of it is in a sentence that speaks to the checker. A quote of an element with terms must hold one of its terms, in any letter case. A `present` clinical question needs a question mark in its quote. Without one it is `unclear`. |
+| `quotes.py` | `_question` | A request such as "Please assess." asks no question. Code marks it `unclear` and keeps the quote. |
+| `quotes.py` | `validate` | A bad quote gives `unclear` with no quote. Code collapses whitespace before the compare. |

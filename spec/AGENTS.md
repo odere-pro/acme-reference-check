@@ -26,8 +26,8 @@ Code, tests and docs trace to one requirement ID here (R-M1 to R-M12, R-S1 to R-
 | `regulation-profile.yaml` | The profile fields; each cites a line of a spec file |
 
 - **Rules:** a decision in `02-decisions.md` wins over the brief. `02-compiled-spec.md` wins over the other files for the meaning of an `R-` ID. Do not change the ID, the priority or the meaning of a requirement without the owner.
-- **Change a requirement:** edit the ID table, then run `make docs`, `make verify` and `make regcheck REG=all`.
+- **Change a requirement:** edit the ID table, then run `make docs`, `make lint-tests` and `make regcheck REG=all`.
 - **Line pointers:** `regulation-profile.yaml` cites line numbers. After you add or remove a line above a cited line, update the pointer so that it cites the same text.
-- **Run:** `make verify`: the status of each requirement (traced, intent not approved, eval failed, not built).
+- **Trace:** kit 0.4 removed `make verify`, the trace from each requirement to its test. No command gives this trace now. [TODO.md](TODO.md) holds the open item.
 - **Tests:** `data/tests/test_data.py` and the tests of each feature carry the `pytest.mark.req` mark.
 - **Docs:** [TODO.md](TODO.md) lists the open items. `docs/system-design.md` and `docs/test-plan.md` build on this folder.

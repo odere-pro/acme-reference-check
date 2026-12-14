@@ -4,15 +4,18 @@ UV := uv run
 APP ?= .
 REG ?= all
 BASE ?= HEAD
+FM_BASE ?= origin/main
 COV_MIN ?= 85
 RUNS ?= 5
+TEST_CPU_BUDGET ?= 90
+TEST_WALL_CEILING ?= 300
 BUNDLE ?= data/synthetic/bundle-08.json
 EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL -u REFGAP_TLS_CERT -u REFGAP_TLS_KEY
 
-.PHONY: help setup fmt lint type test test-fast test-model check diagrams \
+.PHONY: help setup fmt lint type test test-run test-fast test-model check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
-        route regcheck verify eval label-check test-hash ai-inventory demo-check api run \
+        route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
         site bundle
 
 help: ## List targets
@@ -32,7 +35,11 @@ lint: ## ruff check and format check
 type: ## mypy strict
 	$(UV) mypy
 
-test: ## Offline tests with a coverage gate; no sockets, no model keys
+test: ## Offline tests with a coverage gate, in a CPU time budget: TEST_CPU_BUDGET seconds, TEST_WALL_CEILING seconds for a hang
+	$(UV) python -m devkit_lints.time_budget --label "make test" \
+	  --cpu $(TEST_CPU_BUDGET) --wall $(TEST_WALL_CEILING) -- $(MAKE) --no-print-directory test-run
+
+test-run: ## The tests of make test without the budget; no sockets, no model keys
 	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q
 
 test-fast: ## Offline tests, stop at the first failure, no coverage
@@ -41,12 +48,18 @@ test-fast: ## Offline tests, stop at the first failure, no coverage
 test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
 
-check: lint lint-code lint-tests lint-style lint-structure lint-layers type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure lint-context lint-layers type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
 lint-code: ## Kit lint: no comments in Python code; no comment line other than the shebang in a tracked shell file
 	$(UV) python -m devkit_lints.lint_code
 	@files="$$(git ls-files '*.sh')"; test -z "$$files" || awk 'FNR == 1 && /^#!/ { next } /^[[:space:]]*#/ { print FILENAME ":" FNR ": comment line in shell code"; found = 1 } END { exit found }' $$files
+
+lint-frontmatter: ## Kit lint: the front matter block of each Markdown file (hard rule 13). FM_BASE pins each timestamp
+	$(UV) python -m devkit_lints.lint_frontmatter --base $(FM_BASE)
+
+lint-context: ## Kit lints of front matter, structure (FS-01 to FS-14, file tables) and context layers (CX-01 to CX-04)
+	$(UV) python -m devkit_context check
 
 lint-structure: ## Structure lint: AGENTS.md files, tests folders, TODO.md files, the prompts folder, no old folders
 	$(UV) python scripts/structure_lint.py
@@ -73,14 +86,13 @@ docs: ## Spec linter on the requirement, spec, decision, architecture and slide 
 	$(UV) python scripts/spec_lint.py --decisions spec/02-decisions.md
 	$(UV) python scripts/spec_lint.py --sources docs/architecture.md
 	$(UV) python scripts/spec_lint.py --slides docs/presentation/slides.md
-	$(UV) python scripts/md_frontmatter.py check
 
 slice-check: ## Kit slice check: make slice-check BASE=origin/main REPORT=1
 	$(UV) python -m devkit_lints.slice_check --base $(BASE) $(if $(REPORT),--report,)
 
 mutation: ## Kit mutation score of the app (slow, not in check)
 	$(UV) python -m devkit_lints.mutation --app $(APP); rc=$$?; \
-	$(UV) python scripts/md_frontmatter.py restore docs/mutation.md; rm -rf mutants; exit $$rc
+	$(UV) python -m devkit_context restore docs/mutation.md; rm -rf mutants; exit $$rc
 
 route: ## Kit router: pick the regulation documents
 	$(UV) python -m devkit_regcheck route --app $(APP)
@@ -92,15 +104,18 @@ regcheck: ## Kit regulation checks: make regcheck REG=all STRICT=1. At stage sca
 	  echo "regcheck: stage scaffold in spec/regulations.yaml; FAIL rows are open work, not a gate"; exit 0; fi; \
 	exit $$rc
 
-verify: ## Kit acceptance trace: requirement to test to status. STRICT=1 fails on an unapproved Must
-	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
+verify-changed: ## Kit verify: run the checks that match the change: make verify-changed [BASE=HEAD] [ARGS=--list|--all]
+	$(UV) python -m devkit_lints.verify --base $(BASE) $(ARGS)
+
+privacy-check: ## Kit privacy checks: PII scan, secrets, hidden files, GDPR rules (counts only)
+	$(UV) python -m devkit_privacy.check
 
 eval: ## Kit eval, opt-in, uses tokens: make eval TASK=<mod:fn> BASELINE=<mod:fn> SCORER=<mod:fn> NOTES=<mod:fn> RUNS=5
 	EVAL_COMMIT=$$(git rev-parse --short HEAD) PYTHONPATH=eval $(UV) python -m devkit_evals.run --app $(APP) --task $(TASK) --runs $(RUNS) --warm-up \
 	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) \
 	  --model $(EVAL_MODEL) --route $(firstword $(subst /, ,$(EVAL_MODEL))) \
 	  --models $(or $(MODELS),models.yaml)
-	$(UV) python scripts/md_frontmatter.py restore $(APP)/eval/RESULTS.md
+	$(UV) python -m devkit_context restore $(APP)/eval/RESULTS.md
 
 label-check: ## Kit label check of eval/cases.yaml
 	$(UV) python -m devkit_evals.labels check --app $(APP)

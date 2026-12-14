@@ -31,3 +31,20 @@ Model names and hosts live in one file, so a model change needs no code change. 
 - **Run:** `uv run pytest src/config/tests -q`: loads the repo models file and bad files.
 - **Tests:** `src/config/tests/test_config.py`: closed schemas, links between routes and models, the model selection, error codes.
 - **Docs:** `spec/04-models.md`, `spec/02-decisions.md`.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `files.py` | `load_rules` | Load and schema-check the checklist. A bad file gives the code `bad_checklist`. |
+| `loader.py` | module | A config error gives a code and field places. It never gives a file value. |
+| `loader.py` | `pick_model` | A run uses one listed model of one route. A route without a default model needs an explicit model. |
+| `loader.py` | `select_model` | A route with a key name needs that key in the environment before the start. No default key. |
+| `loader.py` | `require_eval` | An OpenRouter model runs only after it passed the eval with the prompt version of this code. |
+| `loader.py` | `resolve` | A CLI option wins over its variable. Without a model, the run uses the default model of the route. |
+| `loader.py` | `fallback_model` | A model on another route falls back to the default model of the local route, when the file has one. |
+| `loader.py` | `attempts` | A remote model gets 60 % of the limit. The local default model then gets the rest of the limit. |
+| `schema.py` | module | A schema is closed. An unknown field fails. |
+| `schema.py` | `ModelsFile` | A route name and a model name go into the audit line and the log, so each one is a plain token. |

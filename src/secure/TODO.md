@@ -1,6 +1,6 @@
 ---
 description: "Open items of secure."
-tags: [todo, src]
+tags: [todo, src, secure]
 timestamp: 2026-12-14T10:42:00Z
 ---
 

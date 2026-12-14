@@ -6,7 +6,7 @@ timestamp: 2026-12-09T09:59:52Z
 
 # TODO: root
 
-**Bottom line:** 12 open items. Remove an item when it is done.
+**Bottom line:** 11 open items. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
@@ -16,9 +16,8 @@ timestamp: 2026-12-09T09:59:52Z
 | Gate a FAIL row of the regulation checks | `spec/regulations.yaml` has `stage: scaffold`. At that stage, the `regcheck` target in the `Makefile` exits 0 on a FAIL row. | owner |
 | Turn on STE level 2 | `devkit.toml` has `ste_level = 1`. Level 2 adds a vocabulary rule, and the installed kit does not ship the vocabulary folder skills/ste/references | owner |
 | Block the style lint opt-out | A hand-written Markdown file with a `lint-style: off` line passes `make check`. Rule 14 allows the line in no file. No gate checks it. A check in `scripts/structure_lint.py` can close it | owner |
-| Pin the creation timestamp | A changed `timestamp` value passes `make docs`. Rule 13 says that the timestamp does not change. `timestamp_problems` in `scripts/md_frontmatter.py` checks only the format | owner |
 | Check the items of each `TODO.md` | A `TODO.md` with no item row passes `make lint-structure`. A wrong count in its Bottom line also passes. `todo_problems` in `scripts/structure_lint.py` checks only for an `AGENTS.md` in the same folder | owner |
 | Keep the regulation check out of session worktrees | `make regcheck REG=all` in a checkout that holds copies under `.claude/worktrees/` reports GDPR-10 FAIL rows for each copy of `src/gateway/clients.py`. A checkout with no such copy reports no FAIL row | owner |
 | Correct the evidence text in `README.md` | Line 56 says that the evidence is `null` when the element is missing. `src/merge/findings.py` also gives `null` for an `unclear` finding with source `rule` and for a medicine from the record. Line 56 does not list the field `ehr_hint` | owner |
-| Align the test marks with rule 6 | Rule 6 of `AGENTS.md` says that each test mark has the requirement ID. 30 marks have a card ID such as `S9-slides`. `scripts/tests/test_md_frontmatter.py` line 7 has `R02-frontmatter`, and no file defines it | owner |
+| Align the test marks with rule 6 | Rule 6 of `AGENTS.md` says that each test mark has the requirement ID. 30 marks have a card ID such as `S9-slides`. No file defines these card IDs | owner |
 | Secure the API before a deployment or real data | `src/api` has basic authentication and an optional TLS pair (ADR 0015), but no sign-on, no access control and no rate limit. [src/api/TODO.md](src/api/TODO.md) lists 16 open security items | owner |

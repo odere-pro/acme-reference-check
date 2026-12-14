@@ -1,6 +1,6 @@
 ---
 description: "Guide to the secure feature: the checks of the local route, the host allowlist and the body limits."
-tags: [agents, src]
+tags: [agents, src, secure]
 timestamp: 2026-12-14T10:42:00Z
 ---
 
@@ -24,7 +24,7 @@ The local API sends referral text only to a model on this computer (architecture
 | `codes.py` | The code strings of `secure` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
 | `__init__.py` | The public names. Import from `secure` |
-| `src/secure/tests/` | The tests of the checks and of the configuration |
+| `tests/` | The tests of the checks and of the configuration |
 
 - **Local route:** `has_local_route` is true only for the kind `ollama` on `localhost`, `127.0.0.1` or `::1`. A `LocalRoutePolicy` changes the kind and the hosts.
 - **Allowlist:** `allowed_host` is true only for a host in the given set. The gateway gives the set from `ModelsConfig.allowed_hosts`.

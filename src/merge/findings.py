@@ -1,5 +1,3 @@
-"""The record wins for facts. Code decides `conflict` and `outdated`; no model decides them."""
-
 from __future__ import annotations
 
 from typing import Literal
@@ -47,7 +45,6 @@ def _lab(text: Finding, fact: RecordFact) -> Finding:
 
 
 def merge(rules: Rules, facts: dict[str, RecordFact], ai: dict[str, Item] | None) -> list[Finding]:
-    """One finding per checklist element, in checklist order."""
     findings = []
     for name in rules.names():
         text = _from_text(name, ai)
