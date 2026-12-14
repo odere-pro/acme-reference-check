@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from pathlib import Path
 
-from audit import DEFAULT_PATH, TOKEN_RE, AuditKeyMissing, FileAuditSink, audit_key
+from audit import TOKEN_RE, AuditKeyMissing, audit_key, audit_sink
 from bundle import Referral, load_bundle
 from cli.exits import EXIT_CODES
 from config import (
@@ -41,7 +41,12 @@ def _parser() -> argparse.ArgumentParser:
         "--checklist", type=Path, default=CHECKLIST_PATH, help="the checklist YAML of the receiving unit"
     )
     check.add_argument("--models", type=Path, default=MODELS_PATH, help="the models file with the routes and models")
-    check.add_argument("--audit", type=Path, default=DEFAULT_PATH, help="the audit log, one JSON line per check")
+    check.add_argument(
+        "--audit",
+        type=Path,
+        default=None,
+        help="one audit file for each line. Default: out/audit-<UTC day>.jsonl, one file each day",
+    )
     check.add_argument("--user", default=DEFAULT_USER, help="the user ID in the audit line")
     check.add_argument(
         "--provider",
@@ -90,7 +95,7 @@ def main(
         print(error.code, file=sys.stderr)
         return EXIT_CODES[Code(error.code)]
     started = clock.monotonic()
-    trail = Trail(key, args.user, FileAuditSink(args.audit), clock)
+    trail = Trail(key, args.user, audit_sink(args.audit), clock)
     make = partial(
         Deps,
         factory or real_factory(settings.keys, provider),

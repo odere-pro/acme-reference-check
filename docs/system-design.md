@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0017](adr/0017-audit-fail-closed.md): no result without an audit line. Proposed: [ADR 0018](adr/0018-eval-bound-to-model-build.md): the eval record holds the model build. [ADR 0019](adr/0019-production-route-in-the-api.md): the production route in the API. [ADR 0020](adr/0020-audit-key-id.md): a key ID in the audit line. |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0017](adr/0017-audit-fail-closed.md): no result without an audit line. [ADR 0021](adr/0021-daily-audit-file.md): one audit file for each day. Proposed: [ADR 0018](adr/0018-eval-bound-to-model-build.md): the eval record holds the model build. [ADR 0019](adr/0019-production-route-in-the-api.md): the production route in the API. [ADR 0020](adr/0020-audit-key-id.md): a key ID in the audit line. |
 | Tests | [test-plan.md](test-plan.md) |
 | Patterns | [patterns.md](patterns.md): the code, the decision record and the gate of each pattern, with the diagrams of the model call, the retry and the breaker |
 
@@ -42,7 +42,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 - `pyproject.toml` maps the command `refgap` to `cli.main:main`. The command `python -m cli` runs the same `main`.
 - Only an entry point (`cli` or `api`) imports `pipeline`, and no feature imports an entry point. The imports have no cycle.
-- The prompt and the checklist load from the folder of their module. `models.yaml` and `out/audit.jsonl` are relative to the current folder.
+- The prompt and the checklist load from the folder of their module. `models.yaml` and the `out/` folder of the audit files are relative to the current folder.
 
 ### Operations layer
 
@@ -79,7 +79,7 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) gives th
 | Validate | `src/validate/` | Model answer and the sent text | Kept quotes. A bad quote gives `unclear` with evidence `null` | Code (R-M6, S6, S15) |
 | Merge | `src/merge/` | Rules, record and validated model results | One finding per element | Code. The record wins for facts: `conflict` and `outdated` (R-M7, S7) |
 | Output | `src/cli/` | Findings | JSON on stdout | Code (R-M8, S18) |
-| Audit | `src/audit/` | IDs, counts, hashes, times | One line in `out/audit.jsonl` | Code (R-M10, S10) |
+| Audit | `src/audit/` | IDs, counts, hashes, times | One line in `out/audit-<day>.jsonl` | Code (R-M10, S10) |
 
 ### Fallback path
 
@@ -166,7 +166,7 @@ The prompt file is `src/extract/prompts/extract@v1.md`. The version is in the fi
 
 ## Audit line
 
-The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A failure writes one line too.
+The audit step writes one JSON line per check to `out/audit-<day>.jsonl`, one file for each UTC day ([ADR 0021](adr/0021-daily-audit-file.md)). An explicit `--audit` path gives one file (S10). A failure writes one line too.
 
 | Field | Content |
 |---|---|
