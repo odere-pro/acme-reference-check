@@ -25,7 +25,7 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 
 - **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route (exit 2, `remote_route_refused`).
 - **Credential:** the server does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
-- **TLS:** `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` are optional as a pair. Both paths go to uvicorn as `ssl_certfile` and `ssl_keyfile`. One path alone stops the start (exit 2, `bad_tls_config`). No paths give plain HTTP. The server binds only 127.0.0.1 ([ADR 0015](../../docs/adr/0015-api-access.md)).
+- **TLS:** `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` are optional as a pair. Both paths go to uvicorn as `ssl_certfile` and `ssl_keyfile`. One path alone stops the start (exit 2, `bad_tls_config`). No paths give plain HTTP. The start checks the TLS pair before it builds the app, so one TLS path alone gives exit 2 also when `AUDIT_HMAC_KEY` is missing. The server binds only 127.0.0.1 ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Access:** `secure.BasicAuthMiddleware` checks each request except `/health`. A refusal gives 401 `unauthorized`, one log event and one counter. No check runs and no audit line is written ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Status codes:** 200 for a result, also with `degraded: true`. 401 `unauthorized`. 413 `body_too_large`, 415 `unsupported_media_type`, 422 `bad_bundle` with a `reason`, 500 `error`.
 - **Reasons:** `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient`, `no_authored_on`.
@@ -35,5 +35,5 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 - **Rules:** the handler reads the body in parts and stops at `MAX_BODY_BYTES`, also when the request has no `Content-Length`.
 - **Rules:** do not import `httpx` and do not write a URL in this folder. The one-door test scans for both.
 - **Run:** `make api`, then open Swagger at `127.0.0.1:8000/docs`.
-- **Tests:** `src/api/tests/test_api.py` uses a fake model and `fastapi.testclient`.
+- **Tests:** `src/api/tests/test_api.py` uses a fake model and `fastapi.testclient`. `make test` removes the 2 TLS variables of the shell, in `SAFE_ENV`.
 - **Docs:** [docs/usage.md](../../docs/usage.md), [TODO.md](TODO.md) for the open security items.
