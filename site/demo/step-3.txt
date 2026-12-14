@@ -1,0 +1,40 @@
+$ uv run refgap check data/synthetic/bundle-19.json 
+{
+  "request_id": "sr-019",
+  "degraded": false,
+  "findings": [
+    {
+      "element": "clinical_question",
+      "status": "present",
+      "evidence": "stable angina?",
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "current_medication",
+      "status": "present",
+      "evidence": "Ramipril 5 mg",
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "ecg",
+      "status": "missing",
+      "evidence": null,
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "recent_labs",
+      "status": "present",
+      "evidence": "lab 2026-10-07",
+      "source": "ehr",
+      "ehr_hint": 1
+    }
+  ],
+  "versions": {
+    "rules": "cardiology-v1",
+    "prompt": "extract@v1",
+    "model": "local/gemma4:e4b-mlx"
+  }
+}

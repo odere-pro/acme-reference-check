@@ -1,0 +1,13 @@
+$ make demo-check
+bash scripts/demo_check.sh
+demo-check: step 1 case-08,case-06 exit=0 current_medication=missing clinical_question=unclear ok
+demo-check: step 2 case-17 exit=0 current_medication=conflict ok
+demo-check: step 3 case-19 exit=0 ecg=missing ok
+demo-check: step 4 case-08 exit=0 degraded=true model=none ok
+demo-check: step 5 eval/RESULTS.md pass^5=0.594 ok
+demo-check: 5 of 5 steps ok
+demo-check: api no_credential=401 credential=200 ok
+- Date: 2026-12-15T00:20:20+00:00
+- pass^5: 0.594
+- pass^5: 0.519
+- pass^5: 1.000

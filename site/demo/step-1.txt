@@ -1,0 +1,80 @@
+$ uv run refgap check data/synthetic/bundle-08.json 
+{
+  "request_id": "sr-008",
+  "degraded": false,
+  "findings": [
+    {
+      "element": "clinical_question",
+      "status": "present",
+      "evidence": "stable angina?",
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "current_medication",
+      "status": "missing",
+      "evidence": null,
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "ecg",
+      "status": "present",
+      "evidence": "ECG done last week, sinus rhythm",
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "recent_labs",
+      "status": "present",
+      "evidence": "lab 2026-10-15",
+      "source": "ehr",
+      "ehr_hint": 1
+    }
+  ],
+  "versions": {
+    "rules": "cardiology-v1",
+    "prompt": "extract@v1",
+    "model": "local/gemma4:e4b-mlx"
+  }
+}
+$ uv run refgap check data/synthetic/bundle-06.json 
+{
+  "request_id": "sr-006",
+  "degraded": false,
+  "findings": [
+    {
+      "element": "clinical_question",
+      "status": "unclear",
+      "evidence": "Dizziness and near-syncope for 1 weeks.",
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "current_medication",
+      "status": "present",
+      "evidence": "Furosemide 40 mg",
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "ecg",
+      "status": "present",
+      "evidence": "ECG done last week, sinus rhythm",
+      "source": "ai",
+      "ehr_hint": null
+    },
+    {
+      "element": "recent_labs",
+      "status": "present",
+      "evidence": "lab 2026-10-30",
+      "source": "ehr",
+      "ehr_hint": 1
+    }
+  ],
+  "versions": {
+    "rules": "cardiology-v1",
+    "prompt": "extract@v1",
+    "model": "local/gemma4:e4b-mlx"
+  }
+}
