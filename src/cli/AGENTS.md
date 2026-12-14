@@ -1,5 +1,5 @@
 ---
-description: "The command line, the exit codes and the audit trail of one check."
+description: "The command line, the exit codes and the audit line of one check."
 tags: [agents, cli]
 timestamp: 2026-12-08T20:14:51Z
 ---
@@ -23,7 +23,7 @@ A user needs one command and an audit record that holds no content. It serves R-
 - **Exit codes:** `EXIT_CODES` in `exits.py` gives each value.
   - Exit 0 gives a result.
   - Exit 1 is an unexpected error. Only the code goes to stderr.
-  - Exit 2 is a bad bundle or a bad config. Stdout has `{"error_code": ...}`.
+  - Exit 2 is a bad bundle or a bad configuration. Stdout has `{"error_code": ...}`.
   - Exit 3 tells that the audit key is missing.
   - Exit 4 tells that the audit write failed. No output goes to stdout.
 - **Rules:** an audit line holds IDs, codes, counts, hashes and times. It holds no free text.

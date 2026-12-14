@@ -29,7 +29,7 @@ An operator must see each model call, each fallback to the local model and each 
 | `tests/` | The tests of the log, the traces, the metrics, the model step and the configuration |
 
 - **Imports:** the import-linter contract "observe imports no package of this app" in `make lint-layers` stops a change that imports a package of this app.
-- **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`. The entry points convert the string with `Code(error.code)` before the lookup in their exit table.
+- **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`. The entry points convert the string with `Code(error.code)` before the search in their exit table.
 - **Token pattern:** `log.py` has its own copy of the audit token pattern. The same test proves that the 2 patterns are equal.
 - **Configuration:** `observe` reads no environment variable and no file. `config` reads the environment and gives the values to `setup_logging` and `setup_tracing`.
 - **Values:** a field value is a token of the audit pattern, a number, a flag or null. A value with a space or free text raises `LogFieldError`.

@@ -21,6 +21,8 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `ports.py` | The `AuditSink` port: one method, `write(line)`. |
 | `fakes.py` | `MemoryAuditSink`, the fake for tests. With `broken=True` it raises `AuditWriteFailed`. |
 | `tests/test_audit.py` | The tests of the line. |
+| `tests/test_daily_file.py` | The tests of `DailyAuditSink`: one file for each UTC day, read by its owner only. |
+| `tests/test_key_id.py` | The tests of the key ID in the audit key and in each line. |
 | `tests/test_sink_contract.py` | The contract test. It runs the same assertions on `FileAuditSink`, `DailyAuditSink` and `MemoryAuditSink`. |
 
 - **Fields:** `ts`, `request_id`, `user`, `patient_ref`, `key_id`, `rules`, `prompt`, `model`, `route`, `degraded`, `n_findings`, `latency_ms`, `in_hash`, `out_hash`, `result`. `AUDIT_FIELDS` lists them.

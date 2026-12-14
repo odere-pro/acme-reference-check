@@ -17,7 +17,7 @@ timestamp: 2026-12-14T09:59:05Z
 
 ## Context
 
-- `extract/step.py` retries a reply with a bad schema 2 times, with no wait.
+- `extract/step.py` retries a model output with a bad schema 2 times, with no wait.
 - A model error does not retry. The chain goes to the fallback at once.
 - A model that is down gets a new call on each check. In the API, each request then waits for the time-out of that model.
 - The time-limit thread is in `gateway/door.py`. The fallback loop is in `pipeline/wiring.py`.

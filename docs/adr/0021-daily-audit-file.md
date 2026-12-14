@@ -25,7 +25,7 @@ timestamp: 2026-12-14T21:40:00Z
 ## Options
 
 1. **Keep one file.** Simple, but the file has no limit, and the retention cannot act on a part of it.
-2. **One file for each UTC day.** The sink takes the day from the `ts` of the line. A retention job can then move or delete whole files.
+2. **One file for each UTC day.** The sink takes the day from the `ts` of the line. A retention task can then move or delete whole files.
 3. **A file of a maximum size.** The size rotation needs a lock and a counter, and a file then holds no clear time span.
 
 ## Decision
@@ -40,7 +40,7 @@ Option 2. The code obeys these rules:
 ## Consequences
 
 - A reviewer reads the lines of one day in one file (HSLF-04).
-- A retention job can work on whole files. No such job exists yet.
+- A retention task can work on whole files. No such task exists yet.
 - The tests use an explicit path, so they keep one file.
 
 ## Enforcement

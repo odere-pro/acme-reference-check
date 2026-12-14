@@ -14,7 +14,7 @@ timestamp: 2026-12-13T20:28:29Z
 | Date | 2026-12-13, changed 2026-12-14: the fallback chain as data, the end states and the gates |
 | Requirement | R-M4, R-M9 |
 | Source | `models.yaml`, `src/config/loader.py`, `src/pipeline/wiring.py`, `src/pipeline/tests/test_architecture.py` |
-| Revised | [ADR 0014](0014-resilience-policy.md), 2026-12-14 (Proposed) |
+| Revised | [ADR 0014](0014-resilience-policy.md), 2026-12-14 |
 
 **Revised:** [ADR 0014](0014-resilience-policy.md) moves the fallback loop to `resilience.first_good` and the loop gate to ADR 0014. An open circuit breaker also starts the fallback. The model choice and the chain as data do not change.
 

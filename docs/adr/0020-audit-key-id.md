@@ -1,5 +1,5 @@
 ---
-description: "The proposed decision to add a key ID to the audit line, so that the audit key can change."
+description: "The decision to add a key ID to the audit line, so that the audit key can change."
 tags: [adr, docs]
 timestamp: 2026-12-14T19:28:03Z
 ---

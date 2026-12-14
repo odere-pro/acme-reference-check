@@ -118,7 +118,7 @@ Time: 2 min
 
 - 11 regulations: 31 PASS, 0 FAIL, 7 skipped (SKIP), 0 WARN. The 18 rows for a person to review (REVIEW) have a written answer (ANSWERED).
 - The scalable vector graphics (SVG) namespace host is in `allowed_hosts` as a namespace, not a supplier. At stage 9, 10 FAIL rows were MDR-03, and the removal of the records closed them.
-- 9 answers cite the code. 9 say "Not decided. Gate before real data. Owner: QA/RA". The stage stays scaffold: at stage build, the 2 AuditEvent rules fail (PDL-01 and the AI Act rule 4).
+- 8 answers cite the code. 10 say "Not decided. Gate before real data. Owner: QA/RA". The stage stays scaffold: at stage build, the 2 AuditEvent rules fail (PDL-01 and the AI Act rule 4).
 
 Notes: The checks read the code and the configuration. They do not prove that the product meets a regulation. The pack sets `medical_purpose: false`, and that is an assumption. QA/RA decides the MDR status before a release.
 
@@ -128,7 +128,7 @@ Source: `docs/guardrails.md`, `docs/dx.md`, `CHANGELOG.md`
 Time: 4 min
 
 - One Claude Code session per stage built each card, test first, on its own branch. No role agent was available.
-- Merged PRs: 28, CI runs: 60, CI failures: 0 (Measured PR signals). The build cut 3 extras.
+- Merged PRs: 97, CI runs: 282, CI failures: 61 (Measured PR signals). The build cut 3 extras.
 - Not delegated: the thresholds, the labels, the intended purpose and the release. They stay with the owner.
 
 Notes: The runner cut the page, the model ladder and the second specialty. The eval, the one failure and the fallback were never cut.
@@ -140,7 +140,7 @@ Time: 3 min
 
 | Signal | Worked if | Baseline | Command | Review |
 |---|---|---|---|---|
-| Developer: PR size | Median below 300 lines | Median 182.5. PRs over 300 lines: 8 | `gh pr list` | Week 4 |
+| Developer: PR size | Median below 300 lines | PRs over 300 lines: 47 | `gh pr list` | Week 4 |
 | Reviewer gate | Each PR reviewed by a person | PRs reviewed by a person: 0 | `gh pr list` | Week 4 |
 | Tester: test quality | Mutation score 80 % or more | 94.9 %, 258 of 272 | `make mutation` | Each release |
 | UX designer: prototypes | No real data without a decision | Synthetic only, 0 PII strings | `make pii-scan` | Week 1 |

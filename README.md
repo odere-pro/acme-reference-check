@@ -52,7 +52,9 @@ You need Ollama with the model `gemma4:e4b-mlx`. The route and the model come fr
 
    `make run` uses `bundle-08.json` when you do not give `BUNDLE`. It stops before the check when `AUDIT_HMAC_KEY` is not set. The `make` command exits 2 on each failure. Use the CLI to see the exit codes below.
 
-The output is JSON: `request_id`, `degraded`, `findings` and `versions`. Each finding has an element, a status, a source and its `evidence`. The evidence is an exact quote from the referral or a record reference. It is `null` when the element is missing.
+The output is JSON: `request_id`, `degraded`, `findings` and `versions`. Each finding has an element, a status, a source, its `evidence` and its `ehr_hint`. The evidence is an exact quote from the referral, or `lab <date>` for a lab from the record. It is `null` for a missing element, for an `unclear` finding with source `rule` and for a medicine from the record. A `conflict` keeps the quote of the referral.
+
+`ehr_hint` is a count from the record: the active medicines, or the labs with a code of the element. It is `null` when the record does not change the finding.
 
 To test the real model end to end, run `make test-model`. `make test` and `make check` skip these tests.
 
@@ -63,7 +65,7 @@ To test the real model end to end, run `make test-model`. `make test` and `make 
 | The bundle is not valid or not found | 2 | `{"error_code": "bad_bundle"}` |
 | `AUDIT_HMAC_KEY` is not set | 3 | `audit_key_missing` |
 
-The command reads `models.yaml` from the current folder. From another folder, it stops with exit code 1. [src/config/TODO.md](src/config/TODO.md) has the open item.
+The command reads `models.yaml` from the current folder. From another folder, it stops with exit code 1. [`src/config/TODO.md`](src/config/TODO.md) has the open item.
 
 For the demo steps, see [docs/presentation/demo.md](docs/presentation/demo.md).
 

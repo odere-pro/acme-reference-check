@@ -36,7 +36,7 @@ timestamp: 2026-12-08T21:06:42Z
 
 ## The W3C host in `allowed_hosts`
 
-On 10 Dec 2026, `GDPR-06`, `NIS2-03` and `AIA-05` gave FAIL on one line: `scripts/diagrams.py:14`, the `NS` string with the SVG namespace of the W3C.
+On 10 Dec 2026, `GDPR-06`, `NIS2-03` and `AIA-05` gave FAIL on one line of `scripts/diagrams.py`: the `NS` string with the SVG namespace of the W3C.
 
 - Each diagram file must declare this namespace. The code never calls its host.
 - The host rule of the kit flags each URL text in a `.py` file. The kit has no exemption for one line.
@@ -105,7 +105,7 @@ At stage 9, the check gave 30 PASS rows and 10 FAIL rows. The table keeps that r
 
 ## The REVIEW rows
 
-A REVIEW row is a question that code cannot answer. Examples: who reviews the audit log, and how long the audit lines are kept. Others: which users tried the output screen, and who accepted the residual risk of each hazard. Each question needs an owner and a written answer. [reg-review.md](reg-review.md) answers each of the 18 rows with cites. 9 answers say "Not decided. Gate before real data. Owner: QA/RA".
+A REVIEW row is a question that code cannot answer. Examples: who reviews the audit log, and how long the audit lines are kept. Others: which users tried the output screen, and who accepted the residual risk of each hazard. Each question needs an owner and a written answer. [reg-review.md](reg-review.md) answers each of the 18 rows with cites. 10 answers say "Not decided. Gate before real data. Owner: QA/RA".
 
 ## Limits
 

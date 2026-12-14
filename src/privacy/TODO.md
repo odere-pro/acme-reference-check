@@ -6,8 +6,7 @@ timestamp: 2026-12-09T09:59:52Z
 
 # TODO: privacy
 
-**Bottom line:** 1 open item. Remove an item when it is done.
+**Bottom line:** 0 open items. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Document the scope of the patterns | The patterns in `src/privacy/mask.py` lines 8 to 13 cover Swedish formats only: the identity number, the `+46` phone, the street and the postcode. `AGENTS.md` does not say this | owner |
