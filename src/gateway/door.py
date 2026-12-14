@@ -10,7 +10,7 @@ from config.schema import ModelEntry, ModelsConfig, Route
 from kernel import Code, CodedError
 from observe import event, model_step
 from privacy import Identity, MaskedText, find_pii
-from resilience import CallFailed, TimedOut, call_with_limit
+from resilience import Busy, CallFailed, Slots, TimedOut, call_with_limit
 from secure import allowed_host
 
 TIME_LIMIT_S = 10.0
@@ -47,6 +47,10 @@ class GatewayTimeout(GatewayError):
     code = Code.TIME_OUT
 
 
+class GatewayBusy(GatewayError):
+    code = Code.MODEL_BUSY
+
+
 @dataclass(frozen=True)
 class Reply:
     text: str
@@ -54,7 +58,7 @@ class Reply:
     route: str
 
 
-def _run(client: ModelClient, text: str, wait_s: float) -> str:
+def _run(client: ModelClient, text: str, wait_s: float, slots: Slots | None) -> str:
     def attempt() -> str | GatewayFailed:
         try:
             return client.complete(text)
@@ -62,7 +66,9 @@ def _run(client: ModelClient, text: str, wait_s: float) -> str:
             return fault
 
     try:
-        answer = call_with_limit(attempt, wait_s, CALL_ERRORS)
+        answer = call_with_limit(attempt, wait_s, CALL_ERRORS, slots)
+    except Busy:
+        raise GatewayBusy from None
     except TimedOut:
         raise GatewayTimeout from None
     except CallFailed:
@@ -79,8 +85,10 @@ class Gateway:
         factory: ClientFactory,
         time_limit_s: float = TIME_LIMIT_S,
         tracer_provider: trace.TracerProvider | None = None,
+        slots: Slots | None = None,
     ) -> None:
         self.config = config
+        self.slots = slots
         self.factory = factory
         self.time_limit_s = time_limit_s
         self.allowed_hosts = config.allowed_hosts()
@@ -109,6 +117,6 @@ class Gateway:
             self.tracer,
             model,
             entry.route,
-            lambda: Reply(text=_run(client, text, limit), model=model, route=entry.route),
+            lambda: Reply(text=_run(client, text, limit, self.slots), model=model, route=entry.route),
             (GatewayError,),
         )

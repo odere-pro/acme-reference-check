@@ -10,7 +10,7 @@ from pydantic import BaseModel, ValidationError
 from config.schema import Checklist, ModelEntry, ModelsConfig, ModelsFile, Route
 from config.settings import Settings
 from kernel import Code, CodedError
-from resilience import BadBreakerPolicy, BadRetryPolicy, BreakerPolicy, RetryPolicy
+from resilience import BadBreakerPolicy, BadLimitPolicy, BadRetryPolicy, BreakerPolicy, LimitPolicy, RetryPolicy
 
 MODELS_PATH = Path("models.yaml")
 BAD_CONFIG = Code.BAD_CONFIG
@@ -81,6 +81,14 @@ def breaker_policy(config: ModelsConfig) -> BreakerPolicy:
         return BreakerPolicy.from_mapping(config.resilience.breaker.model_dump())
     except BadBreakerPolicy:
         raise ConfigError(BAD_CONFIG, ("resilience.breaker",)) from None
+
+
+def limit_policy(config: ModelsConfig) -> LimitPolicy:
+    block = config.resilience.limit
+    try:
+        return LimitPolicy.from_mapping(block.model_dump() if block else {})
+    except BadLimitPolicy:
+        raise ConfigError(BAD_CONFIG, ("resilience.limit",)) from None
 
 
 def _clean(value: str | None) -> str | None:

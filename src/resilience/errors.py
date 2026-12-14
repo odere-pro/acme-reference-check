@@ -28,3 +28,11 @@ class BadBreakerPolicy(ResilienceError):
 
 class CircuitOpen(ResilienceError):
     code = codes.CIRCUIT_OPEN
+
+
+class Busy(ResilienceError):
+    code = codes.BUSY
+
+
+class BadLimitPolicy(ResilienceError):
+    code = codes.BAD_CONFIG

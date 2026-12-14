@@ -2,7 +2,8 @@ import threading
 
 import pytest
 
-from resilience import CallFailed, TimedOut, call_with_limit, codes
+from resilience import Busy, CallFailed, LimitPolicy, Slots, TimedOut, call_with_limit, codes
+from resilience.limit import THREAD_NAME
 
 pytestmark = pytest.mark.req("R-M10")
 
@@ -34,3 +35,29 @@ def test_outcome_a_listed_error_gives_call_failed() -> None:
     with pytest.raises(CallFailed) as error:
         call_with_limit(down, 1.0, ERRORS)
     assert error.value.code == codes.CALL_FAILED
+
+
+def _model_threads(before: frozenset[threading.Thread] = frozenset()) -> list[threading.Thread]:
+    return [thread for thread in threading.enumerate() if thread.name == THREAD_NAME and thread not in before]
+
+
+@pytest.mark.req("R-M9")
+def test_outcome_over_the_cap_a_call_gives_busy_at_once_and_a_slot_frees_when_the_thread_ends() -> None:
+    gate = threading.Event()
+    slots = Slots(LimitPolicy(threads=2))
+    before = frozenset(_model_threads())
+
+    def hang() -> str:
+        gate.wait()
+        return "late"
+
+    for _ in range(2):
+        with pytest.raises(TimedOut):
+            call_with_limit(hang, SHORT_S, ERRORS, slots)
+    with pytest.raises(Busy) as error:
+        call_with_limit(hang, SHORT_S, ERRORS, slots)
+    assert (error.value.code, len(_model_threads(before))) == (codes.BUSY, 2)
+    gate.set()
+    for thread in _model_threads(before):
+        thread.join()
+    assert call_with_limit(lambda: "answer", 1.0, ERRORS, slots) == "answer"
