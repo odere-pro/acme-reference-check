@@ -7,10 +7,11 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from config.schema import Checklist, ModelEntry, ModelsConfig, ModelsFile, Route
+from config.schema import ModelEntry, ModelsConfig, ModelsFile, Route
 from config.settings import Settings
 from kernel import Code, CodedError
 from resilience import BadBreakerPolicy, BadRetryPolicy, BreakerPolicy, RetryPolicy
+from rules.schema import Checklist
 
 MODELS_PATH = Path("models.yaml")
 BAD_CONFIG = Code.BAD_CONFIG

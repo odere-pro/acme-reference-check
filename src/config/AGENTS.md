@@ -16,7 +16,7 @@ Model names and hosts live in one file, so a model change needs no code change. 
 
 | File | What it holds |
 |---|---|
-| `schema.py` | Closed pydantic schemas: `ModelsFile`, `Route`, `ModelEntry` and `Checklist` |
+| `schema.py` | Closed pydantic schemas: `ModelsFile`, `Route` and `ModelEntry`. The checklist schema is in `src/rules/schema.py` |
 | `loader.py` | `load_models`, `pick_model`, `select_model`, `load_checklist`, `ModelsConfig` and `ConfigError` |
 | `files.py` | `load_rules` and `load_prompt`. Only the entry points and the eval task call them. `__init__.py` does not import this file, because it imports the core |
 | `settings.py` | `Settings`, the one reader of the environment, and the names of the variables |
@@ -48,3 +48,4 @@ Each row is a product rule of one part of the code.
 | `loader.py` | `attempts` | A remote model gets 60 % of the limit. The local default model then gets the rest of the limit. |
 | `schema.py` | module | A schema is closed. An unknown field fails. |
 | `schema.py` | `ModelsFile` | A route name and a model name go into the audit line and the log, so each one is a plain token. |
+| `schema.py` | `ModelsConfig` | The loaded config is read-only. The routes, the models, the provider settings and the model settings are read-only mappings, because the API keeps one config for the life of the process. |

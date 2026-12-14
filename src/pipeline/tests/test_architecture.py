@@ -1,4 +1,7 @@
 import ast
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -342,3 +345,14 @@ def test_the_thread_gate_finds_each_form(tmp_path: Path) -> None:
     (tmp_path / "a" / "tests").mkdir()
     (tmp_path / "a" / "tests" / "t.py").write_text("import threading\n", encoding="utf-8")
     assert _thread_users(tmp_path) == ["a/x.py", "b/x.py", "c/x.py"]
+
+
+BOUNDARY_MODULES = ("config", "config.loader", "config.files", "resilience")
+
+
+@pytest.mark.req("R-M2")
+def test_the_rules_package_loads_no_boundary_and_no_operations_module() -> None:
+    probe = f"import sys, rules; print(sorted(m for m in {BOUNDARY_MODULES!r} if m in sys.modules))"
+    env = {**os.environ, "PYTHONPATH": str(SRC)}
+    done = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, env=env, check=True)
+    assert done.stdout.strip() == "[]"
