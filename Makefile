@@ -16,7 +16,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-run test-fast test-model check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
-        site bundle
+        site bundle trace
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -48,7 +48,7 @@ test-fast: ## Offline tests, stop at the first failure, no coverage
 test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
 
-check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure lint-context lint-layers type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure trace lint-context lint-layers type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
 lint-code: ## Kit lint: no comments in Python code; no comment line other than the shebang in a tracked shell file
@@ -60,6 +60,9 @@ lint-frontmatter: ## Kit lint: the front matter block of each Markdown file (har
 
 lint-context: ## Kit lints of front matter, structure (FS-01 to FS-14, file tables) and context layers (CX-01 to CX-04)
 	$(UV) python -m devkit_context check
+
+trace: ## List each Must of spec/02-compiled-spec.md with its tests (pytest.mark.req). Exit 1 when a Must has no test
+	$(UV) python scripts/trace_musts.py
 
 lint-structure: ## Structure lint: AGENTS.md files, tests folders, TODO.md files, the prompts folder, no old folders
 	$(UV) python scripts/structure_lint.py

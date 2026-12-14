@@ -17,6 +17,7 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | File | What it holds |
 |---|---|
 | `spec_lint.py` | Lints the ID, decision, source and slide tables of `spec/` and `docs/`. Run by `make docs`. |
+| `trace_musts.py` | Lists each Must ID of `spec/02-compiled-spec.md` with its tests. It reads the `pytest.mark.req` marks with `ast` and runs no test. Exit 1 when a Must has no test. Run by `make trace` and `make check`. The name is not `trace.py`, because that name hides the standard module `trace`. |
 | `structure_lint.py` | Checks the folder rules: `AGENTS.md`, the tests folders, `TODO.md`, the prompts folder and the old folders. Run `uv run python scripts/structure_lint.py`. |
 | `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
 | `site_charts.py`, `site_widgets.py` | The charts and the parts of the site pages. `build_site.py` calls them |
@@ -40,5 +41,6 @@ Each row is a product rule of one part of the code.
 |---|---|---|
 | `diagrams.py` | module | Write each diagram of the repo as SVG. Each text stays inside its box with PAD pixels of space or more. |
 | `site_charts.py` | module | The charts of the site, as inline SVG. Each chart reads its rows from a site CSV file. |
+| `trace_musts.py` | `trace` | A module mark counts for each test of the module. A class mark counts for each test of the class. |
 | `site_data.py` | module | The site data: each number comes from its source file, and the CSV files hold it. |
 | `site_widgets.py` | module | The parts that the {{name}} lines of a site page expand to. Each part reads its source file. |

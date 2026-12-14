@@ -6,7 +6,7 @@ timestamp: 2026-12-09T09:59:52Z
 
 # TODO: spec
 
-**Bottom line:** 10 open items. Remove an item when it is done.
+**Bottom line:** 9 open items. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
@@ -19,4 +19,3 @@ timestamp: 2026-12-09T09:59:52Z
 | Add a realism data set and a user experience data set | The pack holds the 20 eval bundles only | Owner |
 | Run a model comparison in this repo | `spec/04-models.md` copies the comparison of 21 model runs from the pack. `eval/RESULTS.md` has the results of 1 model | Owner |
 | Resolve the failed threshold of R-M11 | The kit 0.3 `make verify` showed "eval failed"; `eval/RESULTS.md` has pass_k 0.933 below 0.95; decision S22 accepts it | Owner |
-| Trace each requirement to its test again | Kit 0.4 removed the work log and `make verify`. `make lint-tests` checks that each test has a requirement mark, but no command lists each Must with its status | Owner |
