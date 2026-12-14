@@ -7,6 +7,7 @@ out="${DEMO_OUT:-$repo/site/demo}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 export AUDIT_HMAC_KEY="${AUDIT_HMAC_KEY:-demo-key-not-a-secret}"
+export AUDIT_HMAC_KEY_ID="${AUDIT_HMAC_KEY_ID:-k-demo}"
 mkdir -p "$out"
 
 check() {

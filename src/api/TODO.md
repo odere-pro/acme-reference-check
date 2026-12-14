@@ -20,7 +20,7 @@ Each one blocks a deployment and a test with real data.
 | Turn off Swagger outside tests | `/docs` and `/openapi.json` are always on. They show the API to each caller | owner |
 | Set server timeouts and a queue limit | uvicorn runs with its default timeouts. A slow client can hold a worker | owner |
 | Warm the model again after a failed warm-up | The start warm-up runs one time. When the model comes up after the start, `/ready` gives 503 until a restart | owner |
-| Keep the keys in a secret manager | `AUDIT_HMAC_KEY` comes from the shell. No rotation exists | owner |
+| Keep the keys in a secret manager | `AUDIT_HMAC_KEY` comes from the shell. A new key needs a new `AUDIT_HMAC_KEY_ID` and a restart (ADR 0020). No tool changes the key | owner |
 | Scan the new suppliers | `fastapi`, `uvicorn` and the packages that they pull in are new suppliers (NIS2). No scan ran, and the lock file was not reviewed | owner |
 | Serve the Swagger files locally | `/docs` loads its script and style from `cdn.jsdelivr.net` with an unpinned version, and fonts from Google. These are suppliers that nobody declared, and their script runs on the page where a bundle is pasted | owner |
 | Give each refusal its own audit result | A 413 and a 415 also write `result=bad_bundle`. The `result` list is in `src/audit/line.py`, inside the eval code hash, so a change needs a new eval run | owner |

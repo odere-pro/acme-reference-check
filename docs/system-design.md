@@ -174,6 +174,7 @@ The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A fail
 | `request_id` | Random ID of the check |
 | `user` | The user from the deps (S10) |
 | `patient_ref` | HMAC (keyed hash) SHA-256 of the patient reference, with `AUDIT_HMAC_KEY` |
+| `key_id` | The ID of the audit key, from `AUDIT_HMAC_KEY_ID` ([ADR 0020](adr/0020-audit-key-id.md)) |
 | `rules` | Checklist name and version |
 | `prompt` | Prompt name and version, for example `extract@v1` |
 | `model` | Model name from `models.yaml`, or `none` |
@@ -186,7 +187,8 @@ The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A fail
 | `result` | The result code: `ok`, a fault code or a start code |
 
 - The line has no free text: no referral text, no record text, no quote and no error message.
-- The audit key `AUDIT_HMAC_KEY` is required. It has no default value. Without the key the check exits 3 with `audit_key_missing`. It then calls no model and writes no output.
+- The audit key `AUDIT_HMAC_KEY` and its ID `AUDIT_HMAC_KEY_ID` are required. A new key gets a new ID, so the lines of one patient join by `key_id` and the hash.
+- The audit key `AUDIT_HMAC_KEY` has no default. It has no default value. Without the key the check exits 3 with `audit_key_missing`. It then calls no model and writes no output.
 
 ## Exit codes
 

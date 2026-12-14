@@ -145,7 +145,7 @@ def create_app(
     digests: DigestSource | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env(os.environ if env is None else env)
-    key = audit_key(settings.audit_key)
+    key = audit_key(settings.audit_key, settings.audit_key_id)
     auth = require_credential(settings)
     config = load_models(models)
     run = resolve(config, settings)

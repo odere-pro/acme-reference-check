@@ -4,7 +4,7 @@ import logging
 import uuid
 from datetime import datetime
 
-from audit import AuditLine, AuditSink, AuditWriteFailed, patient_ref_hash, sha256_text
+from audit import AuditKey, AuditLine, AuditSink, AuditWriteFailed, patient_ref_hash, sha256_text
 from extract import PROMPT_VERSION
 from kernel import MODEL_FAULTS, SETUP_FAULTS, Code
 from observe import event
@@ -39,13 +39,14 @@ def record(line: AuditLine, sink: AuditSink) -> None:
     )
 
 
-def check_line(checked: Checked, key: bytes, user: str, out_text: str, latency_ms: int, now: datetime) -> AuditLine:
+def check_line(checked: Checked, key: AuditKey, user: str, out_text: str, latency_ms: int, now: datetime) -> AuditLine:
     output = checked.output
     return AuditLine.build(
         ts=now,
         request_id=uuid.uuid4().hex,
         user=user,
-        patient_ref=patient_ref_hash(key, checked.patient_ref),
+        patient_ref=patient_ref_hash(key.secret, checked.patient_ref),
+        key_id=key.key_id,
         rules=output.versions.rules,
         prompt=output.versions.prompt,
         model=output.versions.model,
@@ -59,12 +60,13 @@ def check_line(checked: Checked, key: bytes, user: str, out_text: str, latency_m
     )
 
 
-def failure_line(code: str, key: bytes, user: str, latency_ms: int, now: datetime) -> AuditLine:
+def failure_line(code: str, key: AuditKey, user: str, latency_ms: int, now: datetime) -> AuditLine:
     return AuditLine.build(
         ts=now,
         request_id=uuid.uuid4().hex,
         user=user,
-        patient_ref=patient_ref_hash(key, ""),
+        patient_ref=patient_ref_hash(key.secret, ""),
+        key_id=key.key_id,
         rules=NO_MODEL,
         prompt=PROMPT_VERSION,
         model=NO_MODEL,

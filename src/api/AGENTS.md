@@ -27,7 +27,7 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000, with TLS when both TLS paths are set |
 | `__main__.py` | `python -m api` runs `main.main` |
 
-- **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route other than the AI Gateway route (exit 2, `remote_route_refused`).
+- **Start:** the server does not start without `AUDIT_HMAC_KEY` or `AUDIT_HMAC_KEY_ID` (exit 3). It does not start with a remote model route other than the AI Gateway route (exit 2, `remote_route_refused`).
 - **Credential:** the server does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
 - **TLS:** `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` are optional as a pair. Both paths go to uvicorn as `ssl_certfile` and `ssl_keyfile`. One path alone stops the start (exit 2, `bad_tls_config`). No paths give plain HTTP. The start checks the TLS pair before it builds the app, so one TLS path alone gives exit 2 also when `AUDIT_HMAC_KEY` is missing. The server binds only 127.0.0.1 ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Access:** `secure.BasicAuthMiddleware` checks each request except `/health` and `/ready`. A refusal gives 401 `unauthorized`, one log event and one counter. No check runs and no audit line is written ([ADR 0015](../../docs/adr/0015-api-access.md)).

@@ -35,6 +35,7 @@ def run_check(bundle: str, env: dict[str, str]) -> subprocess.CompletedProcess[s
 def model_env() -> dict[str, str]:
     env = dict(os.environ)
     env["AUDIT_HMAC_KEY"] = secrets.token_hex(32)
+    env["AUDIT_HMAC_KEY_ID"] = "k-e2e"
     env["PYTHONPATH"] = str(ROOT / "src")
     return env
 

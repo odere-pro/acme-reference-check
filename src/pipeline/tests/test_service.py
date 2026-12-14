@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from audit import AUDIT_RESULTS
+from audit import AUDIT_RESULTS, AuditKey
 from audit.fakes import MemoryAuditSink
 from bundle import BadBundle, Referral, load_bundle
 from config import ModelEntry, Route, Settings, breaker_policy, load_models, resolve
@@ -26,7 +26,7 @@ from rules import Rules
 pytestmark = pytest.mark.req("R-M10")
 
 START = datetime(2026, 1, 5, 9, 0, tzinfo=UTC)
-KEY = b"synthetic-test-key"
+KEY = AuditKey(b"synthetic-test-key", "k-test")
 
 
 def _trail(sink: MemoryAuditSink) -> Trail:

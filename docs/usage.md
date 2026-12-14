@@ -101,7 +101,7 @@ uv run refgap check data/synthetic/bundle-08.json
 | No model is given, and the route has no default model | 2 | `{"error_code": "model_missing"}` |
 | The route key is empty | 2 | `{"error_code": "key_missing"}` |
 | The OpenRouter model has no passing eval on `extract@v1` | 2 | `{"error_code": "model_not_evaluated"}` |
-| `AUDIT_HMAC_KEY` is not set | 3 | `audit_key_missing` |
+| `AUDIT_HMAC_KEY` or `AUDIT_HMAC_KEY_ID` is not set | 3 | `audit_key_missing` |
 | The audit line cannot be written | 4 | `audit_write_failed` on stderr, no result |
 
 The options are `--checklist`, `--models`, `--audit`, `--user`, `--provider` and `--model`. Run the command from the repo root, because it reads `models.yaml` from the current folder.
@@ -134,6 +134,7 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 | Variable | What it does | Default |
 |---|---|---|
 | `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required, with 16 characters or more | None: the app does not start |
+| `AUDIT_HMAC_KEY_ID` | The ID of the audit key, for example `k-2026-12`. Each audit line holds it in `key_id`. Required, a token | None: the app does not start |
 | `REFGAP_PROVIDER` | The route of the run, for example `openrouter`. `--provider` wins over it | `local` |
 | `REFGAP_MODEL` | The model of the run, for example `openrouter/gemini-3.8-flash`. `--model` wins over it | The `default_model` of the route |
 | `ROUTER_API_KEY` | The OpenRouter key. Required for an OpenRouter model | None |

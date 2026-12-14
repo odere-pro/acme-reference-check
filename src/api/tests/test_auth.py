@@ -91,6 +91,7 @@ def test_outcome_a_missing_credential_stops_the_start_with_exit_2(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("AUDIT_HMAC_KEY", ENV["AUDIT_HMAC_KEY"])
+    monkeypatch.setenv("AUDIT_HMAC_KEY_ID", ENV["AUDIT_HMAC_KEY_ID"])
     monkeypatch.setenv("REFGAP_API_USER", API_USER)
     monkeypatch.delenv("REFGAP_API_PASSWORD", raising=False)
     monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: pytest.fail("the server started"))

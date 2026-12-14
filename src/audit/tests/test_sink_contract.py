@@ -21,6 +21,7 @@ def _line(request_id: str) -> AuditLine:
         request_id=request_id,
         user="gp-test-user",
         patient_ref=patient_ref_hash(KEY, "Patient/pat-001"),
+        key_id="k-test",
         rules="cardiology-v1",
         prompt="extract@v1",
         model="local/gemma4:e4b-mlx",
