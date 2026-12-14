@@ -92,7 +92,7 @@ Notes on the Musts:
 - **R-M9.** The hard limit of 10 s for the model step is the decided value. The target for a warm check is 2 s at p95. The input pack records a limit of 4 s, and with it each warm call fell back to rules-only. The first cold call took 8.1 s. Warm the model before a demo.
 - **Build order (S20):** R-M1, R-M2, R-M10 skeleton, R-M3, R-M8, R-M4, R-M5, R-M6, R-M7, R-M9, R-M11, R-M12. The regulation check needs the audit line early. The later Musts need the output contract of R-M8.
 - `B-S8` is an example in the brief. This build makes it a product Must (R-M9). `[Design]`
-- **Intent signed off:** none. The owner signs off the intent of each Must and writes its ID, the name and the date on this line. `make trace` reports the Musts that the owner did not sign off. An agent does not change this line.
+- **Intent signed off:** R-M1, R-M2, R-M3, R-M4, R-M5, R-M6, R-M7, R-M8, R-M9, R-M10, R-M11, R-M12, by the owner on 2026-12-14. The owner signs off the intent of each Must and writes its ID, the name and the date on this line. `make trace` reports the Musts that the owner did not sign off. An agent changes this line only on the word of the owner.
 
 ## 6. Eval targets
 
