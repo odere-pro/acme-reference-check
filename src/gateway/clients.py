@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any, cast
+from urllib.parse import urlsplit
 
+import httpx
 from opentelemetry.trace import TracerProvider
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import Instrumentation
@@ -22,26 +24,44 @@ TEMPERATURE = 0
 INCLUDE_CONTENT = False
 
 
-def _provider(route: Route, keys: Mapping[str, str]) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
+def _provider(
+    route: Route, keys: Mapping[str, str], http_client: httpx.AsyncClient | None
+) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
     key = keys.get(route.key_env or "", "").strip() or None
     if route.key_env and key is None:
         raise RuntimeError(Code.KEY_MISSING)
     if route.kind == "ollama":
-        return OllamaProvider(base_url=route.base_url)
+        return OllamaProvider(base_url=route.base_url, http_client=http_client)
     if route.kind == "openrouter":
-        return OpenRouterProvider(api_key=key)
-    return OpenAIProvider(base_url=route.base_url, api_key=key)
+        return OpenRouterProvider(api_key=key, base_url=route.base_url, http_client=http_client)
+    return OpenAIProvider(base_url=route.base_url, api_key=key, http_client=http_client)
+
+
+def _routing(entry: ModelEntry, route: Route) -> dict[str, Any]:
+    routing = {**(entry.provider or {}), **(route.provider or {})}
+    if routing and route.kind != "openrouter":
+        raise RuntimeError(Code.BAD_CONFIG)
+    return routing
 
 
 class AgentClient:
     def __init__(
-        self, entry: ModelEntry, route: Route, keys: Mapping[str, str], tracer_provider: TracerProvider | None = None
+        self,
+        entry: ModelEntry,
+        route: Route,
+        keys: Mapping[str, str],
+        tracer_provider: TracerProvider | None = None,
+        http_client: httpx.AsyncClient | None = None,
     ) -> None:
-        self.host = route.host
+        routing = _routing(entry, route)
+        provider = _provider(route, keys, http_client)
+        self.host = urlsplit(provider.base_url).hostname or ""
         self.settings: dict[str, Any] = {**entry.settings, "temperature": TEMPERATURE}
+        if routing:
+            self.settings["extra_body"] = {"provider": routing}
         self.include_content = INCLUDE_CONTENT
         self.agent: Agent[None, str] = Agent(
-            OpenAIChatModel(entry.id, provider=_provider(route, keys)),
+            OpenAIChatModel(entry.id, provider=provider),
             output_type=str,
             model_settings=cast(ModelSettings, self.settings),
             capabilities=[
