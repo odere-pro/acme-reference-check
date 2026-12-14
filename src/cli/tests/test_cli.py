@@ -217,7 +217,7 @@ def run_degraded(
     factory = FakeFactory(reply)
     printed: list[str] = []
     argv = ["check", str(bundle(number)), "--audit", str(AUDIT["path"])]
-    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit)
+    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit, clock=FixedClock())
     return code, json.loads(printed[-1]), factory
 
 
