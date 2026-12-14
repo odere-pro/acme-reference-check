@@ -13,6 +13,7 @@ from config.files import load_prompt
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, Item, extract, fence
 from gateway import Gateway, ModelClient
 from gateway.clients import AgentClient, real_factory
+from kernel import Code, CodedError
 from privacy import MaskedText, mask
 
 pytestmark = pytest.mark.req("R-M5")
@@ -202,3 +203,35 @@ def test_prompt_file_without_a_block_is_read_as_it_is(tmp_path: Path) -> None:
     path = tmp_path / "plain.md"
     path.write_text("# Prompt\n\n---\nBody with a rule line above.\n", encoding="utf-8")
     assert load_prompt(path) == "# Prompt\n\n---\nBody with a rule line above.\n"
+
+
+@dataclass(frozen=True)
+class PlainReply:
+    text: str
+    model: str
+    route: str
+
+
+@dataclass
+class PlainDoor:
+    fault: CodedError | None = None
+
+    def call(
+        self, model: str, text: MaskedText, identity: object = None, time_limit_s: float | None = None
+    ) -> PlainReply:
+        if self.fault is not None:
+            raise self.fault
+        return PlainReply(_answer([{"element": "ecg", "status": "missing"}]), model, "local")
+
+
+@pytest.mark.req("R-M10")
+def test_a_door_that_is_not_the_gateway_gives_an_extraction() -> None:
+    result = extract(PlainDoor(), "local/x", ["ecg"], mask("ECG?").text, load_prompt())
+    assert (result.model, result.route, result.items["ecg"].status) == ("local/x", "local", "missing")
+
+
+@pytest.mark.req("R-M10")
+def test_a_coded_fault_of_the_door_becomes_its_extract_code() -> None:
+    with pytest.raises(ExtractFailed) as error:
+        extract(PlainDoor(CodedError(Code.TIME_OUT)), "local/x", ["ecg"], mask("ECG?").text, load_prompt())
+    assert error.value.code == "time_out"
