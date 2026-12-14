@@ -14,6 +14,8 @@ API_USER_ENV = "REFGAP_API_USER"
 API_PASSWORD_ENV = "REFGAP_API_PASSWORD"  # noqa: S105
 TLS_CERT_ENV = "REFGAP_TLS_CERT"
 TLS_KEY_ENV = "REFGAP_TLS_KEY"
+MODEL_OFF_ENV = "REFGAP_MODEL_OFF"
+ON_VALUES = frozenset({"1", "true", "on", "yes"})
 KEY_SUFFIX = "_API_KEY"
 
 
@@ -29,6 +31,7 @@ class Settings:
     api_password: str = field(default="", repr=False)
     tls_cert: str = ""
     tls_key: str = ""
+    model_off: bool = False
     keys: Mapping[str, str] = field(default_factory=dict, repr=False)
 
     @classmethod
@@ -44,5 +47,6 @@ class Settings:
             api_password=env.get(API_PASSWORD_ENV, ""),
             tls_cert=env.get(TLS_CERT_ENV, ""),
             tls_key=env.get(TLS_KEY_ENV, ""),
+            model_off=env.get(MODEL_OFF_ENV, "").strip().lower() in ON_VALUES,
             keys=MappingProxyType({name: value for name, value in env.items() if name.endswith(KEY_SUFFIX)}),
         )

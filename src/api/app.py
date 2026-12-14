@@ -139,6 +139,7 @@ def create_app(
         clock=clock,
         timer=timer,
         breakers=Breakers(breaker_policy(config), timer),
+        model_off=settings.model_off,
     )
     preflight(deps, settings.keys)
     trail = Trail(key, USER, FileAuditSink(audit), clock)

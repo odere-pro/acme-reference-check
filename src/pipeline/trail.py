@@ -12,6 +12,7 @@ from pipeline.wiring import NO_MODEL, Checked
 PII_REFUSED = Code.PII_REFUSED
 FAULT_CODES = frozenset(
     {Code.PII_REFUSED, Code.TIME_OUT, Code.MODEL_ERROR, Code.CIRCUIT_OPEN, Code.BAD_SCHEMA, Code.HOST_REFUSED}
+    | {Code.MODEL_OFF}
     | SETUP_FAULTS
 )
 UNKNOWN_FAULT = Code.INTERNAL_ERROR

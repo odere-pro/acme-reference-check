@@ -111,6 +111,14 @@ What happens after a fault:
 - A local run has no fallback model.
 - The rules-only result never blocks the send.
 
+## Turn the model step off
+
+`REFGAP_MODEL_OFF=1` turns the model step off. The CLI and the API read it at start. Then each check makes no model call and gives the rules-only result with `degraded: true`. The audit line has `route=rules_only` and `result=model_off`.
+
+- The values `1`, `true`, `on` and `yes` turn the flag on. Another value or no value keeps the model step on.
+- Use the flag after a failed daily probe or an eval FAIL of a new model version. Also use it when the model host stays down.
+- A change of the flag needs a restart, not a new release.
+
 ## See which model answered
 
 | Where | What it shows |

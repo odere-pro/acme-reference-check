@@ -95,6 +95,7 @@ def main(
         tracer_provider=provider,
         clock=clock,
         timer=timer,
+        model_off=settings.model_off,
     )
     try:
         outcome = run(partial(_prepare, args, make, settings), trail, started)
