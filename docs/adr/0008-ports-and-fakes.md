@@ -38,7 +38,7 @@ Option 3. The features will obey these rules:
 - A real adapter is a module of the same feature. `FileAuditSink` in `audit/line.py` is one.
 - A fake is in `<feature>/fakes.py`. `MemoryAuditSink` and `FixedClock` are 2 fakes. The tests of each feature use the same fake.
 - One contract test in `<feature>/tests/` runs the same assertions against the real adapter and the fake.
-- The core gets time only from `kernel.Clock`. `Clock.now()` gives a UTC datetime with its offset.
+- The core gets time only from `kernel.Clock`. `Clock.now()` gives a UTC datetime with its offset. `Clock` extends `kernel.Timer` (`monotonic` and `sleep`), so `pipeline.Deps` carries one clock for each time reading and each wait.
 - `pipeline` makes the adapters and puts them in `Deps`. Only `cli` and `api` select the real adapters.
 
 The repo will not use a DI container, a generic repository, a saga, a state-machine library, a publish and subscribe library or a Result library. The app has one synchronous use case, one write and no shared state.
@@ -59,6 +59,6 @@ The repo will not use a DI container, a generic repository, a saga, a state-mach
 | The core does no file access | `test_architecture.py` in `make test` | A core module calls `open`, `Path.read_text`, `Path.read_bytes` or `Path.open` |
 | A port has a narrow interface | `test_architecture.py` in `make test` | A `Protocol` in a `ports.py` has more than 2 methods |
 
-The time gate, the port gate and the narrow interface gate are in `src/pipeline/tests/test_architecture.py`. The configuration card of architecture decision record (ADR) [0011](0011-configuration.md) adds the file gate. `gateway.door.ModelClient` is not yet in a `ports.py`. `src/gateway/TODO.md` holds that item.
+The time gate, the port gate and the narrow interface gate are in `src/pipeline/tests/test_architecture.py`. The configuration card of architecture decision record (ADR) [0011](0011-configuration.md) adds the file gate. The pattern-fix card moved `ModelClient` to `gateway/ports.py` and `ModelDoor` to `extract/ports.py`, each with a fake and a contract test. A gate now fails on a `Protocol` outside a `ports.py`. A property of a `Protocol` is data, so the narrow interface gate does not count it.
 
 **Reviewer checks:** the reviewer checks that a contract test makes the same assertions on the fake and on the real adapter.

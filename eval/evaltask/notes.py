@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
 from devkit_evals.cases import Case
 from devkit_evals.runner import EvalReport
 
+from config import DigestSource, load_models
 from evaltask.stamp import stamp_lines
+from gateway.clients import real_digests
 
 ROOT = Path(__file__).resolve().parents[2]
 SCORER_LINES = (
@@ -41,8 +44,17 @@ def _extra(report: EvalReport) -> list[str]:
     return lines
 
 
-def app_notes(report: EvalReport, cases: Sequence[Case]) -> list[str]:
+def _digest(model: str, digests: DigestSource) -> str:
+    config = load_models(ROOT / "models.yaml")
+    entry = config.models.get(model)
+    served = digests(entry, config.routes[entry.route]) if entry else None
+    return f"Model digest: {served or 'none'}."
+
+
+def app_notes(report: EvalReport, cases: Sequence[Case], digests: DigestSource | None = None) -> list[str]:
     calls = [c for run in report.model.runs for r in run for c in r.calls]
     degraded = sum(c.degraded for c in calls)
     head = f"Degraded model calls: {degraded} of {len(calls)}."
-    return [head, *stamp_lines(ROOT), *_extra(report), *_tags(report, cases), *SCORER_LINES, USAGE_LINE]
+    digest = _digest(report.info.model, digests or real_digests(os.environ))
+    lines = [head, *stamp_lines(ROOT), digest, *_extra(report), *_tags(report, cases)]
+    return [*lines, *SCORER_LINES, USAGE_LINE]

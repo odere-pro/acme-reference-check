@@ -32,6 +32,7 @@ def _line() -> AuditLine:
         request_id="req-0001",
         user="gp-test-user",
         patient_ref=patient_ref_hash(KEY, "Patient/pat-001"),
+        key_id="k-test",
         rules="cardiology-v1",
         prompt="extract@v1",
         model="local/gemma4:e4b-mlx",
@@ -105,20 +106,20 @@ def test_patient_ref_is_a_keyed_hash() -> None:
 
 def test_missing_audit_key_stops_the_check_with_exit_3() -> None:
     with pytest.raises(AuditKeyMissing) as error:
-        audit_key("")
+        audit_key("", "k-test")
     assert error.value.code == "audit_key_missing"
     assert error.value.code == "audit_key_missing"
 
 
 def test_empty_audit_key_counts_as_missing() -> None:
     with pytest.raises(AuditKeyMissing):
-        audit_key("  ")
+        audit_key("  ", "k-test")
 
 
 def test_a_short_audit_key_counts_as_missing() -> None:
     with pytest.raises(AuditKeyMissing):
-        audit_key("k" * (MIN_KEY_CHARS - 1))
-    assert audit_key("k" * MIN_KEY_CHARS) == b"k" * MIN_KEY_CHARS
+        audit_key("k" * (MIN_KEY_CHARS - 1), "k-test")
+    assert audit_key("k" * MIN_KEY_CHARS, "k-test").secret == b"k" * MIN_KEY_CHARS
 
 
 def test_a_new_audit_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
@@ -130,7 +131,7 @@ def test_a_new_audit_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
 
 
 def test_audit_key_comes_from_the_environment_only() -> None:
-    assert audit_key("test-key-not-a-secret") == KEY
+    assert audit_key("test-key-not-a-secret", "k-test").secret == KEY
 
 
 def test_unwritable_path_raises_audit_write_failed(tmp_path: Path) -> None:

@@ -12,7 +12,7 @@ from kernel.codes import (
     Code,
     CodedError,
 )
-from kernel.ports import Clock
+from kernel.ports import Clock, Timer
 
 __all__ = [
     "AUDIT_FAULTS",
@@ -29,4 +29,5 @@ __all__ = [
     "Code",
     "CodedError",
     "SystemClock",
+    "Timer",
 ]

@@ -6,11 +6,11 @@ timestamp: 2026-12-14T19:28:03Z
 
 # ADR 0018: bind the eval record to the model build
 
-**Bottom line:** the eval record of each model will hold the digest of the model build. Each route except the local `ollama` route will need an eval record. `preflight` will get the digest through the gateway and compare it with the record. A different digest stops the start with `model_not_evaluated`.
+**Bottom line:** the eval record of each model holds the digest of the model build. Each route except the local `ollama` route needs an eval record. `preflight` gets the digest through the gateway and compares it with the record. A different digest stops the start with `model_not_evaluated`.
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M11 |
 | Source | `src/config/schema.py`, `src/config/loader.py`, `src/gateway/clients.py`, `models.yaml`, `eval/evaltask/stamp.py`, [ADR 0007](0007-model-choice-and-local-fallback.md), [ADR 0011](0011-configuration.md) |
@@ -52,8 +52,13 @@ Option 2. The code will obey these rules:
 
 | Rule | Gate | Fails when |
 |---|---|---|
-| A different digest stops the start | Planned: a test with a fake digest source in `make test` | A digest that is not equal to the record lets `preflight` pass |
-| Each route except `ollama` needs a record | Planned: a table test of `require_eval` in `make test` | A route kind other than `ollama` passes with no eval record |
+| A different digest stops the start | `src/pipeline/tests/test_preflight_digest.py` in `make test` | A digest that is not equal to the record lets `preflight` pass |
+| Each route except `ollama` needs a record | `src/config/tests/test_eval_digest.py` in `make test` | A route kind other than `ollama` passes with no eval record |
 | One model door | `src/gateway/tests/test_one_door.py` in `make test` | The digest call uses a model library or a URL outside `src/gateway/` |
 
-This record becomes Accepted in the change that builds it (plan card C6).
+The change of plan card C6 builds this record:
+
+- `Eval.digest` in `src/config/schema.py`, `require_eval` and `validate_run` in `src/config/loader.py`.
+- `model_digest` and `real_digests` in `src/gateway/clients.py`. The `ollama` route gives the digest of `/api/tags`. The `openrouter` route gives the `canonical_slug` of `/models`. The `openai_compatible` route gives no digest yet, so the AI Gateway route stops until the owner decides its source (`src/config/TODO.md`).
+- The line `Model digest` in `eval/RESULTS.md`, from `eval/evaltask/notes.py`.
+- The tests `src/config/tests/test_eval_digest.py`, `src/gateway/tests/test_digest.py` and `src/pipeline/tests/test_preflight_digest.py`.

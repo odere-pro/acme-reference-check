@@ -17,12 +17,12 @@ from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_fee
 from api.guard import refuse_remote, require_credential
 from api.intake import check_length, check_media_type, check_size, decode, read
 from api.status import HTTP_STATUS
-from audit import DEFAULT_PATH, AuditLine, FileAuditSink, audit_key
+from audit import AuditLine, audit_key, audit_sink
 from bundle import Referral
-from config import MODELS_PATH, Settings, breaker_policy, limit_policy, load_models, resolve
+from config import MODELS_PATH, DigestSource, Settings, breaker_policy, limit_policy, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import ClientFactory
-from gateway.clients import real_factory
+from gateway.clients import real_digests, real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
 from observe import event, setup_metrics, setup_tracing
 from pipeline.service import (
@@ -38,7 +38,6 @@ from pipeline.service import (
     warm_up,
 )
 from resilience import Breakers, Slots
-from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
 from secure import BasicAuthMiddleware, Throttle
 
@@ -138,15 +137,15 @@ def create_app(
     factory: ClientFactory | None = None,
     env: Mapping[str, str] | None = None,
     models: Path = MODELS_PATH,
-    audit: Path = DEFAULT_PATH,
+    audit: Path | None = None,
     examples: Path = EXAMPLES_DIR,
     feedback: Path = FEEDBACK_PATH,
     clock: Clock = SYSTEM_CLOCK,
-    timer: Timer = SYSTEM_CLOCK,
     settings: Settings | None = None,
+    digests: DigestSource | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env(os.environ if env is None else env)
-    key = audit_key(settings.audit_key)
+    key = audit_key(settings.audit_key, settings.audit_key_id)
     auth = require_credential(settings)
     config = load_models(models)
     run = resolve(config, settings)
@@ -161,21 +160,21 @@ def create_app(
         run,
         tracer_provider=provider,
         clock=clock,
-        timer=timer,
-        breakers=Breakers(breaker_policy(config), timer, breaker_event),
+        breakers=Breakers(breaker_policy(config), clock, breaker_event),
         slots=Slots(limit_policy(config)),
         model_off=settings.model_off,
+        digests=digests or real_digests(settings.keys),
     )
     preflight(deps, settings.keys)
     warmed = _warm_up(deps)
-    trail = Trail(key, USER, FileAuditSink(audit), clock)
+    trail = Trail(key, USER, audit_sink(audit), clock)
     checker = Checker(deps, trail)
     feedback_sink = FileFeedbackSink(feedback)
     names = frozenset(deps.rules.names())
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app, trail)
     app.add_middleware(
-        BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=Throttle(timer.monotonic)
+        BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=Throttle(clock.monotonic)
     )
 
     @app.get(HEALTH_PATH)

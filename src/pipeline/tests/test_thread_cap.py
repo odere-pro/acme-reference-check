@@ -52,7 +52,6 @@ def test_outcome_over_the_thread_cap_a_check_gives_a_degraded_result_at_once() -
         resolve(config, Settings()),
         time_limit_s=SHORT_S,
         clock=clock,
-        timer=clock,
         breakers=Breakers(breaker_policy(config), clock),
         slots=Slots(LimitPolicy(threads=CAP)),
     )

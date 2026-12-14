@@ -26,7 +26,7 @@ def basic(user: str, password: str) -> dict[str, str]:
 
 
 def api_client(tmp_path: Path) -> TestClient:
-    app = create_app(FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", timer=FixedClock())
+    app = create_app(FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock())
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -91,6 +91,7 @@ def test_outcome_a_missing_credential_stops_the_start_with_exit_2(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("AUDIT_HMAC_KEY", ENV["AUDIT_HMAC_KEY"])
+    monkeypatch.setenv("AUDIT_HMAC_KEY_ID", ENV["AUDIT_HMAC_KEY_ID"])
     monkeypatch.setenv("REFGAP_API_USER", API_USER)
     monkeypatch.delenv("REFGAP_API_PASSWORD", raising=False)
     monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: pytest.fail("the server started"))

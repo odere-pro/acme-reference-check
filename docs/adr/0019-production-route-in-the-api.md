@@ -6,11 +6,11 @@ timestamp: 2026-12-14T19:28:03Z
 
 # ADR 0019: the production route in the API
 
-**Bottom line:** the API will accept an `openai_compatible` route when its host is on the allowlist and its model has a passing eval record. The API will still refuse each other route that is not local. Mutual TLS to the AI Gateway stays an open item. The owner chose this option.
+**Bottom line:** the API accepts an `openai_compatible` route when its host is on the allowlist and its model has a passing eval record. The API still refuses each other route that is not local. Mutual TLS to the AI Gateway stays an open item. The owner chose this option.
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M4 |
 | Source | `src/api/guard.py`, `src/secure/checks.py`, `src/secure/config.py`, `models.production.yaml`, `devkit.toml`, [ADR 0004](0004-local-http-api.md), [ADR 0015](0015-api-access.md), [ADR 0018](0018-eval-bound-to-model-build.md) |
@@ -51,8 +51,13 @@ Option 3. The owner chose it. The code will obey these rules:
 
 | Rule | Gate | Fails when |
 |---|---|---|
-| The production route starts with an eval record | Planned: a test of `create_app` with `models.production.yaml` and an eval record in `make test` | The start stops with `remote_route_refused` |
-| A host off the allowlist stays refused | Planned: a test of `refuse_remote` in `make test` | An `openai_compatible` route with a host off the allowlist starts |
+| The production route starts with an eval record | `src/api/tests/test_production_route.py` in `make test` | The start stops with `remote_route_refused` |
+| A host off the allowlist stays refused | `src/api/tests/test_production_route.py` in `make test` | An `openai_compatible` route with a host off the allowlist starts |
 | The `openrouter` route stays refused | `src/api/tests` in `make test` | The API starts with an `openrouter` route |
 
-This record becomes Accepted in the change that builds it (plan card C7).
+The change of plan card C7 builds this record:
+
+- `GatewayRoutePolicy` in `src/secure/config.py` and `has_gateway_route` in `src/secure/checks.py`. The default host is `ai-gateway.acme.example`.
+- `refuse_remote` in `src/api/guard.py` accepts the gateway route when its eval record has `result: pass`. `preflight` then checks the prompt, the model id and the digest ([ADR 0018](0018-eval-bound-to-model-build.md)).
+- The item for mutual TLS in `src/api/TODO.md`.
+- The tests `src/api/tests/test_production_route.py` and `src/secure/tests/test_checks.py`.

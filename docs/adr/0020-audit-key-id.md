@@ -6,11 +6,11 @@ timestamp: 2026-12-14T19:28:03Z
 
 # ADR 0020: a key ID in the audit line
 
-**Bottom line:** the variable `AUDIT_HMAC_KEY_ID` will name the audit key. Each audit line will hold the field `key_id`. A reader can then join the lines of one patient across a change of the key. The new field changes the eval code hash.
+**Bottom line:** the variable `AUDIT_HMAC_KEY_ID` names the audit key. Each audit line holds the field `key_id`. A reader can then join the lines of one patient across a change of the key. The new field changes the eval code hash.
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M10 |
 | Source | `src/audit/line.py`, `src/config/settings.py`, `src/pipeline/trail.py`, `devkit.toml`, `eval/evaltask/stamp.py`, [ADR 0011](0011-configuration.md) |
@@ -50,9 +50,14 @@ Option 2. The code will obey these rules:
 
 | Rule | Gate | Fails when |
 |---|---|---|
-| Each line holds the key ID | Planned: a test of the audit line in `make test` | A line has no `key_id` |
-| 2 keys give 2 hashes and 2 key IDs | Planned: a table test in `make test` | 2 keys give the same `key_id` |
-| No key ID stops the start | Planned: a test of `Settings` in `make test` | The start passes with no `AUDIT_HMAC_KEY_ID` |
+| Each line holds the key ID | `src/audit/tests/test_key_id.py` in `make test` | A line has no `key_id` |
+| 2 keys give 2 hashes and 2 key IDs | `src/pipeline/tests/test_key_id_trail.py` in `make test` | 2 keys give the same `key_id` |
+| No key ID stops the start | `src/audit/tests/test_key_id.py` in `make test` | The start passes with no `AUDIT_HMAC_KEY_ID` |
 | The audit fields are declared | `make regcheck REG=all` | `devkit.toml` and `AuditEvent` list different fields |
 
-This record becomes Accepted in the change that builds it (plan card C8).
+The change of plan card C8 builds this record:
+
+- `AuditKey` and `audit_key(value, key_id)` in `src/audit/line.py`. The field `key_id` in `AuditEvent` and `AuditLine`.
+- `Settings.audit_key_id` in `src/config/settings.py`. `pipeline/trail.py` writes the key ID of the key that made the hash.
+- `audit_fields` in `devkit.toml`, `.env.example`, `docs/usage.md` and the audit table of `docs/system-design.md`.
+- The tests `src/audit/tests/test_key_id.py` and `src/pipeline/tests/test_key_id_trail.py`.

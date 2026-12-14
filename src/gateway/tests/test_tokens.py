@@ -1,3 +1,4 @@
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -83,3 +84,9 @@ def _completion() -> Completion | str:
 
 def test_the_agent_client_reads_the_usage_of_the_run() -> None:
     assert _completion() == Completion("ok", in_tokens=120, out_tokens=30)
+
+
+def test_the_agent_client_reads_the_usage_without_a_deprecation_warning() -> None:
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=".*is a property, not a method.*")
+        assert _completion() == Completion("ok", in_tokens=120, out_tokens=30)

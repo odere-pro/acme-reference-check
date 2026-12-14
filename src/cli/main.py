@@ -7,13 +7,14 @@ from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from pathlib import Path
 
-from audit import DEFAULT_PATH, AuditKeyMissing, FileAuditSink, audit_key
+from audit import TOKEN_RE, AuditKeyMissing, audit_key, audit_sink
 from bundle import Referral, load_bundle
 from cli.exits import EXIT_CODES
 from config import (
     MODEL_ENV,
     MODELS_PATH,
     PROVIDER_ENV,
+    DigestSource,
     ModelsConfig,
     RunConfig,
     Settings,
@@ -22,11 +23,10 @@ from config import (
 )
 from config.files import load_prompt, load_rules
 from gateway import TIME_LIMIT_S, ClientFactory
-from gateway.clients import real_factory
+from gateway.clients import real_digests, real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import ObserveError, setup_logging, setup_metrics, setup_tracing, stop_metrics
 from pipeline.service import METRICS_TABLE, Deps, Trail, preflight, run
-from resilience import Clock as Timer
 from rules import CHECKLIST_PATH, Rules
 
 DEFAULT_USER = "cli-user"
@@ -41,7 +41,12 @@ def _parser() -> argparse.ArgumentParser:
         "--checklist", type=Path, default=CHECKLIST_PATH, help="the checklist YAML of the receiving unit"
     )
     check.add_argument("--models", type=Path, default=MODELS_PATH, help="the models file with the routes and models")
-    check.add_argument("--audit", type=Path, default=DEFAULT_PATH, help="the audit log, one JSON line per check")
+    check.add_argument(
+        "--audit",
+        type=Path,
+        default=None,
+        help="one audit file for each line. Default: out/audit-<UTC day>.jsonl, one file each day",
+    )
     check.add_argument("--user", default=DEFAULT_USER, help="the user ID in the audit line")
     check.add_argument(
         "--provider",
@@ -74,12 +79,15 @@ def main(
     time_limit_s: float = TIME_LIMIT_S,
     env: Mapping[str, str] | None = None,
     clock: Clock = SYSTEM_CLOCK,
-    timer: Timer = SYSTEM_CLOCK,
+    digests: DigestSource | None = None,
 ) -> int:
     args = _parser().parse_args(argv)
+    if not TOKEN_RE.fullmatch(args.user):
+        print(Code.BAD_REQUEST, file=sys.stderr)
+        return EXIT_CODES[Code.BAD_REQUEST]
     settings = Settings.from_env(os.environ if env is None else env)
     try:
-        key = audit_key(settings.audit_key)
+        key = audit_key(settings.audit_key, settings.audit_key_id)
         setup_logging(settings.log_level)
         provider = setup_tracing(settings.trace_mode, endpoint=settings.otlp_endpoint)
         setup_metrics(settings.metrics_mode, METRICS_TABLE, endpoint=settings.otlp_endpoint)
@@ -87,15 +95,15 @@ def main(
         print(error.code, file=sys.stderr)
         return EXIT_CODES[Code(error.code)]
     started = clock.monotonic()
-    trail = Trail(key, args.user, FileAuditSink(args.audit), clock)
+    trail = Trail(key, args.user, audit_sink(args.audit), clock)
     make = partial(
         Deps,
         factory or real_factory(settings.keys, provider),
         time_limit_s=time_limit_s,
         tracer_provider=provider,
         clock=clock,
-        timer=timer,
         model_off=settings.model_off,
+        digests=digests or real_digests(settings.keys),
     )
     try:
         outcome = run(partial(_prepare, args, make, settings), trail, started)

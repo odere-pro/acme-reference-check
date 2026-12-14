@@ -248,10 +248,11 @@ def _with_eval(tmp_path: Path, value: dict[str, str] | None) -> tuple[ModelsConf
 @pytest.mark.req("R-M9")
 def test_each_openrouter_model_in_the_repo_passed_the_eval_on_the_current_prompt() -> None:
     config = load_models(MODELS)
-    remote = [name for name, entry in config.models.items() if entry.route == "openrouter"]
+    remote = [entry for entry in config.models.values() if entry.route == "openrouter"]
     assert remote
-    for name in remote:
-        require_eval(config, name, PROMPT)
+    for entry in remote:
+        assert entry.eval is not None
+        assert (entry.eval.result, entry.eval.prompt, entry.eval.model) == ("pass", PROMPT, entry.id)
 
 
 @pytest.mark.req("R-M9")

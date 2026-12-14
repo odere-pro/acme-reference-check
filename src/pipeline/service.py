@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from audit import AUDIT_RESULTS, AuditLine, AuditSink, AuditWriteFailed
+from audit import AUDIT_RESULTS, AuditFieldError, AuditKey, AuditLine, AuditSink, AuditWriteFailed
 from bundle import Referral
 from kernel import INPUT_FAULTS, CheckState, Clock, Code, CodedError
 from observe import event
@@ -34,7 +34,7 @@ Prepare = Callable[[], tuple[Referral, Deps]]
 
 @dataclass(frozen=True)
 class Trail:
-    key: bytes
+    key: AuditKey
     user: str
     sink: AuditSink
     clock: Clock
@@ -103,12 +103,15 @@ def _outcome(prepare: Prepare, trail: Trail, started: float) -> Outcome:
     try:
         referral, deps = prepare()
         checked = check(referral, deps)
+        text = render(checked.output)
+        line = check_line(checked, trail.key, trail.user, text, _ms(trail, started), trail.clock.now())
+    except AuditFieldError as error:
+        event("check_error", logging.ERROR, error_type=type(error).__name__, field=error.field)
+        return Outcome(_fault(trail, started, None).line, Code.AUDIT_BAD_FIELD)
     except CodedError as error:
         if error.code in INPUT_FAULTS or error.code in AUDIT_RESULTS:
             return _fault(trail, started, error)
         return _unknown(trail, started, error)
     except Exception as error:
         return _unknown(trail, started, error)
-    text = render(checked.output)
-    line = check_line(checked, trail.key, trail.user, text, _ms(trail, started), trail.clock.now())
     return Outcome(line, end_state(checked), text)

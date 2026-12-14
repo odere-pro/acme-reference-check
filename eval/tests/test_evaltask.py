@@ -252,7 +252,7 @@ def test_notes_count_degraded_calls_and_tag_passes() -> None:
         ),
     )
     cases: list[Case] = [CASES["case-01"], CASES["case-05"]]
-    lines = notes.app_notes(_report(runs), cases)
+    lines = notes.app_notes(_report(runs), cases, lambda entry, route: None)
     assert "Degraded model calls: 1 of 2." in lines
     assert "Findings with the expected source: 4 of 4." in lines
     assert any(re.fullmatch(r"Code hash: [0-9a-f]{64}\.", line) for line in lines)
@@ -265,6 +265,20 @@ def test_notes_count_degraded_calls_and_tag_passes() -> None:
 
 
 @pytest.mark.req("R-M11")
+@pytest.mark.parametrize(("served", "line"), [("b" * 64, f"Model digest: {'b' * 64}."), (None, "Model digest: none.")])
+def test_notes_name_the_digest_of_the_measured_build(served: str | None, line: str) -> None:
+    asked: list[str] = []
+
+    def digests(entry: ModelEntry, route: Route) -> str | None:
+        asked.append(entry.id)
+        return served
+
+    runs = ((CaseRun("case-01", 1, True, (), {}, 1.0),),)
+    assert line in notes.app_notes(_report(runs), [CASES["case-01"]], digests)
+    assert asked == [MODEL.split("/", 1)[1]]
+
+
+@pytest.mark.req("R-M11")
 @pytest.mark.parametrize("case_id", ["case-01", "case-08", "case-17", "case-19"])
 def test_outcome_eval_output_equals_the_cli_stdout(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, case_id: str
@@ -272,7 +286,12 @@ def test_outcome_eval_output_equals_the_cli_stdout(
     printed: list[str] = []
     argv = ["check", str(ROOT / str(CASES[case_id].bundle)), "--models", str(ROOT / "models.yaml")]
     argv += ["--audit", str(tmp_path / "audit.jsonl")]
-    code = refgap(argv, factory=FakeFactory(answer_with_quotes), out=printed.append, env={"AUDIT_HMAC_KEY": "k" * 64})
+    code = refgap(
+        argv,
+        factory=FakeFactory(answer_with_quotes),
+        out=printed.append,
+        env={"AUDIT_HMAC_KEY": "k" * 64, "AUDIT_HMAC_KEY_ID": "k-test"},
+    )
     result = run_with(monkeypatch, answer_with_quotes, case_id)
     assert code == 0
     assert isinstance(result.output, dict)

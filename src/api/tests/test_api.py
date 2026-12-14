@@ -30,7 +30,12 @@ PRODUCTION = ROOT / "models.production.yaml"
 KEY = "test-key-not-a-secret"
 API_USER = "demo-user"
 API_PASSWORD = "test-password-not-a-secret"
-ENV = {"AUDIT_HMAC_KEY": KEY, "REFGAP_API_USER": API_USER, "REFGAP_API_PASSWORD": API_PASSWORD}
+ENV = {
+    "AUDIT_HMAC_KEY": KEY,
+    "AUDIT_HMAC_KEY_ID": "k-test",
+    "REFGAP_API_USER": API_USER,
+    "REFGAP_API_PASSWORD": API_PASSWORD,
+}
 CREDENTIAL = {"authorization": "Basic " + base64.b64encode(f"{API_USER}:{API_PASSWORD}".encode()).decode()}
 FHIR = "application/fhir+json"
 PRODUCT_LABELS = {"cardiology"}
@@ -85,7 +90,7 @@ class BrokenFactory:
 
 def client(tmp_path: Path, factory: Any = None) -> TestClient:
     app = create_app(
-        factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", timer=FixedClock()
+        factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock()
     )
     return TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
 
@@ -429,7 +434,7 @@ def test_over_the_thread_cap_of_models_yaml_a_check_is_degraded_at_once(tmp_path
     text = MODELS.read_text(encoding="utf-8")
     models.write_text(re.sub(r"limit: \{ threads: \d+ \}", "limit: { threads: 1 }", text), encoding="utf-8")
     factory = Gated(threading.Event(), threading.Event())
-    app = create_app(factory, env=ENV, models=models, audit=tmp_path / "audit.jsonl", timer=FixedClock())
+    app = create_app(factory, env=ENV, models=models, audit=tmp_path / "audit.jsonl", clock=FixedClock())
     api = TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
     first: list[Any] = []
     slow = threading.Thread(target=lambda: first.append(post(api, raw(8))))

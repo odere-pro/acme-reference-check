@@ -11,11 +11,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
 from cli import main
 from config import ModelEntry, Route
 from gateway import ModelClient
+from kernel import SYSTEM_CLOCK, Clock
 from kernel.fakes import FixedClock
 from observe import event
 from pipeline import Output
@@ -89,6 +91,7 @@ AUDIT: dict[str, Path] = {}
 @pytest.fixture(autouse=True)
 def audit_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("AUDIT_HMAC_KEY", KEY)
+    monkeypatch.setenv("AUDIT_HMAC_KEY_ID", "k-test")
     for name in ("REFGAP_PROVIDER", "REFGAP_MODEL", "REFGAP_TRACE", "REFGAP_LOG_LEVEL", "ROUTER_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     AUDIT["path"] = tmp_path / "out" / "audit.jsonl"
@@ -609,10 +612,36 @@ class ByModel:
         return Fake(route.host, self.replies.get(name, answer_ok))
 
 
-def run_selected(factory: ByModel, *extra: str, limit: float = 10.0) -> tuple[int, dict[str, Any]]:
+TEST_DIGEST = "test-build-1"
+
+
+def served_digest(entry: ModelEntry, route: Route) -> str | None:
+    return TEST_DIGEST
+
+
+def evaluated_models() -> Path:
+    data = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))
+    for entry in data["models"].values():
+        if entry["route"] == "openrouter":
+            entry["eval"]["digest"] = TEST_DIGEST
+    path = AUDIT["path"].parent.parent / "models.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return path
+
+
+def run_selected(
+    factory: ByModel, *extra: str, limit: float = 10.0, clock: Clock | None = None
+) -> tuple[int, dict[str, Any]]:
     printed: list[str] = []
-    argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), *extra]
-    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit, timer=FixedClock())
+    argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), "--models", str(evaluated_models()), *extra]
+    code = main(
+        argv,
+        factory=factory,
+        out=printed.append,
+        time_limit_s=limit,
+        clock=clock or FixedClock(),
+        digests=served_digest,
+    )
     return code, json.loads(printed[-1])
 
 
@@ -711,7 +740,7 @@ def test_refused_openrouter_call_gives_no_fallback(monkeypatch: pytest.MonkeyPat
 def test_local_fallback_gets_only_the_rest_of_the_time_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
     factory = ByModel({REMOTE: hang, LOCAL: slower_than_the_rest})
-    _code, output = run_selected(factory, *OPENROUTER, limit=1.0)
+    _code, output = run_selected(factory, *OPENROUTER, limit=1.0, clock=SYSTEM_CLOCK)
     assert factory.asked == [REMOTE, LOCAL]
     assert output["degraded"] is True
     assert audit_lines()[0]["result"] == "time_out"
@@ -884,3 +913,12 @@ def test_a_crash_in_the_check_still_prints_the_metrics(
     with pytest.raises(RuntimeError):
         main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory())
     assert '"name": "refgap.app_start"' in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+def test_a_user_id_that_is_not_a_token_stops_the_start_with_exit_2(capsys: pytest.CaptureFixture[str]) -> None:
+    printed: list[str] = []
+    argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), "--user", "dr smith"]
+    code = main(argv, factory=FakeFactory(), out=printed.append)
+    assert (code, printed, audit_lines()) == (2, [], [])
+    assert "bad_request" in capsys.readouterr().err

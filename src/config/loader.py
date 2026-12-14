@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +22,7 @@ MODEL_NOT_EVALUATED = Code.MODEL_NOT_EVALUATED
 UNGATED_KINDS = frozenset({"ollama"})
 DEFAULT_PROVIDER = "local"
 REMOTE_SHARE = 0.6
+DigestSource = Callable[[ModelEntry, Route], str | None]
 
 
 class ConfigError(CodedError):
@@ -121,12 +122,22 @@ def select_model(config: ModelsConfig, provider: str | None, model: str | None, 
     return name
 
 
-def require_eval(config: ModelsConfig, model: str, prompt: str) -> None:
-    entry = config.models[model]
-    if config.routes[entry.route].kind in UNGATED_KINDS:
-        return
+def gated(config: ModelsConfig, model: str) -> bool:
+    return config.routes[config.models[model].route].kind not in UNGATED_KINDS
+
+
+def _require_record(entry: ModelEntry, prompt: str) -> str | None:
     record = entry.eval
     if record is None or record.result != "pass" or record.prompt != prompt or record.model != entry.id:
+        raise ConfigError(MODEL_NOT_EVALUATED, ("models",))
+    return record.digest
+
+
+def require_eval(config: ModelsConfig, model: str, prompt: str, digest: str | None = None) -> None:
+    if not gated(config, model):
+        return
+    evaluated = _require_record(config.models[model], prompt)
+    if evaluated is None or evaluated != digest:
         raise ConfigError(MODEL_NOT_EVALUATED, ("models",))
 
 
@@ -144,9 +155,16 @@ def resolve(
     return RunConfig(config.models[name].route, name)
 
 
-def validate_run(config: ModelsConfig, run: RunConfig, keys: Mapping[str, str], prompt: str) -> None:
+def validate_run(
+    config: ModelsConfig, run: RunConfig, keys: Mapping[str, str], prompt: str, digests: DigestSource | None = None
+) -> None:
     select_model(config, run.route, run.model, keys)
-    require_eval(config, run.model, prompt)
+    if not gated(config, run.model):
+        return
+    entry = config.models[run.model]
+    _require_record(entry, prompt)
+    served = digests(entry, config.routes[entry.route]) if digests else None
+    require_eval(config, run.model, prompt, served)
 
 
 def fallback_model(config: ModelsConfig, model: str) -> str | None:

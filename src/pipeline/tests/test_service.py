@@ -1,3 +1,4 @@
+import dataclasses
 import io
 import json
 from collections.abc import Callable
@@ -5,24 +6,27 @@ from datetime import UTC, datetime
 
 import pytest
 
+from audit import AUDIT_RESULTS, AuditKey
 from audit.fakes import MemoryAuditSink
 from bundle import BadBundle, Referral, load_bundle
 from config import ModelEntry, Route, Settings, breaker_policy, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import GatewayFailed, ModelClient
 from gateway.clients import real_factory
-from kernel import CheckState, Code, CodedError
+from kernel import MODEL_FAULTS, SETUP_FAULTS, CheckState, Code, CodedError
 from kernel.fakes import FixedClock
 from observe import setup_logging
 from pipeline import NO_MODEL, RULES_ONLY, Checked, Deps, Output, Versions
 from pipeline.service import Outcome, Trail, end_state, run
 from pipeline.tests.test_pipeline import BUNDLE, FakeFactory
+from pipeline.trail import _result
 from resilience import Breakers
+from rules import Rules
 
 pytestmark = pytest.mark.req("R-M10")
 
 START = datetime(2026, 1, 5, 9, 0, tzinfo=UTC)
-KEY = b"synthetic-test-key"
+KEY = AuditKey(b"synthetic-test-key", "k-test")
 
 
 def _trail(sink: MemoryAuditSink) -> Trail:
@@ -175,3 +179,22 @@ def test_a_rejected_key_is_not_tried_again_and_is_not_a_breaker_fault() -> None:
         _run(lambda: (load_bundle(BUNDLE), deps), sink)
     assert [line.result for line in sink.lines] == [Code.MODEL_AUTH_ERROR] * runs
     assert factory.made == [remote] * runs
+
+
+def _bad_version() -> tuple[Referral, Deps]:
+    deps = _deps()
+    checklist = deps.rules.checklist.model_copy(update={"version": "cardiology v2"})
+    return load_bundle(BUNDLE), dataclasses.replace(deps, rules=Rules(checklist))
+
+
+def test_an_audit_field_that_is_not_a_token_gives_its_code_and_one_failure_line() -> None:
+    sink = MemoryAuditSink()
+    outcome = _run(_bad_version, sink)
+    assert (outcome.result, outcome.text) == (Code.AUDIT_BAD_FIELD, "")
+    assert [line.result for line in sink.lines] == [Code.INTERNAL_ERROR]
+
+
+def test_each_model_fault_and_setup_fault_is_an_audit_result_that_the_trail_keeps() -> None:
+    faults = MODEL_FAULTS | SETUP_FAULTS
+    assert faults <= AUDIT_RESULTS
+    assert {code for code in faults if _result(code) != code} == set()
