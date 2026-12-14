@@ -4,7 +4,7 @@ from pathlib import Path
 import cost
 import pytest
 
-pytestmark = pytest.mark.req("S9-arch")
+pytestmark = pytest.mark.req("B-S7")
 
 MODELS = """\
 schema: models

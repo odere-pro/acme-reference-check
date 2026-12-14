@@ -8,7 +8,8 @@ import pytest
 
 from audit import AUDIT_RESULTS, AuditKey
 from audit.fakes import MemoryAuditSink
-from bundle import BadBundle, Referral, load_bundle
+from bundle.adapter import BadBundle, load_bundle
+from bundle.model import Referral
 from config import ModelEntry, Route, Settings, breaker_policy, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import GatewayFailed, ModelClient

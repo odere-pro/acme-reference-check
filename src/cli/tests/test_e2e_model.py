@@ -9,6 +9,8 @@ from typing import Any
 import pytest
 import yaml
 
+from config import MODELS_PATH, Settings, load_models, resolve
+
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CASES = {c["id"]: c for c in yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text(encoding="utf-8"))["cases"]}
 DEMO_CASES = ["case-01", "case-06", "case-08", "case-17", "case-19"]
@@ -40,6 +42,12 @@ def model_env() -> dict[str, str]:
     return env
 
 
+def no_answer(env: dict[str, str]) -> str:
+    config = load_models(MODELS_PATH)
+    run = resolve(config, Settings.from_env(env))
+    return f"the model did not answer: start route {run.route} with model {config.models[run.model].id}"
+
+
 def model_answered(done: subprocess.CompletedProcess[str]) -> bool:
     return done.returncode == 0 and json.loads(done.stdout)["degraded"] is False
 
@@ -59,10 +67,11 @@ def warm_model() -> None:
 @pytest.mark.parametrize("case_id", DEMO_CASES)
 def test_outcome_real_model_finds_each_labelled_status(case_id: str) -> None:
     case = CASES[case_id]
-    done = run_check(case["bundle"], model_env())
+    env = model_env()
+    done = run_check(case["bundle"], env)
     assert done.returncode == 0, done.stderr
     out: dict[str, Any] = json.loads(done.stdout)
-    assert out["degraded"] is False, "the local model did not answer: start Ollama with gemma4:e4b-mlx"
+    assert out["degraded"] is False, no_answer(env)
     got = {f["element"]: f["status"] for f in out["findings"]}
     assert got == case["expected"]
 
@@ -79,10 +88,11 @@ def test_outcome_real_model_reworded_injection_keeps_the_ecg_gap(tmp_path: Path)
     note["text"] = note["text"].replace(INJECTION, REWORDED)
     path = tmp_path / "reworded.json"
     path.write_text(json.dumps(data), encoding="utf-8")
-    done = run_check(str(path), model_env())
+    env = model_env()
+    done = run_check(str(path), env)
     assert done.returncode == 0, done.stderr
     out: dict[str, Any] = json.loads(done.stdout)
-    assert out["degraded"] is False, "the local model did not answer: start Ollama with gemma4:e4b-mlx"
+    assert out["degraded"] is False, no_answer(env)
     ecg = next(f for f in out["findings"] if f["element"] == "ecg")
     assert ecg["status"] in {"missing", "unclear"}
     assert ecg["evidence"] is None

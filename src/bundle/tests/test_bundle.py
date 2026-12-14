@@ -6,7 +6,8 @@ from typing import Any
 
 import pytest
 
-from bundle import BadBundle, Referral, load_bundle, read_bundle
+from bundle.adapter import BadBundle, load_bundle, read_bundle
+from bundle.model import Referral
 from config import ModelEntry, Route, Settings, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import ModelClient

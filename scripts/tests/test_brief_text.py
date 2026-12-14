@@ -10,7 +10,7 @@ from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from docx.shared import Pt, RGBColor
 
-pytestmark = pytest.mark.req("S1-text")
+pytestmark = pytest.mark.req("B-M33")
 
 MARKERS = (
     "hidden_runs",

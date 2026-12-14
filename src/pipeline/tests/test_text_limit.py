@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from bundle import load_bundle
+from bundle.adapter import load_bundle
 from config import Settings, load_models, resolve
 from config.files import load_prompt, load_rules
 from kernel import Code

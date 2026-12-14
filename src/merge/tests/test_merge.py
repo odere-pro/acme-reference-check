@@ -103,3 +103,19 @@ def test_one_finding_per_element_in_checklist_order() -> None:
 def test_finding_refuses_an_unknown_field() -> None:
     with pytest.raises(ValueError, match="extra"):
         Finding.model_validate({"element": "ecg", "status": "present", "source": "ai", "note": "x"})
+
+
+def test_outcome_text_present_with_record_medicines_keeps_its_quote() -> None:
+    meds = Item(element="current_medication", status="present", quote="Medication: Ramipril 5 mg.")
+    found = _by_name(merge(_rules(), _facts(meds=2), _ai(meds)))
+    assert found["current_medication"] == Finding(
+        element="current_medication", status="present", evidence=meds.quote, source="ai"
+    )
+
+
+def test_no_record_facts_keep_the_text_findings() -> None:
+    found = _by_name(merge(_rules(), {}, _ai(QUESTION, NO_MEDS, ECG, LABS)))
+    assert found["recent_labs"] == Finding(element="recent_labs", status="missing", source="ai")
+    assert found["current_medication"] == Finding(
+        element="current_medication", status="stated_absent", evidence=NO_MEDS.quote, source="ai"
+    )

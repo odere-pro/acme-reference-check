@@ -34,7 +34,7 @@ These rows ask for a policy, a contract or a person. The code cannot answer them
 
 | Rule | Answer | Open part |
 |---|---|---|
-| PDL-04 | Not decided. Gate before real data. Owner: QA/RA. The prototype reads one file as the fixed user `cli-user` `src/cli/main.py:32#f57e64d6`, and it has no service account. The target reads FHIR with the token of the GP and no standing read `docs/architecture.md:113#f8446bbd` | Open: the access design of the EHR |
+| PDL-04 | Not decided. Gate before real data. Owner: QA/RA. The prototype reads one file as the fixed user `cli-user` `src/cli/main.py:33#f57e64d6`, and it has no service account. The target reads FHIR with the token of the GP and no standing read `docs/architecture.md:113#f8446bbd` | Open: the access design of the EHR |
 | EHDS-03 | Not decided. Gate before real data. Owner: QA/RA. The check shows only data from the bundle of the referral. The target reads with the token of the GP, so the EHR applies its own access rules `docs/architecture.md:113#f8446bbd` | Open: a test against the EHR access rules |
 | OSL-03 | Not decided. Gate before real data. Owner: QA/RA. No supplier sees record text in this build: the default model runs on the laptop `models.yaml:33#6c5a81b1`, and the OpenRouter routes get synthetic text only. The record never goes to the model | Open: a contract or a DPA with a duty of secrecy for the AI Gateway supplier |
 | GDPR-09 | Not decided. Gate before real data. Owner: QA/RA. No real data is planned in this build. If real data is allowed, a DPIA and the PDL access log become release gates `docs/architecture.md:180#f6a28376` | Open: the DPIA |
@@ -42,4 +42,4 @@ These rows ask for a policy, a contract or a person. The code cannot answer them
 | HSLF-05 | Not decided. Gate before real data. Owner: QA/RA. The audit file grows with no retention period and no rotation `src/audit/line.py:152#b00e0fbd` | Open: the retention period and who sets it |
 | NIS2-04 | Not decided. Gate before real data. Owner: QA/RA. The Monitor section names each alarm from the audit fields `docs/architecture.md:151#752b0420`. No path from an alarm to the incident process exists, and no outage runbook exists | Open: the incident path and the outage runbook |
 | ISO14971-03 | Not decided. Gate before real data. Owner: QA/RA. The hazard table has a control and a test for each hazard `spec/03-regulations.md:75#60c1cfb4`. No person has accepted the residual risk | Open: the risk acceptance record |
-| IEC62366-03 | Not decided. Gate before real data. Owner: QA/RA. No user has tried an output screen, because no screen is built. The web page R-S1 is cut `spec/02-compiled-spec.md:117#af10ad97` | Open: a usability test with GPs |
+| IEC62366-03 | Not decided. Gate before real data. Owner: QA/RA. No user has tried an output screen, because no screen is built. The web page R-S1 is cut `spec/02-compiled-spec.md:118#af10ad97` | Open: a usability test with GPs |

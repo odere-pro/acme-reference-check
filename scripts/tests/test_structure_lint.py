@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import structure_lint
 
-pytestmark = pytest.mark.req("S1-lint")
+pytestmark = pytest.mark.req("B-M34")
 
 GOOD_AGENTS = "# x\n\n**Bottom line:** x.\n\n## Why\n\nx\n\n## How\n\nx\n"
 FIXED = ["", "src", "data", "eval", "spec", "docs", "scripts"]
@@ -89,9 +89,11 @@ def test_tests_folder_allows_only_test_modules_and_data(tree: Path) -> None:
 
 
 def test_todo_needs_agents_in_the_same_folder(tree: Path) -> None:
-    put(tree, "scripts/TODO.md")
+    empty = "# TODO: x\n\n**Bottom line:** 0 open items. Remove an item when it is done.\n\n"
+    empty += "| Item | Why it is open | Who decides |\n|---|---|---|\n"
+    put(tree, "scripts/TODO.md", empty)
     assert structure_lint.lint(tree) == []
-    put(tree, "docs/adr/TODO.md")
+    put(tree, "docs/adr/TODO.md", empty)
     assert structure_lint.lint(tree) == ["docs/adr/TODO.md: no AGENTS.md in the same folder"]
 
 
@@ -119,4 +121,65 @@ def test_rules_folder_under_src_is_not_old(tree: Path) -> None:
     put(tree, "src/rules/__init__.py", "")
     put(tree, "src/rules/AGENTS.md", GOOD_AGENTS)
     put(tree, "src/rules/tests/test_rules.py")
+    assert structure_lint.lint(tree) == []
+
+
+TODO_HEAD = "# TODO: x\n\n**Bottom line:** {count}. Remove an item when it is done.\n\n"
+TODO_TABLE = "| Item | Why it is open | Who decides |\n|---|---|---|\n"
+ROW = "| Do a thing | It is not done | owner |\n"
+
+
+def todo(count: str, rows: int, intro: str = "") -> str:
+    return TODO_HEAD.format(count=count) + intro + TODO_TABLE + ROW * rows
+
+
+@pytest.mark.parametrize(
+    ("count", "rows", "intro"),
+    [("0 open items", 0, ""), ("1 open item", 1, ""), ("2 open items", 2, "Some text.\n\n")],
+)
+def test_todo_with_a_true_count_has_no_problem(tree: Path, count: str, rows: int, intro: str) -> None:
+    put(tree, "scripts/TODO.md", "---\ndescription: x\n---\n\n" + todo(count, rows, intro))
+    assert structure_lint.lint(tree) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        (todo("2 open items", 1), "the Bottom line gives 2 open items, and the table has 1 row"),
+        (todo("0 open items", 1), "the Bottom line gives 0 open items, and the table has 1 row"),
+        (todo("1 open items", 1), "no line **Bottom line:** N open items. Remove an item when it is done."),
+        (todo("2 open item", 2), "no line **Bottom line:** N open items. Remove an item when it is done."),
+        ("# TODO: x\n\n" + TODO_TABLE + ROW, "no line **Bottom line:** N open items. Remove an item when it is done."),
+        (TODO_HEAD.format(count="1 open item") + ROW, "no table header | Item | Why it is open | Who decides |"),
+        (
+            TODO_HEAD.format(count="1 open item") + "| Item | Why | Who |\n|---|---|---|\n" + ROW,
+            "no table header | Item | Why it is open | Who decides |",
+        ),
+    ],
+)
+def test_todo_with_a_wrong_count_or_format_is_a_problem(tree: Path, text: str, problem: str) -> None:
+    put(tree, "scripts/TODO.md", text)
+    assert structure_lint.lint(tree) == [f"scripts/TODO.md: {problem}"]
+
+
+OFF_LINE = "<!-- lint-style: off reason -->"
+
+
+@pytest.mark.parametrize("place", ["docs/note.md", "src/gateway/AGENTS.md", "README.md"])
+def test_a_style_lint_opt_out_in_a_markdown_file_is_a_problem(tree: Path, place: str) -> None:
+    put(tree, place, GOOD_AGENTS + "\n" + OFF_LINE + "\n")
+    assert structure_lint.lint(tree) == [f"{place}: a lint-style opt-out line (hard rule 14)"]
+
+
+@pytest.mark.parametrize(
+    ("place", "text"),
+    [
+        ("docs/note.md", "No file has the line `lint-style: off`.\n"),
+        ("docs/adr/0006-x.md", "No gate stops a `lint-style: off` line in a hand-written file.\n"),
+        ("scripts/tests/test_site.py", 'assert "<!-- lint-style: off" not in text\n'),
+        (".hidden/note.md", OFF_LINE + "\n"),
+    ],
+)
+def test_a_mention_of_the_opt_out_is_not_an_opt_out(tree: Path, place: str, text: str) -> None:
+    put(tree, place, text)
     assert structure_lint.lint(tree) == []

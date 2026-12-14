@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from bundle import BAD_BUNDLE, BadBundle, Referral, read_bundle
+from bundle.adapter import BAD_BUNDLE, BadBundle, read_bundle
+from bundle.model import Referral
 from kernel import Code, CodedError
 from secure import BodyPolicy, media_type_ok, size_ok
 

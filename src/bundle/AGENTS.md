@@ -16,13 +16,13 @@ The rest of the check needs typed facts, not raw JSON. This feature serves R-M1:
 
 | File | What it holds |
 |---|---|
-| `__init__.py` | The public names: `Referral`, `Medication`, `Lab`, `BadBundle`, `BAD_BUNDLE`, `load_bundle`, `read_bundle`. |
+| `__init__.py` | The public names of `bundle.model` only: `Referral`, `Medication`, `Lab`. Thus `import bundle` does not load `fhir`. |
 | `model.py` | The domain types `Referral`, `Medication` and `Lab`. It is in the core, and it imports no FHIR library. |
 | `adapter.py` | The reader at the boundary. It validates the bundle with `fhir.resources` and builds the `Referral`. |
 | `tests/test_bundle.py` | The tests of the reader. |
 
 - **Reads:** exactly one `ServiceRequest` (ID, `authoredOn`, note text) and exactly one `Patient` (names, identifiers, phones, addresses). Each `MedicationStatement` gives text and status. Each `Observation` code gives a lab code and a date.
-- **Gives:** a `Referral`. Its `identity` is a `privacy.Identity`. `cli` calls `load_bundle`. `rules` imports `Referral` from `bundle.model`, not from `bundle`. `make lint-layers` stops a core import of `bundle.adapter` or of `fhir` (architecture decision record (ADR) 0003).
+- **Gives:** a `Referral`. Its `identity` is a `privacy.Identity`. `pipeline`, `cli` and `api` import `load_bundle`, `read_bundle`, `BadBundle` and `BAD_BUNDLE` from `bundle.adapter`. `make lint-layers` stops a core import of `bundle.adapter` or of `fhir`, and an import of `bundle.adapter` in `bundle/__init__.py` (architecture decision record (ADR) 0003).
 - **Rules:** raise `BadBundle` for bad JSON, a missing file, or a wrong count of `ServiceRequest` or `Patient`. A `ServiceRequest` with no `authoredOn` also gives `BadBundle` (`read_bundle` in `adapter.py`). The error holds only the code.
 - **Dates:** `authoredOn` and each lab `effectiveDateTime` become a date in UTC. A dateTime changes to UTC before the code takes the date. A partial date, such as "2026-12" or "2026", gives `BadBundle`.
 - **Run:** `make test`: runs the tests of this folder.

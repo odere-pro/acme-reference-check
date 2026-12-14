@@ -47,4 +47,4 @@ Option 3.
 - **Exact text.** A number with its unit replaces a vague word such as "fast" or "many".
 - **More effort to write.** An author must split long sentences and choose simple words. The `house-rules:ste` skill helps.
 - **The lint checks only the mechanical rules.** A person still checks that each word has one meaning across files.
-- **An open gap.** No gate stops a `lint-style: off` line in a hand-written file. `TODO.md` holds this item.
+- **A gate on the opt-out.** `make lint-structure` stops a Markdown file that holds the `lint-style` opt-out line.

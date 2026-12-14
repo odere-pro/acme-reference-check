@@ -67,10 +67,10 @@ lint-frontmatter: ## Kit lint: the front matter block of each Markdown file (har
 lint-context: ## Kit lints of front matter, structure (FS-01 to FS-14, file tables) and context layers (CX-01 to CX-04)
 	$(UV) python -m devkit_context check
 
-trace: ## List each Must of spec/02-compiled-spec.md with its tests (pytest.mark.req). Exit 1 when a Must has no test
+trace: ## List each Must of spec/02-compiled-spec.md with its tests (pytest.mark.req) and its intent sign-off. Exit 1 when a Must has no test or a mark has no ID in a spec file
 	$(UV) python scripts/trace_musts.py
 
-lint-structure: ## Structure lint: AGENTS.md files, tests folders, TODO.md files, the prompts folder, no old folders
+lint-structure: ## Structure lint: AGENTS.md files, tests folders, TODO.md files and their counts, the prompts folder, no old folders, no lint-style opt-out
 	$(UV) python scripts/structure_lint.py
 
 lint-layers: ## Import contracts of ADR 0003: the core does not import the boundary, only cli and api import pipeline

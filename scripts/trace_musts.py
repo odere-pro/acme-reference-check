@@ -8,7 +8,11 @@ import sys
 from pathlib import Path
 
 MUST_ROW = re.compile(r"^\|\s*(R-M\d+)\s*\|", re.MULTILINE)
+ID_ROW = re.compile(r"^\|\s*([A-Z]+-[A-Z]+\d+)\s*\|", re.MULTILINE)
 SPEC_PATH = Path("spec/02-compiled-spec.md")
+BRIEF_PATH = Path("spec/01-requirements.md")
+INTENT_LINE = re.compile(r"^- \*\*Intent signed off:\*\*(.*)$", re.MULTILINE)
+MUST_ID = re.compile(r"\bR-M\d+\b")
 SKIP_PARTS = frozenset({".venv", "node_modules", ".git", "__pycache__"})
 MARK_NAME = "pytestmark"
 
@@ -58,15 +62,34 @@ def _test_files(root: Path) -> list[Path]:
     return found
 
 
-def trace(spec: Path, root: Path) -> dict[str, list[str]]:
-    found: dict[str, list[str]] = {must: [] for must in musts(spec.read_text(encoding="utf-8"))}
+def _marked_tests(root: Path) -> list[tuple[str, set[str]]]:
+    found: list[tuple[str, set[str]]] = []
     for path in _test_files(root):
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        place = path.relative_to(root).as_posix()
-        for name, marks in _tests(tree.body, f"{place}::", _module_ids(tree)):
-            for must in marks & found.keys():
-                found[must].append(name)
+        found += _tests(tree.body, f"{path.relative_to(root).as_posix()}::", _module_ids(tree))
     return found
+
+
+def unknown_marks(id_files: list[Path], root: Path) -> list[tuple[str, str]]:
+    defined = {found for path in id_files for found in ID_ROW.findall(path.read_text(encoding="utf-8"))}
+    return [(mark, name) for name, marks in _marked_tests(root) for mark in sorted(marks - defined)]
+
+
+def trace(spec: Path, root: Path) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {must: [] for must in musts(spec.read_text(encoding="utf-8"))}
+    for name, marks in _marked_tests(root):
+        for must in marks & found.keys():
+            found[must].append(name)
+    return found
+
+
+def intent_report(text: str) -> str:
+    all_musts = musts(text)
+    line = INTENT_LINE.search(text)
+    signed = set(MUST_ID.findall(line.group(1))) if line else set()
+    waiting = [must for must in all_musts if must not in signed]
+    head = f"trace: intent signed off for {len(all_musts) - len(waiting)} of {len(all_musts)} Musts"
+    return f"{head}; not signed off: {', '.join(waiting)}" if waiting else head
 
 
 def _line(must: str, tests: list[str]) -> str:
@@ -79,6 +102,7 @@ def _line(must: str, tests: list[str]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="List each Must of the spec with its tests.")
     parser.add_argument("--spec", type=Path, default=SPEC_PATH)
+    parser.add_argument("--brief", type=Path, default=BRIEF_PATH)
     parser.add_argument("--root", type=Path, default=Path())
     args = parser.parse_args(argv)
     found = trace(args.spec, args.root)
@@ -86,7 +110,14 @@ def main(argv: list[str] | None = None) -> int:
         print(_line(must, tests))
     missing = sum(not tests for tests in found.values())
     print(f"trace: {len(found)} Musts, {missing} with no test")
-    return 1 if missing or not found else 0
+    unknown = unknown_marks([args.spec, args.brief], args.root)
+    for mark, name in unknown:
+        print(f"trace: {mark} is not defined in a spec file: {name}")
+    if unknown:
+        noun = "mark" if len(unknown) == 1 else "marks"
+        print(f"trace: {len(unknown)} {noun} with no ID in a spec file")
+    print(intent_report(args.spec.read_text(encoding="utf-8")))
+    return 1 if missing or unknown or not found else 0
 
 
 if __name__ == "__main__":

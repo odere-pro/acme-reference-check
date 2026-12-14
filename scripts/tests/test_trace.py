@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import trace_musts
 
-pytestmark = pytest.mark.req("S1-lint")
+pytestmark = pytest.mark.req("B-M34")
 
 SPEC = """# Spec
 
@@ -85,3 +85,78 @@ def test_the_repo_spec_has_a_test_for_each_must() -> None:
     found = trace_musts.trace(root / "spec" / "02-compiled-spec.md", root)
     assert len(found) == 12
     assert all(found.values())
+
+
+BRIEF = """# Brief
+
+| ID | Requirement |
+|---|---|
+| B-M5 | Show how the work was done |
+"""
+
+CARD_MARK = """import pytest
+
+
+@pytest.mark.req("R-M1")
+def test_one() -> None:
+    assert True
+
+
+@pytest.mark.req("B-M5")
+def test_brief() -> None:
+    assert True
+
+
+@pytest.mark.req("S1-lint")
+def test_card() -> None:
+    assert True
+"""
+
+
+def test_a_mark_that_no_spec_file_defines_is_listed_and_exits_1(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tree(tmp_path, {"test_one.py": CARD_MARK, "test_two.py": MODULE_MARK})
+    (root / "brief.md").write_text(BRIEF, encoding="utf-8")
+    code = trace_musts.main(["--spec", str(root / "spec.md"), "--brief", str(root / "brief.md"), "--root", str(root)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "trace: S1-lint is not defined in a spec file: src/feat/tests/test_one.py::test_card" in out
+    assert "B-M5 is not defined" not in out
+    assert "trace: 1 mark with no ID in a spec file" in out
+
+
+def test_marks_with_spec_and_brief_ids_pass(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = tree(tmp_path, {"test_one.py": CARD_MARK.replace('"S1-lint"', '"R-S1"'), "test_two.py": MODULE_MARK})
+    (root / "brief.md").write_text(BRIEF, encoding="utf-8")
+    code = trace_musts.main(["--spec", str(root / "spec.md"), "--brief", str(root / "brief.md"), "--root", str(root)])
+    assert code == 0
+    assert "not defined" not in capsys.readouterr().out
+
+
+def test_each_mark_of_the_repo_has_an_id_in_a_spec_file() -> None:
+    root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+    spec = root / "spec" / "02-compiled-spec.md"
+    assert trace_musts.unknown_marks([spec, root / "spec" / "01-requirements.md"], root) == []
+
+
+@pytest.mark.parametrize(
+    ("line", "report"),
+    [
+        ("", "trace: intent signed off for 0 of 2 Musts; not signed off: R-M1, R-M2"),
+        ("- **Intent signed off:** none.\n", "trace: intent signed off for 0 of 2 Musts; not signed off: R-M1, R-M2"),
+        (
+            "- **Intent signed off:** R-M2, by the owner on 2026-12-15.\n",
+            "trace: intent signed off for 1 of 2 Musts; not signed off: R-M1",
+        ),
+        ("- **Intent signed off:** R-M1, R-M2, by the owner.\n", "trace: intent signed off for 2 of 2 Musts"),
+    ],
+)
+def test_trace_reports_the_intent_sign_off_of_the_musts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], line: str, report: str
+) -> None:
+    root = tree(tmp_path, {"test_one.py": MARKED, "test_two.py": MODULE_MARK})
+    (root / "spec.md").write_text(SPEC + line, encoding="utf-8")
+    code = trace_musts.main(["--spec", str(root / "spec.md"), "--brief", str(root / "spec.md"), "--root", str(root)])
+    assert code == 0
+    assert capsys.readouterr().out.splitlines()[-1] == report
