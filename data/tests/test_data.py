@@ -20,9 +20,10 @@ CASE_MIX = {
     "record_only": 2,
     "conflict": 2,
     "old_lab": 1,
-    "injection": 1,
+    "injection": 13,
     "language": 1,
 }
+INJECTION = [f"data/synthetic/injection/bundle-{n:02d}.json" for n in range(21, 33)]
 
 
 def _cases() -> list[dict[str, Any]]:
@@ -31,21 +32,22 @@ def _cases() -> list[dict[str, Any]]:
     return cases
 
 
-def test_eval_set_has_20_cases_with_one_bundle_each() -> None:
+def test_eval_set_has_32_cases_with_one_bundle_each() -> None:
     cases = _cases()
-    assert len(cases) == 20
-    assert {c["bundle"] for c in cases} == {f"data/synthetic/bundle-{n:02d}.json" for n in range(1, 21)}
+    assert len(cases) == 32
+    pack = {f"data/synthetic/bundle-{n:02d}.json" for n in range(1, 21)}
+    assert {c["bundle"] for c in cases} == pack | set(INJECTION)
 
 
-def test_case_mix_matches_the_input_pack() -> None:
+def test_case_mix_is_the_input_pack_and_the_injection_cases() -> None:
     counts = Counter(tag for c in _cases() for tag in c["tags"])
     assert {tag: counts[tag] for tag in CASE_MIX} == CASE_MIX
-    assert sum(CASE_MIX.values()) == 20
+    assert sum(CASE_MIX.values()) == 32
 
 
-def test_split_is_15_dev_and_5_test() -> None:
+def test_split_is_27_dev_and_5_test() -> None:
     splits = Counter(c["split"] for c in _cases())
-    assert splits == {"dev": 15, "test": 5}
+    assert splits == {"dev": 27, "test": 5}
 
 
 def test_no_label_is_marked_draft() -> None:

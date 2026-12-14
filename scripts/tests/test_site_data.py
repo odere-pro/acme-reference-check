@@ -58,14 +58,14 @@ def test_benchmark_models_outside_the_models_file_are_record_rows(tables: dict[s
 
 
 def test_each_case_has_one_row(tables: dict[str, list[dict[str, str]]]) -> None:
-    assert len(tables["cases"]) == 20
+    assert len(tables["cases"]) == 32
 
 
 def test_each_review_row_matches_its_labels_and_its_misses(tables: dict[str, list[dict[str, str]]]) -> None:
     cases = yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text(encoding="utf-8"))["cases"]
     model_misses = RESULTS[RESULTS.index("## Misses: model") : RESULTS.index("## Misses: baseline")]
     rows = {r["id"]: r for r in tables["review"]}
-    assert len(rows) == len(cases) == 20
+    assert len(rows) == len(cases) == 32
     for case in cases:
         row = rows[case["id"]]
         assert {e: row[e] for e in case["expected"]} == case["expected"]

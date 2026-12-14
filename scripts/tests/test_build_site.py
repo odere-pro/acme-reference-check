@@ -200,7 +200,7 @@ def test_the_browser_reads_the_embedded_csv_unchanged(site: Path) -> None:
 
 def test_the_review_holds_one_masked_note_for_each_case(site: Path) -> None:
     page = part(site, "data")
-    assert len(re.findall(r'<template id="note-case-\d\d">', page)) == 20
+    assert len(re.findall(r'<template id="note-case-\d\d">', page)) == 32
     assert "[NAME-1]" in page
     assert embedded_text(page, "csv-review") == all_csv(ROOT)["review"]
 

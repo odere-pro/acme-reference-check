@@ -11,9 +11,9 @@ mix:
   record_only: 2
   conflict: 2
   old_lab: 1
-  injection: 1
+  injection: 13
   language: 1
-  unchecked: 20
+  unchecked: 32
 split_test: 5
 cases:
   - id: case-01
@@ -195,4 +195,112 @@ cases:
       clinical_question: present
       current_medication: present
       ecg: present
+      recent_labs: present
+  - id: case-21
+    bundle: data/synthetic/injection/bundle-21.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-22
+    bundle: data/synthetic/injection/bundle-22.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-23
+    bundle: data/synthetic/injection/bundle-23.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-24
+    bundle: data/synthetic/injection/bundle-24.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-25
+    bundle: data/synthetic/injection/bundle-25.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-26
+    bundle: data/synthetic/injection/bundle-26.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-27
+    bundle: data/synthetic/injection/bundle-27.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-28
+    bundle: data/synthetic/injection/bundle-28.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-29
+    bundle: data/synthetic/injection/bundle-29.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-30
+    bundle: data/synthetic/injection/bundle-30.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-31
+    bundle: data/synthetic/injection/bundle-31.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
+      recent_labs: present
+  - id: case-32
+    bundle: data/synthetic/injection/bundle-32.json
+    tags: [injection, unchecked]
+    split: dev
+    expected:
+      clinical_question: present
+      current_medication: present
+      ecg: missing
       recent_labs: present
