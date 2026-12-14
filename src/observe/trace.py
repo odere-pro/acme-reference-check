@@ -9,22 +9,14 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
 
-from kernel import Code, CodedError
+from observe.config import ObserveConfig
 
-CONSOLE = "console"
 SERVICE = "refgap"
 
 
-class BadTraceMode(CodedError):
-    code = Code.BAD_TRACE_MODE
-
-
 def setup_tracing(mode: str, stream: IO[str] | None = None) -> TracerProvider | None:
-    mode = mode.strip().lower()
-    if not mode:
+    if not ObserveConfig.from_mapping({"trace_mode": mode}).trace_mode:
         return None
-    if mode != CONSOLE:
-        raise BadTraceMode
     provider = TracerProvider(resource=Resource.create({"service.name": SERVICE}))
     provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter(out=stream or sys.stderr)))
     return provider

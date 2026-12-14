@@ -4,30 +4,19 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 from datetime import UTC, datetime
 from typing import IO
 
-from audit import TOKEN_RE
-from kernel import Code, CodedError
+from observe.config import ObserveConfig
+from observe.errors import LogFieldError
 
 LOGGER_NAME = "refgap"
-DEFAULT_LEVEL = "INFO"
+TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
 LEVELS = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR}
 
 Value = str | int | float | bool | None
-
-
-class BadLogLevel(CodedError):
-    code = Code.BAD_LOG_LEVEL
-
-
-class LogFieldError(ValueError):
-    code = Code.LOG_BAD_FIELD
-
-    def __init__(self, field: str) -> None:
-        super().__init__(f"{self.code}: {field}")
-        self.field = field
 
 
 def _checked(name: str, value: Value) -> Value:
@@ -64,9 +53,7 @@ def event(name: str, level: int = logging.INFO, **fields: Value) -> None:
 
 
 def setup_logging(level: str, stream: IO[str] | None = None) -> logging.Logger:
-    name = level.strip().upper() or DEFAULT_LEVEL
-    if name not in LEVELS:
-        raise BadLogLevel
+    name = ObserveConfig.from_mapping({"log_level": level}).log_level
     handler: logging.Handler = logging.StreamHandler(stream) if stream is not None else LiveStderr()
     handler.setFormatter(JsonFormatter())
     log = logger()

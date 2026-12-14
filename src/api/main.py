@@ -11,6 +11,7 @@ from api.guard import RemoteRouteRefused
 from api.status import START_EXIT
 from audit import AuditKeyMissing
 from config import ConfigError, Settings
+from kernel import Code
 from observe import BadLogLevel, BadTraceMode, setup_logging
 
 HOST = "127.0.0.1"
@@ -28,5 +29,5 @@ def main() -> None:
         app = build(settings)
     except (AuditKeyMissing, RemoteRouteRefused, BadLogLevel, BadTraceMode, ConfigError) as error:
         print(error.code, file=sys.stderr)
-        raise SystemExit(START_EXIT[error.code]) from None
+        raise SystemExit(START_EXIT[Code(error.code)]) from None
     uvicorn.run(app, host=HOST, port=PORT)
