@@ -57,10 +57,10 @@ class Recording:
         self.model = model
         self.calls = calls
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         started = time.monotonic()
         try:
-            reply: str = self.inner.complete(text)
+            reply: str = self.inner.complete(text, timeout_s)
         except Exception:
             self.calls.append(Call(self.model, _ms(started), None, degraded=True))
             raise

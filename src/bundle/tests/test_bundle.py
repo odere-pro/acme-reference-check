@@ -122,7 +122,7 @@ def _deps() -> Deps:
 class Fake:
     host: str
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         return json.dumps({"items": []})
 
 

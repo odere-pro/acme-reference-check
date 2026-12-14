@@ -20,7 +20,7 @@ NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 class Fake:
     host: str
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         items = [{"element": name, "status": "missing", "quote": None} for name in NAMES]
         return json.dumps({"items": items})
 
@@ -48,7 +48,7 @@ def test_outcome_check_returns_the_output_contract_for_one_bundle() -> None:
 class OffTopic:
     host: str
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         items = [{"element": name, "status": "missing", "quote": None} for name in NAMES]
         items[2] = {"element": "ecg", "status": "present", "quote": "Shortness of breath on stairs"}
         return json.dumps({"items": items})
@@ -71,9 +71,9 @@ class GoodOnThird:
     host: str
     calls: list[str]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.calls.append(text)
-        return Fake(self.host).complete(text) if len(self.calls) == 3 else "not json"
+        return Fake(self.host).complete(text, timeout_s) if len(self.calls) == 3 else "not json"
 
 
 @dataclass
