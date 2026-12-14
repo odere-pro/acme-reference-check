@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import re
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -403,3 +404,36 @@ def test_unwritable_audit_gives_503_and_no_result(tmp_path: Path) -> None:
     response = post(TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL), raw(8))
     assert response.status_code == 503
     assert response.json() == {"error_code": "audit_unavailable"}
+
+
+@dataclass
+class Gated:
+    entered: threading.Event
+    gate: threading.Event
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        def reply(prompt: str) -> str:
+            self.entered.set()
+            self.gate.wait()
+            return answer_missing(prompt)
+
+        return Fake(route.host, reply)
+
+
+@pytest.mark.req("R-M9")
+def test_over_the_thread_cap_of_models_yaml_a_check_is_degraded_at_once(tmp_path: Path) -> None:
+    models = tmp_path / "models.yaml"
+    text = MODELS.read_text(encoding="utf-8")
+    models.write_text(re.sub(r"limit: \{ threads: \d+ \}", "limit: { threads: 1 }", text), encoding="utf-8")
+    factory = Gated(threading.Event(), threading.Event())
+    app = create_app(factory, env=ENV, models=models, audit=tmp_path / "audit.jsonl", timer=FixedClock())
+    api = TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
+    first: list[Any] = []
+    slow = threading.Thread(target=lambda: first.append(post(api, raw(8))))
+    slow.start()
+    factory.entered.wait()
+    second = post(api, raw(8))
+    factory.gate.set()
+    slow.join()
+    assert (second.status_code, second.json()["degraded"]) == (200, True)
+    assert [line["result"] for line in audit_lines(tmp_path)] == ["model_busy", "ok"]

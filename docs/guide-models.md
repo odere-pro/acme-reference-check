@@ -98,6 +98,7 @@ The model has 1 of 4 faults:
 | Time-out | `time_out` | The call passes its part of the time limit: 6 s for an OpenRouter model, the rest of the 10 s for the local model |
 | Bad schema | `bad_schema` | The answer does not match the closed output schema after 2 retries on the same model |
 | Open breaker | `circuit_open` | The API got 3 errors or time-outs from the model in a row, so it skips the model for 30 s. Then 1 trial call runs |
+| Busy | `model_busy` | The API has 8 model calls in progress, the cap in the `limit` part of `models.yaml`. A late call keeps its place until it ends |
 
 What happens after a fault:
 

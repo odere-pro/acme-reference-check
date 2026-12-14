@@ -40,6 +40,7 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `model_auth_error` | The model host refused the key (401 or 403) |
 | `model_not_found` | The model host does not know the model (404) |
 | `circuit_open` | The breaker of the model is open, so the check skipped the model |
+| `model_busy` | The cap of live model threads was full, so the check skipped the model |
 | `bad_schema` | The answer did not match the closed schema after the retries |
 | `host_refused` | A model host is not in the route list |
 | `bad_bundle` | The bundle is not a valid FHIR bundle, or the API refused the body |

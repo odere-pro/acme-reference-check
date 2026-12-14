@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime
 
@@ -11,8 +12,16 @@ from pipeline.wiring import NO_MODEL, Checked
 
 PII_REFUSED = Code.PII_REFUSED
 FAULT_CODES = frozenset(
-    {Code.PII_REFUSED, Code.TIME_OUT, Code.MODEL_ERROR, Code.CIRCUIT_OPEN, Code.BAD_SCHEMA, Code.HOST_REFUSED}
-    | {Code.MODEL_OFF}
+    {
+        Code.PII_REFUSED,
+        Code.TIME_OUT,
+        Code.MODEL_ERROR,
+        Code.CIRCUIT_OPEN,
+        Code.MODEL_OFF,
+        Code.MODEL_BUSY,
+        Code.BAD_SCHEMA,
+        Code.HOST_REFUSED,
+    }
     | SETUP_FAULTS
 )
 UNKNOWN_FAULT = Code.INTERNAL_ERROR
@@ -28,7 +37,7 @@ def record(line: AuditLine, sink: AuditSink) -> None:
     try:
         sink.write(line)
     except AuditWriteFailed:
-        event(Code.AUDIT_WRITE_FAILED, request_id=line.request_id, result=line.result)
+        event(Code.AUDIT_WRITE_FAILED, logging.WARNING, request_id=line.request_id, result=line.result)
         raise
     event(
         "check_done",

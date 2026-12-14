@@ -142,6 +142,7 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 | Time split | `attempts` and `REMOTE_SHARE` in `src/config/loader.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
 | Retry | `_attempt` and `RETRY_TABLE` in `src/pipeline/wiring.py`, with `resilience.retry` | A bad schema retries at once. A model error retries with backoff. A time-out, an open breaker and a refusal stop the retry. The `retry` part of `models.yaml` gives at most 3 tries for each model |
 | Circuit breaker | `Breakers` in `src/resilience/breaker.py`, called by `_attempt` | 3 faults (`time_out` or `model_error`) open the breaker of a model for 30 s. An open breaker gives `circuit_open`, and the chain goes to the fallback. The API keeps one breaker set for all checks |
+| Thread cap | `Slots` in `src/resilience/limit.py`, given to `Gateway` by `Deps.slots` | The API allows at most 8 live model threads (`limit.threads` in `models.yaml`). A thread frees its place when the model call ends, also after a time-out. A check over the cap gets a degraded result at once with `model_busy` |
 | One call | `Gateway.call` in `src/gateway/door.py` | Calls one model. An error or a time-out ends the call |
 
 - Without a choice, the route is `local` and the model is its `default_model`, `local/gemma4:e4b-mlx`.

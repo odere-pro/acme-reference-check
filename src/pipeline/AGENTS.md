@@ -24,7 +24,7 @@ Code decides the facts and the model only finds text. One place holds that order
 
 - **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.
 - **Rules:** `RETRY_TABLE` in `wiring.py` gives the retry of each code (ADR [0014](../../docs/adr/0014-resilience-policy.md)). `bad_schema` retries at once. `model_error` retries after a backoff and writes the event `model_retry`. Each other code stops the retry, also `circuit_open`. The policy comes from `models.yaml` and all tries stay inside the limit of 10 s.
-- **Rules:** each model call goes through the breaker of its model in `Deps.breakers`. `time_out` and `model_error` count as faults. An open breaker skips the model with the code `circuit_open`, and the chain goes to the fallback.
+- **Rules:** each model call goes through the breaker of its model in `Deps.breakers`. `time_out` and `model_error` count as faults. An open breaker skips the model with the code `circuit_open`, and the chain goes to the fallback. Each breaker set calls `breaker_event` in `wiring.py`, which writes `breaker_open` (WARNING) or `breaker_closed` (INFO) with the model name.
 - **Rules:** a setup fault (`key_missing`, `model_auth_error`, `model_not_found`) stops the chain at once. It has no retry, it is not a breaker fault and it goes to the audit line. A setup fault does not go to the fallback, so an eval run never measures a different model in secret (R-M10).
 - **Rules:** a catch-all handler writes the event `check_error` at the error level with the field `error_type`, the name of the error class. It never writes the error message.
 - **Rules:** an empty referral text skips the model. The route is `none` and each rule finding is `missing`.
