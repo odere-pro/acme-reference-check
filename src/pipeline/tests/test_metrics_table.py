@@ -25,6 +25,7 @@ TOKEN_LABELS = frozenset(
         "degraded",
         "outcome",
         "error_type",
+        "action",
     }
 )
 

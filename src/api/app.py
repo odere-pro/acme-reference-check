@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from api.examples import EXAMPLES_DIR, request_body
+from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
 from api.guard import refuse_remote, require_credential
 from api.intake import check_length, check_media_type, check_size, decode, read
 from api.status import HTTP_STATUS
@@ -128,6 +129,7 @@ def create_app(
     models: Path = MODELS_PATH,
     audit: Path = DEFAULT_PATH,
     examples: Path = EXAMPLES_DIR,
+    feedback: Path = FEEDBACK_PATH,
     clock: Clock = SYSTEM_CLOCK,
     timer: Timer = SYSTEM_CLOCK,
     settings: Settings | None = None,
@@ -156,6 +158,8 @@ def create_app(
     warmed = _warm_up(deps)
     trail = Trail(key, USER, FileAuditSink(audit), clock)
     checker = Checker(deps, trail)
+    feedback_sink = FileFeedbackSink(feedback)
+    names = frozenset(deps.rules.names())
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app, trail)
     app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS)
@@ -174,5 +178,12 @@ def create_app(
     @app.post("/v1/check", response_model=None, openapi_extra=request_body(examples))
     async def check_referral(request: Request) -> Response:
         return await checker(request)
+
+    @app.post("/v1/feedback", response_model=None)
+    def give_feedback(body: FeedbackIn) -> Response:
+        result = record_feedback(body, names, USER, clock.now(), feedback_sink)
+        if result is Code.OK:
+            return JSONResponse({"status": Code.OK})
+        return JSONResponse({"error_code": result}, status_code=HTTP_STATUS[result])
 
     return app

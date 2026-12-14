@@ -88,7 +88,7 @@ def _port_problems(src: Path) -> list[str]:
 
 @pytest.mark.req("R-M10")
 def test_each_port_has_a_fake_a_contract_test_and_a_narrow_interface() -> None:
-    assert sorted(p.parent.name for p in SRC.glob("*/ports.py")) == ["audit", "kernel", "resilience"]
+    assert sorted(p.parent.name for p in SRC.glob("*/ports.py")) == ["api", "audit", "kernel", "resilience"]
     assert _port_problems(SRC) == []
 
 
