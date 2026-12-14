@@ -884,3 +884,12 @@ def test_a_crash_in_the_check_still_prints_the_metrics(
     with pytest.raises(RuntimeError):
         main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory())
     assert '"name": "refgap.app_start"' in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+def test_a_user_id_that_is_not_a_token_stops_the_start_with_exit_2(capsys: pytest.CaptureFixture[str]) -> None:
+    printed: list[str] = []
+    argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), "--user", "dr smith"]
+    code = main(argv, factory=FakeFactory(), out=printed.append)
+    assert (code, printed, audit_lines()) == (2, [], [])
+    assert "bad_request" in capsys.readouterr().err
