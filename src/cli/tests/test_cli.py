@@ -208,11 +208,13 @@ def schema_break(prompt: str) -> str:
     return json.dumps({"items": [{"element": "ecg", "status": "probably", "quote": None}], "advice": "x"})
 
 
-def run_degraded(number: int, reply: Callable[[str], str]) -> tuple[int, dict[str, Any], FakeFactory]:
+def run_degraded(
+    number: int, reply: Callable[[str], str], limit: float = TEST_LIMIT_S
+) -> tuple[int, dict[str, Any], FakeFactory]:
     factory = FakeFactory(reply)
     printed: list[str] = []
     argv = ["check", str(bundle(number)), "--audit", str(AUDIT["path"])]
-    code = main(argv, factory=factory, out=printed.append, time_limit_s=TEST_LIMIT_S)
+    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit)
     return code, json.loads(printed[-1]), factory
 
 
@@ -267,10 +269,16 @@ def test_degraded_active_medicines_come_from_the_record() -> None:
 
 @pytest.mark.req("R-M9")
 def test_bad_json_after_retries_gives_degraded_output() -> None:
-    _code, output, factory = run_degraded(1, bad_json)
+    _code, output, factory = run_degraded(1, bad_json, limit=10.0)
     assert output["degraded"] is True
     assert not [f for f in output["findings"] if f["source"] == "ai"]
     assert len(factory.received()) == 3
+
+
+@pytest.mark.req("R-M9")
+def test_bad_json_gets_no_retry_when_less_than_the_minimum_try_time_is_left() -> None:
+    _code, output, factory = run_degraded(1, bad_json)
+    assert (output["degraded"], len(factory.received())) == (True, 1)
 
 
 @pytest.mark.req("R-M9")

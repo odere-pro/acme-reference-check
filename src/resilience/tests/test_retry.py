@@ -109,3 +109,30 @@ def test_no_retry_after_the_deadline() -> None:
     with pytest.raises(Flaky):
         retry(call, BACKOFF, clock, _classify(Wait.BACKOFF), deadline=1.0)
     assert (len(seen), clock.sleeps) == (1, (2.0,))
+
+
+MIN_TRY = RetryPolicy(tries=3, base_s=0.5, factor=2, cap_s=2, min_try_s=1.0)
+
+
+def test_a_backoff_retry_runs_when_the_minimum_try_time_is_left_after_its_wait() -> None:
+    clock = FakeClock()
+    seen, call = _calls([Flaky(), "ok"], clock)
+    assert retry(call, MIN_TRY, clock, _classify(Wait.BACKOFF), deadline=1.5) == "ok"
+    assert (len(seen), clock.sleeps) == (2, (0.5,))
+
+
+def test_a_backoff_retry_stops_when_less_than_the_minimum_try_time_is_left() -> None:
+    clock = FakeClock()
+    seen, call = _calls([Flaky(), "ok"], clock)
+    with pytest.raises(Flaky):
+        retry(call, MIN_TRY, clock, _classify(Wait.BACKOFF), deadline=1.4)
+    assert (len(seen), clock.sleeps) == (1, ())
+
+
+@pytest.mark.parametrize(("deadline", "calls"), [(1.0, 2), (0.9, 1)])
+def test_an_at_once_retry_needs_the_minimum_try_time(deadline: float, calls: int) -> None:
+    clock = FakeClock()
+    seen, call = _calls([Flaky(), Flaky(), Flaky()], clock)
+    with pytest.raises(Flaky):
+        retry(call, RetryPolicy(tries=2, min_try_s=1.0), clock, _classify(Wait.AT_ONCE), deadline=deadline)
+    assert (len(seen), clock.sleeps) == (calls, ())

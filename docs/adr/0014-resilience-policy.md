@@ -35,7 +35,7 @@ Option 3. The code will obey these rules:
 - `resilience.call_with_limit(fn, wait_s)` replaces `gateway.door._run`.
 - `resilience.retry(fn, policy, clock, classify)` replaces the loop in `extract/step.py`. `extract()` makes one call and one parse.
 - `resilience.first_good(steps, stop)` replaces the loop in `pipeline.wiring._extract`.
-- `RetryPolicy(tries, base_s, factor, cap_s)` holds the policy. The pure function `backoff(policy, n)` gives the wait before try `n`.
+- `RetryPolicy(tries, base_s, factor, cap_s, min_try_s)` holds the policy. The pure function `backoff(policy, n)` gives the wait before try `n`.
 - The classify table is glue of this app, in `pipeline`:
 
 | Code | Action |
@@ -46,6 +46,7 @@ Option 3. The code will obey these rules:
 | `pii_refused`, `host_refused` | Stop the chain. No fallback |
 
 - Each sleep is `min(backoff, deadline - now)`. A retry never passes the limit of 10 s. Architecture decision record (ADR) [0002](0002-model-time-limit-10s.md) sets that limit.
+- A retry starts only when at least `min_try_s` is left after its wait. Thus a try with no time cannot hide the real fault code as `time_out`.
 - `Breaker(policy, clock)` has 3 states: closed, open and half-open. It uses a lock. It counts `time_out` and `model_error` for each model.
 - An open breaker skips the attempt with the reason `circuit_open`. The chain then goes to the fallback ([ADR 0007](0007-model-choice-and-local-fallback.md)).
 - One set of breakers lives in `Deps`. Thus a breaker has an effect in the API only. A CLI run makes one check.

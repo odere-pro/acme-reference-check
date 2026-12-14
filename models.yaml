@@ -63,4 +63,4 @@ models:
 
 # The retry policy of one model attempt: ADR 0014 and src/resilience/AGENTS.md.
 resilience:
-  retry: { tries: 3, base_s: 0.5, factor: 2, cap_s: 2 }
+  retry: { tries: 3, base_s: 0.5, factor: 2, cap_s: 2, min_try_s: 1 }
