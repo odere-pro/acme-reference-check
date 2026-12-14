@@ -39,6 +39,8 @@ class Code(StrEnum):
     METHOD_NOT_ALLOWED = "method_not_allowed"
     HTTP_ERROR = "http_error"
     BAD_REQUEST = "bad_request"
+    UNAUTHORIZED = "unauthorized"
+    API_AUTH_MISSING = "api_auth_missing"
 
 
 class CheckState(StrEnum):
@@ -71,6 +73,7 @@ START_FAULTS = frozenset(
         Code.BAD_TRACE_MODE,
         Code.BAD_METRICS_MODE,
         Code.REMOTE_ROUTE_REFUSED,
+        Code.API_AUTH_MISSING,
     }
 )
 INPUT_FAULTS = frozenset(
@@ -86,7 +89,7 @@ INPUT_FAULTS = frozenset(
         Code.NO_AUTHORED_ON,
     }
 )
-HTTP_FAULTS = frozenset({Code.NOT_FOUND, Code.METHOD_NOT_ALLOWED, Code.HTTP_ERROR})
+HTTP_FAULTS = frozenset({Code.NOT_FOUND, Code.METHOD_NOT_ALLOWED, Code.HTTP_ERROR, Code.UNAUTHORIZED})
 AUDIT_FAULTS = frozenset({Code.AUDIT_WRITE_FAILED, Code.AUDIT_UNAVAILABLE})
 CODE_FAULTS = frozenset({Code.INTERNAL_ERROR, Code.AUDIT_BAD_FIELD, Code.LOG_BAD_FIELD})
 FAULT_GROUPS = (MODEL_FAULTS, START_FAULTS, INPUT_FAULTS, HTTP_FAULTS, AUDIT_FAULTS, CODE_FAULTS)

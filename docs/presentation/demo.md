@@ -21,7 +21,8 @@ timestamp: 2026-12-08T21:07:53Z
 
 1. Start Ollama. Warm the local model with one check, because the first call loads the model. The cold first call took 8.3 s in eval run 3. A warm call took 1.778 s at p95 in the eval run of 13 Dec. The talk uses the local model only, so no fallback model runs.
 2. Load the audit key: copy `.env.example` to `.env`, set `AUDIT_HMAC_KEY` and run `direnv allow` ([docs/usage.md](../usage.md#set-up-the-project)). Without the key the check exits 3.
-3. Run `make demo-check`. It must print `demo-check: 5 of 5 steps ok`.
+3. For the API, set `REFGAP_API_USER` and `REFGAP_API_PASSWORD` in `.env`. Do not write a real password in a file of the repo.
+4. Run `make demo-check`. It must print `demo-check: 5 of 5 steps ok` and `demo-check: api no_credential=401 credential=200 ok`.
 
 ```bash
 make run BUNDLE=data/synthetic/bundle-01.json > /dev/null
@@ -140,5 +141,6 @@ On 2026-12-10, a fresh clone of branch `card/DEL-5` in a scratch folder followed
 - The script runs the check CLI in Python with a fake model. The fake model reads the masked text and gives a status and a quote from fixed word rules.
 - Step 4 uses a fake model that fails on each call.
 - Step 5 reads the results files and checks the `pass^5` lines of run 1 and run 2.
+- The API line sends bundle-08 to the API 2 times: first with no credential, then with the credential from `REFGAP_API_USER` and `REFGAP_API_PASSWORD`. It expects 401 and then 200. When the 2 values are not set, the script uses synthetic values.
 - The audit lines go to a temporary file, not to `out/audit.jsonl`.
 - The script exits 1 when one step fails, and prints `FAIL` on that step.

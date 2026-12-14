@@ -71,3 +71,15 @@ def test_direct_construction_is_validated() -> None:
         BodyPolicy(max_bytes=0)
     with pytest.raises(BadSecureConfig):
         LocalRoutePolicy(hosts=frozenset())
+
+
+def test_a_direct_build_and_a_mapping_give_the_same_body_policy() -> None:
+    direct = BodyPolicy(max_bytes=10, media_types=frozenset({" Text/Plain "}))
+    assert direct == BodyPolicy.from_mapping({"max_bytes": 10, "media_types": [" Text/Plain "]})
+    assert direct.media_types == frozenset({"text/plain"})
+
+
+def test_a_direct_build_and_a_mapping_give_the_same_local_route() -> None:
+    direct = LocalRoutePolicy(kind=" ollama ", hosts=frozenset({"LocalHost"}))
+    assert direct == LocalRoutePolicy.from_mapping({"kind": " ollama ", "hosts": ["LocalHost"]})
+    assert (direct.kind, direct.hosts) == ("ollama", frozenset({"localhost"}))

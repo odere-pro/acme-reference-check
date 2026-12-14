@@ -182,12 +182,15 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 | Status | Body |
 |---:|---|
 | 200 | The result. It can have `degraded: true` |
+| 401 | `{"error_code": "unauthorized"}`: the basic authentication credential is missing or wrong |
 | 413 | `{"error_code": "body_too_large"}`: the body is over 1 MiB |
 | 415 | `{"error_code": "unsupported_media_type"}`: the media type is not `application/fhir+json` or `application/json` |
 | 422 | `{"error_code": "bad_bundle", "reason": ...}`. The reason is `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 500 | `{"error_code": "error"}` |
 
 - The API does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
+- The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
+- A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` needs no credential.
 - Each request writes one audit line with the user `api-user`. A refused request writes `result=bad_bundle`.
 
 ## Data rules

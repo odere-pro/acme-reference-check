@@ -26,12 +26,13 @@ def _names(value: object, default: frozenset[str]) -> frozenset[str]:
         raise BadSecureConfig
     if not all(_is_name(item) for item in value):
         raise BadSecureConfig
-    return frozenset(str(item).strip().lower() for item in value)
+    return frozenset(value)
 
 
-def _check_names(names: frozenset[str]) -> None:
+def _clean_names(names: frozenset[str]) -> frozenset[str]:
     if not names or not all(_is_name(name) for name in names):
         raise BadSecureConfig
+    return frozenset(name.strip().lower() for name in names)
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,7 @@ class BodyPolicy:
     def __post_init__(self) -> None:
         if not _is_count(self.max_bytes):
             raise BadSecureConfig
-        _check_names(self.media_types)
+        object.__setattr__(self, "media_types", _clean_names(self.media_types))
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> BodyPolicy:
@@ -60,14 +61,15 @@ class LocalRoutePolicy:
     def __post_init__(self) -> None:
         if not _is_name(self.kind):
             raise BadSecureConfig
-        _check_names(self.hosts)
+        object.__setattr__(self, "kind", self.kind.strip())
+        object.__setattr__(self, "hosts", _clean_names(self.hosts))
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> LocalRoutePolicy:
         kind = mapping.get("kind", DEFAULT_LOCAL_KIND)
         if not isinstance(kind, str) or not _is_name(kind):
             raise BadSecureConfig
-        return cls(kind=kind.strip(), hosts=_names(mapping.get("hosts"), DEFAULT_LOCAL_HOSTS))
+        return cls(kind=kind, hosts=_names(mapping.get("hosts"), DEFAULT_LOCAL_HOSTS))
 
 
 DEFAULT_BODY = BodyPolicy()

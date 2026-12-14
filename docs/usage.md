@@ -157,7 +157,7 @@ REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.lo
 
 ## Use the API
 
-The API is for tests on this computer only. It binds to 127.0.0.1, uses the local model only and has no login. Do not expose it to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
+The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` requires basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the 2 values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
 
 1. Start the server:
 
@@ -165,12 +165,12 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
    make api
    ```
 
-2. Open Swagger at `127.0.0.1:8000/docs`.
+2. Open Swagger at `127.0.0.1:8000/docs`. The browser asks for the user and the password.
 3. Open `POST /v1/check`, select "Try it out" and pick an example: 3 synthetic bundles and 2 corrupted bundles.
 4. Send a bundle file from a shell:
 
    ```bash
-   curl -s -X POST 127.0.0.1:8000/v1/check -H 'content-type: application/fhir+json' --data-binary @data/synthetic/bundle-08.json
+   curl -s -u "$REFGAP_API_USER:$REFGAP_API_PASSWORD" -X POST 127.0.0.1:8000/v1/check -H 'content-type: application/fhir+json' --data-binary @data/synthetic/bundle-08.json
    ```
 
 | Endpoint | What it does |
@@ -182,6 +182,7 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 | Status | Body |
 |---:|---|
 | 200 | The result. It can have `degraded: true` |
+| 401 | `unauthorized`: the credential is missing or wrong. No check runs and no audit line is written |
 | 413 | `body_too_large`: the body is over 1 MiB |
 | 415 | `unsupported_media_type`: use `application/fhir+json` or `application/json`. HL7 v2 text is refused |
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |

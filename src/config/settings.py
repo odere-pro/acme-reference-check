@@ -10,6 +10,8 @@ LEVEL_ENV = "REFGAP_LOG_LEVEL"
 TRACE_ENV = "REFGAP_TRACE"
 METRICS_ENV = "REFGAP_METRICS"
 AUDIT_KEY_ENV = "AUDIT_HMAC_KEY"
+API_USER_ENV = "REFGAP_API_USER"
+API_PASSWORD_ENV = "REFGAP_API_PASSWORD"  # noqa: S105
 KEY_SUFFIX = "_API_KEY"
 
 
@@ -21,6 +23,8 @@ class Settings:
     trace_mode: str = ""
     metrics_mode: str = ""
     audit_key: str = field(default="", repr=False)
+    api_user: str = field(default="", repr=False)
+    api_password: str = field(default="", repr=False)
     keys: Mapping[str, str] = field(default_factory=dict, repr=False)
 
     @classmethod
@@ -32,5 +36,7 @@ class Settings:
             trace_mode=env.get(TRACE_ENV, ""),
             metrics_mode=env.get(METRICS_ENV, ""),
             audit_key=env.get(AUDIT_KEY_ENV, ""),
+            api_user=env.get(API_USER_ENV, ""),
+            api_password=env.get(API_PASSWORD_ENV, ""),
             keys=MappingProxyType({name: value for name, value in env.items() if name.endswith(KEY_SUFFIX)}),
         )
