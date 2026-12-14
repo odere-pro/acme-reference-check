@@ -81,7 +81,7 @@ class AgentClient:
     def complete(self, text: str, timeout_s: float) -> Completion:
         try:
             result = self.agent.run_sync(text, model_settings=ModelSettings(timeout=timeout_s))
-            usage = result.usage()
+            usage = result.usage
             return Completion(result.output, usage.input_tokens, usage.output_tokens)
         except ModelAuthenticationError:
             raise GatewayFailed(Code.MODEL_AUTH_ERROR) from None
