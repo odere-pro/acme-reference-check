@@ -1,4 +1,5 @@
 import json
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -6,6 +7,10 @@ from typing import Any
 import pytest
 
 from bundle import BadBundle, Referral, load_bundle, read_bundle
+from config import ModelEntry, Route, Settings, load_models, resolve
+from config.files import load_prompt, load_rules
+from gateway import ModelClient
+from pipeline import Deps, run_check
 from privacy import has_personal_data, mask
 
 pytestmark = pytest.mark.req("R-M1")
@@ -89,3 +94,64 @@ def test_empty_referral_text_gives_an_empty_text() -> None:
     data["entry"][0]["resource"].pop("note")
     referral = read_bundle(json.dumps(data))
     assert referral.text == ""
+
+
+def _dated(authored: str, lab: str) -> dict[str, Any]:
+    data = _raw(1)
+    for entry in data["entry"]:
+        resource = entry["resource"]
+        if resource["resourceType"] == "ServiceRequest":
+            resource["authoredOn"] = authored
+        if resource["resourceType"] == "Observation":
+            resource["effectiveDateTime"] = lab
+    return data
+
+
+def _write(tmp_path: Path, data: dict[str, Any]) -> Path:
+    path = tmp_path / "bundle.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def _deps() -> Deps:
+    config = load_models()
+    return Deps(FakeFactory(), config, load_rules(), load_prompt(), resolve(config, Settings()))
+
+
+@dataclass
+class Fake:
+    host: str
+
+    def complete(self, text: str) -> str:
+        return json.dumps({"items": []})
+
+
+class FakeFactory:
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        return Fake(route.host)
+
+
+def test_outcome_a_referral_with_a_time_gives_a_result(tmp_path: Path) -> None:
+    checked = run_check(_write(tmp_path, _dated("2026-12-01T10:00:00+01:00", "2026-10-14")), _deps())
+    assert checked.failure is None
+    assert checked.output.findings
+
+
+@pytest.mark.parametrize(("authored", "lab"), [("2026-12", "2026-10-14"), ("2026-12-01", "2026")])
+def test_outcome_a_partial_date_gives_bad_bundle(tmp_path: Path, authored: str, lab: str) -> None:
+    with pytest.raises(BadBundle) as error:
+        run_check(_write(tmp_path, _dated(authored, lab)), _deps())
+    assert error.value.code == "bad_bundle"
+
+
+@pytest.mark.parametrize(
+    ("authored", "lab", "day", "lab_day"),
+    [
+        ("2026-12-01T00:30:00+01:00", "2026-10-14T23:30:00-02:00", date(2026, 11, 30), date(2026, 10, 15)),
+        ("2026-12-01T10:00:00Z", "2026-10-14", date(2026, 12, 1), date(2026, 10, 14)),
+    ],
+)
+def test_each_date_is_the_utc_date(authored: str, lab: str, day: date, lab_day: date) -> None:
+    referral = read_bundle(json.dumps(_dated(authored, lab)))
+    assert referral.authored_on == day
+    assert referral.labs[0].effective == lab_day
