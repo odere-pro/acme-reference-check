@@ -151,6 +151,19 @@ type = "independence"
 modules = ["cli", "api"]
 
 [[tool.importlinter.contracts]]
+name = "ADR 0013: observe imports no package of this app"
+type = "forbidden"
+source_modules = ["observe"]
+forbidden_modules = ["api", "audit", "bundle", "cli", "config", "extract", "gateway", "kernel", "merge", "pipeline", "privacy", "rules", "validate"]
+
+[[tool.importlinter.contracts]]
+name = "ADR 0013: the core does not import observe"
+type = "forbidden"
+source_modules = ["kernel", "privacy", "rules", "validate", "merge", "extract", "bundle.model"]
+forbidden_modules = ["observe"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "ADR 0003: kernel imports no feature"
 type = "forbidden"
 source_modules = ["kernel"]

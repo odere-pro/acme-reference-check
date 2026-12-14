@@ -23,7 +23,7 @@ from config import (
 from config.files import load_prompt, load_rules
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
-from kernel import SYSTEM_CLOCK, Clock
+from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
 from pipeline.service import Deps, Trail, preflight, run
 from rules import CHECKLIST_PATH, Rules
@@ -83,7 +83,7 @@ def main(
         provider = setup_tracing(settings.trace_mode)
     except (AuditKeyMissing, BadLogLevel, BadTraceMode) as error:
         print(error.code, file=sys.stderr)
-        return EXIT_CODES[error.code]
+        return EXIT_CODES[Code(error.code)]
     started = clock.monotonic()
     trail = Trail(key, args.user, FileAuditSink(args.audit), clock)
     make = partial(

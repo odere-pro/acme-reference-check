@@ -104,7 +104,8 @@ def test_the_port_gate_finds_each_problem(tmp_path: Path) -> None:
 
 
 PLAIN_WORDS = {"ok", "error"}
-CODES_FILE = SRC / "kernel" / "codes.py"
+OPERATIONS = ("observe", "secure", "resilience")
+CODES_FILES = {SRC / "kernel" / "codes.py", *(SRC / name / "codes.py" for name in OPERATIONS)}
 
 
 def _code_values() -> set[str]:
@@ -123,7 +124,7 @@ def test_a_code_is_a_member_of_code_and_not_a_string() -> None:
     hits = {
         str(path.relative_to(SRC)): found
         for path in sorted(SRC.rglob("*.py"))
-        if path != CODES_FILE and "tests" not in path.relative_to(SRC).parts
+        if path not in CODES_FILES and "tests" not in path.relative_to(SRC).parts
         if (found := _code_literals(ast.parse(path.read_text(encoding="utf-8")), values))
     }
     assert hits == {}
