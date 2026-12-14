@@ -28,6 +28,7 @@ class Code(StrEnum):
     AUDIT_WRITE_FAILED = "audit_write_failed"
     AUDIT_BAD_FIELD = "audit_bad_field"
     AUDIT_UNAVAILABLE = "audit_unavailable"
+    FEEDBACK_WRITE_FAILED = "feedback_write_failed"
     BAD_LOG_LEVEL = "bad_log_level"
     BAD_TRACE_MODE = "bad_trace_mode"
     BAD_METRICS_MODE = "bad_metrics_mode"
@@ -106,7 +107,7 @@ INPUT_FAULTS = frozenset(
 HTTP_FAULTS = frozenset(
     {Code.NOT_FOUND, Code.METHOD_NOT_ALLOWED, Code.HTTP_ERROR, Code.UNAUTHORIZED, Code.MODEL_NOT_READY}
 )
-AUDIT_FAULTS = frozenset({Code.AUDIT_WRITE_FAILED, Code.AUDIT_UNAVAILABLE})
+AUDIT_FAULTS = frozenset({Code.AUDIT_WRITE_FAILED, Code.AUDIT_UNAVAILABLE, Code.FEEDBACK_WRITE_FAILED})
 CODE_FAULTS = frozenset({Code.INTERNAL_ERROR, Code.AUDIT_BAD_FIELD, Code.LOG_BAD_FIELD})
 FAULT_GROUPS = (MODEL_FAULTS, START_FAULTS, INPUT_FAULTS, HTTP_FAULTS, AUDIT_FAULTS, CODE_FAULTS)
 

@@ -18,6 +18,9 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 |---|---|
 | `app.py` | `create_app`, the routes and the code-only error handlers. Each request goes through `pipeline.service.run`, and `app.py` changes the `Outcome` into a response |
 | `intake.py` | The media type, the size limit `MAX_BODY_BYTES` and the closed `reason` of a bad bundle. `secure.media_type_ok` and `secure.size_ok` do the checks |
+| `feedback.py` | `POST /v1/feedback`: the closed schema `FeedbackIn`, the `FeedbackLine` of tokens only, `FileFeedbackSink` and `record_feedback` |
+| `ports.py` | The `FeedbackSink` port: one method, `write(line)` |
+| `fakes.py` | `MemoryFeedbackSink`, the fake for tests. With `broken=True` it raises `FeedbackWriteFailed` |
 | `status.py` | `HTTP_STATUS`: the one table from each `Code` to its HTTP status. `START_EXIT`: the exit code of each start fault |
 | `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route. `secure.has_local_route` does the check. `require_credential`: the API user and password must be set, else `api_auth_missing`. `require_tls`: the TLS certificate and key are both set or both empty, else `bad_tls_config` |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
@@ -30,6 +33,7 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 - **Access:** `secure.BasicAuthMiddleware` checks each request except `/health` and `/ready`. A refusal gives 401 `unauthorized`, one log event and one counter. No check runs and no audit line is written ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Status codes:** 200 for a result, also with `degraded: true`. 401 `unauthorized`. 413 `body_too_large`, 415 `unsupported_media_type`, 422 `bad_bundle` with a `reason`, 500 `error`. `/ready` gives 503 `model_not_ready`.
 - **Readiness:** at start, `create_app` sends one synthetic text to the model through `pipeline.warm_up` and writes no audit line. `/ready` gives 200 when the warm-up passed and the breaker of the model is closed. `/health` stays static. Both need no credential, because a probe cannot send one and the answer holds a code only.
+- **Feedback:** `POST /v1/feedback` takes `request_id` (a token), `element` (a name of the checklist) and `action` (`dismiss`, `send_anyway` or `accept`). It writes one line of tokens only to `out/feedback.jsonl`, and no audit line. Another field, a value that is not a token, an unknown element or an unknown action gives 422 `bad_request`. A failed write gives 503 `feedback_write_failed`. It needs the credential.
 - **Reasons:** `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient`, `no_authored_on`.
 - **Rules:** an error response holds codes only, never request text. A 200 response holds the masked quotes in `evidence`, as the CLI output does. Do not use the FastAPI default 422 handler, because it echoes the input.
 - **Rules:** the handler catches each error and returns `error`, so no traceback reaches the uvicorn log. Each request writes one audit line, in a `finally` block.
@@ -50,6 +54,7 @@ Each row is a product rule of one part of the code.
 | `app.py` | module | The local API runs one check per request and writes one audit line. An error holds no request text. |
 | `app.py` | `internal` | An error outside the check logs its class name and writes one audit line. The response holds the code only. |
 | `app.py` | `__call__` | The response goes out only after its audit line is written. A failed audit write gives 503. |
+| `feedback.py` | module | A feedback line holds tokens only: no free text of the GP and no referral text. The action is one of a closed list. |
 | `examples.py` | module | Swagger shows synthetic bundles only. |
 | `guard.py` | module | The local API sends referral text only to a model on this computer. |
 | `guard.py` | `refuse_remote` | The selected model must be local. A cloud model stops the API. |

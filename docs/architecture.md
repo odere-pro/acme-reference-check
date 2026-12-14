@@ -161,7 +161,7 @@ Each metric comes from a field of the audit line in `src/audit/line.py`, or it i
 | Findings per check | `n_findings` | A change of the mean by more than 20 % in a week `[Assumption]` |
 | Versions in use | `rules`, `prompt`, `model` | A version that no release record names |
 | Daily probe | `make probe` (`eval/probe.py`): the 5 test cases of `eval/cases.yaml` through the gateway each morning. The output holds case IDs and codes only | Exit 1: a probe case that does not give its label. The result is also the availability signal |
-| Return rate of referrals | expected: from the receiving unit | No fall from the baseline of 1 in 5 `[Brief]` after 3 months |
+| Return rate of referrals | `out/feedback.jsonl` from `POST /v1/feedback`: the `dismiss`, `send_anyway` and `accept` actions of each element. The returns: expected from the receiving unit | No fall from the baseline of 1 in 5 `[Brief]` after 3 months |
 
 ### Roll back
 

@@ -181,6 +181,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | Endpoint | What it does |
 |---|---|
 | `POST /v1/check` | One check of one FHIR R4 Bundle. The body is the same JSON as the CLI output |
+| `POST /v1/feedback` | One action of the GP on one finding: `{"request_id": "<X-Request-ID>", "element": "ecg", "action": "dismiss"}`. The action is `dismiss`, `send_anyway` or `accept`. It writes one line of tokens only to `out/feedback.jsonl`. Another field or a value that is not a token gives 422 |
 | `GET /health` | Tells that the server runs. It calls no model |
 | `GET /ready` | 200 with `status: ok` when the start warm-up call passed and the breaker of the model is closed. Else 503 with `model_not_ready`. It calls no model |
 | `GET /docs` | Swagger. `GET /openapi.json` gives the schema |
@@ -193,7 +194,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | 415 | `unsupported_media_type`: use `application/fhir+json` or `application/json`. HL7 v2 text is refused |
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 500 | `error` |
-| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result. From `/ready` only: `model_not_ready` |
+| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result. From `/ready` only: `model_not_ready`. From `/v1/feedback` only: `feedback_write_failed` |
 
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
 - Each request writes one line to `out/audit.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
