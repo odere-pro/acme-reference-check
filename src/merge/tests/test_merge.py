@@ -2,9 +2,10 @@ from datetime import date
 
 import pytest
 
+from config.files import load_rules
 from extract import Item
 from merge import Finding, merge
-from rules import CHECKLIST_PATH, RecordFact, Rules, load_rules
+from rules import CHECKLIST_PATH, RecordFact, Rules
 
 pytestmark = pytest.mark.req("R-M7")
 

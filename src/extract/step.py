@@ -15,7 +15,6 @@ from privacy import Identity, MaskedText, insert
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "extract@v1.md"
 PROMPT_VERSION = "extract@v1"
 RETRIES = 2
-FRONTMATTER = re.compile(r"\A---\n.*?\n---\n\n", re.DOTALL)
 BAD_SCHEMA = Code.BAD_SCHEMA
 TEXT_SLOT = "{text}"
 FENCE = f"<untrusted_referral>\n{TEXT_SLOT}\n</untrusted_referral>"
@@ -55,10 +54,6 @@ def fence(masked: MaskedText) -> MaskedText:
     return insert(FENCE, TEXT_SLOT, masked)
 
 
-def load_prompt(path: Path = PROMPT_PATH) -> str:
-    return FRONTMATTER.sub("", path.read_text(encoding="utf-8"), count=1)
-
-
 def parse(text: str) -> Answer:
     match = CODE_FENCE.match(text)
     body = match.group(1) if match else text
@@ -81,15 +76,15 @@ def extract(
     model: str,
     names: list[str],
     masked: MaskedText,
+    template: str,
     identity: Identity | None = None,
-    template: str | None = None,
     time_limit_s: float | None = None,
     clock: Clock = SYSTEM_CLOCK,
 ) -> Extraction:
     """A bad schema gets 2 retries on the same model, inside the one time limit."""
     fenced = fence(masked)
     elements = ", ".join(f"`{name}`" for name in names)
-    prompt = insert((template or load_prompt()).replace("{elements}", elements), TEXT_SLOT, fenced)
+    prompt = insert(template.replace("{elements}", elements), TEXT_SLOT, fenced)
     limit = gateway.time_limit_s if time_limit_s is None else min(time_limit_s, gateway.time_limit_s)
     deadline = clock.monotonic() + limit
     for _attempt in range(RETRIES + 1):

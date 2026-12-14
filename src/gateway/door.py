@@ -11,7 +11,7 @@ from typing import Protocol
 
 from opentelemetry import trace
 
-from config import ModelEntry, ModelsConfig, Route
+from config.schema import ModelEntry, ModelsConfig, Route
 from kernel import Code, CodedError
 from observe import event
 from privacy import Identity, MaskedText, find_pii

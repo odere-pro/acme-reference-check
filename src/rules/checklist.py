@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from config import Checklist, ChecklistElement, load_checklist
+from config.schema import Checklist, ChecklistElement
 
 CHECKLIST_PATH = Path(__file__).resolve().parent / "checklists" / "cardiology.yaml"
 
@@ -30,8 +30,3 @@ class Rules:
 
     def terms(self) -> dict[str, tuple[str, ...]]:
         return {e.element: e.terms for e in self.checklist.elements if e.terms}
-
-
-def load_rules(path: Path = CHECKLIST_PATH) -> Rules:
-    """Load and schema-check the checklist. A bad file gives the code `bad_checklist`."""
-    return Rules(load_checklist(path))

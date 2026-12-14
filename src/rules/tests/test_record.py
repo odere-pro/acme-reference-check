@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from bundle import Lab, Medication, Referral, load_bundle
-from rules import CHECKLIST_PATH, RecordFact, Rules, load_rules, record_check, record_facts
+from config.files import load_rules
+from rules import CHECKLIST_PATH, RecordFact, Rules, record_check, record_facts
 
 pytestmark = pytest.mark.req("R-M3")
 

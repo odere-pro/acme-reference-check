@@ -18,14 +18,14 @@ from api.intake import Refused, check_length, check_media_type, check_size, deco
 from audit import DEFAULT_PATH, AuditLine, AuditSink, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BAD_BUNDLE
 from config import MODELS_PATH, Settings, load_models, pick_model
-from extract import load_prompt
+from config.files import load_prompt, load_rules
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import setup_tracing
 from pipeline import Deps, check, preflight, render
 from pipeline.trail import check_line, failure_line, record
-from rules import CHECKLIST_PATH, load_rules
+from rules import CHECKLIST_PATH
 
 USER = "api-user"
 INTERNAL_ERROR = Code.INTERNAL_ERROR

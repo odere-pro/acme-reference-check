@@ -8,7 +8,6 @@ from extract.step import (
     ModelStatus,
     extract,
     fence,
-    load_prompt,
     parse,
 )
 
@@ -22,6 +21,5 @@ __all__ = [
     "ModelStatus",
     "extract",
     "fence",
-    "load_prompt",
     "parse",
 ]
