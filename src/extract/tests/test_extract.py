@@ -4,6 +4,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -11,13 +12,14 @@ from config import ModelEntry, ModelsConfig, Route, load_models, select_model
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, Item, extract, fence, load_prompt
 from gateway import Gateway, ModelClient
 from gateway.clients import AgentClient, real_factory
+from privacy import MaskedText, mask
 
 pytestmark = pytest.mark.req("R-M5")
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 GOLDEN = ROOT / "src" / "cli" / "tests" / "fixtures" / "golden.json"
 NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
-TEXT = "Chest pain on effort. Question: stable angina? ECG not done. Medication: Ramipril 5 mg."
+TEXT = mask("Chest pain on effort. Question: stable angina? ECG not done. Medication: Ramipril 5 mg.").text
 TEST_LIMIT_S = 0.05
 
 
@@ -164,7 +166,7 @@ def test_unmasked_text_is_refused_before_the_model() -> None:
     factory = Factory(lambda n, text: GOOD)
     gateway = Gateway(_config(), factory)
     with pytest.raises(ExtractFailed) as error:
-        extract(gateway, _model(), NAMES, TEXT + " " + _planted())
+        extract(gateway, _model(), NAMES, cast(MaskedText, TEXT + " " + _planted()))
     assert error.value.code == "pii_refused"
     assert factory.calls() == []
 

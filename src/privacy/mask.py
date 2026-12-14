@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import NewType
 
 PNR_RE = re.compile(r"(?<![\d-])(?:19|20)?\d{6}[-+]?\d{4}(?!\d)")
 PHONE_RE = re.compile(
@@ -12,6 +13,7 @@ PHONE_RE = re.compile(
 )
 STREET_RE = re.compile(r"\b[A-ZÅÄÖ][a-zåäö]+(?:gatan|vägen|väg|gränd|torget|backe|allé|stigen|plan)\s+\d+[A-Za-z]?\b")
 POSTCODE_RE = re.compile(r"(?<!\d)\d{3}\s\d{2}\s+[A-ZÅÄÖ][a-zåäö]+")
+MaskedText = NewType("MaskedText", str)
 PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("pnr", PNR_RE),
     ("phone", PHONE_RE),
@@ -34,7 +36,7 @@ class Identity:
 
 @dataclass(frozen=True)
 class Masked:
-    text: str
+    text: MaskedText
     counts: dict[str, int] = field(default_factory=dict)
 
 
@@ -81,7 +83,12 @@ def mask(text: str, identity: Identity | None = None) -> Masked:
         text = known.sub(_replace(values.__getitem__, tokens), text)
     for kind, pattern in PATTERNS:
         text = pattern.sub(_replace(_fixed(kind), tokens), text)
-    return Masked(text=text, counts=dict(tokens.counts))
+    return Masked(text=MaskedText(text), counts=dict(tokens.counts))
+
+
+def insert(template: str, slot: str, masked: MaskedText) -> MaskedText:
+    """A template from code with masked text in its slot is still masked text."""
+    return MaskedText(template.replace(slot, masked))
 
 
 def find_pii(text: str, identity: Identity | None = None) -> list[str]:

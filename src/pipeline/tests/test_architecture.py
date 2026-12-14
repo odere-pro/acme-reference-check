@@ -133,3 +133,38 @@ def test_a_code_is_a_member_of_code_and_not_a_string() -> None:
 def test_the_literal_gate_finds_a_code_string() -> None:
     tree = ast.parse('A = "pii_refused"\nB = "ok"\nC = "plain text"\n')
     assert _code_literals(tree, _code_values()) == ["pii_refused"]
+
+
+MASK_FILE = SRC / "privacy" / "mask.py"
+
+
+def _masked_text_calls(tree: ast.AST) -> int:
+    return sum(
+        1
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "MaskedText"
+    )
+
+
+@pytest.mark.req("R-M4")
+def test_only_privacy_makes_masked_text_and_the_model_gets_only_masked_text() -> None:
+    from typing import get_type_hints
+
+    from extract import extract, fence
+    from gateway import Gateway
+    from privacy import MaskedText
+
+    makers = [
+        str(path.relative_to(SRC))
+        for path in sorted(SRC.rglob("*.py"))
+        if path != MASK_FILE and _masked_text_calls(ast.parse(path.read_text(encoding="utf-8")))
+    ]
+    assert makers == []
+    assert get_type_hints(Gateway.call)["text"] is MaskedText
+    assert get_type_hints(extract)["masked"] is MaskedText
+    assert get_type_hints(fence)["masked"] is MaskedText
+
+
+@pytest.mark.req("R-M4")
+def test_the_masked_text_gate_finds_a_call() -> None:
+    assert _masked_text_calls(ast.parse('x = MaskedText("text")\ny = str("a")\n')) == 1
