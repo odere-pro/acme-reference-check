@@ -119,7 +119,7 @@ run: ## Check one bundle: make run BUNDLE=data/synthetic/bundle-08.json. Local m
 	@test -n "$$AUDIT_HMAC_KEY" || { echo 'AUDIT_HMAC_KEY is not set. Run: export AUDIT_HMAC_KEY="$$(openssl rand -hex 32)"' >&2; exit 3; }
 	uv run refgap check $(BUNDLE)
 
-api: ## Start the local test API with Swagger on 127.0.0.1:8000 (needs AUDIT_HMAC_KEY, REFGAP_API_USER, REFGAP_API_PASSWORD and Ollama)
+api: ## Start the local test API with Swagger on 127.0.0.1:8000 (needs AUDIT_HMAC_KEY, REFGAP_API_USER, REFGAP_API_PASSWORD and Ollama; optional TLS pair REFGAP_TLS_CERT and REFGAP_TLS_KEY)
 	@test -n "$$REFGAP_API_USER" && test -n "$$REFGAP_API_PASSWORD" || { echo "api_auth_missing: set REFGAP_API_USER and REFGAP_API_PASSWORD" >&2; exit 2; }
 	uv run refgap-api
 

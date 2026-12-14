@@ -12,3 +12,7 @@ class SecureError(Exception):
 
 class BadSecureConfig(SecureError):
     code = codes.BAD_CONFIG
+
+
+class BadTlsConfig(SecureError):
+    code = codes.BAD_TLS_CONFIG

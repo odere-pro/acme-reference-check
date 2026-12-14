@@ -41,6 +41,7 @@ class Code(StrEnum):
     BAD_REQUEST = "bad_request"
     UNAUTHORIZED = "unauthorized"
     API_AUTH_MISSING = "api_auth_missing"
+    BAD_TLS_CONFIG = "bad_tls_config"
 
 
 class CheckState(StrEnum):
@@ -74,6 +75,7 @@ START_FAULTS = frozenset(
         Code.BAD_METRICS_MODE,
         Code.REMOTE_ROUTE_REFUSED,
         Code.API_AUTH_MISSING,
+        Code.BAD_TLS_CONFIG,
     }
 )
 INPUT_FAULTS = frozenset(

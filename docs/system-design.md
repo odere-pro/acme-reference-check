@@ -190,6 +190,7 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 
 - The API does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
+- The API does not start with only one of `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` (exit 2, `bad_tls_config`).
 - A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` needs no credential.
 - Each request writes one audit line with the user `api-user`. A refused request writes `result=bad_bundle`.
 

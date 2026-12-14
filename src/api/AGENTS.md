@@ -19,12 +19,13 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 | `app.py` | `create_app`, the routes and the code-only error handlers. Each request goes through `pipeline.service.run`, and `app.py` changes the `Outcome` into a response |
 | `intake.py` | The media type, the size limit `MAX_BODY_BYTES` and the closed `reason` of a bad bundle. `secure.media_type_ok` and `secure.size_ok` do the checks |
 | `status.py` | `HTTP_STATUS`: the one table from each `Code` to its HTTP status. `START_EXIT`: the exit code of each start fault |
-| `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route. `secure.has_local_route` does the check. `require_credential`: the API user and password must be set, else `api_auth_missing` |
+| `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route. `secure.has_local_route` does the check. `require_credential`: the API user and password must be set, else `api_auth_missing`. `require_tls`: the TLS certificate and key are both set or both empty, else `bad_tls_config` |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
-| `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000 |
+| `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000, with TLS when both TLS paths are set |
 
 - **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route (exit 2, `remote_route_refused`).
 - **Credential:** the server does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
+- **TLS:** `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` are optional as a pair. Both paths go to uvicorn as `ssl_certfile` and `ssl_keyfile`. One path alone stops the start (exit 2, `bad_tls_config`). No paths give plain HTTP. The server binds only 127.0.0.1 ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Access:** `secure.BasicAuthMiddleware` checks each request except `/health`. A refusal gives 401 `unauthorized`, one log event and one counter. No check runs and no audit line is written ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Status codes:** 200 for a result, also with `degraded: true`. 401 `unauthorized`. 413 `body_too_large`, 415 `unsupported_media_type`, 422 `bad_bundle` with a `reason`, 500 `error`.
 - **Reasons:** `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient`, `no_authored_on`.
