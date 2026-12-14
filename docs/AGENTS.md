@@ -35,7 +35,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `present
 | `reg-review.md` | The written answers to the regulation rules that a person must review, with file and line cites |
 | `mutation.md` | The generated mutation score of validate, merge and rules, from `make mutation` |
 | `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
-| `adr/` | The decision records 0001 to 0017. Each record from 0003 on has an Enforcement part that names its gate. A record with status Proposed is not yet true for the code |
+| `adr/` | The decision records 0001 to 0020. Each record from 0003 on has an Enforcement part that names its gate. A record with status Proposed is not yet true for the code |
 | `presentation/` | The 12 slides and the demo script of the talk |
 | `reviews/` | The agent review of the validate diffs. An agent review is not the review of a person |
 
