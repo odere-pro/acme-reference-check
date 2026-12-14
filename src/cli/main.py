@@ -12,13 +12,13 @@ from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, Fi
 from bundle import BadBundle
 from cli.trail import check_line, failure_line, record
 from config import MODEL_ENV, MODELS_PATH, PROVIDER_ENV, ConfigError, ModelsConfig, Settings, load_models
-from extract import load_prompt
+from config.files import load_prompt, load_rules
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
 from pipeline import Deps, preflight, render, run_check
-from rules import CHECKLIST_PATH, Rules, load_rules
+from rules import CHECKLIST_PATH, Rules
 
 EXIT_OK = 0
 EXIT_BAD_INPUT = 2

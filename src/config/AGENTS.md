@@ -18,6 +18,7 @@ Model names and hosts live in one file, so a model change needs no code change. 
 |---|---|
 | `schema.py` | Closed pydantic schemas: `ModelsFile`, `Route`, `ModelEntry` and `Checklist` |
 | `loader.py` | `load_models`, `pick_model`, `select_model`, `load_checklist`, `ModelsConfig` and `ConfigError` |
+| `files.py` | `load_rules` and `load_prompt`. Only the entry points and the eval task call them. `__init__.py` does not import this file, because it imports the core |
 | `settings.py` | `Settings`, the one reader of the environment, and the names of the variables |
 
 - **Rules:** a `ConfigError` has a code and field places. It never holds a file value.

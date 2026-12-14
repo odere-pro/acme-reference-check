@@ -5,10 +5,9 @@ from pathlib import Path
 import pytest
 
 from config import ModelEntry, Route, load_models
-from extract import load_prompt
+from config.files import load_prompt, load_rules
 from gateway import ClientFactory, ModelClient
 from pipeline import NO_MODEL, Deps, Output, run_check
-from rules import load_rules
 
 pytestmark = pytest.mark.req("R-M8")
 

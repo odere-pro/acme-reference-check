@@ -4,7 +4,8 @@ import pytest
 import yaml
 
 from config import ConfigError
-from rules import CHECKLIST_PATH, Rules, load_rules
+from config.files import load_rules
+from rules import CHECKLIST_PATH, Rules
 
 pytestmark = pytest.mark.req("R-M2")
 

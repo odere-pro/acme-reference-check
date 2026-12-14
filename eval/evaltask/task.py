@@ -16,13 +16,14 @@ from devkit_evals.selection import Selection
 
 from bundle import load_bundle
 from config import ModelEntry, ModelsConfig, Route, load_models
-from extract import PROMPT_PATH, PROMPT_VERSION, load_prompt, parse
+from config.files import load_prompt, load_rules
+from extract import PROMPT_PATH, PROMPT_VERSION, parse
 from gateway import ClientFactory, ModelClient
 from gateway.clients import real_factory
 from merge import Finding, merge
 from pipeline import NO_MODEL, Deps, Output, Versions, render
 from pipeline import run_check as pipeline_check
-from rules import CHECKLIST_PATH, load_rules, record_facts
+from rules import CHECKLIST_PATH, record_facts
 from validate import collapse
 
 __all__ = ["PROMPT_VERSION", "Recording", "make_factory", "one_model_config", "run_check", "run_rules_only"]

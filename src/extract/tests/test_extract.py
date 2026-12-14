@@ -9,7 +9,8 @@ from typing import cast
 import pytest
 
 from config import ModelEntry, ModelsConfig, Route, load_models, select_model
-from extract import PROMPT_VERSION, ExtractFailed, Extraction, Item, extract, fence, load_prompt
+from config.files import load_prompt
+from extract import PROMPT_VERSION, ExtractFailed, Extraction, Item, extract, fence
 from gateway import Gateway, ModelClient
 from gateway.clients import AgentClient, real_factory
 from privacy import MaskedText, mask
@@ -82,7 +83,7 @@ def _model() -> str:
 def _run(reply: Callable[[int, str], str], limit: float = 10.0) -> tuple[Factory, Callable[[], Extraction]]:
     factory = Factory(reply)
     gateway = Gateway(_config(), factory, time_limit_s=limit)
-    return factory, lambda: extract(gateway, _model(), NAMES, TEXT)
+    return factory, lambda: extract(gateway, _model(), NAMES, TEXT, load_prompt())
 
 
 def test_outcome_model_statuses_are_schema_valid() -> None:
@@ -166,7 +167,7 @@ def test_unmasked_text_is_refused_before_the_model() -> None:
     factory = Factory(lambda n, text: GOOD)
     gateway = Gateway(_config(), factory)
     with pytest.raises(ExtractFailed) as error:
-        extract(gateway, _model(), NAMES, cast(MaskedText, TEXT + " " + _planted()))
+        extract(gateway, _model(), NAMES, cast(MaskedText, TEXT + " " + _planted()), load_prompt())
     assert error.value.code == "pii_refused"
     assert factory.calls() == []
 

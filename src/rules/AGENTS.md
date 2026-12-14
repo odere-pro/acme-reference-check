@@ -16,7 +16,7 @@ The record holds facts that a model must not guess: the active medicines and the
 
 | File | What it holds |
 |---|---|
-| `checklist.py` | `Rules`: the loaded checklist, the element order, the terms of each element, `load_rules` |
+| `checklist.py` | `Rules`: the loaded checklist, the element order, the terms of each element. `config.files.load_rules` loads it |
 | `record.py` | `record_check` and `record_facts`: count of active medicines, newest lab and its age |
 | `checklists/cardiology.yaml` | The checklist: elements, lab codes, maximum lab age, element terms |
 

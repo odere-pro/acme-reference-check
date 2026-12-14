@@ -62,6 +62,6 @@ Option 3. The code will obey these rules:
 | The precedence | A table test of `resolve()` in `make test` | One row of the precedence gives a different model |
 | A key has no default | A test in `make test` | A route with an empty key does not stop the start |
 
-The settings card added the environment gate and the key name rule. The load-once card added the `Deps` gate. The import gate needs a separate card, because `rules.load_rules` and `extract.load_prompt` read files in the core, and many tests use them. That card moves the 2 file reads to `config`, then adds `config.loader` to the forbidden list of architecture decision record (ADR) 0003. The precedence card adds the table test.
+The settings card added the environment gate and the key name rule. The load-once card added the `Deps` gate. The core files card moved `load_rules` and `load_prompt` to `config/files.py`, and `ModelsConfig` to `config.schema`. It added `config.loader` and `config.files` to the forbidden list of architecture decision record (ADR) 0003. `config/__init__.py` does not import `config.files`, because `config.files` imports the core. The precedence card adds the table test.
 
 **Reviewer checks:** the reviewer checks that a new variable is a field of `Settings` and that the variable is in `docs/guide-models.md`.

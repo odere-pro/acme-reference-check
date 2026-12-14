@@ -74,14 +74,14 @@ def _extract(
     model = pick_model(config, deps.provider, deps.model)
     fallback = fallback_model(config, model)
     if fallback is None:
-        return extract(gateway, model, names, masked, identity, prompt, deadline - clock.monotonic(), clock)
+        return extract(gateway, model, names, masked, prompt, identity, deadline - clock.monotonic(), clock)
     try:
-        return extract(gateway, model, names, masked, identity, prompt, deps.time_limit_s * REMOTE_SHARE, clock)
+        return extract(gateway, model, names, masked, prompt, identity, deps.time_limit_s * REMOTE_SHARE, clock)
     except ExtractFailed as error:
         if error.code in REFUSALS:
             raise
         event("model_fallback", from_model=model, to_model=fallback, reason=error.code)
-    return extract(gateway, fallback, names, masked, identity, prompt, deadline - clock.monotonic(), clock)
+    return extract(gateway, fallback, names, masked, prompt, identity, deadline - clock.monotonic(), clock)
 
 
 def check(referral: Referral, deps: Deps) -> Checked:

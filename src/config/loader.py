@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from config.schema import Checklist, ModelEntry, ModelsFile, Route
+from config.schema import Checklist, ModelEntry, ModelsConfig, ModelsFile, Route
 from kernel import Code, CodedError
 
 MODELS_PATH = Path("models.yaml")
@@ -41,18 +40,6 @@ def _read[S: BaseModel](path: Path, schema: type[S], code: Code) -> S:
     except ValidationError as exc:
         fields = tuple(".".join(str(p) for p in err["loc"]) or "file" for err in exc.errors())
         raise ConfigError(code, fields) from None
-
-
-@dataclass(frozen=True)
-class ModelsConfig:
-    routes: dict[str, Route]
-    models: dict[str, ModelEntry]
-
-    def host_of(self, model: str) -> str:
-        return self.routes[self.models[model].route].host
-
-    def allowed_hosts(self) -> frozenset[str]:
-        return frozenset(route.host for route in self.routes.values())
 
 
 def _bad_default(name: str, route: Route, models: dict[str, ModelEntry]) -> bool:

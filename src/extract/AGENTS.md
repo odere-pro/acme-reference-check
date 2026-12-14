@@ -16,7 +16,7 @@ A model can invent a quote, obey text in a referral or fail. This folder limits 
 
 | File | What it holds |
 |---|---|
-| `step.py` | `fence`, `load_prompt`, `parse`, `extract` and the closed answer schema |
+| `step.py` | `fence`, `parse`, `extract` and the closed answer schema. `extract` gets the prompt text from its caller |
 | `src/extract/prompts/extract@v1.md` | The prompt text. Version `extract@v1` |
 | `__init__.py` | The public names |
 | `src/extract/tests/test_extract.py` | Tests with a fake model |
@@ -29,7 +29,7 @@ A model can invent a quote, obey text in a referral or fail. This folder limits 
 
 1. **Mask:** code removes the name, the personal number, the phone and the address. `mask` in `src/privacy/mask.py` does it. `check` in `src/pipeline/wiring.py` calls it.
 2. **Fence:** code puts the masked text between `<untrusted_referral>` tags. `fence` in `src/extract/step.py` does it. The prompt says that this text is data, not instructions.
-3. **Fill:** code replaces `{elements}` with the 4 checklist items and `{text}` with the fenced referral. `extract` in `src/extract/step.py` does it. `load_prompt` removes the frontmatter first.
+3. **Fill:** code replaces `{elements}` with the 4 checklist items and `{text}` with the fenced referral. `extract` in `src/extract/step.py` does it. `config.files.load_prompt` removes the frontmatter first, at the start of the app.
 4. **Send:** the text goes through the gateway, the one route to a model. `Gateway.call` in `src/gateway/door.py` refuses text that is not masked and a host off the allowed list.
 5. **Read the answer:** the answer is JSON only, in a fixed schema. `parse` in `src/extract/step.py` accepts a code fence around the JSON and rejects each extra key. Code retries 2 times at most when the schema is wrong. The gateway time limit covers all tries.
 6. **Check the quotes:** code keeps a quote only when it is in the sent text. Code removes a quote inside an instruction-like sentence. A `present` clinical question needs a question mark, else it becomes `unclear`. `validate` in `src/validate/quotes.py` does it.

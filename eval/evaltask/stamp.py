@@ -10,10 +10,14 @@ DATA_SUFFIXES = frozenset({".yaml"})
 ROOT_MODULES = ("pipeline", "gateway.clients")
 
 
+def _exists(path: Path) -> bool:
+    return path.is_file() and path.name in os.listdir(path.parent)
+
+
 def _module_file(src: Path, name: str) -> Path | None:
     base = src.joinpath(*name.split("."))
     for path in (base.with_suffix(".py"), base / "__init__.py"):
-        if path.is_file():
+        if _exists(path):
             return path
     return None
 

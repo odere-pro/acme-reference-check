@@ -49,7 +49,7 @@ The features will use ports and adapters inside their folders (architecture deci
 - An import goes from the boundary to the core, or from `pipeline` to any feature.
 - The core can import 2 boundary modules: `gateway.door`, which owns the model port, and `config.schema`, which holds the closed schemas.
 - The core never imports `cli`, `api`, `pipeline` or `gateway.clients`.
-- Until the configuration card of [ADR 0011](0011-configuration.md) is done, `rules.checklist` also imports `config.loader`. That card adds `config.loader` to the forbidden list.
+- The core imports `config.schema` directly, and never the `config` package. `config.loader` and `config.files` are on the forbidden list ([ADR 0011](0011-configuration.md)). A test module of the core can import `config`, so a test can load a file.
 - Only `cli` and `api` import `pipeline`. No feature imports `cli` or `api`.
 - `kernel` imports no feature. It holds only the types that each feature needs: the clock port, the codes and the end states.
 

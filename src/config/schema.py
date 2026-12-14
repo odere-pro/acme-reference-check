@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
@@ -108,3 +109,15 @@ class Checklist(_Closed):
 
     def names(self) -> list[str]:
         return [e.element for e in self.elements]
+
+
+@dataclass(frozen=True)
+class ModelsConfig:
+    routes: dict[str, Route]
+    models: dict[str, ModelEntry]
+
+    def host_of(self, model: str) -> str:
+        return self.routes[self.models[model].route].host
+
+    def allowed_hosts(self) -> frozenset[str]:
+        return frozenset(route.host for route in self.routes.values())
