@@ -26,7 +26,10 @@ def _lab(element: ChecklistElement, referral: Referral) -> RecordFact:
     dates = [lab.effective for lab in referral.labs if lab.code in element.codes]
     if not dates or element.max_lab_age_days is None:
         return RecordFact(element.element, len(dates))
-    newest = max(dates)
+    before = [day for day in dates if day <= referral.authored_on]
+    if not before:
+        return RecordFact(element.element, len(dates), max(dates), True)
+    newest = max(before)
     age = (referral.authored_on - newest).days
     return RecordFact(element.element, len(dates), newest, age > element.max_lab_age_days)
 
