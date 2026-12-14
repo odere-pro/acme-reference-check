@@ -10,7 +10,7 @@ timestamp: 2026-12-14T09:59:05Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M9, R-M10 |
 | Source | `src/gateway/door.py`, `src/extract/step.py`, `src/pipeline/wiring.py`, `src/api/guard.py`, `src/api/intake.py`, `src/observe/` |
@@ -59,11 +59,12 @@ The gateway stays the one model door (hard rule 2). `Gateway.call` will become a
 | Rule | Gate | Fails when |
 |---|---|---|
 | The 3 modules import no app package | An import-linter contract in `make lint-layers` | `observe`, `secure` or `resilience` imports a package of this app |
+| The 3 modules are independent | An import-linter independence contract in `make lint-layers` | One of the 3 modules imports a different one of the 3 |
 | The core does not import the layer | An import-linter contract in `make lint-layers` | A core module imports `observe`, `secure` or `resilience` |
 | No module reads the environment or a file | `test_architecture.py` in `make test` | One of the 3 modules uses `os.environ`, `open` or `Path.read_*` |
 | Each module owns its parts | `test_architecture.py` in `make test` | One of the 3 modules has no `config.py` or no `codes.py` |
 | The module codes are app codes | A test in `make test` | A code in a `codes.py` is not a member of `kernel.Code` |
 
-Card B1 adds the import contract for `observe`. Card B3 adds both contracts in full and the `test_architecture.py` gates. Then card B3 sets this ADR to Accepted.
+Card B1 added the import contract for `observe`. Card B3 added both contracts in full and the `test_architecture.py` gates, and set this ADR to Accepted. The core contract has `allow_indirect_imports = true`, because `extract.step` imports `gateway`. Card B4 must remove that path, and then remove the option.
 
 **Reviewer checks:** the reviewer checks that the glue of this app stays in `config` and `pipeline`, and not in the 3 modules.

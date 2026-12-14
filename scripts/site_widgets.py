@@ -245,6 +245,7 @@ TODO_GROUPS = (
             "src/pipeline",
             "src/privacy",
             "src/resilience",
+            "src/secure",
             "src/rules",
             "src/validate",
         ),

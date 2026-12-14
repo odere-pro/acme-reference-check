@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from config import ModelsConfig
 from kernel import Code, CodedError
+from secure import has_local_route
 
-LOCAL_KIND = "ollama"
-LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 REMOTE_ROUTE_REFUSED = Code.REMOTE_ROUTE_REFUSED
 
 
@@ -17,5 +16,5 @@ class RemoteRouteRefused(CodedError):
 def refuse_remote(config: ModelsConfig, model: str) -> None:
     """The selected model must be local. A cloud model stops the API."""
     route = config.routes[config.models[model].route]
-    if route.kind != LOCAL_KIND or route.host not in LOCAL_HOSTS:
+    if not has_local_route(route.kind, route.host):
         raise RemoteRouteRefused

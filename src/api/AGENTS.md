@@ -6,20 +6,20 @@ timestamp: 2026-12-09T22:43:07Z
 
 # api
 
-**Bottom line:** `api` serves the check over HTTP on 127.0.0.1, for tests on this computer. `POST /v1/check` takes one FHIR R4 Bundle and returns the same JSON as `refgap check`.
+**Bottom line:** `api` serves the check over HTTP on 127.0.0.1, for tests on this computer. `POST /v1/check` takes one Fast Healthcare Interoperability Resources (FHIR) R4 Bundle. It returns the same JSON as `refgap check`.
 
 ## Why
 
-The CLI will not be deployed. An EHR calls a service. The owner tests the service from Swagger, sends many requests and sends corrupted bundles. It serves R-M1, R-M8 and R-M10, and the architecture decision record (ADR) [ADR 0004](../../docs/adr/0004-local-http-api.md).
+The CLI will not be deployed. An electronic health record (EHR) system calls a service. The owner tests the service from Swagger, sends many requests and sends corrupted bundles. It serves R-M1, R-M8 and R-M10, and the architecture decision record (ADR) [ADR 0004](../../docs/adr/0004-local-http-api.md).
 
 ## How
 
 | File | What it holds |
 |---|---|
 | `app.py` | `create_app`, the routes and the code-only error handlers. Each request goes through `pipeline.service.run`, and `app.py` changes the `Outcome` into a response |
-| `intake.py` | The media type, the size limit `MAX_BODY_BYTES` and the closed `reason` of a bad bundle |
+| `intake.py` | The media type, the size limit `MAX_BODY_BYTES` and the closed `reason` of a bad bundle. `secure.media_type_ok` and `secure.size_ok` do the checks |
 | `status.py` | `HTTP_STATUS`: the one table from each `Code` to its HTTP status. `START_EXIT`: the exit code of each start fault |
-| `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route |
+| `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route. `secure.has_local_route` does the check |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000 |
 
