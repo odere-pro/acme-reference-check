@@ -10,7 +10,7 @@ from bundle import Referral, load_bundle
 from config import MODELS_PATH, ModelsConfig, fallback_model, load_models, pick_model, require_eval, select_model
 from extract import PROMPT_PATH, PROMPT_VERSION, ExtractFailed, Extraction, extract, fence, load_prompt
 from gateway import REMOTE_SHARE, TIME_LIMIT_S, ClientFactory, Gateway
-from kernel import SYSTEM_CLOCK, Clock
+from kernel import SYSTEM_CLOCK, Clock, Code
 from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
@@ -22,7 +22,7 @@ NO_MODEL = "none"
 RULES_ONLY = "rules_only"
 PROVIDER_ENV = "REFGAP_PROVIDER"
 MODEL_ENV = "REFGAP_MODEL"
-REFUSALS = frozenset({"pii_refused", "host_refused"})
+REFUSALS = frozenset({Code.PII_REFUSED, Code.HOST_REFUSED})
 
 
 @dataclass(frozen=True)

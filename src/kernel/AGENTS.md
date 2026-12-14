@@ -6,7 +6,7 @@ timestamp: 2026-12-14T01:13:29Z
 
 # kernel
 
-**Bottom line:** `kernel` holds the clock port and the types that each feature needs. It imports no feature, so each feature can import it.
+**Bottom line:** `kernel` holds the clock port, the error codes and the types that each feature needs. It imports no feature, so each feature can import it.
 
 ## Why
 
@@ -19,8 +19,10 @@ The core must not read the system clock directly. A test of a time limit then ne
 | `ports.py` | The `Clock` port: `monotonic()` and `now()` |
 | `clock.py` | `SystemClock` and `SYSTEM_CLOCK`, the real adapter. It is the only core file that reads the system clock |
 | `fakes.py` | `FixedClock`, the fake for tests. It moves only when a test calls `advance()` |
+| `codes.py` | `Code`, the closed list of each error code and result code, and `CodedError`, the base of each error with a code |
 | `tests/test_clock_contract.py` | The contract test. It runs the same assertions on both clocks |
 
+- **Codes:** a new code is a new member of `Code`. A code string outside `codes.py` fails the literal gate in `test_architecture.py`, except `ok` and `error` (architecture decision record (ADR) [0010](../../docs/adr/0010-error-codes-and-end-states.md)).
 - **Rules:** `now()` gives a UTC time with its offset. `FixedClock` refuses a start without an offset and a step back.
 - **Imports:** none. `make lint-layers` stops an import of a feature.
 - **Gate:** `src/pipeline/tests/test_architecture.py` stops a direct call to `time.monotonic`, `datetime.now` or `date.today` in a core module.

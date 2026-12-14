@@ -9,16 +9,14 @@ from fhir.resources.R4B.bundle import Bundle
 from pydantic import ValidationError
 
 from bundle.model import Lab, Medication, Referral
+from kernel import Code, CodedError
 from privacy import Identity
 
-BAD_BUNDLE = "bad_bundle"
+BAD_BUNDLE = Code.BAD_BUNDLE
 
 
-class BadBundle(Exception):
-    code = BAD_BUNDLE
-
-    def __init__(self) -> None:
-        super().__init__(self.code)
+class BadBundle(CodedError):
+    code = Code.BAD_BUNDLE
 
 
 def _texts(values: Any) -> list[str]:

@@ -9,14 +9,14 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from gateway import Gateway, GatewayError
-from kernel import SYSTEM_CLOCK, Clock
+from kernel import SYSTEM_CLOCK, Clock, Code, CodedError
 from privacy import Identity
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "extract@v1.md"
 PROMPT_VERSION = "extract@v1"
 RETRIES = 2
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n\n", re.DOTALL)
-BAD_SCHEMA = "bad_schema"
+BAD_SCHEMA = Code.BAD_SCHEMA
 CODE_FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
 
 ModelStatus = Literal["present", "stated_absent", "missing", "unclear"]
@@ -36,10 +36,8 @@ class Answer(BaseModel):
     items: list[Item]
 
 
-class ExtractFailed(Exception):
-    def __init__(self, code: str) -> None:
-        super().__init__(code)
-        self.code = code
+class ExtractFailed(CodedError):
+    pass
 
 
 @dataclass(frozen=True)

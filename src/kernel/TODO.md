@@ -10,4 +10,4 @@ timestamp: 2026-12-14T01:13:29Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Add `Code`, `CodedError` and `CheckState` | Architecture decision record (ADR) 0010 puts them in `kernel/codes.py`. The codes card adds them | owner |
+| Add `CheckState` and the exit code and HTTP status tables | Architecture decision record (ADR) 0010 moves them to the use-case service card, because `Outcome` uses them | owner |

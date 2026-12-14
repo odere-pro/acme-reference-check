@@ -3,18 +3,16 @@
 from __future__ import annotations
 
 from config import ModelsConfig
+from kernel import Code, CodedError
 
 LOCAL_KIND = "ollama"
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
-REMOTE_ROUTE_REFUSED = "remote_route_refused"
+REMOTE_ROUTE_REFUSED = Code.REMOTE_ROUTE_REFUSED
 
 
-class RemoteRouteRefused(Exception):
-    code = REMOTE_ROUTE_REFUSED
+class RemoteRouteRefused(CodedError):
+    code = Code.REMOTE_ROUTE_REFUSED
     exit_code = 2
-
-    def __init__(self) -> None:
-        super().__init__(self.code)
 
 
 def refuse_remote(config: ModelsConfig, model: str) -> None:

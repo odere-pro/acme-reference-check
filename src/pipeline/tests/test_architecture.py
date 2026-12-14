@@ -101,3 +101,35 @@ def test_the_port_gate_finds_each_problem(tmp_path: Path) -> None:
         f"from typing import Protocol\nclass Wide(Protocol):\n{methods}", encoding="utf-8"
     )
     assert _port_problems(tmp_path) == ["wide: no fakes.py", "wide: no contract test", "wide.Wide: 3 methods"]
+
+
+PLAIN_WORDS = {"ok", "error"}
+CODES_FILE = SRC / "kernel" / "codes.py"
+
+
+def _code_values() -> set[str]:
+    from kernel import Code
+
+    return {code.value for code in Code} - PLAIN_WORDS
+
+
+def _code_literals(tree: ast.AST, values: set[str]) -> list[str]:
+    return sorted(node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and node.value in values)
+
+
+@pytest.mark.req("R-M8")
+def test_a_code_is_a_member_of_code_and_not_a_string() -> None:
+    values = _code_values()
+    hits = {
+        str(path.relative_to(SRC)): found
+        for path in sorted(SRC.rglob("*.py"))
+        if path != CODES_FILE and "tests" not in path.relative_to(SRC).parts
+        if (found := _code_literals(ast.parse(path.read_text(encoding="utf-8")), values))
+    }
+    assert hits == {}
+
+
+@pytest.mark.req("R-M8")
+def test_the_literal_gate_finds_a_code_string() -> None:
+    tree = ast.parse('A = "pii_refused"\nB = "ok"\nC = "plain text"\n')
+    assert _code_literals(tree, _code_values()) == ["pii_refused"]

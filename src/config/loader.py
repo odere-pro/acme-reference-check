@@ -10,25 +10,28 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from config.schema import Checklist, ModelEntry, ModelsFile, Route
+from kernel import Code, CodedError
 
 MODELS_PATH = Path("models.yaml")
-BAD_CONFIG = "bad_config"
-BAD_CHECKLIST = "bad_checklist"
-KEY_MISSING = "key_missing"
-MODEL_MISSING = "model_missing"
-MODEL_NOT_EVALUATED = "model_not_evaluated"
+BAD_CONFIG = Code.BAD_CONFIG
+BAD_CHECKLIST = Code.BAD_CHECKLIST
+KEY_MISSING = Code.KEY_MISSING
+MODEL_MISSING = Code.MODEL_MISSING
+MODEL_NOT_EVALUATED = Code.MODEL_NOT_EVALUATED
 EVALUATED_KINDS = frozenset({"openrouter"})
 DEFAULT_PROVIDER = "local"
 
 
-class ConfigError(Exception):
-    def __init__(self, code: str, fields: tuple[str, ...] = ()) -> None:
-        super().__init__(f"{code}: {', '.join(fields) or 'file'}")
-        self.code = code
+class ConfigError(CodedError):
+    def __init__(self, code: Code, fields: tuple[str, ...] = ()) -> None:
+        super().__init__(code)
         self.fields = fields
 
+    def __str__(self) -> str:
+        return f"{self.code}: {', '.join(self.fields) or 'file'}"
 
-def _read[S: BaseModel](path: Path, schema: type[S], code: str) -> S:
+
+def _read[S: BaseModel](path: Path, schema: type[S], code: Code) -> S:
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, yaml.YAMLError):

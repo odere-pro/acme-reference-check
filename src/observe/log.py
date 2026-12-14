@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from typing import IO
 
 from audit import TOKEN_RE
+from kernel import Code, CodedError
 
 LOGGER_NAME = "refgap"
 LEVEL_ENV = "REFGAP_LOG_LEVEL"
@@ -20,16 +21,13 @@ EXIT_BAD_LOG_LEVEL = 2
 Value = str | int | float | bool | None
 
 
-class BadLogLevel(Exception):
-    code = "bad_log_level"
+class BadLogLevel(CodedError):
+    code = Code.BAD_LOG_LEVEL
     exit_code = EXIT_BAD_LOG_LEVEL
-
-    def __init__(self) -> None:
-        super().__init__(self.code)
 
 
 class LogFieldError(ValueError):
-    code = "log_bad_field"
+    code = Code.LOG_BAD_FIELD
 
     def __init__(self, field: str) -> None:
         super().__init__(f"{self.code}: {field}")

@@ -12,6 +12,7 @@ from typing import Protocol
 from opentelemetry import trace
 
 from config import ModelEntry, ModelsConfig, Route
+from kernel import Code, CodedError
 from observe import event
 from privacy import Identity, find_pii
 
@@ -29,30 +30,25 @@ class ModelClient(Protocol):
 ClientFactory = Callable[[str, ModelEntry, Route], ModelClient]
 
 
-class GatewayError(Exception):
-    code = "gateway_error"
-
-    def __init__(self) -> None:
-        super().__init__(self.code)
+class GatewayError(CodedError):
+    code = Code.GATEWAY_ERROR
 
 
 class GatewayRefused(GatewayError):
-    def __init__(self, code: str) -> None:
-        self.code = code
-        super().__init__()
+    pass
 
 
 class PiiRefusedError(GatewayRefused):
     def __init__(self) -> None:
-        super().__init__("pii_refused")
+        super().__init__(Code.PII_REFUSED)
 
 
 class GatewayFailed(GatewayError):
-    code = "model_error"
+    code = Code.MODEL_ERROR
 
 
 class GatewayTimeout(GatewayError):
-    code = "time_out"
+    code = Code.TIME_OUT
 
 
 @dataclass(frozen=True)
@@ -113,9 +109,9 @@ class Gateway:
             event("model_call", model=model, route=entry.route, ms=0, outcome=GatewayFailed.code)
             raise GatewayFailed from None
         if client.host not in self.allowed_hosts:
-            raise GatewayRefused("host_refused")
+            raise GatewayRefused(Code.HOST_REFUSED)
         started = time.monotonic()
-        outcome = "ok"
+        outcome: str = Code.OK
         with self.tracer.start_as_current_span("model_step", attributes={"model": model, "route": entry.route}) as span:
             try:
                 return Reply(text=_run(client, text, limit), model=model, route=entry.route)
