@@ -36,7 +36,7 @@ timestamp: 2026-12-08T21:06:42Z
 
 ## The W3C host in `allowed_hosts`
 
-On 10 Dec 2026, `GDPR-06`, `NIS2-03` and `AIA-05` gave FAIL on one line: `scripts/diagrams.py:14`, the `NS` string with the SVG namespace of the W3C.
+On 10 Dec 2026, `GDPR-06`, `NIS2-03` and `AIA-05` gave FAIL on one line of `scripts/diagrams.py`: the `NS` string with the SVG namespace of the W3C.
 
 - Each diagram file must declare this namespace. The code never calls its host.
 - The host rule of the kit flags each URL text in a `.py` file. The kit has no exemption for one line.

@@ -27,7 +27,7 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 - **Decision of rule 4:** the owner decided on 2026-12-13 that the quote of `ecg` must name the element. The terms are "electrocardiogram", "ECG", the Swedish "elektrokardiogram" and its short form, the Swedish electrocardiogram (EKG). `current_medication`, `recent_labs` and `clinical_question` have no terms, because their words are an open set.
 - **Result:** a bad quote gives `unclear` with no quote. `Validated.rejected` counts the quotes that code changed. `[Assumption]` A quote from a sentence that speaks to the checker gets the same result.
 - **Run:** `uv run pytest src/validate`: runs the tests of this folder.
-- **Tests:** `src/validate/tests/`: each rule, with a hand-made bad quote. 33 sentences that speak to the checker, and 15 honest sentences from the 20 synthetic bundles.
+- **Tests:** `src/validate/tests/`: each rule, with a hand-made bad quote. Sentences that speak to the checker, and honest sentences from the synthetic bundles.
 - **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M6 and R-M12. [TODO.md](TODO.md) for the open items of rule 2.
 
 ### The forms of rule 2

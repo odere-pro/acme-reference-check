@@ -19,7 +19,7 @@ The text and the record can disagree. One rule must settle each case, and a mode
 | `findings.py` | `Finding`, `merge` |
 
 - **Start:** each finding starts from the checked model item, with source `ai`. With no model item it is `unclear` with source `rule`. `ai` is `None` in a rules-only result.
-- **Medicine:** a record medicine with text `stated_absent` gives `conflict`. The `conflict` keeps the quote of the text and gets `ehr_hint`, the number of active medicines (`findings.py` line 35). With text `missing` or `unclear` it gives `present` from the record, with `ehr_hint` and no evidence.
+- **Medicine:** a record medicine with text `stated_absent` gives `conflict`. The `conflict` keeps the quote of the text and gets `ehr_hint`, the number of active medicines (`_medication` in `findings.py`). With text `missing` or `unclear` it gives `present` from the record, with `ehr_hint` and no evidence.
 - **Lab:** a record lab gives `present` or `outdated`, whatever the text says. Evidence is the lab date.
 - **No record fact:** the text status stays.
 - **Run:** `uv run pytest src/merge`: runs the tests of this folder.

@@ -140,7 +140,7 @@ Time: 3 min
 
 | Signal | Worked if | Baseline | Command | Review |
 |---|---|---|---|---|
-| Developer: PR size | Median below 300 lines | Median 292. PRs over 300 lines: 47 | `gh pr list` | Week 4 |
+| Developer: PR size | Median below 300 lines | PRs over 300 lines: 47 | `gh pr list` | Week 4 |
 | Reviewer gate | Each PR reviewed by a person | PRs reviewed by a person: 0 | `gh pr list` | Week 4 |
 | Tester: test quality | Mutation score 80 % or more | 94.9 %, 258 of 272 | `make mutation` | Each release |
 | UX designer: prototypes | No real data without a decision | Synthetic only, 0 PII strings | `make pii-scan` | Week 1 |

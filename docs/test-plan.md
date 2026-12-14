@@ -24,26 +24,29 @@ timestamp: 2026-12-08T15:31:39Z
 
 ## Where the tests live
 
-Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 973 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
+Each feature has its tests in its own `tests` folder. `uv run pytest --collect-only -q` gives the count. `make test` skips the tests with the `model` mark.
 
-| Folder | Tests | What they prove |
-|---|---:|---|
-| `src/api/tests/` | 41 | The HTTP API: the same output as the CLI, the degraded result, 13 corrupted bundles, the size and media type limits also for a chunked body, a frozen model config, no request text in a response or an audit line, one audit line per request and the start guards |
-| `src/cli/tests/` | 60 | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests, the fallback to the local model and the golden test. `test_e2e_model.py` holds the 7 tests with the real model |
-| `src/bundle/tests/` | 32 | Each synthetic bundle loads into one `Referral`. A bad bundle gives `bad_bundle`, and the error holds no bundle text |
-| `src/rules/tests/` | 22 | The checklist of decisions S2 and S16, and the record check: lab age and active medicines |
-| `src/validate/tests/` | 68 | The quote check, also for a quote in a sentence that speaks to the checker, in English and Swedish |
-| `src/extract/tests/` | 15 | The closed schema, the retries, the degraded results and the digest of the prompt body |
-| `src/audit/tests/` | 22 | The audit line: the design fields, no free text, the keyed hash and the audit key |
-| `src/config/tests/` | 37 | The closed schemas and the loaders of `models.yaml` and the checklist, the model choice, the eval gate of OpenRouter models and the fallback model |
-| `src/merge/tests/` | 12 | One finding per element, `conflict` and `outdated` |
-| `src/gateway/tests/` | 13 | The model door: refusals, the allowlist, the time limit and the call to the selected model |
-| `src/privacy/tests/` | 9 | The mask of planted personal data |
-| `src/observe/tests/` | 7 | The JSON log lines, the log level and the trace modes |
-| `src/pipeline/tests/` | 2 | The output contract for one bundle, and one top-level package for each feature |
-| `scripts/tests/` | 275 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
-| `eval/tests/` | 38 | The eval task, the scorer, the cost script, the bench and the daily probe |
-| `data/tests/` | 26 | The case counts, the split, the frozen hash of the test split and valid FHIR bundles |
+| Folder | What they prove |
+|---|---|
+| `src/api/tests/` | The HTTP API: the same output as the CLI, the degraded result, 13 corrupted bundles, the size and media type limits also for a chunked body, a frozen model config, no request text in a response or an audit line, one audit line per request and the start guards |
+| `src/cli/tests/` | The outcome tests of R-M1 to R-M10, the failure paths, the degraded tests, the fallback to the local model and the golden test. `test_e2e_model.py` holds the tests with the real model |
+| `src/bundle/tests/` | Each synthetic bundle loads into one `Referral`. A bad bundle gives `bad_bundle`, and the error holds no bundle text |
+| `src/rules/tests/` | The checklist of decisions S2 and S16, and the record check: lab age and active medicines |
+| `src/validate/tests/` | The quote check, also for a quote in a sentence that speaks to the checker, in English and Swedish |
+| `src/extract/tests/` | The closed schema, the retries, the degraded results and the digest of the prompt body |
+| `src/audit/tests/` | The audit line: the design fields, no free text, the keyed hash and the audit key |
+| `src/config/tests/` | The closed schemas and the loaders of `models.yaml` and the checklist, the model choice, the eval gate of OpenRouter models and the fallback model |
+| `src/merge/tests/` | One finding per element, `conflict` and `outdated` |
+| `src/gateway/tests/` | The model door: refusals, the allowlist, the time limit and the call to the selected model |
+| `src/privacy/tests/` | The mask of planted personal data |
+| `src/observe/tests/` | The JSON log lines, the log level and the trace modes |
+| `src/kernel/tests/` | The clock port, the fixed clock of the tests and the closed set of codes |
+| `src/resilience/tests/` | The time limit, the retry, the circuit breaker, the thread limit and the fallback loop |
+| `src/secure/tests/` | The route and host checks, the body limits, basic authentication, the throttle and the TLS pair |
+| `src/pipeline/tests/` | The wiring of one check: the output contract, the service, the retry, the breaker, the model-off flag, the text limit, the thread limit and the architecture gates |
+| `scripts/tests/` | The repo tools, for example the spec lint, the frontmatter check and the demo check |
+| `eval/tests/` | The eval task, the scorer, the cost script, the bench and the daily probe |
+| `data/tests/` | The case counts, the split, the frozen hash of the test split and valid FHIR bundles |
 
 ## Golden test
 
@@ -87,7 +90,7 @@ Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fak
 | R-M7 | `src/cli/tests/test_cli.py::test_outcome_text_against_record_is_conflict` | A "text against record" bundle | `current_medication` is `conflict`. The quote is the evidence and `ehr_hint` holds the record count (S7) |
 | R-M8 | `src/cli/tests/test_cli.py::test_outcome_output_matches_contract` | A complete bundle | The JSON matches the output schema. Findings are in checklist order. Each has element, status, evidence, source and versions (S18) |
 | R-M9 | `src/cli/tests/test_cli.py::test_outcome_hanging_model_gives_degraded_result` | A complete bundle with `fake_hang` | Exit 0. `degraded: true`. Text-only elements are `unclear` with source `rule` (S9) |
-| R-M10 | `src/cli/tests/test_cli.py::test_outcome_one_audit_line_without_content` | A bundle with known words in the referral text | `out/audit.jsonl` has 1 new line with the 15 fields of the design. No word of the referral text is in the line |
+| R-M10 | `src/cli/tests/test_cli.py::test_outcome_one_audit_line_without_content` | A bundle with known words in the referral text | `out/audit.jsonl` has 1 new line with the fields of `AUDIT_FIELDS`. No word of the referral text is in the line |
 
 ## Failure paths
 

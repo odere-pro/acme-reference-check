@@ -16,7 +16,7 @@ timestamp: 2026-12-10T13:00:00Z
 | Small slices | A reviewer can read a change of 300 production lines or less | Hard rule 8 in `AGENTS.md`, `make slice-check` |
 | One requirement for each change | Each change traces to one requirement ID or one doc | Hard rule 6, `make lint-tests` |
 | Tests first, outcome tests | The test shows what a caller sees, not how the code works | `CONTRIBUTING.md` step 4, `docs/test-plan.md` |
-| Break the code once | A test protects code only if it fails when the code breaks | Mutation score 94.9 %, `docs/mutation.md` |
+| Break the code once | A test protects code only if it fails when the code breaks | Mutation score in `docs/mutation.md` |
 | Deterministic tests | A fake model, a fixed clock and no network. A flaky test is a bug | `make lint-tests`, `pytest --disable-socket` |
 | Strict types and lints | The tools find the simple faults before a person reads the code | `ruff`, `mypy --strict` in `make check` |
 | Feature folders | One feature is one folder with its code, tests and docs | Hard rule 11, `make lint-structure` |

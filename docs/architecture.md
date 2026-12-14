@@ -112,7 +112,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 | Security | Target: only masked text to the model, only hosts on the allowlist. Measured: the gateway refuses both. `make pii-scan` finds 0 strings |
 | Access control | Target: the token of the GP, no standing read, the EHR checks the care relationship, mutual TLS to the gateway. Measured: not built. The prototype reads a file |
 | Logging under PDL | Target: one EHR AuditEvent for each read, joined by the HMAC patient reference. Measured: the audit line holds the HMAC. No AuditEvent yet |
-| Logging | Target: one audit line per check, no free text. Measured: 1 line per check, 15 fields, no free text |
+| Logging | Target: one audit line per check, no free text. Measured: 1 line per check, the fields of `AUDIT_FIELDS` in `src/audit/line.py`, no free text |
 | AI service unavailable | Target: after an OpenRouter fault, the local model. Else `degraded: true`, and the send is never blocked. Measured: 0 of 100 eval calls degraded. The tests force each fault |
 
 ### NFR sources
