@@ -36,6 +36,8 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `pii_refused` | The gateway found personal data in the masked text |
 | `time_out` | The model passed its time |
 | `model_error` | The model gave an error |
+| `model_auth_error` | The model host refused the key (401 or 403) |
+| `model_not_found` | The model host does not know the model (404) |
 | `circuit_open` | The breaker of the model is open, so the check skipped the model |
 | `bad_schema` | The answer did not match the closed schema after the retries |
 | `host_refused` | A model host is not in the route list |
@@ -44,7 +46,7 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `bad_config` | The models file is not valid, the route is unknown, or the model is not listed on its route |
 | `model_missing` | No model is given, and the route has no `default_model` |
 | `model_not_evaluated` | The OpenRouter model has no eval record with `result: pass` on the current prompt version |
-| `key_missing` | The route of the selected model has no key in the environment |
+| `key_missing` | The route of the selected model has no key in the environment, at the start or at call time |
 | `error` | An unknown fault. Read the log of the same `request_id` |
 
 - **Fail closed:** `write_line` raises `AuditWriteFailed` when it cannot write. `pipeline.service.run` then gives no output. The CLI exits 4, and the API answers 503 `audit_unavailable`.

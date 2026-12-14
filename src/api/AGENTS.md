@@ -32,6 +32,7 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 - **Reasons:** `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient`, `no_authored_on`.
 - **Rules:** an error response holds codes only, never request text. A 200 response holds the masked quotes in `evidence`, as the CLI output does. Do not use the FastAPI default 422 handler, because it echoes the input.
 - **Rules:** the handler catches each error and returns `error`, so no traceback reaches the uvicorn log. Each request writes one audit line, in a `finally` block.
+- **Rules:** the catch-all handler of the app logs `check_error` with the error class name, never the message, and writes one `error` audit line through `pipeline.service.failed`.
 - **Rules:** `create_app` copies `models.yaml` to a private file at start and checks that copy. An edit of `models.yaml` while the server runs has no effect. Restart the server to use it.
 - **Rules:** the handler reads the body in parts and stops at `MAX_BODY_BYTES`, also when the request has no `Content-Length`.
 - **Rules:** do not import `httpx` and do not write a URL in this folder. The one-door test scans for both.
@@ -46,6 +47,7 @@ Each row is a product rule of one part of the code.
 | File | Part | Rule |
 |---|---|---|
 | `app.py` | module | The local API runs one check per request and writes one audit line. An error holds no request text. |
+| `app.py` | `internal` | An error outside the check logs its class name and writes one audit line. The response holds the code only. |
 | `app.py` | `__call__` | The response goes out only after its audit line is written. A failed audit write gives 503. |
 | `examples.py` | module | Swagger shows synthetic bundles only. |
 | `guard.py` | module | The local API sends referral text only to a model on this computer. |

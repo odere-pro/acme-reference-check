@@ -1,18 +1,20 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from audit import AUDIT_RESULTS, AuditLine, AuditSink, AuditWriteFailed
 from bundle import Referral
 from kernel import INPUT_FAULTS, CheckState, Clock, Code, CodedError
+from observe import event
 from pipeline.contract import render
 from pipeline.meters import METRICS_TABLE
 from pipeline.trail import check_line, failure_line, record
 from pipeline.wiring import NO_MODEL, REFUSALS, Checked, Deps, check, preflight
 
-__all__ = ["METRICS_TABLE", "Deps", "Outcome", "Prepare", "Trail", "end_state", "preflight", "run"]
+__all__ = ["METRICS_TABLE", "Deps", "Outcome", "Prepare", "Trail", "end_state", "failed", "preflight", "run"]
 
 Prepare = Callable[[], tuple[Referral, Deps]]
 
@@ -70,15 +72,30 @@ def _fault(trail: Trail, started: float, error: CodedError | None) -> Outcome:
     return Outcome(line, error.code, json.dumps(outcome.body()), error.reason)
 
 
+def _unknown(trail: Trail, started: float, error: Exception) -> Outcome:
+    event("check_error", logging.ERROR, error_type=type(error).__name__)
+    return _fault(trail, started, None)
+
+
+def failed(trail: Trail, error: Exception) -> Outcome:
+    outcome = _unknown(trail, trail.clock.monotonic(), error)
+    try:
+        record(outcome.line, trail.sink)
+    except AuditWriteFailed:
+        return Outcome(outcome.line, Code.AUDIT_WRITE_FAILED)
+    return outcome
+
+
 def _outcome(prepare: Prepare, trail: Trail, started: float) -> Outcome:
     try:
         referral, deps = prepare()
         checked = check(referral, deps)
     except CodedError as error:
-        known = error.code in INPUT_FAULTS or error.code in AUDIT_RESULTS
-        return _fault(trail, started, error if known else None)
-    except Exception:
-        return _fault(trail, started, None)
+        if error.code in INPUT_FAULTS or error.code in AUDIT_RESULTS:
+            return _fault(trail, started, error)
+        return _unknown(trail, started, error)
+    except Exception as error:
+        return _unknown(trail, started, error)
     text = render(checked.output)
     line = check_line(checked, trail.key, trail.user, text, _ms(trail, started), trail.clock.now())
     return Outcome(line, end_state(checked), text)
