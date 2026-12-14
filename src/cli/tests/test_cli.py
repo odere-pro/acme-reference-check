@@ -733,7 +733,7 @@ def test_openrouter_model_without_a_passing_eval_stops_before_a_model_call(
     text = (ROOT / "models.yaml").read_text(encoding="utf-8")
     models = tmp_path / "models.yaml"
     models.write_text(
-        text.replace("{ result: pass, prompt: extract@v1", "{ result: fail, prompt: extract@v1"), encoding="utf-8"
+        text.replace("result: pass, prompt: extract@v1", "result: fail, prompt: extract@v1"), encoding="utf-8"
     )
     factory = FakeFactory()
     code, output, _factory = run(bundle(1), factory, *OPENROUTER, "--models", str(models))

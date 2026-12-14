@@ -51,7 +51,7 @@ The start check stops the start at the first fault, in this order. Each stop giv
 | 2 | No model is given, and the route has no `default_model` | `model_missing` |
 | 3 | The model is not in the models file, or it is on another route | `bad_config` |
 | 4 | The route has `key_env`, and that key is empty | `key_missing` |
-| 5 | An OpenRouter model has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`) | `model_not_evaluated` |
+| 5 | A model on a route that is not `ollama` has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`), or its record names another model id | `model_not_evaluated` |
 
 The route `openrouter` has no default model. Thus OpenRouter always needs `REFGAP_MODEL` and `ROUTER_API_KEY`.
 

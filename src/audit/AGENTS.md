@@ -45,7 +45,7 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `bad_checklist` | The checklist file is not valid |
 | `bad_config` | The models file is not valid, the route is unknown, or the model is not listed on its route |
 | `model_missing` | No model is given, and the route has no `default_model` |
-| `model_not_evaluated` | The OpenRouter model has no eval record with `result: pass` on the current prompt version |
+| `model_not_evaluated` | The model of a route that is not `ollama` has no eval record of its id with `result: pass` on the current prompt version |
 | `key_missing` | The route of the selected model has no key in the environment, at the start or at call time |
 | `error` | An unknown fault. Read the log of the same `request_id` |
 
