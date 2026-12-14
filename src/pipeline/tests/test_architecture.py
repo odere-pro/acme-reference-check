@@ -168,3 +168,33 @@ def test_only_privacy_makes_masked_text_and_the_model_gets_only_masked_text() ->
 @pytest.mark.req("R-M4")
 def test_the_masked_text_gate_finds_a_call() -> None:
     assert _masked_text_calls(ast.parse('x = MaskedText("text")\ny = str("a")\n')) == 1
+
+
+ENTRY_POINTS = ("cli", "api")
+
+
+def _env_reads(tree: ast.AST) -> int:
+    reads = 0
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            reads += node.value.id == "os" and node.attr in {"environ", "getenv"}
+        if isinstance(node, ast.ImportFrom) and node.module == "os":
+            reads += any(alias.name in {"environ", "getenv"} for alias in node.names)
+    return reads
+
+
+@pytest.mark.req("R-M10")
+def test_only_the_entry_points_read_the_environment() -> None:
+    readers = [
+        str(path.relative_to(SRC))
+        for path in sorted(SRC.rglob("*.py"))
+        if "tests" not in path.parts
+        and path.relative_to(SRC).parts[0] not in ENTRY_POINTS
+        and _env_reads(ast.parse(path.read_text(encoding="utf-8")))
+    ]
+    assert readers == []
+
+
+@pytest.mark.req("R-M10")
+def test_the_environment_gate_finds_each_form() -> None:
+    assert _env_reads(ast.parse("import os\na = os.environ\nb = os.getenv('X')\nfrom os import environ\n")) == 3

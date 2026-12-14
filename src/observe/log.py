@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import IO
 
@@ -13,7 +12,6 @@ from audit import TOKEN_RE
 from kernel import Code, CodedError
 
 LOGGER_NAME = "refgap"
-LEVEL_ENV = "REFGAP_LOG_LEVEL"
 DEFAULT_LEVEL = "INFO"
 LEVELS = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR}
 EXIT_BAD_LOG_LEVEL = 2
@@ -67,8 +65,8 @@ def event(name: str, level: int = logging.INFO, **fields: Value) -> None:
     logger().log(level, _checked("event", name), extra={"fields": clean})
 
 
-def setup_logging(env: Mapping[str, str], stream: IO[str] | None = None) -> logging.Logger:
-    name = env.get(LEVEL_ENV, "").strip().upper() or DEFAULT_LEVEL
+def setup_logging(level: str, stream: IO[str] | None = None) -> logging.Logger:
+    name = level.strip().upper() or DEFAULT_LEVEL
     if name not in LEVELS:
         raise BadLogLevel
     handler: logging.Handler = logging.StreamHandler(stream) if stream is not None else LiveStderr()

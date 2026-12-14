@@ -20,8 +20,6 @@ from validate import validate
 
 NO_MODEL = "none"
 RULES_ONLY = "rules_only"
-PROVIDER_ENV = "REFGAP_PROVIDER"
-MODEL_ENV = "REFGAP_MODEL"
 REFUSALS = frozenset({Code.PII_REFUSED, Code.HOST_REFUSED})
 
 
@@ -38,14 +36,10 @@ class Deps:
     clock: Clock = SYSTEM_CLOCK
 
 
-def selection_from(env: Mapping[str, str]) -> tuple[str | None, str | None]:
-    return env.get(PROVIDER_ENV, "").strip() or None, env.get(MODEL_ENV, "").strip() or None
-
-
-def preflight(deps: Deps, env: Mapping[str, str]) -> ModelsConfig:
+def preflight(deps: Deps, keys: Mapping[str, str]) -> ModelsConfig:
     """Before the first check: the models file loads, the selected model is listed and its route key is set."""
     config = load_models(deps.models)
-    name = select_model(config, deps.provider, deps.model, env)
+    name = select_model(config, deps.provider, deps.model, keys)
     require_eval(config, name, PROMPT_VERSION)
     fallback = fallback_model(config, name) or "none"
     event("app_start", provider=config.models[name].route, model=name, fallback=fallback)

@@ -21,6 +21,8 @@ timestamp: 2026-12-10T01:59:58Z
 | `REFGAP_MODEL` | `--model` | The `default_model` of the route |
 
 - A CLI option wins over its variable.
+- The name of a route key in `key_env` must end with `_API_KEY`, such as `ROUTER_API_KEY`. A different name gives `bad_config`.
+- `src/config/settings.py` lists each variable that the app reads.
 - Route `local` has `default_model: local/gemma4:e4b-mlx`. Route `openrouter` has no default model.
 - The API reads the 2 variables. It has no CLI option.
 - The API refuses to start when the model is not local (`remote_route_refused`). The API is for tests on this computer, with a local model only (architecture decision record (ADR) 0004).
