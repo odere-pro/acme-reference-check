@@ -26,7 +26,8 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 - **Fields:** `ts`, `request_id`, `user`, `patient_ref`, `rules`, `prompt`, `model`, `route`, `degraded`, `n_findings`, `latency_ms`, `in_hash`, `out_hash`, `result`. `AUDIT_FIELDS` lists them.
 - **Values:** an ID, a code, a count, a hash or a time. `patient_ref` is a keyed hash (HMAC) made with the key from `AUDIT_HMAC_KEY`. A bad value raises `AuditFieldError`.
 - **Port:** `pipeline.trail.record` writes through an `AuditSink`. `cli` and `api` give it a `FileAuditSink`. A failed write raises `AuditWriteFailed`, which has exit code 4 (architecture decision record (ADR) [0008](../../docs/adr/0008-ports-and-fakes.md)).
-- **Rules:** the schema forbids extra fields. A missing key raises `AuditKeyMissing`, which has exit code 3.
+- **Rules:** the schema forbids extra fields. A missing key or a key with fewer than `MIN_KEY_CHARS` (16) characters raises `AuditKeyMissing`, which has exit code 3.
+- **File mode:** `write_line` makes a new audit file with mode 0600, so only its owner can read it. It does not change the mode of a file that exists.
 - **Check ID:** each audit line gets a new random `request_id`, also for a bad bundle. The `X-Request-ID` header and the `check_done` log event use the same ID. Two checks of one bundle get two IDs.
 - **Result codes:** `result` is a closed list. A new code raises `AuditFieldError`, so add it to the list in `line.py` first. A change to the list needs a new eval run, because `line.py` is inside the eval code hash.
 
@@ -60,5 +61,6 @@ Each row is a product rule of one part of the code.
 |---|---|---|
 | `__init__.py` | module | The audit line of each check. It holds no referral text and no record text. |
 | `line.py` | module | One audit line per check. IDs, codes, counts, hashes and times only: no free text. |
-| `line.py` | `audit_key` | The HMAC key from the environment. It has no default value. |
+| `line.py` | `audit_key` | The HMAC key from the environment. It has no default value and 16 characters or more. |
+| `line.py` | `write_line` | A new audit file has mode 0600. |
 | `line.py` | `write_line` | A check whose audit line cannot be written fails closed: the caller gets no result. |

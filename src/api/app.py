@@ -28,7 +28,7 @@ from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, preflight, run
 from resilience import Breakers
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
-from secure import BasicAuthMiddleware
+from secure import BasicAuthMiddleware, Throttle
 
 USER = "api-user"
 INTERNAL_ERROR = Code.INTERNAL_ERROR
@@ -142,7 +142,7 @@ def create_app(
     checker = Checker(deps, Trail(key, USER, FileAuditSink(audit), clock))
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app)
-    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused)
+    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused, throttle=Throttle(timer.monotonic))
 
     @app.get("/health")
     def health() -> dict[str, str]:

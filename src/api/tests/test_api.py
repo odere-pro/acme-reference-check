@@ -11,7 +11,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 import api.main
-from api import MAX_BODY_BYTES, RemoteRouteRefused, create_app
+from api import MAX_BODY_BYTES, ApiAuthMissing, RemoteRouteRefused, create_app
 from audit import AUDIT_FIELDS, AuditKeyMissing
 from cli import main as cli_main
 from config import ConfigError, ModelEntry, Route
@@ -282,6 +282,19 @@ def test_wrong_method_gives_a_code_only(tmp_path: Path) -> None:
 def test_api_does_not_start_without_the_audit_key(tmp_path: Path) -> None:
     with pytest.raises(AuditKeyMissing):
         create_app(FakeFactory(), env={}, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M10")
+def test_api_does_not_start_with_a_short_audit_key(tmp_path: Path) -> None:
+    with pytest.raises(AuditKeyMissing):
+        create_app(FakeFactory(), env={**ENV, "AUDIT_HMAC_KEY": "x"}, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.req("R-M10")
+def test_api_does_not_start_with_a_short_password(tmp_path: Path) -> None:
+    env = {**ENV, "REFGAP_API_PASSWORD": "short-password"}
+    with pytest.raises(ApiAuthMissing):
+        create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl")
 
 
 @pytest.mark.req("R-M4")
