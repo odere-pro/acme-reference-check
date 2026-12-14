@@ -22,8 +22,9 @@ from config.loader import (
     select_model,
     validate_run,
 )
-from config.schema import Checklist, ChecklistElement, ModelEntry, ModelsConfig, Route
+from config.schema import ModelEntry, ModelsConfig, Route
 from config.settings import MODEL_ENV, PROVIDER_ENV, Settings
+from rules.schema import Checklist, ChecklistElement
 
 __all__ = [
     "BAD_CHECKLIST",

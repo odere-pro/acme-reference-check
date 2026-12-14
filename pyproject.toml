@@ -170,6 +170,12 @@ source_modules = ["kernel", "privacy", "rules", "validate", "merge", "extract", 
 forbidden_modules = ["observe", "secure", "resilience"]
 
 [[tool.importlinter.contracts]]
+name = "ADR 0003: rules owns the checklist schema and imports no config"
+type = "forbidden"
+source_modules = ["rules"]
+forbidden_modules = ["config"]
+
+[[tool.importlinter.contracts]]
 name = "ADR 0003: kernel imports no feature"
 type = "forbidden"
 source_modules = ["kernel"]
