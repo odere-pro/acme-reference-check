@@ -20,12 +20,7 @@ NO_AUTHORED_ON = Code.NO_AUTHORED_ON
 
 
 class Refused(CodedError):
-    def __init__(self, code: Code, reason: Code | None = None) -> None:
-        super().__init__(code)
-        self.reason = reason
-
-    def body(self) -> dict[str, str]:
-        return {"error_code": self.code} if self.reason is None else {"error_code": self.code, "reason": self.reason}
+    code = Code.BAD_BUNDLE
 
 
 def check_media_type(content_type: str) -> None:

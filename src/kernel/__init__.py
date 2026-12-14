@@ -7,6 +7,7 @@ from kernel.codes import (
     INPUT_FAULTS,
     MODEL_FAULTS,
     START_FAULTS,
+    CheckState,
     Code,
     CodedError,
 )
@@ -21,6 +22,7 @@ __all__ = [
     "MODEL_FAULTS",
     "START_FAULTS",
     "SYSTEM_CLOCK",
+    "CheckState",
     "Clock",
     "Code",
     "CodedError",

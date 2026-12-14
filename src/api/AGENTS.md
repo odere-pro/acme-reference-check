@@ -16,7 +16,7 @@ The CLI will not be deployed. An EHR calls a service. The owner tests the servic
 
 | File | What it holds |
 |---|---|
-| `app.py` | `create_app`, the routes, the code-only error handlers and the audit line of each request |
+| `app.py` | `create_app`, the routes and the code-only error handlers. Each request goes through `pipeline.service.run`, and `app.py` changes the `Outcome` into a response |
 | `intake.py` | The media type, the size limit `MAX_BODY_BYTES` and the closed `reason` of a bad bundle |
 | `status.py` | `HTTP_STATUS`: the one table from each `Code` to its HTTP status. `START_EXIT`: the exit code of each start fault |
 | `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route |

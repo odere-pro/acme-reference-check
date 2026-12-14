@@ -39,6 +39,13 @@ class Code(StrEnum):
     BAD_REQUEST = "bad_request"
 
 
+class CheckState(StrEnum):
+    OK = "ok"
+    DEGRADED = "degraded"
+    EMPTY_TEXT = "empty_text"
+    REFUSED = "refused"
+
+
 MODEL_FAULTS = frozenset(
     {Code.PII_REFUSED, Code.HOST_REFUSED, Code.TIME_OUT, Code.MODEL_ERROR, Code.BAD_SCHEMA, Code.GATEWAY_ERROR}
 )
@@ -77,7 +84,8 @@ FAULT_GROUPS = (MODEL_FAULTS, START_FAULTS, INPUT_FAULTS, HTTP_FAULTS, AUDIT_FAU
 class CodedError(Exception):
     code: Code = Code.INTERNAL_ERROR
 
-    def __init__(self, code: Code | None = None) -> None:
+    def __init__(self, code: Code | None = None, reason: Code | None = None) -> None:
         if code is not None:
             self.code = code
+        self.reason = reason
         super().__init__(self.code.value)

@@ -1,13 +1,14 @@
 import pytest
 
 from api.status import HTTP_STATUS, START_EXIT
-from kernel import Code
+from kernel import CheckState, Code
 
 pytestmark = pytest.mark.req("R-M8")
 
 
-def test_each_code_has_one_http_status() -> None:
-    assert set(HTTP_STATUS) == set(Code)
+def test_each_code_and_each_state_has_one_http_status() -> None:
+    assert set(HTTP_STATUS) == set(Code) | set(CheckState)
+    assert {HTTP_STATUS[state] for state in CheckState} == {200}
 
 
 @pytest.mark.parametrize(

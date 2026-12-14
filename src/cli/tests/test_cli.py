@@ -573,9 +573,9 @@ def test_unexpected_error_still_writes_one_content_free_audit_line(monkeypatch: 
     def broken(*_args: object) -> None:
         raise RuntimeError("Synthetic referral text that must not reach the audit line")
 
-    monkeypatch.setattr(sys.modules["cli.main"], "run_check", broken)
-    with pytest.raises(RuntimeError):
-        main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=print)
+    monkeypatch.setattr(sys.modules["cli.main"], "load_bundle", broken)
+    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=print)
+    assert code == 1
     lines = audit_lines()
     assert len(lines) == 1
     assert set(lines[0]) == set(AUDIT_FIELDS)

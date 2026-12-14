@@ -10,10 +10,10 @@ timestamp: 2026-12-14T00:40:59Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed. It becomes Accepted when the use-case service card adds its gates |
-| Date | 2026-12-14 |
+| Status | Accepted |
+| Date | 2026-12-14, changed 2026-12-14: the use-case service card added the service and its gates |
 | Requirement | R-M10 |
-| Source | `src/cli/main.py`, `src/api/app.py`, `src/pipeline/trail.py` |
+| Source | `src/pipeline/service.py`, `src/cli/main.py`, `src/api/app.py`, `src/pipeline/trail.py` |
 
 ## Context
 
@@ -56,6 +56,6 @@ Option 3. The code will obey these rules:
 | The audit line comes before the output | The outcome tests of `cli` and `api` in `make test` | A failed audit write gives output, or does not give exit code 4 or HTTP status 503 |
 | The entry points use only the service | `make lint-layers`, an `import-linter` contract | `cli` or `api` imports a module of `pipeline` other than `pipeline.service` |
 
-The use-case service card adds both gates.
+The use-case service card added both gates. The outcome tests already existed: `test_unwritable_audit_exits_4_and_prints_no_result` and `test_unwritable_audit_gives_503_and_no_result`. An unexpected error now gives exit 1 and only its code on stderr. Before, the command line stopped with a stack trace.
 
 **Reviewer checks:** none.

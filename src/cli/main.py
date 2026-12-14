@@ -1,22 +1,19 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from pathlib import Path
 
-from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, FileAuditSink, audit_key
-from bundle import BadBundle
+from audit import DEFAULT_PATH, AuditKeyMissing, FileAuditSink, audit_key
+from bundle import Referral, load_bundle
 from cli.exits import EXIT_CODES
-from cli.trail import check_line, failure_line, record
 from config import (
     MODEL_ENV,
     MODELS_PATH,
     PROVIDER_ENV,
-    ConfigError,
     ModelsConfig,
     RunConfig,
     Settings,
@@ -26,13 +23,12 @@ from config import (
 from config.files import load_prompt, load_rules
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
-from kernel import SYSTEM_CLOCK, Clock, Code
+from kernel import SYSTEM_CLOCK, Clock
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
-from pipeline import Deps, preflight, render, run_check
+from pipeline.service import Deps, Trail, preflight, run
 from rules import CHECKLIST_PATH, Rules
 
 DEFAULT_USER = "cli-user"
-INTERNAL_ERROR = Code.INTERNAL_ERROR
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -60,29 +56,14 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _ms(clock: Clock, started: float) -> int:
-    return int((clock.monotonic() - started) * 1000)
-
-
-def _outcome(
-    args: argparse.Namespace,
-    make: Callable[[ModelsConfig, Rules, str, RunConfig], Deps],
-    settings: Settings,
-    key: bytes,
-    started: float,
-    clock: Clock,
-) -> tuple[AuditLine, str, int]:
-    try:
-        config = load_models(args.models)
-        run = resolve(config, settings, args.provider, args.model)
-        deps = make(config, load_rules(args.checklist), load_prompt(), run)
-        preflight(deps, settings.keys)
-        checked = run_check(args.bundle, deps)
-    except (BadBundle, ConfigError) as error:
-        line = failure_line(error.code, key, args.user, _ms(clock, started), clock.now())
-        return line, json.dumps({"error_code": error.code}), EXIT_CODES[error.code]
-    text = render(checked.output)
-    return check_line(checked, key, args.user, text, _ms(clock, started), clock.now()), text, EXIT_CODES[Code.OK]
+def _prepare(
+    args: argparse.Namespace, make: Callable[[ModelsConfig, Rules, str, RunConfig], Deps], settings: Settings
+) -> tuple[Referral, Deps]:
+    config = load_models(args.models)
+    run_config = resolve(config, settings, args.provider, args.model)
+    deps = make(config, load_rules(args.checklist), load_prompt(), run_config)
+    preflight(deps, settings.keys)
+    return load_bundle(args.bundle), deps
 
 
 def main(
@@ -104,7 +85,7 @@ def main(
         print(error.code, file=sys.stderr)
         return EXIT_CODES[error.code]
     started = clock.monotonic()
-    sink = FileAuditSink(args.audit)
+    trail = Trail(key, args.user, FileAuditSink(args.audit), clock)
     make = partial(
         Deps,
         factory or real_factory(settings.keys, provider),
@@ -112,15 +93,9 @@ def main(
         tracer_provider=provider,
         clock=clock,
     )
-    try:
-        line, text, code = _outcome(args, make, settings, key, started, clock)
-    except Exception:
-        record(failure_line(INTERNAL_ERROR, key, args.user, _ms(clock, started), clock.now()), sink)
-        raise
-    try:
-        record(line, sink)
-    except AuditWriteFailed as error:
-        print(error.code, file=sys.stderr)
-        return EXIT_CODES[error.code]
-    out(text)
-    return code
+    outcome = run(partial(_prepare, args, make, settings), trail, started)
+    if outcome.text:
+        out(outcome.text)
+    else:
+        print(outcome.result, file=sys.stderr)
+    return EXIT_CODES[outcome.result]
