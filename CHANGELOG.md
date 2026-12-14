@@ -8,6 +8,12 @@ timestamp: 2026-12-08T21:41:08Z
 
 **Bottom line:** this file lists the changes of each release. Each stage has one line with its cards. Stages 1 to 4 have no PR, because the repo was local until stage 4 and stage 4 pushed `main` directly. From stage 5, each card is one PR.
 
+## Unreleased: team-run default mode (2026-12-14)
+
+- Changed: the kit pin moves from commit `9ff45d7` to commit `708abcc` (kit PR 29, team-build 0.7.0, no tag yet), in `pyproject.toml`, `uv.lock` and `.claude/settings.json`.
+- Added: `[team] mode = "team"` in `devkit.toml`. `/team-build:team-run` starts the delivery team without a question. `CONTRIBUTING.md` tells how a round of 2 or more cards runs.
+- Fixed: the gateway reads the token counts from the property `usage` of the run result (R-S2). The old call gave a deprecation warning.
+
 ## Unreleased: daily probe (2026-12-14)
 
 - Added: `make probe` and `eval/probe.py` (R-M11). The probe sends the 5 test cases of `eval/cases.yaml` through the gateway and scores them with `evaltask/scorer.py`. It prints case IDs and codes only, and exits 1 when a case does not give its label. The "Daily probe" row of `docs/architecture.md` now names the command.

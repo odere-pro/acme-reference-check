@@ -109,6 +109,17 @@ A third failure of a card moves it to `BLOCKED.md`. The PR stays open as a draft
 | `reg-check:compliance-officer` | Agent | Runs the regulation checks on a PR diff |
 | `reg-check:<id>` | Skill | Checks one regulation, for example `reg-check:gdpr` or `reg-check:osl` |
 | `pii-guard:check-privacy` | Skill | Checks a change for personal data before the push |
+| `team-build:team-run` | Skill | Works a task file of 2 or more cards until no task is open |
+
+### A round of 2 or more cards
+
+1. Write the cards in one task file, for example `TASKS.md`.
+2. Start the round with `/team-build:team-run`. The `[team] mode` in `devkit.toml` is `team`, so the delivery team works the cards.
+3. Make one integration branch from `main`. Each card PR merges into it.
+4. Run `make eval` one time on the integration branch, after the last card.
+5. Open one PR from the integration branch to `main`.
+
+To work the cards in one session, say "solo". To use the role team, say "role team" and give a profile path.
 
 ## Before each push
 

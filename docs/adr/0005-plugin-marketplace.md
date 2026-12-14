@@ -30,7 +30,7 @@ The rules of work, the hooks, the lints and the skills are the same in many repo
 
 Option 4.
 
-- `extraKnownMarketplaces` in `.claude/settings.json` names `odere-pro/agentic-dev-kit` at one `ref`. The `ref` is commit `9ff45d7` (kit version 0.4.0, no tag yet). `pyproject.toml` pins the Python package `agentic-dev-kit` at the same commit.
+- `extraKnownMarketplaces` in `.claude/settings.json` names `odere-pro/agentic-dev-kit` at one `ref`. The `ref` is commit `708abcc` (kit version 0.4.0, no tag yet). `pyproject.toml` pins the Python package `agentic-dev-kit` at the same commit.
 - `enabledPlugins` turns on 6 plugins by name:
 
 | Plugin | Role |

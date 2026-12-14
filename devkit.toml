@@ -58,3 +58,6 @@ file_table = true
 max_root_lines = 120
 max_folder_lines = 80
 max_pack_lines = 600
+
+[team]
+mode = "team"
