@@ -1,10 +1,11 @@
 import io
 import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pytest
 
-from config import ModelEntry, Route, Settings, load_models, resolve, retry_policy
+from config import ModelEntry, ModelsConfig, Route, Settings, load_models, resolve, retry_policy
 from config.files import load_prompt, load_rules
 from gateway import ModelClient
 from kernel.fakes import FixedClock
@@ -14,6 +15,9 @@ from pipeline.tests.test_pipeline import BUNDLE, Fake
 from resilience import backoff
 
 pytestmark = pytest.mark.req("R-M9")
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+REMOTE = "openrouter/gpt-6.2-sol"
 
 
 @dataclass
@@ -51,7 +55,6 @@ def _check(factory: FlakyFactory, limit_s: float = 10.0) -> tuple[bool, list[dic
         resolve(config, Settings()),
         time_limit_s=limit_s,
         clock=clock,
-        timer=clock,
     )
     checked = run_check(BUNDLE, deps)
     retries = [line for line in map(json.loads, stream.getvalue().splitlines()) if line["event"] == "model_retry"]
@@ -90,3 +93,22 @@ def test_outcome_a_time_out_gets_no_retry() -> None:
     factory = FlakyFactory(fails=0)
     degraded, retries, _clock = _check(factory, limit_s=0.0)
     assert (degraded, factory.calls, retries) == (True, [], [])
+
+
+def _ten_tries(tmp_path: Path) -> ModelsConfig:
+    text = (ROOT / "models.yaml").read_text(encoding="utf-8")
+    line = next(line for line in text.splitlines() if line.strip().startswith("retry:"))
+    path = tmp_path / "models.yaml"
+    path.write_text(text.replace(line, "  retry: { tries: 10, base_s: 1, factor: 1, cap_s: 1, min_try_s: 0 }"))
+    return load_models(path)
+
+
+def test_outcome_one_clock_keeps_each_wait_of_the_fallback_chain_inside_the_limit(tmp_path: Path) -> None:
+    clock = FixedClock()
+    config = _ten_tries(tmp_path)
+    run = resolve(config, Settings(provider="openrouter", model=REMOTE))
+    deps = Deps(FlakyFactory(fails=999), config, load_rules(), load_prompt(), run, clock=clock)
+    checked = run_check(BUNDLE, deps)
+    assert checked.output.degraded
+    assert len(clock.sleeps) > 1
+    assert sum(clock.sleeps) <= 10.0

@@ -25,7 +25,7 @@ MODEL = "local/gemma4:e4b-mlx"
 def _deps(factory: FlakyFactory, clock: FixedClock, breakers: Breakers | None) -> Deps:
     config = load_models()
     rules, prompt, run = load_rules(), load_prompt(), resolve(config, Settings())
-    return Deps(factory, config, rules, prompt, run, clock=clock, timer=clock, breakers=breakers)
+    return Deps(factory, config, rules, prompt, run, clock=clock, breakers=breakers)
 
 
 def _shared(factory: FlakyFactory) -> tuple[Deps, FixedClock]:
@@ -95,9 +95,7 @@ def test_outcome_a_code_fault_gives_model_error_at_once_and_the_breaker_stays_cl
     breakers = Breakers(breaker_policy(load_models()), clock)
     config = load_models()
     rules, prompt, run = load_rules(), load_prompt(), resolve(config, Settings())
-    deps = Deps(
-        BrokenFactory(), config, rules, prompt, run, time_limit_s=LIMIT_S, clock=clock, timer=clock, breakers=breakers
-    )
+    deps = Deps(BrokenFactory(), config, rules, prompt, run, time_limit_s=LIMIT_S, clock=clock, breakers=breakers)
     started = time.monotonic()
     results = [run_check(BUNDLE, deps) for _ in range(breaker_policy(config).faults + 1)]
     assert time.monotonic() - started < LIMIT_S / 2

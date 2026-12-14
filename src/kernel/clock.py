@@ -12,6 +12,8 @@ class SystemClock:
         return datetime.now(UTC)
 
     def sleep(self, seconds: float) -> None:
+        if seconds < 0:
+            raise ValueError("negative_sleep")
         time.sleep(seconds)
 
 

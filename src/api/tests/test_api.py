@@ -85,7 +85,7 @@ class BrokenFactory:
 
 def client(tmp_path: Path, factory: Any = None) -> TestClient:
     app = create_app(
-        factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", timer=FixedClock()
+        factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock()
     )
     return TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
 
@@ -429,7 +429,7 @@ def test_over_the_thread_cap_of_models_yaml_a_check_is_degraded_at_once(tmp_path
     text = MODELS.read_text(encoding="utf-8")
     models.write_text(re.sub(r"limit: \{ threads: \d+ \}", "limit: { threads: 1 }", text), encoding="utf-8")
     factory = Gated(threading.Event(), threading.Event())
-    app = create_app(factory, env=ENV, models=models, audit=tmp_path / "audit.jsonl", timer=FixedClock())
+    app = create_app(factory, env=ENV, models=models, audit=tmp_path / "audit.jsonl", clock=FixedClock())
     api = TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
     first: list[Any] = []
     slow = threading.Thread(target=lambda: first.append(post(api, raw(8))))

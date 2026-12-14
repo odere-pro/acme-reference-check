@@ -137,7 +137,7 @@ def _check(case: Case, model: str) -> Traced:
         load_rules(CHECKLIST_PATH),
         load_prompt(PROMPT_PATH),
         RunConfig(route, model),
-        timer=TIMER,
+        clock=TIMER,
     )
     checked = pipeline_check(ROOT / str(case.bundle), deps)
     body = _body(checked.fenced)
