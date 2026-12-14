@@ -9,7 +9,7 @@ from typing import cast
 from opentelemetry.trace import TracerProvider
 
 from bundle import Referral, load_bundle
-from config import Attempt, ModelsConfig, RunConfig, attempts, retry_policy, validate_run
+from config import Attempt, ModelsConfig, RunConfig, attempts, breaker_policy, retry_policy, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
 from gateway import TIME_LIMIT_S, ClientFactory, Gateway
 from kernel import SYSTEM_CLOCK, Clock, Code
@@ -17,15 +17,18 @@ from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
+from resilience import Breakers, CircuitOpen, Wait, first_good, retry
 from resilience import Clock as Timer
-from resilience import Wait, first_good, retry
 from rules import RecordFact, Rules, record_facts
 from validate import validate
 
 NO_MODEL = "none"
 RULES_ONLY = "rules_only"
 REFUSALS = frozenset({Code.PII_REFUSED, Code.HOST_REFUSED})
-RETRY_TABLE: Mapping[Code, Wait] = MappingProxyType({Code.BAD_SCHEMA: Wait.AT_ONCE, Code.MODEL_ERROR: Wait.BACKOFF})
+RETRY_TABLE: Mapping[Code, Wait] = MappingProxyType(
+    {Code.BAD_SCHEMA: Wait.AT_ONCE, Code.MODEL_ERROR: Wait.BACKOFF, Code.CIRCUIT_OPEN: Wait.STOP}
+)
+BREAKER_FAULTS = frozenset({Code.TIME_OUT, Code.MODEL_ERROR})
 MS_PER_S = 1000
 
 
@@ -40,6 +43,7 @@ class Deps:
     tracer_provider: TracerProvider | None = None
     clock: Clock = SYSTEM_CLOCK
     timer: Timer = SYSTEM_CLOCK
+    breakers: Breakers | None = None
 
 
 def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
@@ -76,6 +80,10 @@ def _classify(error: Exception) -> Wait:
     return RETRY_TABLE.get(error.code, Wait.STOP) if isinstance(error, ExtractFailed) else Wait.STOP
 
 
+def _counts(error: Exception) -> bool:
+    return isinstance(error, ExtractFailed) and error.code in BREAKER_FAULTS
+
+
 def _stops(error: Exception) -> bool:
     return not isinstance(error, ExtractFailed) or error.code in REFUSALS
 
@@ -84,9 +92,10 @@ def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText,
     """Each attempt of the chain gets its budget inside the one limit. A refusal stops. A fault goes to the next."""
     deadline = deps.clock.monotonic() + deps.time_limit_s
     chain = attempts(deps.config, deps.run, deps.time_limit_s)
+    breakers = deps.breakers or Breakers(breaker_policy(deps.config), deps.timer)
 
     def step(attempt: Attempt) -> Callable[[], Extraction]:
-        return lambda: _attempt(gateway, deps, attempt, deadline, names, masked, identity)
+        return lambda: _attempt(gateway, deps, breakers, attempt, deadline, names, masked, identity)
 
     def told(index: int, error: Exception) -> None:
         reason = cast(ExtractFailed, error).code
@@ -98,6 +107,7 @@ def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText,
 def _attempt(
     gateway: Gateway,
     deps: Deps,
+    breakers: Breakers,
     attempt: Attempt,
     deadline: float,
     names: list[str],
@@ -107,8 +117,14 @@ def _attempt(
     timer = deps.timer
     end = timer.monotonic() + min(attempt.budget_s, deadline - deps.clock.monotonic())
 
-    def once() -> Extraction:
+    def call() -> Extraction:
         return extract(gateway, attempt.model, names, masked, deps.prompt, identity, end - timer.monotonic())
+
+    def once() -> Extraction:
+        try:
+            return breakers.call(attempt.model, call, _counts)
+        except CircuitOpen:
+            raise ExtractFailed(Code.CIRCUIT_OPEN) from None
 
     def told(n: int, error: Exception, pause_s: float) -> None:
         reason = cast(ExtractFailed, error).code

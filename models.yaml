@@ -61,6 +61,7 @@ models:
     price: { input_usd_per_mtok: 0.75, output_usd_per_mtok: 3.75, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
     eval: { result: pass, prompt: extract@v1, source: "models/model-comparison.md of the input pack, 2026-12-08" }
 
-# The retry policy of one model attempt: ADR 0014 and src/resilience/AGENTS.md.
+# The retry policy of one model attempt and the circuit breaker of each model: ADR 0014 and src/resilience/AGENTS.md.
 resilience:
   retry: { tries: 3, base_s: 0.5, factor: 2, cap_s: 2, min_try_s: 1 }
+  breaker: { faults: 3, cool_s: 30 }

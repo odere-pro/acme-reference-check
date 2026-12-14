@@ -1,16 +1,23 @@
 from resilience import codes
-from resilience.config import RetryPolicy, backoff
-from resilience.errors import BadRetryPolicy, CallFailed, ResilienceError, TimedOut
+from resilience.breaker import Breaker, Breakers, State
+from resilience.config import BreakerPolicy, RetryPolicy, backoff
+from resilience.errors import BadBreakerPolicy, BadRetryPolicy, CallFailed, CircuitOpen, ResilienceError, TimedOut
 from resilience.limit import call_with_limit
 from resilience.ports import Clock
 from resilience.retry import Wait, first_good, retry
 
 __all__ = [
+    "BadBreakerPolicy",
     "BadRetryPolicy",
+    "Breaker",
+    "BreakerPolicy",
+    "Breakers",
     "CallFailed",
+    "CircuitOpen",
     "Clock",
     "ResilienceError",
     "RetryPolicy",
+    "State",
     "TimedOut",
     "Wait",
     "backoff",

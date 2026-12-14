@@ -20,6 +20,7 @@ models:
     heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
                 card: https://ai.google.dev/gemma, data_retention: "set by the AI Gateway contract [Assumption]" }
 
-# The retry policy of one model attempt: ADR 0014 and src/resilience/AGENTS.md.
+# The retry policy of one model attempt and the circuit breaker of each model: ADR 0014 and src/resilience/AGENTS.md.
 resilience:
   retry: { tries: 3, base_s: 0.5, factor: 2, cap_s: 2, min_try_s: 1 }
+  breaker: { faults: 3, cool_s: 30 }

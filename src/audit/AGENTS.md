@@ -36,6 +36,7 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `pii_refused` | The gateway found personal data in the masked text |
 | `time_out` | The model passed its time |
 | `model_error` | The model gave an error |
+| `circuit_open` | The breaker of the model is open, so the check skipped the model |
 | `bad_schema` | The answer did not match the closed schema after the retries |
 | `host_refused` | A model host is not in the route list |
 | `bad_bundle` | The bundle is not a valid FHIR bundle, or the API refused the body |

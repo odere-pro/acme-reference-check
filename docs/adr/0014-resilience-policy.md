@@ -10,7 +10,7 @@ timestamp: 2026-12-14T09:59:05Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M9 |
 | Source | `src/gateway/door.py`, `src/extract/step.py`, `src/pipeline/wiring.py`, `models.yaml`, [ADR 0002](0002-model-time-limit-10s.md), [ADR 0007](0007-model-choice-and-local-fallback.md) |
@@ -43,11 +43,15 @@ Option 3. The code will obey these rules:
 | `bad_schema` | Retry at once, 2 retries, as before |
 | `model_error` | Retry with backoff |
 | `time_out` | Stop. Go to the next attempt |
+| `circuit_open` | Stop. Go to the next attempt |
 | `pii_refused`, `host_refused` | Stop the chain. No fallback |
 
 - Each sleep is `min(backoff, deadline - now)`. A retry never passes the limit of 10 s. Architecture decision record (ADR) [0002](0002-model-time-limit-10s.md) sets that limit.
 - A retry starts only when at least `min_try_s` is left after its wait. Thus a try with no time cannot hide the real fault code as `time_out`.
 - `Breaker(policy, clock)` has 3 states: closed, open and half-open. It uses a lock. It counts `time_out` and `model_error` for each model.
+- `BreakerPolicy(faults, cool_s)` holds the breaker values. `faults` faults with no good call between them open the breaker. A refusal or a bad schema does not change the count. After `cool_s`, the half-open breaker lets 1 trial call run. A good trial closes the breaker. A failed trial opens it again.
+- A late fault of an open breaker does not start the cool-down again.
+- The breaker checks each try of a retry. Thus a failed trial ends its retry with `circuit_open`, and the audit line gives `circuit_open`.
 - An open breaker skips the attempt with the reason `circuit_open`. The chain then goes to the fallback ([ADR 0007](0007-model-choice-and-local-fallback.md)).
 - One set of breakers lives in `Deps`. Thus a breaker has an effect in the API only. A CLI run makes one check.
 - A closed `resilience:` part of `models.yaml` holds the policy values ([ADR 0011](0011-configuration.md)). `config` builds the policy objects with `from_mapping`.

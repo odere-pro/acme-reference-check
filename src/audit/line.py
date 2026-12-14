@@ -73,6 +73,7 @@ AUDIT_RESULTS = frozenset(
         Code.PII_REFUSED,
         Code.TIME_OUT,
         Code.MODEL_ERROR,
+        Code.CIRCUIT_OPEN,
         Code.BAD_SCHEMA,
         Code.HOST_REFUSED,
         Code.BAD_BUNDLE,

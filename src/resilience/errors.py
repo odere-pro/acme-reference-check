@@ -20,3 +20,11 @@ class CallFailed(ResilienceError):
 
 class BadRetryPolicy(ResilienceError):
     code = codes.BAD_CONFIG
+
+
+class BadBreakerPolicy(ResilienceError):
+    code = codes.BAD_CONFIG
+
+
+class CircuitOpen(ResilienceError):
+    code = codes.CIRCUIT_OPEN

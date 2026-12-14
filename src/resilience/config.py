@@ -5,10 +5,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from typing import Any
 
-from resilience.errors import BadRetryPolicy
+from resilience.errors import BadBreakerPolicy, BadRetryPolicy
 
 DEFAULT_TRIES = 3
 MAX_TRIES = 10
+DEFAULT_FAULTS = 3
+MAX_FAULTS = 100
+DEFAULT_COOL_S = 30.0
 
 
 def _number(value: object) -> bool:
@@ -36,6 +39,26 @@ class RetryPolicy:
         names = {field.name for field in fields(cls)}
         if not set(mapping) <= names:
             raise BadRetryPolicy
+        values: dict[str, Any] = {name: mapping[name] for name in names if name in mapping}
+        return cls(**values)
+
+
+@dataclass(frozen=True)
+class BreakerPolicy:
+    faults: int = DEFAULT_FAULTS
+    cool_s: float = DEFAULT_COOL_S
+
+    def __post_init__(self) -> None:
+        if isinstance(self.faults, bool) or not isinstance(self.faults, int) or not 1 <= self.faults <= MAX_FAULTS:
+            raise BadBreakerPolicy
+        if not _number(self.cool_s) or self.cool_s <= 0:
+            raise BadBreakerPolicy
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, object]) -> BreakerPolicy:
+        names = {field.name for field in fields(cls)}
+        if not set(mapping) <= names:
+            raise BadBreakerPolicy
         values: dict[str, Any] = {name: mapping[name] for name in names if name in mapping}
         return cls(**values)
 
