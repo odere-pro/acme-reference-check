@@ -662,6 +662,8 @@ def test_openrouter_down_falls_back_to_the_local_model(
     fallback = [line for line in logs if "model_fallback" in line.values()]
     assert len(fallback) == 1
     assert {fallback[0][k] for k in ("from_model", "to_model", "reason")} == {REMOTE, LOCAL, "model_error"}
+    outage = [line["level"] for line in logs if line["event"] in ("model_retry", "model_fallback")]
+    assert outage == ["warning"] * 3
 
 
 @pytest.mark.req("R-M9")

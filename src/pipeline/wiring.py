@@ -18,7 +18,7 @@ from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
-from resilience import Breakers, CircuitOpen, CodeFault, Slots, Wait, first_good, retry
+from resilience import Breakers, CircuitOpen, CodeFault, Slots, State, Wait, first_good, retry
 from resilience import Clock as Timer
 from rules import RecordFact, Rules, record_facts
 from validate import validate
@@ -59,6 +59,13 @@ def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
     event("app_start", provider=config.models[name].route, model=name, fallback=fallback)
 
 
+def breaker_event(model: str, state: State) -> None:
+    if state is State.OPEN:
+        event("breaker_open", logging.WARNING, model=model)
+    else:
+        event("breaker_closed", model=model)
+
+
 def _empty_text(rules: Rules, facts: dict[str, RecordFact]) -> list[Finding]:
     findings = merge(rules, facts, None)
     return [f.model_copy(update={"status": "missing"}) if f.source == "rule" else f for f in findings]
@@ -93,14 +100,20 @@ def _stops(error: Exception) -> bool:
 def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText, identity: Identity) -> Extraction:
     deadline = deps.clock.monotonic() + deps.time_limit_s
     chain = attempts(deps.config, deps.run, deps.time_limit_s)
-    breakers = deps.breakers or Breakers(breaker_policy(deps.config), deps.timer)
+    breakers = deps.breakers or Breakers(breaker_policy(deps.config), deps.timer, breaker_event)
 
     def step(attempt: Attempt) -> Callable[[], Extraction]:
         return lambda: _attempt(gateway, deps, breakers, attempt, deadline, names, masked, identity)
 
     def told(index: int, error: Exception) -> None:
         reason = cast(ExtractFailed, error).code
-        event("model_fallback", from_model=chain[index].model, to_model=chain[index + 1].model, reason=reason)
+        event(
+            "model_fallback",
+            logging.WARNING,
+            from_model=chain[index].model,
+            to_model=chain[index + 1].model,
+            reason=reason,
+        )
 
     return first_good([step(attempt) for attempt in chain], _stops, told)
 
@@ -129,7 +142,14 @@ def _attempt(
 
     def told(n: int, error: Exception, pause_s: float) -> None:
         reason = cast(ExtractFailed, error).code
-        event("model_retry", model=attempt.model, reason=reason, retry=n, wait_ms=round(pause_s * MS_PER_S))
+        event(
+            "model_retry",
+            logging.WARNING,
+            model=attempt.model,
+            reason=reason,
+            retry=n,
+            wait_ms=round(pause_s * MS_PER_S),
+        )
 
     return retry(once, retry_policy(deps.config), timer, _classify, end, told)
 

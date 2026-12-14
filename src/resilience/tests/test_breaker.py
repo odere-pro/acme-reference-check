@@ -140,3 +140,28 @@ def test_a_bad_mapping_raises_bad_breaker_policy(mapping: dict[str, object]) -> 
     with pytest.raises(BadBreakerPolicy) as error:
         BreakerPolicy.from_mapping(mapping)
     assert error.value.code == codes.BAD_CONFIG
+
+
+def _late_success(breakers: Breakers) -> str:
+    for _ in range(POLICY.faults):
+        with pytest.raises(ConnectionError):
+            breakers.call("m", _down, lambda error: True)
+    return "late"
+
+
+def test_a_late_success_of_a_call_that_started_before_the_open_keeps_the_breaker_open() -> None:
+    changes: list[tuple[str, State]] = []
+    breakers = Breakers(POLICY, FakeClock(), lambda key, state: changes.append((key, state)))
+    assert breakers.call("m", lambda: _late_success(breakers), lambda error: True) == "late"
+    assert (breakers.get("m").state, changes) == (State.OPEN, [("m", State.OPEN)])
+
+
+def test_a_good_trial_after_the_cool_down_tells_the_open_and_the_close() -> None:
+    changes: list[tuple[str, State]] = []
+    clock = FakeClock()
+    breakers = Breakers(POLICY, clock, lambda key, state: changes.append((key, state)))
+    _late_success(breakers)
+    clock.sleep(POLICY.cool_s)
+    breakers.call("m", lambda: "good", lambda error: True)
+    breakers.call("m", lambda: "good", lambda error: True)
+    assert changes == [("m", State.OPEN), ("m", State.CLOSED)]

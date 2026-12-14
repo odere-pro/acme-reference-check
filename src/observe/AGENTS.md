@@ -37,10 +37,12 @@ An operator must see each model call, each fallback to the local model and each 
 - **Traces:** `REFGAP_TRACE=console` prints each span to stderr. Without it, no span leaves the process. Another value stops the start with `bad_trace_mode`.
 - **Metrics:** `REFGAP_METRICS=console` prints the metrics to stderr when the run ends. Without it, no metric leaves the process. Another value stops the start with `bad_metrics_mode`. The app gives the table, so `observe` knows no event name of this app.
 - **Model step:** `model_step(tracer, model, route, call, faults, clock)` runs `call` in one span. It writes one `model_call` event with the time in ms and the outcome. A fault of the `faults` list gives its `code` as the outcome. A different fault keeps `ok`.
-- **Events:** `observe` writes 5 events: `app_start`, `model_call`, `model_fallback`, `check_done` and `audit_write_failed`. The API adds the event `unauthorized` through `event()`. `pipeline.service` adds `check_error` with the error class name only.
+- **Events:** `observe` writes 5 events: `app_start`, `model_call`, `model_fallback`, `check_done` and `audit_write_failed`. The API adds the event `unauthorized` through `event()`. `pipeline.service` adds `check_error` with the error class name only. The pipeline adds `model_retry`, `breaker_open` and `breaker_closed`.
+- **Event levels:** an event that tells of an outage uses WARNING: `model_retry`, `model_fallback`, `breaker_open`, `audit_write_failed` and `unauthorized`. Thus `REFGAP_LOG_LEVEL=warning` keeps them. `check_error` uses the error (ERROR) level. The other events use the information (INFO) level, also `breaker_closed`.
 - **Event fields:**
   - `app_start` has the route, the model and the fallback model of the run.
   - `model_fallback` has the 2 models and the fault code.
+  - `breaker_open` and `breaker_closed` have the model name only.
   - `check_done` and the audit line share one random `request_id`.
 - **Run:** `uv run pytest src/observe -q`.
 - **Docs:** [docs/usage.md](../../docs/usage.md) and [docs/dx.md](../../docs/dx.md).
