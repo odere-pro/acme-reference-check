@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from bundle import Referral
+from bundle.model import Referral
 from config import ChecklistElement
 from rules.checklist import Rules
 
