@@ -39,3 +39,20 @@ The local API sends referral text only to a model on this computer (architecture
 - **Imports:** the import-linter contracts of ADR 0013 in `make lint-layers` stop a change that imports a package of this app.
 - **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`.
 - **Run:** `uv run pytest src/secure -q`.
+
+- **Patterns:** [docs/patterns.md](../../docs/patterns.md) gives the patterns of this module, their gates and the steps to extend them.
+
+### Reuse in another project
+
+Copy the folder `src/secure/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.
+
+1. Copy the 6 `.py` files and the folder `tests/`. Leave out `AGENTS.md` and `TODO.md`, or write new ones.
+2. Add no third-party library. The module uses only the standard library. The tests use `pytest`.
+3. Register the test mark `req` in the `pytest` configuration, or remove the marks.
+4. Build the policies from a mapping: `BodyPolicy.from_mapping({"max_bytes": 1048576, "media_types": [...]})`, `LocalRoutePolicy.from_mapping({"kind": "ollama", "hosts": [...]})` and `TlsConfig.from_mapping({"cert": ..., "key": ...})`.
+5. Read the user and the password from the secret store of the host app. Give them to `BasicAuth(user, password)`. Do not give a default value.
+6. Wrap the web app: `BasicAuthMiddleware(app, auth, on_refuse, open_paths)`. `on_refuse(reason)` writes the log event of the host app.
+7. Map each code of `codes.py` to a code of the host app: `bad_config`, `unauthorized` and `bad_tls_config`.
+
+- **Ports:** `secure` has no port. Each check takes values and returns `True` or `False`.
+- **Files:** `secure` does not open the TLS files. The host app gives the 2 paths to its server.

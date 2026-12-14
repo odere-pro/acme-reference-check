@@ -11,28 +11,34 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0013](adr/0013-operations-layer.md): the operations layer. Proposed: [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. |
 | Tests | [test-plan.md](test-plan.md) |
+| Patterns | [patterns.md](patterns.md): the code, the decision record and the gate of each pattern, with the diagrams of the model call, the retry and the breaker |
 
 ## Module layout
+
+![Module layout: the entry points, the composition root, the boundary, the core and the operations layer](diagrams/module-layout.svg)
 
 Each feature is one top-level Python package in its folder under `src/`, for example `from gateway import Gateway`. The tests of a feature are in its `tests` folder, beside the code. The table takes the imports from the code, without the tests.
 
 | Package | Folder | What it does | Imports from |
 |---|---|---|---|
-| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps and gives the fallback. `contract.py` holds the output contract. `trail.py` builds the audit line. `service.py` is the one flow of a check for `cli` and `api` | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `merge`, `privacy`, `rules`, `validate` |
-| `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)) | `audit`, `bundle`, `config`, `gateway`, `kernel`, `pipeline`, `rules` |
-| `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `pipeline`, `rules` |
-| `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `privacy` |
+| `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps, runs the retry and the fallback chain, and holds the classify table. `contract.py` holds the output contract. `trail.py` builds the audit line. `meters.py` holds the metrics table. `service.py` is the one flow of a check for `cli` and `api` | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `merge`, `observe`, `privacy`, `resilience`, `rules`, `validate` |
+| `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)). Basic authentication and an optional TLS pair ([ADR 0015](adr/0015-api-access.md)) | `audit`, `bundle`, `config`, `gateway`, `kernel`, `observe`, `pipeline.service`, `resilience`, `rules`, `secure` |
+| `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `gateway`, `kernel`, `observe`, `pipeline.service`, `resilience`, `rules` |
+| `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `kernel`, `privacy` |
 | `rules` | `src/rules/` | The checklist rules and the record check. The checklist is `src/rules/checklists/cardiology.yaml` | `bundle`, `config` |
-| `kernel` | `src/kernel/` | The clock port, its real adapter and its fake ([ADR 0008](adr/0008-ports-and-fakes.md)) | None |
+| `kernel` | `src/kernel/` | The clock port, its real adapter and its fake, the codes, the fault groups and the end states ([ADR 0008](adr/0008-ports-and-fakes.md), [ADR 0010](adr/0010-error-codes-and-end-states.md)) | None |
 | `privacy` | `src/privacy/` | The mask of personal data | None |
-| `gateway` | `src/gateway/` | The one model door | `config`, `privacy` |
-| `extract` | `src/extract/` | The model step. The prompt is `src/extract/prompts/extract@v1.md` | `gateway`, `kernel`, `privacy` |
+| `gateway` | `src/gateway/` | The one model door | `config`, `kernel`, `observe`, `privacy`, `resilience`, `secure` |
+| `extract` | `src/extract/` | The model step: one call and one parse through the port `ModelDoor`. The prompt is `src/extract/prompts/extract@v1.md` | `kernel`, `privacy` |
 | `validate` | `src/validate/` | The quote check | `extract` |
 | `merge` | `src/merge/` | One finding per element | `extract`, `rules` |
-| `audit` | `src/audit/` | The audit line | None |
-| `config` | `src/config/` | The closed schemas and the loaders of the checklist and `models.yaml` | None |
+| `audit` | `src/audit/` | The audit line | `kernel` |
+| `config` | `src/config/` | The settings, the closed schemas and the loaders of the checklist and `models.yaml`. It builds the policies of `resilience` from the `resilience:` part of `models.yaml` | `extract`, `kernel`, `resilience`, `rules` |
+| `observe` | `src/observe/` | The operations layer: the log events, the traces, the metrics and `model_step` | None |
+| `secure` | `src/secure/` | The operations layer: the host and route checks, the body limits, basic authentication and the TLS pair | None |
+| `resilience` | `src/resilience/` | The operations layer: the time limit, the retry with backoff, the fallback loop and the circuit breaker | None |
 
 - `pyproject.toml` maps the command `refgap` to `cli.main:main`. The command `python -m cli` runs the same `main`.
 - Only an entry point (`cli` or `api`) imports `pipeline`, and no feature imports an entry point. The imports have no cycle.
@@ -40,19 +46,21 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 
 ### Operations layer
 
-Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) (Accepted) gives the operations layer. It holds all operational logic in 3 self-contained modules. The table gives the planned state. The module layout above gives the current state.
+Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) gives the operations layer. It holds all operational logic in 3 self-contained modules. The table gives the current state.
 
-| Module | Holds | Decision |
-|---|---|---|
-| `observe` | The log events, the traces, the span and the timer of a model step, and the metrics | [ADR 0016](adr/0016-metrics.md) |
-| `secure` | The host check, the local-route check, the body limits, basic authentication and the TLS pair | [ADR 0015](adr/0015-api-access.md) |
-| `resilience` | The time limit, the retry with backoff, the fallback loop and the circuit breaker | [ADR 0014](adr/0014-resilience-policy.md) |
+| Module | Holds | Attached by | Decision |
+|---|---|---|---|
+| `observe` | `event` and the JSON log, `setup_tracing`, the metrics (`MetricRow`, `setup_metrics`, `stop_metrics`) and `model_step`: the span, the timer and the `model_call` event of one model call | `gateway` (`model_step`), `pipeline` (events and the metrics table), `cli` and `api` (the start of the log, the traces and the metrics) | [ADR 0016](adr/0016-metrics.md) |
+| `secure` | `allowed_host`, `has_local_route`, `media_type_ok`, `size_ok`, `BasicAuth`, the middleware `BasicAuthMiddleware` and `TlsConfig` | `gateway` (`allowed_host`), `api` (the route check, the body limits, basic authentication and TLS) | [ADR 0015](adr/0015-api-access.md) |
+| `resilience` | `call_with_limit`, `retry` with `RetryPolicy` and `backoff`, the minimum try time `min_try_s`, `Breakers` with `BreakerPolicy`, and the fallback helper `first_good` | `gateway` (`call_with_limit`), `config` (the policies), `pipeline` (the retry, the breakers and the fallback chain), `api` (one breaker set for all checks), `cli` (the system clock) | [ADR 0014](adr/0014-resilience-policy.md) |
 
-- The 3 modules import only the standard library and their own third-party library. They import no package of this app, also not `kernel`.
-- Each module has its own `config.py` and `codes.py`. A module with a port also has `ports.py` and `fakes.py`. A different project can reuse one folder with its own mapping.
-- The core does not import the 3 modules. Only `gateway`, `pipeline`, `cli` and `api` attach them.
+- The 3 modules import only the standard library and their own third-party library. `observe` imports `opentelemetry`. They import no package of this app, also not `kernel`.
+- Each module has its own `config.py` with `from_mapping` and its own `codes.py`. `resilience` also has `ports.py` with its `Clock` and `fakes.py` with `FakeClock`.
+- The core does not import the 3 modules. Only `gateway`, `config`, `pipeline`, `cli` and `api` use them. `config` only builds the policies.
 - `Gateway.call` runs the check for personal data, `secure.allowed_host`, `observe.model_step` and `resilience.call_with_limit`, in this order.
 - Each retry and each sleep stay inside the one limit of 10 s ([ADR 0002](adr/0002-model-time-limit-10s.md)).
+- Only `resilience` imports `threading`. A test in `test_architecture.py` checks it ([ADR 0014](adr/0014-resilience-policy.md)).
+- A different project can copy one module folder. The "Reuse in another project" part of the `AGENTS.md` of each module gives the steps.
 
 ## Pipeline
 
@@ -75,7 +83,15 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) (Accepte
 
 ### Fallback path
 
-The rules-only result starts on 1 of 4 faults. The gateway refuses, the call fails, the model step passes its limit of 10 s, or the answer breaks the closed schema after 2 retries. For an OpenRouter model, the local default model answers first, before the rules-only result. See [Model fallback](#model-fallback).
+The rules-only result starts on 1 of 5 faults:
+
+- The gateway refuses the call.
+- The call fails after its retries.
+- The model step passes its limit of 10 s.
+- The answer breaks the closed schema after 2 retries.
+- The circuit breaker of the model is open.
+
+For an OpenRouter model, the local default model answers first, before the rules-only result. See [Model fallback](#model-fallback).
 
 - The check keeps the rule and record findings. Each text-only element gets `unclear` with source `rule` (S9).
 - The output has `degraded: true`. The exit code is 0. The check never blocks the send (R-M9).
@@ -96,6 +112,8 @@ The rules-only result starts on 1 of 4 faults. The gateway refuses, the call fai
 The source of each finding is `rule`, `ehr` or `ai` (R-M8). A finding with source `ai` is a model finding (European Union (EU) AI Act Art 50).
 
 ## Model call
+
+![Model call: the patterns on the path of one check](diagrams/model-call.svg)
 
 The extract step calls `Gateway.call` in `src/gateway/door.py`. The gateway calls the model through `AgentClient` in `src/gateway/clients.py`, which wraps a PydanticAI `Agent`:
 
@@ -122,7 +140,8 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 | Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when an OpenRouter model has no `eval` record with `result: pass` on `extract@v1` |
 | Fallback model | `attempts` and `fallback_model` in `src/config/loader.py`, run by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
 | Time split | `attempts` and `REMOTE_SHARE` in `src/config/loader.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
-| Retry on a bad answer | `extract` in `src/extract/step.py` | A reply that breaks the schema starts a new gateway call to the same model. The step makes at most 3 calls for each model (`RETRIES = 2`) |
+| Retry | `_attempt` and `RETRY_TABLE` in `src/pipeline/wiring.py`, with `resilience.retry` | A bad schema retries at once. A model error retries with backoff. A time-out, an open breaker and a refusal stop the retry. The `retry` part of `models.yaml` gives at most 3 tries for each model |
+| Circuit breaker | `Breakers` in `src/resilience/breaker.py`, called by `_attempt` | 3 faults (`time_out` or `model_error`) open the breaker of a model for 30 s. An open breaker gives `circuit_open`, and the chain goes to the fallback. The API keeps one breaker set for all checks |
 | One call | `Gateway.call` in `src/gateway/door.py` | Calls one model. An error or a time-out ends the call |
 
 - Without a choice, the route is `local` and the model is its `default_model`, `local/gemma4:e4b-mlx`.
@@ -172,7 +191,7 @@ The audit step writes one JSON line per check to `out/audit.jsonl` (S10). A fail
 | Code | Meaning |
 |---:|---|
 | 0 | A result. It can have `degraded: true` |
-| 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist. A failed start check: `bad_config`, `model_missing`, `key_missing` or `model_not_evaluated` |
+| 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist. A failed start check: `bad_config`, `model_missing`, `key_missing`, `model_not_evaluated`, `bad_log_level`, `bad_trace_mode` or `bad_metrics_mode`. For the API also `remote_route_refused`, `api_auth_missing` or `bad_tls_config` |
 | 3 | `audit_key_missing` |
 
 ## HTTP status codes
