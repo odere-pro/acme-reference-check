@@ -1,0 +1,17 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from types import MappingProxyType
+
+from kernel import Code
+from observe import MetricRow
+
+METRICS_TABLE: Mapping[str, MetricRow] = MappingProxyType(
+    {
+        "app_start": MetricRow(labels=("provider", "model", "fallback")),
+        "model_call": MetricRow(labels=("model", "route", "outcome"), histogram="ms"),
+        "model_fallback": MetricRow(labels=("from_model", "to_model", "reason")),
+        "check_done": MetricRow(labels=("result", "model", "route", "degraded"), histogram="latency_ms"),
+        Code.AUDIT_WRITE_FAILED.value: MetricRow(labels=("result",)),
+    }
+)

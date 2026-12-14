@@ -140,14 +140,16 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 | `AI_GATEWAY_API_KEY` | The company AI Gateway key. Required only with `models.production.yaml` and `REFGAP_PROVIDER=ai_gateway` | None |
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error` | `info` |
 | `REFGAP_TRACE` | `console` prints each trace span to stderr | Off |
+| `REFGAP_METRICS` | `console` prints the counters and the histograms to stderr when the run ends | Off |
 
-## Logs and traces
+## Logs, traces and metrics
 
 - **Log:** one JSON line for each event on stderr. The output stays alone on stdout.
 - **Content:** a log line holds names, IDs, codes, counts and times. It never holds referral text or record text.
 - **Events:** `app_start` (with `provider` and `model`), `model_call`, `check_done` and `audit_write_failed`.
 - **One check ID:** the `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. The output `request_id` is the ID of the ServiceRequest in the bundle.
 - **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer. No export to a backend exists yet ([src/observe/TODO.md](../src/observe/TODO.md)).
+- **Metrics:** `REFGAP_METRICS=console` prints one counter for each event and the time histograms of `model_call` and `check_done`. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`.
 
 ```bash
 REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.log

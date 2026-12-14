@@ -814,3 +814,28 @@ def test_bad_log_level_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytest.C
     code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=printed.append)
     assert code == 2
     assert "bad_log_level" in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+def test_outcome_metrics_count_the_events_and_hold_no_referral_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("REFGAP_METRICS", "console")
+    code, _output, _factory = run(_known_bundle(tmp_path))
+    err = capsys.readouterr().err
+    assert code == 0
+    for name in ("refgap.app_start", "refgap.model_call", "refgap.check_done", "refgap.check_done.latency_ms"):
+        assert f'"name": "{name}"' in err
+    assert audit_lines()[0]["request_id"] not in err.split('"resource_metrics"', 1)[-1]
+    assert [word for word in KNOWN_WORDS if word.lower() in err.lower()] == []
+    assert "stable angina" not in err
+
+
+@pytest.mark.req("R-M10")
+def test_bad_metrics_mode_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("REFGAP_METRICS", "prometheus")
+    printed: list[str] = []
+    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=printed.append)
+    assert code == 2
+    assert printed == []
+    assert "bad_metrics_mode" in capsys.readouterr().err

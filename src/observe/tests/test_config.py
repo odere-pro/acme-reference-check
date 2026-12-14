@@ -2,7 +2,7 @@ import dataclasses
 
 import pytest
 
-from observe import BadLogLevel, BadTraceMode, ObserveConfig, ObserveError, codes
+from observe import BadLogLevel, BadMetricsMode, BadTraceMode, ObserveConfig, ObserveError, codes
 
 pytestmark = pytest.mark.req("R-M10")
 
@@ -45,3 +45,14 @@ def test_errors_are_plain_and_carry_their_code_string() -> None:
     assert isinstance(error, ObserveError)
     assert type(error).__mro__[1:] == (ObserveError, Exception, BaseException, object)
     assert str(error) == "bad_trace_mode"
+
+
+@pytest.mark.parametrize("value", ["prometheus", 1])
+def test_bad_metrics_mode_is_refused(value: object) -> None:
+    with pytest.raises(BadMetricsMode) as error:
+        ObserveConfig.from_mapping({"metrics_mode": value})
+    assert error.value.code == codes.BAD_METRICS_MODE
+
+
+def test_metrics_mode_is_trimmed_and_normalised() -> None:
+    assert ObserveConfig.from_mapping({"metrics_mode": " Console "}).metrics_mode == "console"

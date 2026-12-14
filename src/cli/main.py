@@ -24,8 +24,8 @@ from config.files import load_prompt, load_rules
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
-from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
-from pipeline.service import Deps, Trail, preflight, run
+from observe import ObserveError, setup_logging, setup_metrics, setup_tracing, stop_metrics
+from pipeline.service import METRICS_TABLE, Deps, Trail, preflight, run
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH, Rules
 
@@ -83,7 +83,8 @@ def main(
         key = audit_key(settings.audit_key)
         setup_logging(settings.log_level)
         provider = setup_tracing(settings.trace_mode)
-    except (AuditKeyMissing, BadLogLevel, BadTraceMode) as error:
+        setup_metrics(settings.metrics_mode, METRICS_TABLE)
+    except (AuditKeyMissing, ObserveError) as error:
         print(error.code, file=sys.stderr)
         return EXIT_CODES[Code(error.code)]
     started = clock.monotonic()
@@ -97,6 +98,7 @@ def main(
         timer=timer,
     )
     outcome = run(partial(_prepare, args, make, settings), trail, started)
+    stop_metrics()
     if outcome.text:
         out(outcome.text)
     else:

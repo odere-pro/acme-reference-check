@@ -11,6 +11,7 @@ from typing import IO
 
 from observe.config import ObserveConfig
 from observe.errors import LogFieldError
+from observe.metrics import record
 
 LOGGER_NAME = "refgap"
 TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
@@ -50,6 +51,7 @@ def logger() -> logging.Logger:
 def event(name: str, level: int = logging.INFO, **fields: Value) -> None:
     clean = {key: _checked(key, value) for key, value in fields.items()}
     logger().log(level, _checked("event", name), extra={"fields": clean})
+    record(name, clean)
 
 
 def setup_logging(level: str, stream: IO[str] | None = None) -> logging.Logger:

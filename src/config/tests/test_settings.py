@@ -9,6 +9,7 @@ ENV = {
     "REFGAP_MODEL": "",
     "REFGAP_LOG_LEVEL": "debug",
     "REFGAP_TRACE": "console",
+    "REFGAP_METRICS": "console",
     "AUDIT_HMAC_KEY": "test-audit-key",
     "ROUTER_API_KEY": "test-router-key",
     "HOME": "/home/test",
@@ -20,6 +21,7 @@ def test_settings_read_each_variable_of_the_app_and_no_other() -> None:
     settings = Settings.from_env(ENV)
     assert (settings.provider, settings.model) == ("openrouter", None)
     assert (settings.log_level, settings.trace_mode, settings.audit_key) == ("debug", "console", "test-audit-key")
+    assert settings.metrics_mode == "console"
     assert dict(settings.keys) == {"ROUTER_API_KEY": "test-router-key"}
 
 

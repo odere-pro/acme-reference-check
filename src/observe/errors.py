@@ -18,6 +18,10 @@ class BadTraceMode(ObserveError):
     code = codes.BAD_TRACE_MODE
 
 
+class BadMetricsMode(ObserveError):
+    code = codes.BAD_METRICS_MODE
+
+
 class LogFieldError(ValueError):
     code = codes.LOG_BAD_FIELD
 
