@@ -57,7 +57,7 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) gives th
 - The 3 modules import only the standard library and their own third-party library. `observe` imports `opentelemetry`. They import no package of this app, also not `kernel`.
 - Each module has its own `config.py` with `from_mapping` and its own `codes.py`. `resilience` also has `ports.py` with its `Clock` and `fakes.py` with `FakeClock`.
 - The core does not import the 3 modules. Only `gateway`, `config`, `pipeline`, `cli` and `api` use them. `config` only builds the policies.
-- `Gateway.call` runs the check for personal data, `secure.allowed_host`, `observe.model_step` and `resilience.call_with_limit`, in this order.
+- `Gateway.call` runs `observe.model_step` around each step. Inside it, the steps are in this order: the check for personal data, the client, the host check and `resilience.call_with_limit`. The host check compares the host with the route and runs `secure.allowed_host`.
 - Each retry and each sleep stay inside the one limit of 10 s ([ADR 0002](adr/0002-model-time-limit-10s.md)).
 - Only `resilience` imports `threading`. A test in `test_architecture.py` checks it ([ADR 0014](adr/0014-resilience-policy.md)).
 - A different project can copy one module folder. The "Reuse in another project" part of the `AGENTS.md` of each module gives the steps.

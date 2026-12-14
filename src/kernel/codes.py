@@ -13,7 +13,6 @@ class Code(StrEnum):
     MODEL_AUTH_ERROR = "model_auth_error"
     MODEL_NOT_FOUND = "model_not_found"
     BAD_SCHEMA = "bad_schema"
-    GATEWAY_ERROR = "gateway_error"
     CIRCUIT_OPEN = "circuit_open"
     MODEL_OFF = "model_off"
     MODEL_BUSY = "model_busy"
@@ -67,7 +66,6 @@ MODEL_FAULTS = frozenset(
         Code.MODEL_AUTH_ERROR,
         Code.MODEL_NOT_FOUND,
         Code.BAD_SCHEMA,
-        Code.GATEWAY_ERROR,
         Code.CIRCUIT_OPEN,
         Code.MODEL_OFF,
         Code.MODEL_BUSY,

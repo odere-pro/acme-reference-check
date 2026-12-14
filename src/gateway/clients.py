@@ -18,7 +18,8 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.settings import ModelSettings
 
 from config import DigestSource, ModelEntry, Route
-from gateway.door import ClientFactory, Completion, GatewayFailed, ModelClient
+from gateway.door import GatewayFailed
+from gateway.ports import ClientFactory, Completion, ModelClient
 from kernel import Code
 
 TEMPERATURE = 0

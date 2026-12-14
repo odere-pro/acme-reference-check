@@ -74,6 +74,21 @@ def _is_protocol(node: ast.ClassDef) -> bool:
     return any(isinstance(base, ast.Name) and base.id == "Protocol" for base in node.bases)
 
 
+def _is_property(node: ast.FunctionDef) -> bool:
+    return any(isinstance(d, ast.Name) and d.id == "property" for d in node.decorator_list)
+
+
+def _protocols_outside_ports(src: Path) -> list[str]:
+    found: list[str] = []
+    for path in sorted(src.rglob("*.py")):
+        if path.name == "ports.py" or "tests" in path.relative_to(src).parts:
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ClassDef) and _is_protocol(node):
+                found.append(f"{path.relative_to(src)}::{node.name}")
+    return found
+
+
 def _port_problems(src: Path) -> list[str]:
     problems: list[str] = []
     for ports in sorted(src.glob("*/ports.py")):
@@ -83,7 +98,8 @@ def _port_problems(src: Path) -> list[str]:
         if not list((feature / "tests").glob("test_*contract*.py")):
             problems.append(f"{feature.name}: no contract test")
         for node in ast.walk(ast.parse(ports.read_text(encoding="utf-8"))):
-            methods = [n for n in getattr(node, "body", []) if isinstance(n, ast.FunctionDef)]
+            body = getattr(node, "body", [])
+            methods = [n for n in body if isinstance(n, ast.FunctionDef) and not _is_property(n)]
             if isinstance(node, ast.ClassDef) and _is_protocol(node) and len(methods) > MAX_PORT_METHODS:
                 problems.append(f"{feature.name}.{node.name}: {len(methods)} methods")
     return problems
@@ -91,8 +107,10 @@ def _port_problems(src: Path) -> list[str]:
 
 @pytest.mark.req("R-M10")
 def test_each_port_has_a_fake_a_contract_test_and_a_narrow_interface() -> None:
-    assert sorted(p.parent.name for p in SRC.glob("*/ports.py")) == ["api", "audit", "kernel", "resilience"]
+    found = sorted(p.parent.name for p in SRC.glob("*/ports.py"))
+    assert found == ["api", "audit", "extract", "gateway", "kernel", "resilience"]
     assert _port_problems(SRC) == []
+    assert _protocols_outside_ports(SRC) == []
 
 
 @pytest.mark.req("R-M10")
@@ -104,6 +122,10 @@ def test_the_port_gate_finds_each_problem(tmp_path: Path) -> None:
         f"from typing import Protocol\nclass Wide(Protocol):\n{methods}", encoding="utf-8"
     )
     assert _port_problems(tmp_path) == ["wide: no fakes.py", "wide: no contract test", "wide.Wide: 3 methods"]
+    (feature / "door.py").write_text(
+        "from typing import Protocol\nclass Door(Protocol):\n    x: int\n", encoding="utf-8"
+    )
+    assert _protocols_outside_ports(tmp_path) == ["wide/door.py::Door"]
 
 
 PLAIN_WORDS = {"ok", "error"}

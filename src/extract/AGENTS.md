@@ -16,10 +16,13 @@ A model can invent a quote, obey text in a referral or fail. This folder limits 
 
 | File | What it holds |
 |---|---|
+| `ports.py` | The port `ModelDoor` and the reply type `ModelReply` |
+| `fakes.py` | `FakeDoor`: the fake door of the contract test. It refuses text with personal data, like the gateway |
 | `step.py` | `fence`, `parse`, `extract` and the closed answer schema. `extract` gets the prompt text from its caller |
 | `prompts/extract@v1.md` | The prompt text. Version `extract@v1` |
 | `__init__.py` | The public names |
 | `tests/test_extract.py` | Tests with a fake model |
+| `tests/test_door_contract.py` | The contract test: `Gateway` and `FakeDoor` give the same extraction and the same refusal |
 
 - **Rules:** do not edit `src/extract/prompts/extract@v1.md` without a new version and a new eval run. Keep the folder `src/extract/prompts/` free of other files. Do not import a provider library: use `gateway`.
 - **Run:** `uv run pytest src/extract -q`: runs the extract tests.

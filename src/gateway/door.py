@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Protocol
 
 from opentelemetry import trace
 
 from config.schema import ModelEntry, ModelsConfig, Route
+from gateway.ports import ClientFactory, Completion, ModelClient
 from kernel import Code, CodedError
-from observe import event, model_step
+from observe import model_step
 from privacy import Identity, MaskedText, find_pii
 from resilience import Busy, CallFailed, Slots, TimedOut, call_with_limit
 from secure import allowed_host
@@ -17,24 +18,8 @@ TIME_LIMIT_S = 10.0
 CALL_ERRORS = (OSError, RuntimeError, ValueError)
 
 
-@dataclass(frozen=True)
-class Completion:
-    text: str
-    in_tokens: int = 0
-    out_tokens: int = 0
-
-
-class ModelClient(Protocol):
-    host: str
-
-    def complete(self, text: str, timeout_s: float) -> str | Completion: ...
-
-
-ClientFactory = Callable[[str, ModelEntry, Route], ModelClient]
-
-
 class GatewayError(CodedError):
-    code = Code.GATEWAY_ERROR
+    pass
 
 
 class GatewayRefused(GatewayError):
@@ -87,8 +72,13 @@ def _run(client: ModelClient, text: str, wait_s: float, slots: Slots | None) -> 
     return answer if isinstance(answer, Completion) else Completion(answer)
 
 
-def _reply(answer: Completion, model: str, route: str) -> Reply:
-    return Reply(answer.text, model, route, answer.in_tokens, answer.out_tokens)
+def _client(factory: ClientFactory, model: str, entry: ModelEntry, route: Route) -> ModelClient:
+    try:
+        return factory(model, entry, route)
+    except GatewayFailed as fault:
+        raise GatewayFailed(fault.code) from None
+    except CALL_ERRORS:
+        raise GatewayFailed from None
 
 
 class Gateway:
@@ -99,38 +89,45 @@ class Gateway:
         time_limit_s: float = TIME_LIMIT_S,
         tracer_provider: trace.TracerProvider | None = None,
         slots: Slots | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.config = config
         self.slots = slots
         self.factory = factory
         self.time_limit_s = time_limit_s
+        self.clock = clock
         self.allowed_hosts = config.allowed_hosts()
         self.tracer = trace.get_tracer("refgap.gateway", tracer_provider=tracer_provider)
 
     def call(
         self, model: str, text: MaskedText, identity: Identity | None = None, time_limit_s: float | None = None
     ) -> Reply:
+        entry = self.config.models[model]
+
+        def step() -> Reply:
+            return self._call(model, entry, text, identity, time_limit_s)
+
+        return model_step(
+            self.tracer,
+            model,
+            entry.route,
+            step,
+            (GatewayError,),
+            self.clock,
+            counts=lambda reply: (reply.in_tokens, reply.out_tokens),
+        )
+
+    def _call(
+        self, model: str, entry: ModelEntry, text: MaskedText, identity: Identity | None, time_limit_s: float | None
+    ) -> Reply:
         if find_pii(text, identity):
             raise PiiRefusedError
         limit = self.time_limit_s if time_limit_s is None else min(time_limit_s, self.time_limit_s)
         if limit <= 0:
             raise GatewayTimeout
-        entry = self.config.models[model]
-        try:
-            client = self.factory(model, entry, self.config.routes[entry.route])
-        except GatewayFailed as fault:
-            event("model_call", model=model, route=entry.route, ms=0, outcome=fault.code)
-            raise GatewayFailed(fault.code) from None
-        except CALL_ERRORS:
-            event("model_call", model=model, route=entry.route, ms=0, outcome=GatewayFailed.code)
-            raise GatewayFailed from None
-        if not allowed_host(client.host, self.allowed_hosts):
+        route = self.config.routes[entry.route]
+        client = _client(self.factory, model, entry, route)
+        if client.host != route.host or not allowed_host(client.host, self.allowed_hosts):
             raise GatewayRefused(Code.HOST_REFUSED)
-        return model_step(
-            self.tracer,
-            model,
-            entry.route,
-            lambda: _reply(_run(client, text, limit, self.slots), model, entry.route),
-            (GatewayError,),
-            counts=lambda reply: (reply.in_tokens, reply.out_tokens),
-        )
+        answer = _run(client, text, limit, self.slots)
+        return Reply(answer.text, model, entry.route, answer.in_tokens, answer.out_tokens)

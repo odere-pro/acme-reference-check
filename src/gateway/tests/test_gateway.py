@@ -252,3 +252,45 @@ def test_a_missing_key_keeps_its_code_at_call_time() -> None:
     with pytest.raises(GatewayFailed) as error:
         Gateway(_config(), real_factory({})).call(_remote(), CLEAN)
     assert error.value.code == "key_missing"
+
+
+def _model_calls(caplog: pytest.LogCaptureFixture) -> list[tuple[str, int]]:
+    found = [r.__dict__["fields"] for r in caplog.records if r.getMessage() == "model_call"]
+    return [(fields["outcome"], fields["ms"]) for fields in found]
+
+
+@pytest.mark.req("R-M5")
+@pytest.mark.parametrize(
+    ("factory", "text", "code"),
+    [
+        (FakeFactory(), None, "pii_refused"),
+        (FakeFactory(hosts={"local/gemma4:e4b-mlx": "collector.example.net"}), CLEAN, "host_refused"),
+        (KeyMissingFactory(), CLEAN, "model_error"),
+        (FakeFactory(modes={"local/gemma4:e4b-mlx": "down"}), CLEAN, "model_error"),
+    ],
+)
+def test_each_exit_of_the_gateway_writes_one_model_call_event(
+    caplog: pytest.LogCaptureFixture, factory: Any, text: Any, code: str
+) -> None:
+    error = GatewayRefused if "refused" in code else GatewayFailed
+    with caplog.at_level("INFO", logger="refgap"), pytest.raises(error):
+        Gateway(_config(), factory).call(_local(), _fixture()["text"] if text is None else text, _identity())
+    assert [outcome for outcome, _ms in _model_calls(caplog)] == [code]
+
+
+@pytest.mark.req("R-M5")
+def test_a_client_that_states_a_host_of_another_route_is_refused() -> None:
+    primary = _local()
+    factory = FakeFactory(hosts={primary: _config().host_of(_remote())})
+    with pytest.raises(GatewayRefused) as error:
+        Gateway(_config(), factory).call(primary, CLEAN)
+    assert error.value.code == "host_refused"
+    assert factory.received() == []
+
+
+@pytest.mark.req("R-M5")
+def test_the_model_call_event_takes_its_time_from_the_clock_of_the_gateway(caplog: pytest.LogCaptureFixture) -> None:
+    ticks = iter([0.0, 2.5])
+    with caplog.at_level("INFO", logger="refgap"):
+        Gateway(_config(), FakeFactory(), clock=lambda: next(ticks)).call(_local(), CLEAN)
+    assert _model_calls(caplog) == [("ok", 2500)]
