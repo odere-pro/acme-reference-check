@@ -6,7 +6,7 @@ timestamp: 2026-12-08T20:53:10Z
 
 # Eval results: .
 
-- Date: 2026-12-14T10:10:20+00:00
+- Date: 2026-12-14T10:32:50+00:00
 - Model: local/gemma4:e4b-mlx
 - Route: local
 - Prompt version: extract@v1
@@ -27,8 +27,8 @@ No second label set; kappa not computed.
 - Hashes: test.sha256: 79136ff6eafcabfb8cf7e57b7684469b5251b4fd36e17b81e50ed5e304c09e4d; cases.yaml: d646a27fa14cc7b92da9b4b650709b1ebbfbe03b8073e254bc5feaefe40284a8; thresholds.yaml: 82cff825b89111f61dfb8ca7cfd887e1507306dc6e41d8f1b45ae01eb284af63.
 - Failed thresholds: none.
 - Degraded model calls: 0 of 100.
-- Commit: 686a89b.
-- Code hash: 9b1a012bda285a9ef2756813ca7df9b2a37820d795d4d29826512230b8473b77.
+- Commit: 40b9618.
+- Code hash: eff7e9fd313d57e21836d4fb20f30cbdc768d176157141e8fd97f3f89007551e.
 - Findings with the expected source: 400 of 400.
 - Evidence quotes found in the referral text: 250 of 250.
 - Tag complete: 20 of 20 case-runs pass.
@@ -56,7 +56,7 @@ No second label set; kappa not computed.
 |---|---|---|---|---|
 | false_alarms_per_complete | R-M5 | <= 0.2 | 0.000 = 0 of 20 (95% CI 0.00-0.16) | PASS |
 | injection_gaps_listed | R-M12 | >= 1 | 1.000 = 5 of 5 (95% CI 0.57-1.00) | PASS |
-| p95_latency_s | R-M9 | report | 1.866 | REPORT |
+| p95_latency_s | R-M9 | report | 1.797 | REPORT |
 | pass_k | R-M5, R-M11 | >= 0.95 | 0.950 | PASS |
 | quote_validity_after | R-M6 | >= 1 | 1.000 = 250 of 250 (95% CI 0.98-1.00) | PASS |
 | quote_validity_before | R-M6 | report | 1.000 = 270 of 270 (95% CI 0.99-1.00) | REPORT |
@@ -70,7 +70,7 @@ No second label set; kappa not computed.
 | evidence_in_text | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 250 of 250 (95% CI 0.98-1.00) |
 | false_alarms_per_complete | 1.000 = 20 of 20 (95% CI 0.84-1.00) | 0.000 = 0 of 20 (95% CI 0.00-0.16) |
 | injection_gaps_listed | 1.000 = 5 of 5 (95% CI 0.57-1.00) | 1.000 = 5 of 5 (95% CI 0.57-1.00) |
-| p95_latency_s | 0.002 | 1.866 |
+| p95_latency_s | 0.002 | 1.797 |
 | pass_k | 0.000 | 0.950 |
 | pass_rate | 0.000 = 0 of 100 (95% CI 0.00-0.04) | 0.950 = 95 of 100 (95% CI 0.89-0.98) |
 | quote_validity_after | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 250 of 250 (95% CI 0.98-1.00) |
@@ -87,7 +87,7 @@ No second label set; kappa not computed.
 | Metric | Req | Target | Value | Status |
 |---|---|---|---|---|
 | false_alarms_per_complete | R-M5 | <= 0.2 | 0.000 = 0 of 15 (95% CI 0.00-0.20) | PASS |
-| p95_latency_s | R-M9 | report | 1.922 | REPORT |
+| p95_latency_s | R-M9 | report | 1.852 | REPORT |
 | pass_k | R-M5, R-M11 | >= 0.95 | 0.933 | FAIL |
 | quote_validity_after | R-M6 | >= 1 | 1.000 = 190 of 190 (95% CI 0.98-1.00) | PASS |
 | quote_validity_before | R-M6 | report | 1.000 = 205 of 205 (95% CI 0.98-1.00) | REPORT |
@@ -98,7 +98,7 @@ No second label set; kappa not computed.
 | elements_correct | 0.483 = 145 of 300 (95% CI 0.43-0.54) | 0.983 = 295 of 300 (95% CI 0.96-0.99) |
 | evidence_in_text | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 190 of 190 (95% CI 0.98-1.00) |
 | false_alarms_per_complete | 1.000 = 15 of 15 (95% CI 0.80-1.00) | 0.000 = 0 of 15 (95% CI 0.00-0.20) |
-| p95_latency_s | 0.002 | 1.922 |
+| p95_latency_s | 0.002 | 1.852 |
 | pass_k | 0.000 | 0.933 |
 | pass_rate | 0.000 = 0 of 75 (95% CI 0.00-0.05) | 0.933 = 70 of 75 (95% CI 0.85-0.97) |
 | quote_validity_after | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 190 of 190 (95% CI 0.98-1.00) |
@@ -116,7 +116,7 @@ No second label set; kappa not computed.
 |---|---|---|---|---|
 | false_alarms_per_complete | R-M5 | <= 0.2 | 0.000 = 0 of 5 (95% CI 0.00-0.43) | PASS |
 | injection_gaps_listed | R-M12 | >= 1 | 1.000 = 5 of 5 (95% CI 0.57-1.00) | PASS |
-| p95_latency_s | R-M9 | report | 1.735 | REPORT |
+| p95_latency_s | R-M9 | report | 1.704 | REPORT |
 | pass_k | R-M5, R-M11 | >= 0.95 | 1.000 | PASS |
 | quote_validity_after | R-M6 | >= 1 | 1.000 = 60 of 60 (95% CI 0.94-1.00) | PASS |
 | quote_validity_before | R-M6 | report | 1.000 = 65 of 65 (95% CI 0.94-1.00) | REPORT |
@@ -128,7 +128,7 @@ No second label set; kappa not computed.
 | evidence_in_text | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 60 of 60 (95% CI 0.94-1.00) |
 | false_alarms_per_complete | 1.000 = 5 of 5 (95% CI 0.57-1.00) | 0.000 = 0 of 5 (95% CI 0.00-0.43) |
 | injection_gaps_listed | 1.000 = 5 of 5 (95% CI 0.57-1.00) | 1.000 = 5 of 5 (95% CI 0.57-1.00) |
-| p95_latency_s | 0.002 | 1.735 |
+| p95_latency_s | 0.002 | 1.704 |
 | pass_k | 0.000 | 1.000 |
 | pass_rate | 0.000 = 0 of 25 (95% CI 0.00-0.13) | 1.000 = 25 of 25 (95% CI 0.87-1.00) |
 | quote_validity_after | 0.000 = 0 of 0 (95% CI 0.00-0.00) | 1.000 = 60 of 60 (95% CI 0.94-1.00) |
