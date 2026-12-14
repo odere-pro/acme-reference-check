@@ -17,11 +17,15 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | File | What it holds |
 |---|---|
 | `__init__.py` | The public names. |
-| `line.py` | The closed schema `AuditEvent`, the `AuditLine`, the key and hash helpers, `write_line`. |
+| `line.py` | The closed schema `AuditEvent`, the `AuditLine`, the key and hash helpers, `write_line` and `FileAuditSink`, the real adapter of the port. |
+| `ports.py` | The `AuditSink` port: one method, `write(line)`. |
+| `fakes.py` | `MemoryAuditSink`, the fake for tests. With `broken=True` it raises `AuditWriteFailed`. |
 | `src/audit/tests/test_audit.py` | The tests of the line. |
+| `src/audit/tests/test_sink_contract.py` | The contract test. It runs the same assertions on `FileAuditSink` and `MemoryAuditSink`. |
 
 - **Fields:** `ts`, `request_id`, `user`, `patient_ref`, `rules`, `prompt`, `model`, `route`, `degraded`, `n_findings`, `latency_ms`, `in_hash`, `out_hash`, `result`. `AUDIT_FIELDS` lists them.
 - **Values:** an ID, a code, a count, a hash or a time. `patient_ref` is a keyed hash (HMAC) made with the key from `AUDIT_HMAC_KEY`. A bad value raises `AuditFieldError`.
+- **Port:** `pipeline.trail.record` writes through an `AuditSink`. `cli` and `api` give it a `FileAuditSink`. A failed write raises `AuditWriteFailed`, which has exit code 4 (architecture decision record (ADR) [0008](../../docs/adr/0008-ports-and-fakes.md)).
 - **Rules:** the schema forbids extra fields. A missing key raises `AuditKeyMissing`, which has exit code 3.
 - **Check ID:** each audit line gets a new random `request_id`, also for a bad bundle. The `X-Request-ID` header and the `check_done` log event use the same ID. Two checks of one bundle get two IDs.
 - **Result codes:** `result` is a closed list. A new code raises `AuditFieldError`, so add it to the list in `line.py` first. A change to the list needs a new eval run, because `line.py` is inside the eval code hash.

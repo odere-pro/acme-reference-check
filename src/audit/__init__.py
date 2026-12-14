@@ -9,11 +9,13 @@ from audit.line import (
     AuditKeyMissing,
     AuditLine,
     AuditWriteFailed,
+    FileAuditSink,
     audit_key,
     patient_ref_hash,
     sha256_text,
     write_line,
 )
+from audit.ports import AuditSink
 
 __all__ = [
     "AUDIT_FIELDS",
@@ -23,7 +25,9 @@ __all__ = [
     "AuditFieldError",
     "AuditKeyMissing",
     "AuditLine",
+    "AuditSink",
     "AuditWriteFailed",
+    "FileAuditSink",
     "audit_key",
     "patient_ref_hash",
     "sha256_text",

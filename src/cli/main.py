@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
-from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, audit_key
+from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BadBundle
 from cli.trail import check_line, failure_line, record
 from config import MODELS_PATH, ConfigError
@@ -85,6 +85,7 @@ def main(
         print(error.code, file=sys.stderr)
         return error.exit_code
     started = clock.monotonic()
+    sink = FileAuditSink(args.audit)
     env_provider, env_model = selection_from(environ)
     deps = Deps(
         factory or real_factory(environ, provider),
@@ -99,10 +100,10 @@ def main(
     try:
         line, text, code = _outcome(args, deps, environ, key, started)
     except Exception:
-        record(failure_line(INTERNAL_ERROR, key, args.user, _ms(clock, started), clock.now()), args.audit)
+        record(failure_line(INTERNAL_ERROR, key, args.user, _ms(clock, started), clock.now()), sink)
         raise
     try:
-        record(line, args.audit)
+        record(line, sink)
     except AuditWriteFailed as error:
         print(error.code, file=sys.stderr)
         return error.exit_code

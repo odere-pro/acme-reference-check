@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from pathlib import Path
 
-from audit import AuditLine, AuditWriteFailed, patient_ref_hash, sha256_text, write_line
+from audit import AuditLine, AuditSink, AuditWriteFailed, patient_ref_hash, sha256_text
 from extract import PROMPT_VERSION
 from observe import event
 from pipeline.wiring import NO_MODEL, Checked
@@ -22,10 +21,10 @@ def _result(failure: str | None) -> str:
     return failure if failure in FAULT_CODES else UNKNOWN_FAULT
 
 
-def record(line: AuditLine, path: Path) -> None:
+def record(line: AuditLine, sink: AuditSink) -> None:
     """Write the audit line, then log the check with the same random check ID. A failed write is logged and raised."""
     try:
-        write_line(line, path)
+        sink.write(line)
     except AuditWriteFailed:
         event("audit_write_failed", request_id=line.request_id, result=line.result)
         raise
