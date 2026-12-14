@@ -9,6 +9,8 @@ DEFAULT_MAX_BODY_BYTES = 1_048_576
 DEFAULT_MEDIA_TYPES = frozenset({"application/fhir+json", "application/json"})
 DEFAULT_LOCAL_KIND = "ollama"
 DEFAULT_LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+DEFAULT_GATEWAY_KIND = "openai_compatible"
+DEFAULT_GATEWAY_HOSTS = frozenset({"ai-gateway.acme.example"})
 
 
 def _is_count(value: object) -> bool:
@@ -70,6 +72,21 @@ class LocalRoutePolicy:
         if not isinstance(kind, str) or not _is_name(kind):
             raise BadSecureConfig
         return cls(kind=kind, hosts=_names(mapping.get("hosts"), DEFAULT_LOCAL_HOSTS))
+
+
+@dataclass(frozen=True)
+class GatewayRoutePolicy:
+    kind: str = DEFAULT_GATEWAY_KIND
+    hosts: frozenset[str] = DEFAULT_GATEWAY_HOSTS
+
+    def __post_init__(self) -> None:
+        if not _is_name(self.kind):
+            raise BadSecureConfig
+        object.__setattr__(self, "kind", self.kind.strip())
+        object.__setattr__(self, "hosts", _clean_names(self.hosts))
+
+
+DEFAULT_GATEWAY_ROUTE = GatewayRoutePolicy()
 
 
 def _path(value: object) -> str:

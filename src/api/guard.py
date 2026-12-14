@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from config import ModelsConfig, Settings
 from kernel import Code, CodedError
-from secure import BadSecureConfig, BadTlsConfig, BasicAuth, TlsConfig, has_local_route
+from secure import BadSecureConfig, BadTlsConfig, BasicAuth, TlsConfig, has_gateway_route, has_local_route
 
 REMOTE_ROUTE_REFUSED = Code.REMOTE_ROUTE_REFUSED
 
@@ -33,7 +33,14 @@ def require_tls(settings: Settings) -> TlsConfig:
         raise TlsConfigRefused from None
 
 
+def _evaluated(config: ModelsConfig, model: str) -> bool:
+    record = config.models[model].eval
+    return record is not None and record.result == "pass"
+
+
 def refuse_remote(config: ModelsConfig, model: str) -> None:
     route = config.routes[config.models[model].route]
-    if not has_local_route(route.kind, route.host):
+    if has_local_route(route.kind, route.host):
+        return
+    if not (has_gateway_route(route.kind, route.host) and _evaluated(config, model)):
         raise RemoteRouteRefused

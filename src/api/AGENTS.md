@@ -22,12 +22,12 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 | `ports.py` | The `FeedbackSink` port: one method, `write(line)` |
 | `fakes.py` | `MemoryFeedbackSink`, the fake for tests. With `broken=True` it raises `FeedbackWriteFailed` |
 | `status.py` | `HTTP_STATUS`: the one table from each `Code` to its HTTP status. `START_EXIT`: the exit code of each start fault |
-| `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route. `secure.has_local_route` does the check. `require_credential`: the API user and password must be set, else `api_auth_missing`. `require_tls`: the TLS certificate and key are both set or both empty, else `bad_tls_config` |
+| `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route, or on the AI Gateway route with a passing eval record ([ADR 0019](../../docs/adr/0019-production-route-in-the-api.md)). `secure.has_local_route` and `secure.has_gateway_route` do the checks. `require_credential`: the API user and password must be set, else `api_auth_missing`. `require_tls`: the TLS certificate and key are both set or both empty, else `bad_tls_config` |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000, with TLS when both TLS paths are set |
 | `__main__.py` | `python -m api` runs `main.main` |
 
-- **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route (exit 2, `remote_route_refused`).
+- **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route other than the AI Gateway route (exit 2, `remote_route_refused`).
 - **Credential:** the server does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
 - **TLS:** `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` are optional as a pair. Both paths go to uvicorn as `ssl_certfile` and `ssl_keyfile`. One path alone stops the start (exit 2, `bad_tls_config`). No paths give plain HTTP. The start checks the TLS pair before it builds the app, so one TLS path alone gives exit 2 also when `AUDIT_HMAC_KEY` is missing. The server binds only 127.0.0.1 ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Access:** `secure.BasicAuthMiddleware` checks each request except `/health` and `/ready`. A refusal gives 401 `unauthorized`, one log event and one counter. No check runs and no audit line is written ([ADR 0015](../../docs/adr/0015-api-access.md)).
@@ -57,5 +57,5 @@ Each row is a product rule of one part of the code.
 | `feedback.py` | module | A feedback line holds tokens only: no free text of the GP and no referral text. The action is one of a closed list. |
 | `examples.py` | module | Swagger shows synthetic bundles only. |
 | `guard.py` | module | The local API sends referral text only to a model on this computer. |
-| `guard.py` | `refuse_remote` | The selected model must be local. A cloud model stops the API. |
+| `guard.py` | `refuse_remote` | The selected model must be local, or on an allowed AI Gateway host with a passing eval. Each other cloud model stops the API. |
 | `intake.py` | module | The API reads only one FHIR R4 Bundle in JSON. Other formats, such as HL7 v2, are refused. |
