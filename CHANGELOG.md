@@ -8,6 +8,13 @@ timestamp: 2026-12-08T21:41:08Z
 
 **Bottom line:** this file lists the changes of each release. Each stage has one line with its cards. Stages 1 to 4 have no PR, because the repo was local until stage 4 and stage 4 pushed `main` directly. From stage 5, each card is one PR.
 
+## Unreleased: ADRs that enforce ports and adapters (2026-12-14)
+
+- Changed: architecture decision record (ADR) 0003 puts each feature in the core or at the boundary and sets the import direction. ADR 0007 adds the fallback chain as data. Each one has an Enforcement part.
+- Added: ADRs 0008 to 0012, with status Proposed. They cover ports and fakes, one use-case service, codes and end states, configuration and masked text. The card that adds the gate of an ADR also sets the ADR to Accepted.
+- Added: `make lint-layers` in `make check`. It runs 4 `import-linter` contracts of ADR 0003.
+- Not changed: the code, the output and the audit line.
+
 ## Unreleased: no time records (2026-12-13)
 
 - Removed: the time box, the hours, the timetable and the time tools of `scripts/`.
