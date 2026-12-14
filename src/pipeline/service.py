@@ -12,9 +12,20 @@ from observe import event
 from pipeline.contract import render
 from pipeline.meters import METRICS_TABLE
 from pipeline.trail import check_line, failure_line, record
-from pipeline.wiring import NO_MODEL, REFUSALS, Checked, Deps, check, preflight
+from pipeline.wiring import NO_MODEL, REFUSALS, Checked, Deps, breaker_event, check, preflight
 
-__all__ = ["METRICS_TABLE", "Deps", "Outcome", "Prepare", "Trail", "end_state", "failed", "preflight", "run"]
+__all__ = [
+    "METRICS_TABLE",
+    "Deps",
+    "Outcome",
+    "Prepare",
+    "Trail",
+    "breaker_event",
+    "end_state",
+    "failed",
+    "preflight",
+    "run",
+]
 
 Prepare = Callable[[], tuple[Referral, Deps]]
 

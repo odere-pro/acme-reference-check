@@ -24,7 +24,7 @@ from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
 from observe import event, setup_metrics, setup_tracing
-from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, failed, preflight, run
+from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, breaker_event, failed, preflight, run
 from resilience import Breakers, Slots
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
@@ -138,7 +138,7 @@ def create_app(
         tracer_provider=provider,
         clock=clock,
         timer=timer,
-        breakers=Breakers(breaker_policy(config), timer),
+        breakers=Breakers(breaker_policy(config), timer, breaker_event),
         slots=Slots(limit_policy(config)),
     )
     preflight(deps, settings.keys)
