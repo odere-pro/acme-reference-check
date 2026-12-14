@@ -19,6 +19,7 @@ from evaltask import notes, scorer, task
 from cli.main import main as refgap
 from config import ModelEntry, Route
 from gateway import ModelClient
+from kernel.fakes import FixedClock
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CASES = {c.id: c for c in load_cases(ROOT / "eval").cases}
@@ -75,6 +76,7 @@ def selection(model: str = MODEL) -> Selection:
 
 def run_with(monkeypatch: pytest.MonkeyPatch, reply: Callable[[str], str], case_id: str) -> Traced:
     monkeypatch.setattr(task, "make_factory", lambda: FakeFactory(reply))
+    monkeypatch.setattr(task, "TIMER", FixedClock())
     result = asyncio.run(task.run_check(CASES[case_id], selection()))
     assert isinstance(result, Traced)
     return result
@@ -111,7 +113,7 @@ def test_task_model_error_is_a_degraded_call(monkeypatch: pytest.MonkeyPatch) ->
     result = run_with(monkeypatch, answer_fails, "case-01")
     assert isinstance(result.output, dict)
     assert result.output["output"]["degraded"] is True
-    assert [c.degraded for c in result.calls] == [True]
+    assert [c.degraded for c in result.calls] == [True, True, True]
 
 
 @pytest.mark.req("R-M11")

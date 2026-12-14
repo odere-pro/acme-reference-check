@@ -1,25 +1,57 @@
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
+from enum import Enum
 
-from resilience.config import RetryPolicy
+from resilience.config import RetryPolicy, backoff
 from resilience.ports import Clock
 
-Classify = Callable[[Exception], float | None]
+
+class Wait(Enum):
+    STOP = "stop"
+    AT_ONCE = "at_once"
+    BACKOFF = "backoff"
 
 
-def retry[T](fn: Callable[[], T], policy: RetryPolicy, clock: Clock, classify: Classify) -> T:
-    left = policy.retries
+Classify = Callable[[Exception], Wait]
+OnRetry = Callable[[int, Exception, float], None]
+
+
+def _quiet(n: int, error: Exception, pause_s: float) -> None:
+    return None
+
+
+def _pause(policy: RetryPolicy, clock: Clock, wait: Wait, n: int, deadline: float) -> float | None:
+    if wait is Wait.STOP or n >= policy.tries:
+        return None
+    if wait is Wait.AT_ONCE:
+        return 0.0
+    left = deadline - clock.monotonic()
+    pause = min(backoff(policy, n), left)
+    return pause if pause < left else None
+
+
+def retry[T](
+    fn: Callable[[], T],
+    policy: RetryPolicy,
+    clock: Clock,
+    classify: Classify,
+    deadline: float = math.inf,
+    on_retry: OnRetry = _quiet,
+) -> T:
+    n = 1
     while True:
         try:
             return fn()
         except Exception as error:
-            delay = classify(error)
-            if delay is None or left == 0:
+            pause = _pause(policy, clock, classify(error), n, deadline)
+            if pause is None:
                 raise
-        left -= 1
-        if delay > 0:
-            clock.sleep(delay)
+            on_retry(n, error, pause)
+        if pause > 0:
+            clock.sleep(pause)
+        n += 1
 
 
 def _ignore(index: int, error: Exception) -> None:

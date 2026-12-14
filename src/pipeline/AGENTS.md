@@ -23,6 +23,7 @@ Code decides the facts and the model only finds text. One place holds that order
 | `trail.py` | `check_line` and `failure_line`: the audit line of a check. It holds IDs, codes, counts, hashes and times, never free text |
 
 - **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.
+- **Rules:** `RETRY_TABLE` in `wiring.py` gives the retry of each code (ADR [0014](../../docs/adr/0014-resilience-policy.md)). `bad_schema` retries at once. `model_error` retries after a backoff and writes the event `model_retry`. Each other code stops the retry. The policy comes from `models.yaml` and all tries stay inside the limit of 10 s.
 - **Rules:** an empty referral text skips the model. The route is `none` and each rule finding is `missing`.
 - **Rules:** only an entry point imports `pipeline`, and only `pipeline.service`. `Deps` holds loaded objects and the client factory, never a path.
 - **Run:** `uv run refgap check <bundle>`: prints the `Output` JSON.

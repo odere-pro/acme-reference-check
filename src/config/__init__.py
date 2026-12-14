@@ -17,6 +17,7 @@ from config.loader import (
     pick_model,
     require_eval,
     resolve,
+    retry_policy,
     select_model,
     validate_run,
 )
@@ -50,6 +51,7 @@ __all__ = [
     "pick_model",
     "require_eval",
     "resolve",
+    "retry_policy",
     "select_model",
     "validate_run",
 ]

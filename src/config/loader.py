@@ -12,6 +12,7 @@ from pydantic import BaseModel, ValidationError
 from config.schema import Checklist, ModelEntry, ModelsConfig, ModelsFile, Route
 from config.settings import Settings
 from kernel import Code, CodedError
+from resilience import BadRetryPolicy, RetryPolicy
 
 MODELS_PATH = Path("models.yaml")
 BAD_CONFIG = Code.BAD_CONFIG
@@ -64,7 +65,16 @@ def _check_links(data: ModelsFile) -> None:
 def load_models(path: Path = MODELS_PATH) -> ModelsConfig:
     data = _read(path, ModelsFile, BAD_CONFIG)
     _check_links(data)
-    return ModelsConfig(routes=data.routes, models=data.models)
+    config = ModelsConfig(routes=data.routes, models=data.models, resilience=data.resilience)
+    retry_policy(config)
+    return config
+
+
+def retry_policy(config: ModelsConfig) -> RetryPolicy:
+    try:
+        return RetryPolicy.from_mapping(config.resilience.retry.model_dump())
+    except BadRetryPolicy:
+        raise ConfigError(BAD_CONFIG, ("resilience.retry",)) from None
 
 
 def _clean(value: str | None) -> str | None:

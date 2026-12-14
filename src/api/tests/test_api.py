@@ -15,6 +15,7 @@ from audit import AUDIT_FIELDS, AuditKeyMissing
 from cli import main as cli_main
 from config import ConfigError, ModelEntry, Route
 from gateway import ModelClient
+from kernel.fakes import FixedClock
 from pipeline import Output
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
@@ -75,7 +76,9 @@ class BrokenFactory:
 
 
 def client(tmp_path: Path, factory: Any = None) -> TestClient:
-    app = create_app(factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl")
+    app = create_app(
+        factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", timer=FixedClock()
+    )
     return TestClient(app, raise_server_exceptions=False)
 
 
