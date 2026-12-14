@@ -34,6 +34,7 @@ def test_outcome_demo_steps_pass_with_the_fake_model(demo: tuple[subprocess.Comp
     for step in range(1, 6):
         assert f"demo-check: step {step} " in result.stdout
     assert "demo-check: 5 of 5 steps ok" in result.stdout
+    assert "demo-check: api no_credential=401 credential=200 ok" in result.stdout
 
 
 def test_ai_off_step_is_degraded_and_exits_0(demo: tuple[subprocess.CompletedProcess[str], Path]) -> None:
@@ -51,7 +52,7 @@ def test_injection_step_still_lists_the_gap(demo: tuple[subprocess.CompletedProc
 
 
 def test_demo_writes_audit_lines_outside_the_repo(demo: tuple[subprocess.CompletedProcess[str], Path]) -> None:
-    assert len((demo[1] / "audit.jsonl").read_text(encoding="utf-8").splitlines()) == 5
+    assert len((demo[1] / "audit.jsonl").read_text(encoding="utf-8").splitlines()) == 6
 
 
 def test_missing_data_fails_the_demo_check(tmp_path: Path) -> None:

@@ -9,6 +9,8 @@ trap 'rm -rf "$work"' EXIT
 export DEMO_ROOT="${DEMO_ROOT:-$repo}"
 export DEMO_AUDIT="${DEMO_AUDIT:-$work/audit.jsonl}"
 export AUDIT_HMAC_KEY="${AUDIT_HMAC_KEY:-demo-key-not-a-secret}"
+export REFGAP_API_USER="${REFGAP_API_USER:-demo-user}"
+export REFGAP_API_PASSWORD="${REFGAP_API_PASSWORD:-demo-password-not-a-secret}"
 unset ANTHROPIC_API_KEY OPENAI_API_KEY OPENROUTER_API_KEY ROUTER_API_KEY
 
 "${python[@]}" - <<'PY'
@@ -130,6 +132,21 @@ def step5():
     return ok, "eval/RESULTS.md pass^5=0.950 eval/RESULTS.before.md pass^5=0.900 failure=case-06"
 
 
+def api_check():
+    from fastapi.testclient import TestClient
+
+    from api import create_app
+
+    app = create_app(factory(False), env=os.environ, models=ROOT / "models.yaml", audit=Path(AUDIT))
+    api = TestClient(app, raise_server_exceptions=False)
+    body = (ROOT / "data" / "synthetic" / "bundle-08.json").read_bytes()
+    media = {"content-type": "application/fhir+json"}
+    refused = api.post("/v1/check", content=body, headers=media).status_code
+    credential = (os.environ["REFGAP_API_USER"], os.environ["REFGAP_API_PASSWORD"])
+    accepted = api.post("/v1/check", content=body, headers=media, auth=credential).status_code
+    return refused == 401 and accepted == 200, f"no_credential={refused} credential={accepted}"
+
+
 passed = 0
 for number, step in enumerate((step1, step2, step3, step4, step5), 1):
     try:
@@ -139,5 +156,10 @@ for number, step in enumerate((step1, step2, step3, step4, step5), 1):
     passed += bool(ok)
     print(f"demo-check: step {number} {detail} {'ok' if ok else 'FAIL'}")
 print(f"demo-check: {passed} of 5 steps ok")
-sys.exit(0 if passed == 5 else 1)
+try:
+    api_ok, api_detail = api_check()
+except (OSError, ValueError, KeyError, ImportError) as error:
+    api_ok, api_detail = False, f"error={type(error).__name__}"
+print(f"demo-check: api {api_detail} {'ok' if api_ok else 'FAIL'}")
+sys.exit(0 if passed == 5 and api_ok else 1)
 PY

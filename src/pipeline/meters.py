@@ -14,5 +14,6 @@ METRICS_TABLE: Mapping[str, MetricRow] = MappingProxyType(
         "model_fallback": MetricRow(labels=("from_model", "to_model", "reason")),
         "check_done": MetricRow(labels=("result", "model", "route", "degraded"), histogram="latency_ms"),
         Code.AUDIT_WRITE_FAILED.value: MetricRow(labels=("result",)),
+        Code.UNAUTHORIZED.value: MetricRow(labels=("reason",)),
     }
 )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Mapping
 from functools import partial
@@ -14,7 +15,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from api.examples import EXAMPLES_DIR, request_body
-from api.guard import refuse_remote
+from api.guard import refuse_remote, require_credential
 from api.intake import check_length, check_media_type, check_size, decode, read
 from api.status import HTTP_STATUS
 from audit import DEFAULT_PATH, AuditLine, FileAuditSink, audit_key
@@ -24,11 +25,12 @@ from config.files import load_prompt, load_rules
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
-from observe import setup_metrics, setup_tracing
+from observe import event, setup_metrics, setup_tracing
 from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, preflight, run
 from resilience import Breakers
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
+from secure import BasicAuthMiddleware
 
 USER = "api-user"
 INTERNAL_ERROR = Code.INTERNAL_ERROR
@@ -90,6 +92,10 @@ class Checker:
         return _response(outcome)
 
 
+def refused(reason: str) -> None:
+    event(Code.UNAUTHORIZED, logging.WARNING, reason=reason)
+
+
 def _codes_only(app: FastAPI) -> None:
     async def http_error(request: Request, exc: Exception) -> Response:
         status = exc.status_code if isinstance(exc, HTTPException) else HTTP_STATUS[Code.HTTP_ERROR]
@@ -118,6 +124,7 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings.from_env(os.environ if env is None else env)
     key = audit_key(settings.audit_key)
+    auth = require_credential(settings)
     config = load_models(models)
     run = resolve(config, settings)
     refuse_remote(config, run.model)
@@ -138,6 +145,7 @@ def create_app(
     checker = Checker(deps, Trail(key, USER, FileAuditSink(audit), clock))
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app)
+    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused)
 
     @app.get("/health")
     def health() -> dict[str, str]:

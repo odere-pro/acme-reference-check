@@ -18,6 +18,7 @@ HTTP_STATUS: Mapping[Code | CheckState, int] = MappingProxyType(
         Code.HTTP_ERROR: 400,
         Code.NOT_FOUND: 404,
         Code.METHOD_NOT_ALLOWED: 405,
+        Code.UNAUTHORIZED: 401,
         **dict.fromkeys(AUDIT_FAULTS, 503),
         **dict.fromkeys(START_FAULTS | MODEL_FAULTS | CODE_FAULTS, 500),
     }

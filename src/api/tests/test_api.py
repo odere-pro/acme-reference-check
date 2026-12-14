@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 from collections.abc import Callable
@@ -23,7 +24,10 @@ SYNTHETIC = ROOT / "data" / "synthetic"
 MODELS = ROOT / "models.yaml"
 PRODUCTION = ROOT / "models.production.yaml"
 KEY = "test-key-not-a-secret"
-ENV = {"AUDIT_HMAC_KEY": KEY}
+API_USER = "demo-user"
+API_PASSWORD = "test-password-not-a-secret"
+ENV = {"AUDIT_HMAC_KEY": KEY, "REFGAP_API_USER": API_USER, "REFGAP_API_PASSWORD": API_PASSWORD}
+CREDENTIAL = {"authorization": "Basic " + base64.b64encode(f"{API_USER}:{API_PASSWORD}".encode()).decode()}
 FHIR = "application/fhir+json"
 PRODUCT_LABELS = {"cardiology"}
 NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
@@ -79,7 +83,7 @@ def client(tmp_path: Path, factory: Any = None) -> TestClient:
     app = create_app(
         factory or FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", timer=FixedClock()
     )
-    return TestClient(app, raise_server_exceptions=False)
+    return TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
 
 
 def raw(number: int) -> str:
@@ -263,7 +267,7 @@ def test_unexpected_error_gives_a_code_and_one_audit_line(tmp_path: Path) -> Non
 @pytest.mark.req("R-M10")
 def test_unexpected_error_does_not_reach_the_server_log(tmp_path: Path) -> None:
     app = create_app(BrokenFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl")
-    response = post(TestClient(app, raise_server_exceptions=True), raw(8))
+    response = post(TestClient(app, raise_server_exceptions=True, headers=CREDENTIAL), raw(8))
     assert response.json() == {"error_code": "error"}
 
 
@@ -322,7 +326,7 @@ def test_a_models_edit_after_start_does_not_reach_a_remote_host(tmp_path: Path) 
     log = HostLog([])
     app = create_app(log, env=ENV, models=models, audit=tmp_path / "audit.jsonl")
     with_remote_default(MODELS, models)
-    response = post(TestClient(app, raise_server_exceptions=False), raw(8))
+    response = post(TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL), raw(8))
     assert response.status_code == 200
     assert log.hosts
     assert set(log.hosts) <= {"localhost", "127.0.0.1", "::1"}
@@ -363,6 +367,6 @@ def test_unwritable_audit_gives_503_and_no_result(tmp_path: Path) -> None:
     blocked = tmp_path / "file"
     blocked.write_text("x", encoding="utf-8")
     app = create_app(FakeFactory(), env=ENV, models=MODELS, audit=blocked / "audit.jsonl")
-    response = post(TestClient(app, raise_server_exceptions=False), raw(8))
+    response = post(TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL), raw(8))
     assert response.status_code == 503
     assert response.json() == {"error_code": "audit_unavailable"}

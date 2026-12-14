@@ -21,6 +21,7 @@ def test_each_code_and_each_state_has_one_http_status() -> None:
         (Code.BAD_REQUEST, 422),
         (Code.NOT_FOUND, 404),
         (Code.METHOD_NOT_ALLOWED, 405),
+        (Code.UNAUTHORIZED, 401),
         (Code.INTERNAL_ERROR, 500),
         (Code.AUDIT_UNAVAILABLE, 503),
     ],
@@ -35,3 +36,8 @@ def test_each_start_fault_has_one_exit_code() -> None:
         2,
         2,
     )
+
+
+@pytest.mark.req("R-M10")
+def test_a_missing_api_credential_is_a_start_fault_with_exit_2() -> None:
+    assert START_EXIT[Code.API_AUTH_MISSING] == 2
