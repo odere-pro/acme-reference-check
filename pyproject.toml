@@ -31,6 +31,7 @@ dev = [
     "mutmut>=3.10.0",
     "markdown-it-py>=4.3.0",
     "httpx==0.29.0",
+    "import-linter>=2.1",
 ]
 
 [build-system]
@@ -112,3 +113,29 @@ source_paths = ["src/validate/", "src/merge/", "src/rules/"]
 do_not_mutate = ["**/tests/**"]
 also_copy = ["src/", "data/", "models.yaml", "devkit.toml"]
 pytest_add_cli_args_test_selection = ["src/validate/tests", "src/merge/tests", "src/rules/tests"]
+
+[tool.importlinter]
+root_packages = ["api", "audit", "bundle", "cli", "config", "extract", "gateway", "merge", "observe", "pipeline", "privacy", "rules", "validate"]
+
+[[tool.importlinter.contracts]]
+name = "ADR 0003: the core does not import the entry points, pipeline or the model clients"
+type = "forbidden"
+source_modules = ["privacy", "rules", "validate", "merge", "extract", "bundle"]
+forbidden_modules = ["cli", "api", "pipeline", "gateway.clients"]
+
+[[tool.importlinter.contracts]]
+name = "ADR 0003: only the entry points import pipeline"
+type = "forbidden"
+source_modules = ["audit", "bundle", "config", "extract", "gateway", "merge", "observe", "privacy", "rules", "validate"]
+forbidden_modules = ["pipeline"]
+
+[[tool.importlinter.contracts]]
+name = "ADR 0003: no feature imports an entry point"
+type = "forbidden"
+source_modules = ["audit", "bundle", "config", "extract", "gateway", "merge", "observe", "pipeline", "privacy", "rules", "validate"]
+forbidden_modules = ["cli", "api"]
+
+[[tool.importlinter.contracts]]
+name = "ADR 0003: the 2 entry points are independent"
+type = "independence"
+modules = ["cli", "api"]

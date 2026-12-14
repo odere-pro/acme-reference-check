@@ -11,7 +11,7 @@ EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL
 
 .PHONY: help setup fmt lint type test test-fast test-model check diagrams \
-        lint-code lint-tests lint-style lint-structure pii-scan secrets docs slice-check mutation \
+        lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify eval label-check test-hash ai-inventory demo-check api run \
         site bundle
 
@@ -41,7 +41,7 @@ test-fast: ## Offline tests, stop at the first failure, no coverage
 test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
 
-check: lint lint-code lint-tests lint-style lint-structure type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-structure lint-layers type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
 lint-code: ## Kit lint: no comments in Python code; no comment line other than the shebang in a tracked shell file
@@ -50,6 +50,9 @@ lint-code: ## Kit lint: no comments in Python code; no comment line other than t
 
 lint-structure: ## Structure lint: AGENTS.md files, tests folders, TODO.md files, the prompts folder, no old folders
 	$(UV) python scripts/structure_lint.py
+
+lint-layers: ## Import contracts of ADR 0003: the core does not import the boundary, only cli and api import pipeline
+	$(UV) lint-imports
 
 lint-tests: ## Kit lint: test determinism and requirement ids
 	$(UV) python -m devkit_lints.lint_tests
