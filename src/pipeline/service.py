@@ -48,7 +48,6 @@ def end_state(checked: Checked) -> CheckState:
 
 
 def run(prepare: Prepare, trail: Trail, started: float) -> Outcome:
-    """The output goes out only after its audit line is written. A failed audit write gives no output."""
     outcome = _outcome(prepare, trail, started)
     try:
         record(outcome.line, trail.sink)

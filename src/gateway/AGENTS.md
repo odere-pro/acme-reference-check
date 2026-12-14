@@ -19,7 +19,7 @@ Personal data must never reach a model, and a slow model must never block a refe
 | `door.py` | `Gateway`, `Reply`, the error classes and the time limit `TIME_LIMIT_S` of 10 seconds |
 | `clients.py` | `AgentClient` and `real_factory`: the only file that imports the provider library `pydantic_ai` |
 | `__init__.py` | The public names. Import from `gateway`, not from `gateway.door` |
-| `src/gateway/tests/test_gateway.py` | Tests with a fake client |
+| `tests/test_gateway.py` | Tests with a fake client |
 
 - **Refusals:** `Gateway.call` raises `PiiRefusedError` when `find_pii` finds personal data in the text. It raises `GatewayRefused("host_refused")` when `secure.allowed_host` finds that the host of a client is not in `allowed_hosts`.
 - **Allowed hosts:** `ModelsConfig.allowed_hosts` in `src/config/schema.py` builds the set from the route hosts in `models.yaml`. A new route adds its host. The key `allowed_hosts` in `devkit.toml` is a separate list for the regulation check.
@@ -30,3 +30,14 @@ Personal data must never reach a model, and a slow model must never block a refe
 - **Model settings:** `AgentClient` sets temperature 0, no tools and traces without content. A change needs a new eval run ([spec/04-models.md](../../spec/04-models.md)).
 - **Run:** `uv run pytest src/gateway -q`: runs the gateway tests.
 - **Docs:** [spec/04-models.md](../../spec/04-models.md) lists the models and the data rules.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `clients.py` | module | Real model clients. This is the only file that imports a model provider library. |
+| `door.py` | module | The one model door. It refuses unmasked text and hosts off the allowlist and stops slow calls. |
+| `door.py` | `call` | One call to the selected model. A caller can lower the 10 s limit, never raise it. |
+| `tests/test_one_door.py` | `bypasses` | A model library or a model host outside the gateway is a second door to a model. |

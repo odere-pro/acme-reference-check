@@ -1,5 +1,3 @@
-"""A schema is closed. An unknown field fails."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -81,8 +79,6 @@ class ResilienceBlock(_Closed):
 
 
 class ModelsFile(_Closed):
-    """A route name and a model name go into the audit line and the log, so each one is a plain token."""
-
     schema_: Literal["models"] = Field(alias="schema")
     version: Literal[2]
     routes: dict[Name, Route] = Field(min_length=1)

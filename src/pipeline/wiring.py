@@ -47,7 +47,6 @@ class Deps:
 
 
 def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
-    """Before the first check: the selected model is listed and its route key is set."""
     config = deps.config
     name = deps.run.model
     validate_run(config, deps.run, keys, PROMPT_VERSION)
@@ -76,7 +75,6 @@ def _output(referral: Referral, rules: Rules, findings: list[Finding], model: st
 
 
 def _classify(error: Exception) -> Wait:
-    """A bad schema retries at once. A model error retries after a backoff. Each other fault stops the retry."""
     return RETRY_TABLE.get(error.code, Wait.STOP) if isinstance(error, ExtractFailed) else Wait.STOP
 
 
@@ -89,7 +87,6 @@ def _stops(error: Exception) -> bool:
 
 
 def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText, identity: Identity) -> Extraction:
-    """Each attempt of the chain gets its budget inside the one limit. A refusal stops. A fault goes to the next."""
     deadline = deps.clock.monotonic() + deps.time_limit_s
     chain = attempts(deps.config, deps.run, deps.time_limit_s)
     breakers = deps.breakers or Breakers(breaker_policy(deps.config), deps.timer)
@@ -134,7 +131,6 @@ def _attempt(
 
 
 def check(referral: Referral, deps: Deps) -> Checked:
-    """Run one check on a loaded referral. A model fault gives the rules-only result with `degraded: true`."""
     rules = deps.rules
     facts = record_facts(rules, referral)
     masked = mask(referral.text, referral.identity).text

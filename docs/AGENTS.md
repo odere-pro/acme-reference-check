@@ -41,5 +41,5 @@ The files in this folder and in `adr/` are living docs. The sub-folders `present
 - **Rules:** a change that moves a file, renames a command or changes a number updates each living doc in the same change. A Source cell in `architecture.md` and a Source line of a slide cite a path that exists, or the word `expected`. Never change the `timestamp` of a file.
 - **Decision record:** copy the form of `adr/0002-model-time-limit-10s.md` and use the next free number. Fill the table, Context, Options, Decision and Consequences. Add a link in `system-design.md`.
 - **Run:** `make docs`: the spec lint on the Source cells and the slides, and the frontmatter check of each Markdown file.
-- **Tests:** `scripts/tests/test_spec_lint.py` and `scripts/tests/test_md_frontmatter.py`: the doc checks. `scripts/tests/test_demo_check.py`: the 5 demo steps.
+- **Tests:** `scripts/tests/test_spec_lint.py`: the doc checks. The kit lint `lint_frontmatter` checks each front matter block. `scripts/tests/test_demo_check.py`: the 5 demo steps.
 - **Docs:** [system-design.md](system-design.md) and [test-plan.md](test-plan.md).

@@ -65,7 +65,6 @@ def _files(root: Path) -> list[Path]:
 
 
 def code_hash(root: Path) -> str:
-    """The hash covers the code that the eval runs, the prompt, the checklist and models.yaml, not the tests."""
     digest = hashlib.sha256()
     for path in _files(root):
         digest.update(path.relative_to(root).as_posix().encode())

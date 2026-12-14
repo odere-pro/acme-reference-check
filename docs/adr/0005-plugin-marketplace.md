@@ -6,7 +6,7 @@ timestamp: 2026-12-10T10:23:09Z
 
 # ADR 0005: one pinned plugin marketplace for development
 
-**Bottom line:** the repo pins one plugin marketplace, `agentic-dev-kit` at tag `v0.3.0`, and turns on 7 named plugins. Each person and each agent gets the same rules, hooks and skills from one version. This makes the setup one step and gives feedback at the time of the action.
+**Bottom line:** the repo pins one plugin marketplace, `agentic-dev-kit` at one version, and turns on 6 named plugins. Each person and each agent gets the same rules, hooks and skills from one version. This makes the setup one step and gives feedback at the time of the action.
 
 | Field | Value |
 |---|---|
@@ -30,7 +30,7 @@ The rules of work, the hooks, the lints and the skills are the same in many repo
 
 Option 4.
 
-- `extraKnownMarketplaces` in `.claude/settings.json` names `odere-pro/agentic-dev-kit` at `ref: v0.3.0`.
+- `extraKnownMarketplaces` in `.claude/settings.json` names `odere-pro/agentic-dev-kit` at one `ref`. The `ref` is commit `6386862` (kit version 0.4.0, no tag yet). `pyproject.toml` pins the Python package `agentic-dev-kit` at the same commit.
 - `enabledPlugins` turns on 6 plugins by name:
 
 | Plugin | Role |

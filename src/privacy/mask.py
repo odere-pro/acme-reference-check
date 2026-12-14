@@ -1,5 +1,3 @@
-"""Mask personal data in referral text before any model call."""
-
 from __future__ import annotations
 
 import re
@@ -87,7 +85,6 @@ def mask(text: str, identity: Identity | None = None) -> Masked:
 
 
 def insert(template: str, slot: str, masked: MaskedText) -> MaskedText:
-    """A template from code with masked text in its slot is still masked text."""
     return MaskedText(template.replace(slot, masked))
 
 

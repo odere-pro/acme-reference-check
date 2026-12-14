@@ -1,5 +1,3 @@
-"""The API reads only one FHIR R4 Bundle in JSON. Other formats, such as HL7 v2, are refused."""
-
 from __future__ import annotations
 
 import json

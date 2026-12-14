@@ -6,7 +6,9 @@ timestamp: 2026-12-09T19:59:19Z
 
 # TODO: validate
 
-**Bottom line:** 10 open items. Items 1 to 6 are limits of rule 2 in [AGENTS.md](AGENTS.md). Remove an item when it is done.
+**Bottom line:** 10 open items. Remove an item when it is done.
+
+Items 1 to 6 are limits of rule 2 in [AGENTS.md](AGENTS.md).
 
 | Item | Why it is open | Who decides |
 |---|---|---|

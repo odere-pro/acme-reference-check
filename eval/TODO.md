@@ -10,5 +10,5 @@ timestamp: 2026-12-08T20:57:14Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| R-M11 shows `eval failed` in `make verify` | `eval/RESULTS.md` shows `pass_k` 0.933 on the dev split, under the threshold 0.95. Case-20 fails in 5 of 5 runs (`ecg`: expected `present`, got `stated_absent`). The test split and the overall result pass | owner |
-| The model ladder of R-S2 is not built | `make verify` shows R-S2 as `not built`. Stage 8 cut it (`eval/evidence.md`, section Cut) | owner |
+| R-M11 shows `eval failed` in the kit 0.3 `make verify` | `eval/RESULTS.md` shows `pass_k` 0.933 on the dev split, under the threshold 0.95. Case-20 fails in 5 of 5 runs (`ecg`: expected `present`, got `stated_absent`). The test split and the overall result pass | owner |
+| The model ladder of R-S2 is not built | The kit 0.3 `make verify` showed R-S2 as `not built`. Stage 8 cut it (`eval/evidence.md`, section Cut) | owner |

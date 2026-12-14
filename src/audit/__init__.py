@@ -1,5 +1,3 @@
-"""The audit line of each check. It holds no referral text and no record text."""
-
 from audit.line import (
     AUDIT_FIELDS,
     AUDIT_RESULTS,

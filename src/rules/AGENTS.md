@@ -29,3 +29,11 @@ The record holds facts that a model must not guess: the active medicines and the
 - **Run:** `uv run pytest src/rules`: runs the tests of this folder.
 - **Tests:** `src/rules/tests/`: checklist schema, lab age limit and medicine count.
 - **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M2 and R-M3.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `record.py` | `_lab` | A lab older than the limit is outdated; a lab at the limit is recent. Age counts from the referral date. |

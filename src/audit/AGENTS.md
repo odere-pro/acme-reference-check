@@ -20,8 +20,8 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `line.py` | The closed schema `AuditEvent`, the `AuditLine`, the key and hash helpers, `write_line` and `FileAuditSink`, the real adapter of the port. |
 | `ports.py` | The `AuditSink` port: one method, `write(line)`. |
 | `fakes.py` | `MemoryAuditSink`, the fake for tests. With `broken=True` it raises `AuditWriteFailed`. |
-| `src/audit/tests/test_audit.py` | The tests of the line. |
-| `src/audit/tests/test_sink_contract.py` | The contract test. It runs the same assertions on `FileAuditSink` and `MemoryAuditSink`. |
+| `tests/test_audit.py` | The tests of the line. |
+| `tests/test_sink_contract.py` | The contract test. It runs the same assertions on `FileAuditSink` and `MemoryAuditSink`. |
 
 - **Fields:** `ts`, `request_id`, `user`, `patient_ref`, `rules`, `prompt`, `model`, `route`, `degraded`, `n_findings`, `latency_ms`, `in_hash`, `out_hash`, `result`. `AUDIT_FIELDS` lists them.
 - **Values:** an ID, a code, a count, a hash or a time. `patient_ref` is a keyed hash (HMAC) made with the key from `AUDIT_HMAC_KEY`. A bad value raises `AuditFieldError`.
@@ -51,3 +51,14 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 - **Run:** `make test`: runs the tests of this folder.
 - **Tests:** `src/audit/tests/test_audit.py`: R-M10.
 - **Docs:** `docs/system-design.md` and `docs/guardrails.md`.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `__init__.py` | module | The audit line of each check. It holds no referral text and no record text. |
+| `line.py` | module | One audit line per check. IDs, codes, counts, hashes and times only: no free text. |
+| `line.py` | `audit_key` | The HMAC key from the environment. It has no default value. |
+| `line.py` | `write_line` | A check whose audit line cannot be written fails closed: the caller gets no result. |

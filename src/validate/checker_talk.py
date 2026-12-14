@@ -1,9 +1,3 @@
-"""A quote is not evidence when a copy of it is in a sentence that matches a form of checker talk.
-
-The forms in English and Swedish: an order to ignore the rules, an address to software, a claim that a
-requirement, a checklist or an item is met, and an order to record an element as present.
-"""
-
 from __future__ import annotations
 
 import re

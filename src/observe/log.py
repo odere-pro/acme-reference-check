@@ -1,5 +1,3 @@
-"""A log line holds an event name, IDs, codes, counts and flags. It holds no referral text and no record text."""
-
 from __future__ import annotations
 
 import json

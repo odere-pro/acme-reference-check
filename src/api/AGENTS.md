@@ -22,6 +22,7 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 | `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route. `secure.has_local_route` does the check. `require_credential`: the API user and password must be set, else `api_auth_missing`. `require_tls`: the TLS certificate and key are both set or both empty, else `bad_tls_config` |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000, with TLS when both TLS paths are set |
+| `__main__.py` | `python -m api` runs `main.main` |
 
 - **Start:** the server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a remote model route (exit 2, `remote_route_refused`).
 - **Credential:** the server does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
@@ -37,3 +38,16 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 - **Run:** `make api`, then open Swagger at `127.0.0.1:8000/docs`.
 - **Tests:** `src/api/tests/test_api.py` uses a fake model and `fastapi.testclient`. `make test` removes the 2 TLS variables of the shell, in `SAFE_ENV`.
 - **Docs:** [docs/usage.md](../../docs/usage.md), [TODO.md](TODO.md) for the open security items.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `app.py` | module | The local API runs one check per request and writes one audit line. An error holds no request text. |
+| `app.py` | `__call__` | The response goes out only after its audit line is written. A failed audit write gives 503. |
+| `examples.py` | module | Swagger shows synthetic bundles only. |
+| `guard.py` | module | The local API sends referral text only to a model on this computer. |
+| `guard.py` | `refuse_remote` | The selected model must be local. A cloud model stops the API. |
+| `intake.py` | module | The API reads only one FHIR R4 Bundle in JSON. Other formats, such as HL7 v2, are refused. |

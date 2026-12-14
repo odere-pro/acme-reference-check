@@ -19,7 +19,7 @@ The rest of the check needs typed facts, not raw JSON. This feature serves R-M1:
 | `__init__.py` | The public names: `Referral`, `Medication`, `Lab`, `BadBundle`, `BAD_BUNDLE`, `load_bundle`, `read_bundle`. |
 | `model.py` | The domain types `Referral`, `Medication` and `Lab`. It is in the core, and it imports no FHIR library. |
 | `adapter.py` | The reader at the boundary. It validates the bundle with `fhir.resources` and builds the `Referral`. |
-| `src/bundle/tests/test_bundle.py` | The tests of the reader. |
+| `tests/test_bundle.py` | The tests of the reader. |
 
 - **Reads:** exactly one `ServiceRequest` (ID, `authoredOn`, note text) and exactly one `Patient` (names, identifiers, phones, addresses). Each `MedicationStatement` gives text and status. Each `Observation` code gives a lab code and a date.
 - **Gives:** a `Referral`. Its `identity` is a `privacy.Identity`. `cli` calls `load_bundle`. `rules` imports `Referral` from `bundle.model`, not from `bundle`. `make lint-layers` stops a core import of `bundle.adapter` or of `fhir` (architecture decision record (ADR) 0003).
@@ -27,3 +27,12 @@ The rest of the check needs typed facts, not raw JSON. This feature serves R-M1:
 - **Run:** `make test`: runs the tests of this folder.
 - **Tests:** `src/bundle/tests/test_bundle.py`: R-M1, with synthetic bundles from `data/synthetic/`.
 - **Docs:** `docs/system-design.md` and `docs/test-plan.md`.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `adapter.py` | module | Read a FHIR R4 bundle into one `Referral`. A bad bundle gives the code `bad_bundle` and no file text. |
+| `adapter.py` | `read_bundle` | Parse the bundle JSON. It needs exactly one ServiceRequest and one Patient. |

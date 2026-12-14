@@ -8,6 +8,15 @@ timestamp: 2026-12-08T21:41:08Z
 
 **Bottom line:** this file lists the changes of each release. Each stage has one line with its cards. Stages 1 to 4 have no PR, because the repo was local until stage 4 and stage 4 pushed `main` directly. From stage 5, each card is one PR.
 
+## Unreleased: agentic-dev-kit 0.4 (2026-12-14)
+
+- Changed: the kit pin moves from tag `v0.3.0` to commit `6386862` (package 0.4.0, no tag yet), in `pyproject.toml`, `uv.lock` and `.claude/settings.json`.
+- Removed: `make verify` and the `[worklog]` table. Kit 0.4 removed the work log. `spec/TODO.md` holds the open item for a new requirement trace.
+- Added: `make verify-changed`, `make privacy-check`, `make lint-frontmatter` and `make lint-context`. The last two are in `make check`.
+- Removed: `scripts/md_frontmatter.py` and its test. The kit lint `lint_frontmatter` checks hard rule 13 and fails a changed timestamp.
+- Changed: `make test` runs in a CPU time budget of 90 s (`devkit_lints.time_budget`).
+- Changed: kit 0.4 bans each docstring. The 53 docstrings moved to the part "Rules in the code" of the folder `AGENTS.md`.
+
 ## Unreleased: ADRs that enforce ports and adapters (2026-12-14)
 
 - Changed: architecture decision record (ADR) 0003 puts each feature in the core or at the boundary and sets the import direction. ADR 0007 adds the fallback chain as data. Each one has an Enforcement part.

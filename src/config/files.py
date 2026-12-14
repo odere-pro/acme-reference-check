@@ -11,7 +11,6 @@ FRONTMATTER = re.compile(r"\A---\n.*?\n---\n\n", re.DOTALL)
 
 
 def load_rules(path: Path = CHECKLIST_PATH) -> Rules:
-    """Load and schema-check the checklist. A bad file gives the code `bad_checklist`."""
     return Rules(load_checklist(path))
 
 

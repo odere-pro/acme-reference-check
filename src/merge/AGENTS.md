@@ -25,3 +25,12 @@ The text and the record can disagree. One rule must settle each case, and a mode
 - **Run:** `uv run pytest src/merge`: runs the tests of this folder.
 - **Tests:** `src/merge/tests/`: each case of the table above.
 - **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M7.
+
+### Rules in the code
+
+Each row is a product rule of one part of the code.
+
+| File | Part | Rule |
+|---|---|---|
+| `findings.py` | module | The record wins for facts. Code decides `conflict` and `outdated`; no model decides them. |
+| `findings.py` | `merge` | One finding per checklist element, in checklist order. |

@@ -25,7 +25,6 @@ def _imports(tree: ast.AST) -> set[str]:
 
 
 def bypasses(src: Path, door: Path) -> list[str]:
-    """A model library or a model host outside the gateway is a second door to a model."""
     found: list[str] = []
     for path in sorted(src.rglob("*.py")):
         if path.is_relative_to(door):

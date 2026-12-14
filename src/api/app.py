@@ -1,5 +1,3 @@
-"""The local API runs one check per request and writes one audit line. An error holds no request text."""
-
 from __future__ import annotations
 
 import logging
@@ -85,7 +83,6 @@ class Checker:
         self.trail = trail
 
     async def __call__(self, request: Request) -> Response:
-        """The response goes out only after its audit line is written. A failed audit write gives 503."""
         started = self.trail.clock.monotonic()
         body = await _read(request)
         outcome = await run_in_threadpool(run, partial(_load, body, self.deps), self.trail, started)

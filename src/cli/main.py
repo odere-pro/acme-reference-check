@@ -76,7 +76,6 @@ def main(
     clock: Clock = SYSTEM_CLOCK,
     timer: Timer = SYSTEM_CLOCK,
 ) -> int:
-    """The output goes to stdout only after its audit line is written. A failed audit write gives exit 4."""
     args = _parser().parse_args(argv)
     settings = Settings.from_env(os.environ if env is None else env)
     try:

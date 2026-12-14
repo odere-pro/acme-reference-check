@@ -1,5 +1,3 @@
-"""An audit line holds IDs, codes, counts, hashes and times. It holds no free text."""
-
 from __future__ import annotations
 
 import uuid
@@ -25,7 +23,6 @@ def _result(failure: str | None) -> str:
 
 
 def record(line: AuditLine, sink: AuditSink) -> None:
-    """Write the audit line, then log the check with the same random check ID. A failed write is logged and raised."""
     try:
         sink.write(line)
     except AuditWriteFailed:

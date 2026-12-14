@@ -1,5 +1,3 @@
-"""The charts of the site, as inline SVG. Each chart reads its rows from a site CSV file."""
-
 from __future__ import annotations
 
 import re

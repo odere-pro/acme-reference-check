@@ -41,7 +41,7 @@ A card that is too big goes back to its author. The `house-rules:slice-plan` ski
 - **Assets:** in the feature that reads them. The prompt is in `src/extract/prompts/` and the checklist is in `src/rules/checklists/`.
 - **`AGENTS.md`:** update it when the change makes it false, for example a new file, a new rule or a new command.
 - **`TODO.md`:** add an item when the change leaves open work. Give the evidence: a command, or a file and a line. Remove the item when it is done. Delete the file when it has no item.
-- **New Markdown file:** start it with the frontmatter block. Copy the form from [AGENTS.md](AGENTS.md). Take the tags from the list in `scripts/md_frontmatter.py`. Write the time from `date -u +%Y-%m-%dT%H:%M:%SZ` and do not change it later.
+- **New Markdown file:** start it with the frontmatter block. Run `uv run python -m devkit_context stamp <path> --description "<one sentence>." --tags <kind>,<scope>`. Take the kind and the scopes from `[frontmatter]` in `devkit.toml`. Do not change the timestamp later.
 
 ## The gates of make check
 

@@ -1,5 +1,3 @@
-"""Write each diagram of the repo as SVG. Each text stays inside its box with PAD pixels of space or more."""
-
 from __future__ import annotations
 
 import argparse

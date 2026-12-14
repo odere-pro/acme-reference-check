@@ -1,5 +1,3 @@
-"""The one model door. It refuses unmasked text and hosts off the allowlist and stops slow calls."""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -82,7 +80,6 @@ class Gateway:
     def call(
         self, model: str, text: MaskedText, identity: Identity | None = None, time_limit_s: float | None = None
     ) -> Reply:
-        """One call to the selected model. A caller can lower the 10 s limit, never raise it."""
         if find_pii(text, identity):
             raise PiiRefusedError
         limit = self.time_limit_s if time_limit_s is None else min(time_limit_s, self.time_limit_s)

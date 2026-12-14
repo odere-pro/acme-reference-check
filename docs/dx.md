@@ -14,7 +14,7 @@ timestamp: 2026-12-10T13:00:00Z
 |---|---|---|
 | One gate command | A person or an agent runs one command and gets one exit code | `make check` in the `Makefile` |
 | Small slices | A reviewer can read a change of 300 production lines or less | Hard rule 8 in `AGENTS.md`, `make slice-check` |
-| One requirement for each change | Each change traces to one requirement ID or one doc | Hard rule 6, `make verify` |
+| One requirement for each change | Each change traces to one requirement ID or one doc | Hard rule 6, `make lint-tests` |
 | Tests first, outcome tests | The test shows what a caller sees, not how the code works | `CONTRIBUTING.md` step 4, `docs/test-plan.md` |
 | Break the code once | A test protects code only if it fails when the code breaks | Mutation score 94.9 %, `docs/mutation.md` |
 | Deterministic tests | A fake model, a fixed clock and no network. A flaky test is a bug | `make lint-tests`, `pytest --disable-socket` |
@@ -76,7 +76,8 @@ The rules have 4 layers. Each layer stops a fault earlier and cheaper than the n
 | How do I change the model? | `docs/guide-models.md`, then `make eval` |
 | Which model answered, and why did it switch? | `REFGAP_LOG_LEVEL=info uv run refgap check <bundle>` |
 | Do the demo steps still work? | `make demo-check` |
-| Is each requirement traced to a test? | `make verify` |
+| Does each test name its requirement? | `make lint-tests` |
+| Which checks match my change? | `make verify-changed` |
 | Is my change small enough? | `make slice-check BASE=main REPORT=1` |
 | Does the model still pass the thresholds? | `make eval` |
 | Can I try the API in a browser? | `make api`, then Swagger at `/docs` |
@@ -87,7 +88,7 @@ The rules have 4 layers. Each layer stops a fault earlier and cheaper than the n
 
 ## The role of the marketplace and the skills
 
-The repo pins one marketplace, `agentic-dev-kit` at tag `v0.3.0`, in `.claude/settings.json` (architecture decision record (ADR) [0005](adr/0005-plugin-marketplace.md)). It turns on 6 plugins. Each person and each agent gets the same rules, hooks and skills from one pinned version.
+The repo pins one marketplace, `agentic-dev-kit` at commit `6386862` (kit version 0.4.0, no tag yet), in `.claude/settings.json` (architecture decision record (ADR) [0005](adr/0005-plugin-marketplace.md)). It turns on 6 plugins. Each person and each agent gets the same rules, hooks and skills from one pinned version.
 
 | Plugin | Role |
 |---|---|
@@ -127,7 +128,7 @@ Each Markdown file starts with 3 keys: `description`, `tags` and `timestamp`.
 | `tags` | Words from a closed list, at most 5. A tool finds each file of one kind, for example each `presentation` file |
 | `timestamp` | The creation time. It does not change, so the history of a doc is clear |
 
-- `make docs` checks each block. A new tag needs a change to the closed list in `scripts/md_frontmatter.py`.
+- `make lint-frontmatter` checks each block with the kit lint `lint_frontmatter`. A new tag needs a change to `[frontmatter] kinds` or `scopes` in `devkit.toml`. The lint also fails a timestamp that changed after `origin/main`.
 - The site build removes the frontmatter, so a reader does not see it.
 
 ## Simplified Technical English (STE) in each text

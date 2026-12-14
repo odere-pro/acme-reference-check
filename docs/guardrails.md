@@ -22,7 +22,7 @@ timestamp: 2026-12-08T21:03:43Z
 |---|---|---|---:|---|---|
 | The author owns each line | Reviewer verdict on each PR. A person owns the release | `gh pr list --state merged` | 0 | See the Measured PR signals table: no merged PR has a review on GitHub. Review rounds: 0 | `out/gate-prs.log` |
 | Small slices | 300 changed lines and 1 requirement per PR | `make slice-check BASE=main REPORT=1` | 0 | `lines=0/300 ids=0/1` on the open work. On GitHub, 8 merged PRs have more than 300 changed lines of all kinds (Measured PR signals table). The maximum is 3961, the S6-data PR with synthetic data | `out/gate-slice-check.log`, `out/gate-prs.log` |
-| Tests first, traced | Each Must has a test or an eval threshold | `make verify` | 0 | 12 of 12 Musts have tests. 11 Musts: `intent not approved`. R-M11: `eval failed` (dev split). 3 Shoulds: `not built` | `out/gate-verify.log` |
+| Tests first, traced | Each Must has a test or an eval threshold | `make verify` (kit 0.3, removed in kit 0.4) | 0 | 12 of 12 Musts have tests. 11 Musts: `intent not approved`. R-M11: `eval failed` (dev split). 3 Shoulds: `not built` | `out/gate-verify.log` |
 | Test quality | Mutation score. Gate 80 %, target 90 % | `make mutation` | 0 | 94.9 %: 258 of 272 mutants killed in `src/validate/`, `src/merge/` and `src/rules/`. 14 survivors | `docs/mutation.md` |
 | Test determinism | No sleep, network or unseeded random in tests | `make lint-tests` | 0 | 0 problems in 17 test files | `out/gate-lint-tests.log` |
 | One model door | A model call outside the gateway fails | `make ai-inventory`, `gateway-guard` hook | 0 | 0 call sites and 0 problems on 13 Dec. Since ADR 0007, the models file lists 4 models, and only the local default model is a fallback | `out/gate-ai-inventory.log` |
@@ -101,7 +101,7 @@ Each row is one "worked if" signal of a team situation below. The baseline is th
 ### Tester: who tests the tests
 
 - **Do:** the tester owns the acceptance criteria and the eval sets. The person who writes the acceptance test is not the author of the code. Run mutation tests on the critical modules: validate, merge and rules. Each test traces to a requirement ID.
-- **Worked if:** the mutation score of the critical modules is 80 % or more. `make verify` shows each Must traced. The tester signs the labels of the eval cases.
+- **Worked if:** the mutation score of the critical modules is 80 % or more. `make lint-tests` shows a requirement mark on each test. The tester signs the labels of the eval cases.
 - **Baseline here:** 12 of 12 Musts traced (`out/gate-verify.log`). Mutation score 94.9 %, 258 of 272 (`docs/mutation.md`).
 
 ### UX designer: prototypes at customers
