@@ -15,8 +15,6 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from kernel import Code, CodedError
 
-EXIT_AUDIT_KEY_MISSING = 3
-EXIT_AUDIT_WRITE_FAILED = 4
 DEFAULT_PATH = Path("out/audit.jsonl")
 TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
 HEX64_RE = re.compile(r"[0-9a-f]{64}")
@@ -25,12 +23,10 @@ TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 
 class AuditKeyMissing(CodedError):
     code = Code.AUDIT_KEY_MISSING
-    exit_code = EXIT_AUDIT_KEY_MISSING
 
 
 class AuditWriteFailed(CodedError):
     code = Code.AUDIT_WRITE_FAILED
-    exit_code = EXIT_AUDIT_WRITE_FAILED
 
 
 class AuditFieldError(ValueError):

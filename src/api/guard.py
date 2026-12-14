@@ -12,7 +12,6 @@ REMOTE_ROUTE_REFUSED = Code.REMOTE_ROUTE_REFUSED
 
 class RemoteRouteRefused(CodedError):
     code = Code.REMOTE_ROUTE_REFUSED
-    exit_code = 2
 
 
 def refuse_remote(config: ModelsConfig, model: str) -> None:

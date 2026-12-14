@@ -18,6 +18,7 @@ The CLI will not be deployed. An EHR calls a service. The owner tests the servic
 |---|---|
 | `app.py` | `create_app`, the routes, the code-only error handlers and the audit line of each request |
 | `intake.py` | The media type, the size limit `MAX_BODY_BYTES` and the closed `reason` of a bad bundle |
+| `status.py` | `HTTP_STATUS`: the one table from each `Code` to its HTTP status. `START_EXIT`: the exit code of each start fault |
 | `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000 |

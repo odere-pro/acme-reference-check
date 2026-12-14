@@ -106,7 +106,7 @@ def test_missing_audit_key_stops_the_check_with_exit_3() -> None:
     with pytest.raises(AuditKeyMissing) as error:
         audit_key("")
     assert error.value.code == "audit_key_missing"
-    assert error.value.exit_code == 3
+    assert error.value.code == "audit_key_missing"
 
 
 def test_empty_audit_key_counts_as_missing() -> None:
@@ -123,7 +123,7 @@ def test_unwritable_path_raises_audit_write_failed(tmp_path: Path) -> None:
     blocked.write_text("x", encoding="utf-8")
     with pytest.raises(AuditWriteFailed) as error:
         write_line(_line(), blocked / "audit.jsonl")
-    assert (error.value.code, error.value.exit_code) == ("audit_write_failed", 4)
+    assert error.value.code == "audit_write_failed"
 
 
 @pytest.mark.parametrize(

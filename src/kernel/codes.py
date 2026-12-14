@@ -39,6 +39,41 @@ class Code(StrEnum):
     BAD_REQUEST = "bad_request"
 
 
+MODEL_FAULTS = frozenset(
+    {Code.PII_REFUSED, Code.HOST_REFUSED, Code.TIME_OUT, Code.MODEL_ERROR, Code.BAD_SCHEMA, Code.GATEWAY_ERROR}
+)
+START_FAULTS = frozenset(
+    {
+        Code.BAD_CHECKLIST,
+        Code.BAD_CONFIG,
+        Code.KEY_MISSING,
+        Code.MODEL_MISSING,
+        Code.MODEL_NOT_EVALUATED,
+        Code.AUDIT_KEY_MISSING,
+        Code.BAD_LOG_LEVEL,
+        Code.BAD_TRACE_MODE,
+        Code.REMOTE_ROUTE_REFUSED,
+    }
+)
+INPUT_FAULTS = frozenset(
+    {
+        Code.BAD_BUNDLE,
+        Code.BAD_REQUEST,
+        Code.UNSUPPORTED_MEDIA_TYPE,
+        Code.BODY_TOO_LARGE,
+        Code.NOT_JSON,
+        Code.NOT_FHIR_BUNDLE,
+        Code.NOT_ONE_SERVICE_REQUEST,
+        Code.NOT_ONE_PATIENT,
+        Code.NO_AUTHORED_ON,
+    }
+)
+HTTP_FAULTS = frozenset({Code.NOT_FOUND, Code.METHOD_NOT_ALLOWED, Code.HTTP_ERROR})
+AUDIT_FAULTS = frozenset({Code.AUDIT_WRITE_FAILED, Code.AUDIT_UNAVAILABLE})
+CODE_FAULTS = frozenset({Code.INTERNAL_ERROR, Code.AUDIT_BAD_FIELD, Code.LOG_BAD_FIELD})
+FAULT_GROUPS = (MODEL_FAULTS, START_FAULTS, INPUT_FAULTS, HTTP_FAULTS, AUDIT_FAULTS, CODE_FAULTS)
+
+
 class CodedError(Exception):
     code: Code = Code.INTERNAL_ERROR
 
