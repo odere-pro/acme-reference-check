@@ -8,6 +8,7 @@ import pytest
 
 from audit import (
     AUDIT_FIELDS,
+    MIN_KEY_CHARS,
     AuditFieldError,
     AuditKeyMissing,
     AuditLine,
@@ -112,6 +113,20 @@ def test_missing_audit_key_stops_the_check_with_exit_3() -> None:
 def test_empty_audit_key_counts_as_missing() -> None:
     with pytest.raises(AuditKeyMissing):
         audit_key("  ")
+
+
+def test_a_short_audit_key_counts_as_missing() -> None:
+    with pytest.raises(AuditKeyMissing):
+        audit_key("k" * (MIN_KEY_CHARS - 1))
+    assert audit_key("k" * MIN_KEY_CHARS) == b"k" * MIN_KEY_CHARS
+
+
+def test_a_new_audit_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
+    path = tmp_path / "out" / "audit.jsonl"
+    write_line(_line(), path)
+    write_line(_line(), path)
+    assert path.stat().st_mode & 0o777 == 0o600
+    assert len(path.read_text(encoding="utf-8").splitlines()) == 2
 
 
 def test_audit_key_comes_from_the_environment_only() -> None:

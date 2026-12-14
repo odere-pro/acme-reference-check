@@ -29,8 +29,10 @@ The local API sends referral text only to a model on this computer (architecture
 - **Local route:** `has_local_route` is true only for the kind `ollama` on `localhost`, `127.0.0.1` or `::1`. A `LocalRoutePolicy` changes the kind and the hosts.
 - **Allowlist:** `allowed_host` is true only for a host in the given set. The gateway gives the set from `ModelsConfig.allowed_hosts`.
 - **Body:** `media_type_ok` reads the media type before the first `;` and ignores the case. `size_ok` is true for a size up to `BodyPolicy.max_bytes`.
-- **Basic authentication:** `check` compares the user and the password with `hmac.compare_digest`. An empty user or password raises `BadSecureConfig`. `repr` shows no credential.
+- **Basic authentication:** `check` compares the user and the password with `hmac.compare_digest`. An empty user or a password with fewer than `MIN_PASSWORD_CHARS` (16) characters raises `BadSecureConfig`. `repr` shows no credential.
 - **Middleware:** each path except `/health` needs the credential. A refusal gives 401 with `{"error_code":"unauthorized"}` and calls `on_refuse(reason)` with `no_credential` or `bad_credential`. The caller writes the log event.
+- **Slow-down:** `Throttle` counts the wrong credentials of each client host. After 3 wrong tries, each new wrong try blocks the host for 1 s, then 2 s, 4 s and up to 60 s. A blocked request gets 401 and `on_refuse("too_many_tries")`, and the middleware does not check its credential. A good credential clears the count. A request with no credential does not count.
+- **Slow-down clock:** `Throttle` takes the clock function `monotonic`, so a test uses a fake time and no `sleep`. The refusal event has no source, because an address is personal data.
 - **TLS:** `TlsConfig(cert, key)` takes 2 file paths or none. One path alone raises `BadTlsConfig` with the code `bad_tls_config`. `enabled` is true when both paths are set. `secure` does not open the files.
 - **Case:** a policy changes its names to lower case in `__post_init__`, so a direct build and `from_mapping` give the same policy.
 - **Configuration:** a bad value in a policy raises `BadSecureConfig` with the code `bad_config`. `secure` reads no environment variable and no file.
@@ -51,7 +53,7 @@ Copy the folder `src/secure/` to the source root of the other project. Card D1 p
 3. Register the test mark `req` in the `pytest` configuration, or remove the marks.
 4. Build the policies from a mapping: `BodyPolicy.from_mapping({"max_bytes": 1048576, "media_types": [...]})`, `LocalRoutePolicy.from_mapping({"kind": "ollama", "hosts": [...]})` and `TlsConfig.from_mapping({"cert": ..., "key": ...})`.
 5. Read the user and the password from the secret store of the host app. Give them to `BasicAuth(user, password)`. Do not give a default value.
-6. Wrap the web app: `BasicAuthMiddleware(app, auth, on_refuse, open_paths)`. `on_refuse(reason)` writes the log event of the host app.
+6. Wrap the web app: `BasicAuthMiddleware(app, auth, on_refuse, open_paths, throttle)`. `on_refuse(reason)` writes the log event of the host app.
 7. Map each code of `codes.py` to a code of the host app: `bad_config`, `unauthorized` and `bad_tls_config`.
 
 - **Ports:** `secure` has no port. Each check takes values and returns `True` or `False`.
