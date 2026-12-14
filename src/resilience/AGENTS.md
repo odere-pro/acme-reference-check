@@ -30,15 +30,15 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 | `src/resilience/tests/` | The tests of the limit, the retry, the chain, the breaker, the configuration and the clock |
 
 - **Time limit:** `call_with_limit` raises `TimedOut` when the call is late. It raises `CallFailed` when the call raises one of the listed errors.
-- **Retry:** `classify(error)` gives a `Wait`: `STOP`, `AT_ONCE` or `BACKOFF`. `STOP` raises the error. `AT_ONCE` retries with no sleep. `BACKOFF` sleeps `min(backoff(policy, n), deadline - now)` on `clock`, and then retries.
+- **Retry:** `classify(error)` gives a `Wait`: `STOP`, `AT_ONCE` or `BACKOFF`. The value `STOP` raises the error. The value `AT_ONCE` retries with no sleep. The value `BACKOFF` sleeps `min(backoff(policy, n), deadline - now)` on `clock`, and then retries.
 - **Retry limits:** a retry starts only when at least `min_try_s` is left after its sleep, and more than 0 s. Else `retry` raises the error, so a try with no time cannot hide the real fault as a time-out. `tries` counts the first call. After the last try, `retry` raises the last error. `on_retry(n, error, pause_s)` runs before each retry.
-- **Backoff:** `backoff(policy, n)` gives `min(cap_s, base_s * factor ** (n - 1))`, the wait after try `n`. `tries` is 1 to 10, `base_s`, `cap_s` and `min_try_s` are 0 or more, and `factor` is 1 or more. A bad value or an unknown name raises `BadRetryPolicy`.
+- **Backoff:** `backoff(policy, n)` gives `min(cap_s, base_s * factor ** (n - 1))`, the wait after try `n`. The value of `tries` is 1 to 10. The values of `base_s`, `cap_s` and `min_try_s` are 0 or more. The value of `factor` is 1 or more. A bad value or an unknown name raises `BadRetryPolicy`.
 - **Chain:** `first_good` runs each step in order and gives the first good result. When `stop(error)` is true, the chain stops and raises the error. Else `on_next(index, error)` runs and the next step starts. The last step raises its error. An empty list of steps raises `ValueError`.
 - **Breaker:** a breaker is closed, open or half-open. `faults` faults with no good call between them open it. An open breaker refuses each call for `cool_s`. Then it is half-open and lets 1 trial call run. A good call closes it. A failed trial opens it again.
 - **Late fault:** a late fault of an open breaker does not change it.
 - **Breaker policy:** `faults` is 1 to 100 and `cool_s` is more than 0. A bad value or an unknown name raises `BadBreakerPolicy`.
 - **Breakers:** `Breakers.call(key, fn, counts)` raises `CircuitOpen` when the breaker of `key` is open. When `counts(error)` is true, the error is a fault. Each other error releases the trial and does not change the count.
-- **Glue:** `gateway` gives the errors of a model call. `config` builds the `RetryPolicy` and the `BreakerPolicy` from the closed `resilience:` block of `models.yaml`. `pipeline` gives the classify table, the stop function, the retry event `model_retry` and the fallback event.
+- **Glue:** the gateway gives the errors of a model call. The config package builds the `RetryPolicy` and the `BreakerPolicy` from the closed `resilience:` block of `models.yaml`. The pipeline gives the classify table, the stop function, the retry event `model_retry` and the fallback event.
 - **Classify table:** a bad schema retries at once. A model error retries with backoff. A time-out or an open breaker stops the retry and goes to the next attempt. A refusal stops the chain.
 - **Breaker set:** `api.create_app` puts one `Breakers` in `pipeline.Deps`, so the breakers live for all checks of the API. When `Deps.breakers` is empty, each check makes a new set. Thus a CLI run makes one check and the breaker has no effect there. The breaker counts `time_out` and `model_error` for each model.
 - **Imports:** the import-linter contract "resilience imports no package of this app" in `make lint-layers` stops a change that imports a package of this app.
@@ -46,3 +46,17 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 - **Clock:** `kernel.SystemClock` and `kernel.fakes.FixedClock` have `monotonic` and `sleep`, so they satisfy `Clock`. The protocol `kernel.Clock` keeps 2 methods, because ADR [0008](../../docs/adr/0008-ports-and-fakes.md) allows 1 or 2 methods for each port. Thus `pipeline.Deps` has a second field `timer` with the type `resilience.Clock`. The functions `cli.main` and `api.create_app` give it the system clock.
 - **Configuration:** `resilience` reads no environment variable and no file.
 - **Run:** `uv run pytest src/resilience -q`.
+
+### Reuse in another project
+
+Copy the folder `src/resilience/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.
+
+1. Copy the 9 `.py` files and the folder `tests/`. Leave out `AGENTS.md` and `TODO.md`, or write new ones.
+2. Add no third-party library. The module uses only the standard library. The tests use `pytest`.
+3. Register the test mark `req` in the `pytest` configuration, or remove the marks.
+4. Build the policies from a mapping: `RetryPolicy.from_mapping({"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1})` and `BreakerPolicy.from_mapping({"faults": 3, "cool_s": 30})`.
+5. Give a `Clock` with `monotonic()` and `sleep(seconds)`. A test can use `resilience.fakes.FakeClock`.
+6. Give the rules as functions: `classify(error)` returns a `Wait`, `stop(error)` and `counts(error)` return a flag.
+7. Map each code of `codes.py` to a code of the host app: `time_out`, `model_error`, `bad_config` and `circuit_open`.
+
+- **Error codes:** each error class has its code string in `code`. The host app reads `error.code`, and must not compare the message text.

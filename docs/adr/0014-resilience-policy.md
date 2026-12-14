@@ -70,10 +70,10 @@ Option 3. The code will obey these rules:
 |---|---|---|
 | The backoff values | A table test of `backoff` in `make test` | One row gives a different wait |
 | The breaker states | A table test of `Breaker` with a fake clock in `make test` | One fault count or one cool-down gives a different state |
-| No retry loop outside `resilience` | An AST gate in `test_architecture.py` in `make test` | `extract/step.py` or `pipeline/wiring.py` has a `for` or `while` loop with an `except` |
-| One thread owner | An AST gate in `test_architecture.py` in `make test` | A module outside `resilience` imports `threading` |
+| One fallback loop, in `resilience` | The chain gate `test_one_loop_runs_the_chain_and_the_chain_comes_from_config` in `test_architecture.py` in `make test` | `pipeline/wiring.py` names `fallback_model` or `REMOTE_SHARE`, or has more than 2 `except ExtractFailed` handlers |
+| One thread owner | No gate. The reviewer checks it. `src/resilience/TODO.md` lists the missing gate | A module outside `resilience` imports `threading` |
 | A retry stays inside the limit | An outcome test with `FixedClock` in `make test` | The sum of the calls and the sleeps passes 10 s |
 
-Card B2 moves the loops and adds the 2 gates of the abstract syntax tree (AST). Card C2 adds `RetryPolicy`, `backoff` and its table test. Card C3 adds `Breaker` and its table test. Then card C3 sets this ADR to Accepted.
+Card B2 moved the loops to `resilience` and kept the chain gate of ADR 0007. Card C2 added `RetryPolicy`, `backoff` and its table test. Card C3 added `Breaker` and its table test, and set this ADR to Accepted. The table tests are in `src/resilience/tests/test_config.py` and `src/resilience/tests/test_breaker.py`. The limit test is `src/pipeline/tests/test_retry.py`.
 
-**Reviewer checks:** the reviewer checks that a new code has a row in the classify table.
+**Reviewer checks:** the reviewer checks that a new code has a row in the classify table. The reviewer also checks that only `resilience` imports `threading`.

@@ -54,7 +54,7 @@ Labs in HL7 v2 go through the integration engine and arrive as FHIR Observation.
 At most 300 production lines and one requirement. `make slice-check` measures it. Source: `AGENTS.md`, hard rule 8.
 
 **What is not built?**
-Login, access control, TLS and a rate limit. The API is for local tests only. Source: `src/api/TODO.md`.
+A sign-on, access control and a rate limit. The API has basic authentication and an optional TLS pair only. It is for local tests only. Source: `src/api/TODO.md`.
 
 ## AI engineer
 
@@ -62,7 +62,7 @@ Login, access control, TLS and a rate limit. The API is for local tests only. So
 `gemma4:e4b-mlx` on the local Ollama, by default. It passed each threshold, costs USD 0 and keeps the data on the machine. On request, a run can use 1 of 3 OpenRouter models that passed the eval, on synthetic data only. When that model fails, the local model answers. Source: `spec/04-models.md`, `models.yaml`, ADR 0007.
 
 **How do you evaluate a model that is not deterministic?**
-20 labelled cases, 5 runs each, a rules-only baseline and 5 held-out cases. `pass_k` needs each run of a case to pass. The intervals are wide, and the page says so. Source: `eval/RESULTS.md`, `eval/evidence.md`.
+The eval uses 20 labelled cases, 5 runs each, a rules-only baseline and 5 held-out cases. `pass_k` needs each run of a case to pass. The intervals are wide, and the page says so. Source: `eval/RESULTS.md`, `eval/evidence.md`.
 
 **What about prompt injection?**
 The referral text is data inside tags. Code refuses a quote from a sentence that speaks to the checker. The rules still list the gaps. Source: `src/validate/AGENTS.md`.

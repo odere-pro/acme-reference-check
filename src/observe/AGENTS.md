@@ -6,7 +6,7 @@ timestamp: 2026-12-10T01:59:58Z
 
 # observe
 
-**Bottom line:** `observe` writes the app log as one JSON line for each event on stderr, and sets up the traces. A log line or a span holds names, IDs, codes, counts and times. It never holds referral text or record text.
+**Bottom line:** `observe` writes the app log as one JSON line for each event on stderr. It sets up the traces and the metrics, and wraps one model call in `model_step`. A log line or a span holds names, IDs, codes, counts and times. It never holds referral text or record text.
 
 ## Why
 
@@ -26,7 +26,7 @@ An operator must see each model call, each fallback to the local model and each 
 | `codes.py` | The code strings of `observe` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
 | `__init__.py` | The public names. Import from `observe` |
-| `src/observe/tests/` | The tests of the log, the traces and the configuration |
+| `src/observe/tests/` | The tests of the log, the traces, the metrics, the model step and the configuration |
 
 - **Imports:** the import-linter contract "observe imports no package of this app" in `make lint-layers` stops a change that imports a package of this app.
 - **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`. The entry points convert the string with `Code(error.code)` before the lookup in their exit table.
@@ -44,3 +44,17 @@ An operator must see each model call, each fallback to the local model and each 
   - `check_done` and the audit line share one random `request_id`.
 - **Run:** `uv run pytest src/observe -q`.
 - **Docs:** [docs/usage.md](../../docs/usage.md) and [docs/dx.md](../../docs/dx.md).
+
+### Reuse in another project
+
+Copy the folder `src/observe/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.
+
+1. Copy the 8 `.py` files and the folder `tests/`. Leave out `AGENTS.md` and `TODO.md`, or write new ones.
+2. Add one third-party library: `opentelemetry-sdk`. This app pins version 1.45.3. The tests also use `pytest`.
+3. Register the test mark `req` in the `pytest` configuration, or remove the marks.
+4. Build the configuration from a mapping: `ObserveConfig.from_mapping({"log_level": "info", "trace_mode": "", "metrics_mode": ""})`. Give its values to `setup_logging`, `setup_tracing` and `setup_metrics`.
+5. Give the metrics table: a mapping from each event name to a `MetricRow(labels, histogram)`. An event with no row gives no metric.
+6. Give `model_step` a `Tracer` from `opentelemetry`, the tuple of fault classes and, in a test, a fixed clock function.
+7. Map each code of `codes.py` to a code of the host app: `bad_log_level`, `bad_trace_mode`, `bad_metrics_mode` and `log_bad_field`.
+
+- **Token pattern:** `log.py` has its own token pattern. If the host app has an audit pattern, add a test that the 2 patterns are equal.
