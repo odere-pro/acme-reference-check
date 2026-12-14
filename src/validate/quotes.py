@@ -5,9 +5,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from extract import Item
-from validate.checker_talk import speaks_to_checker
+from validate.checker_talk import addresses_checker_only, speaks_to_checker
 
 SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
+ABBREVIATIONS = frozenset(
+    {"i.e.", "e.g.", "etc.", "vs.", "cf.", "approx.", "dr.", "nr.", "no.", "t.ex.", "bl.a.", "dvs.", "d.v.s.", "ca.",
+     "z.b.", "u.a.", "bzw.", "ggf.", "resp.", "jfr.", "s.k.", "o.d."}
+)
 
 
 QUESTION_ELEMENT = "clinical_question"
@@ -24,15 +28,27 @@ def collapse(text: str) -> str:
     return " ".join(text.split())
 
 
-def _sentence_around(body: str, start: int, end: int) -> str:
-    before = [m.end() for m in SENTENCE_END.finditer(body, 0, start)]
-    after = SENTENCE_END.search(body, max(end - 1, start))
-    return body[before[-1] if before else 0 : after.end() if after else len(body)]
+def _real_end(body: str, match: re.Match[str]) -> bool:
+    word = body[: match.start() + 1].rsplit(" ", 1)[-1].lstrip("([\"'").casefold()
+    return word not in ABBREVIATIONS and not body[match.end() : match.end() + 1].islower()
+
+
+def sentences(body: str) -> list[tuple[int, int]]:
+    cuts = [match.end() for match in SENTENCE_END.finditer(body) if _real_end(body, match)]
+    return [(start, end) for start, end in zip([0, *cuts], [*cuts, len(body)], strict=True) if start < end]
+
+
+def _tainted(body: str, spans: list[tuple[int, int]], start: int, end: int) -> bool:
+    first = next(index for index, span in enumerate(spans) if span[1] > start)
+    last = next(index for index, span in enumerate(spans) if span[1] >= end)
+    header = first > 0 and addresses_checker_only(body[slice(*spans[first - 1])])
+    return header or speaks_to_checker(body[spans[first][0] : spans[last][1]])
 
 
 def in_instruction(quote: str, body: str) -> bool:
     starts = [match.start() for match in re.finditer(f"(?={re.escape(quote)})", body)] if quote else []
-    return any(speaks_to_checker(_sentence_around(body, start, start + len(quote))) for start in starts)
+    spans = sentences(body)
+    return any(_tainted(body, spans, start, start + len(quote)) for start in starts)
 
 
 def names_element(quote: str, terms: Sequence[str]) -> bool:
