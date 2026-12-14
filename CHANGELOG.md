@@ -10,7 +10,7 @@ timestamp: 2026-12-08T21:41:08Z
 
 ## Unreleased: agentic-dev-kit 0.4 (2026-12-14)
 
-- Changed: the kit pin moves from tag `v0.3.0` to commit `22274ee` (package 0.4.0, no tag yet), in `pyproject.toml`, `uv.lock` and `.claude/settings.json`. This commit holds the kit fix of FS-04 for the root `TODO.md` (kit PR 27), so `make check` passes in a git worktree.
+- Changed: the kit pin moves from tag `v0.3.0` to commit `9ff45d7` (package 0.4.0, no tag yet), in `pyproject.toml`, `uv.lock` and `.claude/settings.json`. This commit holds the kit fix of FS-04 for the root `TODO.md` (kit PR 27, merged), so `make check` passes in a git worktree.
 - Removed: `make verify` and the `[worklog]` table. Kit 0.4 removed the work log. `spec/TODO.md` holds the open item for a new requirement trace.
 - Added: `make verify-changed`, `make privacy-check`, `make lint-frontmatter` and `make lint-context`. The last two are in `make check`.
 - Removed: `scripts/md_frontmatter.py` and its test. The kit lint `lint_frontmatter` checks hard rule 13 and fails a changed timestamp.

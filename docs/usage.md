@@ -197,7 +197,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 
 ## How the kit helped to build it
 
-The project used the plugins of the **agentic-dev-kit** marketplace, commit `22274ee` (kit version 0.4.0, no tag yet): [github.com/odere-pro/agentic-dev-kit](https://github.com/odere-pro/agentic-dev-kit). `.claude/settings.json` turns on 6 plugins: `house-rules`, `reg-check`, `pii-guard`, `eval-kit`, `gateway-guard` and `team-build`.
+The project used the plugins of the **agentic-dev-kit** marketplace, commit `9ff45d7` (kit version 0.4.0, no tag yet): [github.com/odere-pro/agentic-dev-kit](https://github.com/odere-pro/agentic-dev-kit). `.claude/settings.json` turns on 6 plugins: `house-rules`, `reg-check`, `pii-guard`, `eval-kit`, `gateway-guard` and `team-build`.
 
 | Plugin | What it gave | Effect on the work | Evidence |
 |---|---|---|---|
