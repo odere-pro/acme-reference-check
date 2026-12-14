@@ -14,6 +14,7 @@ from config import (
     MODEL_ENV,
     MODELS_PATH,
     PROVIDER_ENV,
+    DigestSource,
     ModelsConfig,
     RunConfig,
     Settings,
@@ -22,7 +23,7 @@ from config import (
 )
 from config.files import load_prompt, load_rules
 from gateway import TIME_LIMIT_S, ClientFactory
-from gateway.clients import real_factory
+from gateway.clients import real_digests, real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import ObserveError, setup_logging, setup_metrics, setup_tracing, stop_metrics
 from pipeline.service import METRICS_TABLE, Deps, Trail, preflight, run
@@ -75,6 +76,7 @@ def main(
     env: Mapping[str, str] | None = None,
     clock: Clock = SYSTEM_CLOCK,
     timer: Timer = SYSTEM_CLOCK,
+    digests: DigestSource | None = None,
 ) -> int:
     args = _parser().parse_args(argv)
     settings = Settings.from_env(os.environ if env is None else env)
@@ -96,6 +98,7 @@ def main(
         clock=clock,
         timer=timer,
         model_off=settings.model_off,
+        digests=digests or real_digests(settings.keys),
     )
     try:
         outcome = run(partial(_prepare, args, make, settings), trail, started)

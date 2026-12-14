@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
 from cli import main
@@ -609,10 +610,29 @@ class ByModel:
         return Fake(route.host, self.replies.get(name, answer_ok))
 
 
+TEST_DIGEST = "test-build-1"
+
+
+def served_digest(entry: ModelEntry, route: Route) -> str | None:
+    return TEST_DIGEST
+
+
+def evaluated_models() -> Path:
+    data = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))
+    for entry in data["models"].values():
+        if entry["route"] == "openrouter":
+            entry["eval"]["digest"] = TEST_DIGEST
+    path = AUDIT["path"].parent.parent / "models.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return path
+
+
 def run_selected(factory: ByModel, *extra: str, limit: float = 10.0) -> tuple[int, dict[str, Any]]:
     printed: list[str] = []
-    argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), *extra]
-    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit, timer=FixedClock())
+    argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), "--models", str(evaluated_models()), *extra]
+    code = main(
+        argv, factory=factory, out=printed.append, time_limit_s=limit, timer=FixedClock(), digests=served_digest
+    )
     return code, json.loads(printed[-1])
 
 

@@ -51,6 +51,7 @@ class Eval(_Closed):
     result: Literal["pass", "fail", "too_slow", "not_measured"]
     prompt: str
     source: str
+    digest: Name | None = None
 
 
 class ModelEntry(_Closed):

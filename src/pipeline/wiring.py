@@ -10,7 +10,7 @@ from typing import cast
 from opentelemetry.trace import TracerProvider
 
 from bundle import Referral, load_bundle
-from config import Attempt, ModelsConfig, RunConfig, attempts, breaker_policy, retry_policy, validate_run
+from config import Attempt, DigestSource, ModelsConfig, RunConfig, attempts, breaker_policy, retry_policy, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
 from gateway import TIME_LIMIT_S, ClientFactory, Gateway, GatewayError
 from kernel import SETUP_FAULTS, SYSTEM_CLOCK, Clock, Code
@@ -50,12 +50,13 @@ class Deps:
     breakers: Breakers | None = None
     model_off: bool = False
     slots: Slots | None = None
+    digests: DigestSource | None = None
 
 
 def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
     config = deps.config
     name = deps.run.model
-    validate_run(config, deps.run, keys, PROMPT_VERSION)
+    validate_run(config, deps.run, keys, PROMPT_VERSION, deps.digests)
     chain = attempts(config, deps.run, deps.time_limit_s)
     fallback = chain[1].model if len(chain) > 1 else "none"
     event("app_start", provider=config.models[name].route, model=name, fallback=fallback)

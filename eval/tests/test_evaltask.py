@@ -252,7 +252,7 @@ def test_notes_count_degraded_calls_and_tag_passes() -> None:
         ),
     )
     cases: list[Case] = [CASES["case-01"], CASES["case-05"]]
-    lines = notes.app_notes(_report(runs), cases)
+    lines = notes.app_notes(_report(runs), cases, lambda entry, route: None)
     assert "Degraded model calls: 1 of 2." in lines
     assert "Findings with the expected source: 4 of 4." in lines
     assert any(re.fullmatch(r"Code hash: [0-9a-f]{64}\.", line) for line in lines)
@@ -262,6 +262,20 @@ def test_notes_count_degraded_calls_and_tag_passes() -> None:
     assert "Tag missing: 0 of 1 case-runs pass." in lines
     assert any(line.startswith("Token counts:") for line in lines)
     assert any(line.startswith("Scorer:") for line in lines)
+
+
+@pytest.mark.req("R-M11")
+@pytest.mark.parametrize(("served", "line"), [("b" * 64, f"Model digest: {'b' * 64}."), (None, "Model digest: none.")])
+def test_notes_name_the_digest_of_the_measured_build(served: str | None, line: str) -> None:
+    asked: list[str] = []
+
+    def digests(entry: ModelEntry, route: Route) -> str | None:
+        asked.append(entry.id)
+        return served
+
+    runs = ((CaseRun("case-01", 1, True, (), {}, 1.0),),)
+    assert line in notes.app_notes(_report(runs), [CASES["case-01"]], digests)
+    assert asked == [MODEL.split("/", 1)[1]]
 
 
 @pytest.mark.req("R-M11")

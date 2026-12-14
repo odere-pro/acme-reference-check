@@ -50,10 +50,10 @@ def test_production_model_without_an_eval_record_stops_the_start() -> None:
 def test_production_model_with_a_passing_eval_of_its_id_starts(tmp_path: Path) -> None:
     raw = yaml.safe_load(PRODUCTION.read_text(encoding="utf-8"))
     entry = raw["models"]["ai_gateway/gemma4:e4b"]
-    entry["eval"] = {"model": entry["id"], "result": "pass", "prompt": PROMPT, "source": "test"}
+    entry["eval"] = {"model": entry["id"], "result": "pass", "prompt": PROMPT, "source": "test", "digest": "build-1"}
     path = tmp_path / "models.yaml"
     path.write_text(yaml.safe_dump(raw), encoding="utf-8")
     config = load_models(path)
     run = RunConfig("ai_gateway", "ai_gateway/gemma4:e4b")
-    validate_run(config, run, GATEWAY_KEYS, PROMPT)
+    validate_run(config, run, GATEWAY_KEYS, PROMPT, lambda entry, route: "build-1")
     assert config.models[run.model].eval is not None
