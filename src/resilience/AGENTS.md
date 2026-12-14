@@ -10,7 +10,7 @@ timestamp: 2026-12-14T10:24:48Z
 
 ## Why
 
-A slow model, a bad answer or a model fault must not stop a referral check. The time limit of 10 s comes from architecture decision record (ADR) [0002](../../docs/adr/0002-model-time-limit-10s.md). The fallback to the local model comes from ADR [0007](../../docs/adr/0007-model-choice-and-local-fallback.md). This feature serves R-M10.
+A slow model, a bad answer or a model fault must not stop a referral check. The time limit of 10 s comes from architecture decision record (ADR) [0002](../../docs/adr/0002-model-time-limit-10s.md). The fallback to the local model comes from ADR [0007](../../docs/adr/0007-model-choice-and-local-fallback.md). This feature serves R-M9 and R-M10.
 
 `resilience` is a module of the operations layer of ADR [0013](../../docs/adr/0013-operations-layer.md). It imports only the standard library, and no package of this app. Thus a different project can copy this folder and give it a mapping.
 
@@ -19,8 +19,8 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 | File | What it holds |
 |---|---|
 | `limit.py` | `call_with_limit(fn, wait_s, errors)`: one call in a thread, with a time limit |
-| `retry.py` | `retry(fn, policy, clock, classify)` and `first_good(steps, stop, on_next)` |
-| `config.py` | `RetryPolicy`: a frozen dataclass with `from_mapping(mapping)` and the check of the retry count |
+| `retry.py` | `Wait`, `retry(fn, policy, clock, classify, deadline, on_retry)` and `first_good(steps, stop, on_next)` |
+| `config.py` | `RetryPolicy(tries, base_s, factor, cap_s)`: a frozen dataclass with `from_mapping(mapping)` and its checks. The pure function `backoff(policy, n)` |
 | `codes.py` | The code strings of `resilience` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
 | `ports.py` | The `Clock` protocol with `monotonic` and `sleep` |
@@ -29,9 +29,12 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 | `src/resilience/tests/` | The tests of the limit, the retry, the chain, the configuration and the clock |
 
 - **Time limit:** `call_with_limit` raises `TimedOut` when the call is late. It raises `CallFailed` when the call raises one of the listed errors.
-- **Retry:** `classify(error)` gives a wait in seconds or `None`. `None` stops the retry and raises the error. A wait of 0 retries at once. A positive wait calls `clock.sleep`. After the last retry, `retry` raises the last error.
+- **Retry:** `classify(error)` gives a `Wait`: `STOP`, `AT_ONCE` or `BACKOFF`. `STOP` raises the error. `AT_ONCE` retries with no sleep. `BACKOFF` sleeps `min(backoff(policy, n), deadline - now)` on `clock`, and then retries.
+- **Retry limits:** when the sleep leaves no time for one more try, `retry` raises the error. `tries` counts the first call. After the last try, `retry` raises the last error. `on_retry(n, error, pause_s)` runs before each retry.
+- **Backoff:** `backoff(policy, n)` gives `min(cap_s, base_s * factor ** (n - 1))`, the wait after try `n`. `tries` is 1 to 10, `base_s` and `cap_s` are 0 or more, and `factor` is 1 or more. A bad value or an unknown name raises `BadRetryPolicy`.
 - **Chain:** `first_good` runs each step in order and gives the first good result. When `stop(error)` is true, the chain stops and raises the error. Else `on_next(index, error)` runs and the next step starts. The last step raises its error. An empty list of steps raises `ValueError`.
-- **Glue:** `gateway` gives the errors of a model call. `pipeline` gives the classify function, the stop function and the fallback event. A bad schema gets 2 retries at once on the same model. A refusal stops the chain.
+- **Glue:** `gateway` gives the errors of a model call. `config` builds the `RetryPolicy` from the closed `resilience:` block of `models.yaml`. `pipeline` gives the classify table, the stop function, the retry event `model_retry` and the fallback event.
+- **Classify table:** a bad schema retries at once. A model error retries with backoff. A time-out stops the retry and goes to the next attempt. A refusal stops the chain.
 - **Imports:** the import-linter contract "resilience imports no package of this app" in `make lint-layers` stops a change that imports a package of this app.
 - **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`.
 - **Clock:** `kernel.SystemClock` and `kernel.fakes.FixedClock` have `monotonic` and `sleep`, so they satisfy `Clock`. The protocol `kernel.Clock` keeps 2 methods, because ADR [0008](../../docs/adr/0008-ports-and-fakes.md) allows 1 or 2 methods for each port. Thus `pipeline.Deps` has a second field `timer` with the type `resilience.Clock`. The functions `cli.main` and `api.create_app` give it the system clock.

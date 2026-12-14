@@ -16,6 +16,7 @@ from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
 from cli import main
 from config import ModelEntry, Route
 from gateway import ModelClient
+from kernel.fakes import FixedClock
 from observe import event
 from pipeline import Output
 from privacy import Masked
@@ -603,7 +604,7 @@ class ByModel:
 def run_selected(factory: ByModel, *extra: str, limit: float = 10.0) -> tuple[int, dict[str, Any]]:
     printed: list[str] = []
     argv = ["check", str(bundle(1)), "--audit", str(AUDIT["path"]), *extra]
-    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit)
+    code = main(argv, factory=factory, out=printed.append, time_limit_s=limit, timer=FixedClock())
     return code, json.loads(printed[-1])
 
 
@@ -633,7 +634,7 @@ def test_environment_selects_the_model_and_the_option_wins(monkeypatch: pytest.M
 def test_local_model_down_gives_degraded_result_without_a_second_model() -> None:
     factory = ByModel({LOCAL: down})
     _code, output = run_selected(factory)
-    assert factory.asked == [LOCAL]
+    assert factory.asked == [LOCAL, LOCAL, LOCAL]
     assert output["degraded"] is True
     assert audit_lines()[0]["result"] == "model_error"
 
@@ -646,7 +647,7 @@ def test_openrouter_down_falls_back_to_the_local_model(
     factory = ByModel({REMOTE: down})
     code, output = run_selected(factory, *OPENROUTER)
     assert code == 0
-    assert factory.asked == [REMOTE, LOCAL]
+    assert factory.asked == [REMOTE, REMOTE, REMOTE, LOCAL]
     assert (output["degraded"], output["versions"]["model"]) == (False, LOCAL)
     assert audit_lines()[0]["model"] == LOCAL
     logs = [json.loads(line) for line in capsys.readouterr().err.splitlines() if line.startswith("{")]
@@ -711,7 +712,7 @@ def test_openrouter_and_local_down_gives_degraded_result(monkeypatch: pytest.Mon
     monkeypatch.setenv("ROUTER_API_KEY", "test-router-key")
     factory = ByModel({REMOTE: down, LOCAL: down})
     _code, output = run_selected(factory, *OPENROUTER)
-    assert factory.asked == [REMOTE, LOCAL]
+    assert factory.asked == [REMOTE, REMOTE, REMOTE, LOCAL, LOCAL, LOCAL]
     assert output["degraded"] is True
     assert audit_lines()[0]["result"] == "model_error"
 

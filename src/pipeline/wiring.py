@@ -3,12 +3,13 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import cast
 
 from opentelemetry.trace import TracerProvider
 
 from bundle import Referral, load_bundle
-from config import Attempt, ModelsConfig, RunConfig, attempts, validate_run
+from config import Attempt, ModelsConfig, RunConfig, attempts, retry_policy, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
 from gateway import TIME_LIMIT_S, ClientFactory, Gateway
 from kernel import SYSTEM_CLOCK, Clock, Code
@@ -17,15 +18,15 @@ from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
 from resilience import Clock as Timer
-from resilience import RetryPolicy, first_good, retry
+from resilience import Wait, first_good, retry
 from rules import RecordFact, Rules, record_facts
 from validate import validate
 
 NO_MODEL = "none"
 RULES_ONLY = "rules_only"
 REFUSALS = frozenset({Code.PII_REFUSED, Code.HOST_REFUSED})
-SCHEMA_RETRY = RetryPolicy(retries=2)
-AT_ONCE_S = 0.0
+RETRY_TABLE: Mapping[Code, Wait] = MappingProxyType({Code.BAD_SCHEMA: Wait.AT_ONCE, Code.MODEL_ERROR: Wait.BACKOFF})
+MS_PER_S = 1000
 
 
 @dataclass(frozen=True)
@@ -70,8 +71,9 @@ def _output(referral: Referral, rules: Rules, findings: list[Finding], model: st
     return Output(request_id=referral.request_id, degraded=degraded, findings=findings, versions=versions)
 
 
-def _schema_retry(error: Exception) -> float | None:
-    return AT_ONCE_S if isinstance(error, ExtractFailed) and error.code == Code.BAD_SCHEMA else None
+def _classify(error: Exception) -> Wait:
+    """A bad schema retries at once. A model error retries after a backoff. Each other fault stops the retry."""
+    return RETRY_TABLE.get(error.code, Wait.STOP) if isinstance(error, ExtractFailed) else Wait.STOP
 
 
 def _stops(error: Exception) -> bool:
@@ -102,13 +104,17 @@ def _attempt(
     masked: MaskedText,
     identity: Identity,
 ) -> Extraction:
-    clock = deps.clock
-    end = clock.monotonic() + min(attempt.budget_s, deadline - clock.monotonic())
+    timer = deps.timer
+    end = timer.monotonic() + min(attempt.budget_s, deadline - deps.clock.monotonic())
 
     def once() -> Extraction:
-        return extract(gateway, attempt.model, names, masked, deps.prompt, identity, end - clock.monotonic())
+        return extract(gateway, attempt.model, names, masked, deps.prompt, identity, end - timer.monotonic())
 
-    return retry(once, SCHEMA_RETRY, deps.timer, _schema_retry)
+    def told(n: int, error: Exception, pause_s: float) -> None:
+        reason = cast(ExtractFailed, error).code
+        event("model_retry", model=attempt.model, reason=reason, retry=n, wait_ms=round(pause_s * MS_PER_S))
+
+    return retry(once, retry_policy(deps.config), timer, _classify, end, told)
 
 
 def check(referral: Referral, deps: Deps) -> Checked:

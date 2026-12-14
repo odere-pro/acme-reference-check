@@ -20,6 +20,7 @@ from config.files import load_prompt, load_rules
 from extract import PROMPT_PATH, PROMPT_VERSION, parse
 from gateway import ClientFactory, ModelClient
 from gateway.clients import real_factory
+from kernel import SYSTEM_CLOCK
 from merge import Finding, merge
 from pipeline import NO_MODEL, Deps, Output, Versions, render
 from pipeline import run_check as pipeline_check
@@ -30,6 +31,7 @@ __all__ = ["PROMPT_VERSION", "Recording", "make_factory", "one_model_config", "r
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "models.yaml"
+TIMER = SYSTEM_CLOCK
 FENCE_OPEN = "<untrusted_referral>\n"
 FENCE_CLOSE = "\n</untrusted_referral>"
 
@@ -134,6 +136,7 @@ def _check(case: Case, model: str) -> Traced:
         load_rules(CHECKLIST_PATH),
         load_prompt(PROMPT_PATH),
         RunConfig(route, model),
+        timer=TIMER,
     )
     checked = pipeline_check(ROOT / str(case.bundle), deps)
     body = _body(checked.fenced)

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StringConstraints, model_validator
 
 
 class _Closed(BaseModel):
@@ -62,6 +62,17 @@ class ModelEntry(_Closed):
     eval: Eval | None = None
 
 
+class RetryBlock(_Closed):
+    tries: StrictInt
+    base_s: StrictFloat | StrictInt
+    factor: StrictFloat | StrictInt
+    cap_s: StrictFloat | StrictInt
+
+
+class ResilienceBlock(_Closed):
+    retry: RetryBlock
+
+
 class ModelsFile(_Closed):
     """A route name and a model name go into the audit line and the log, so each one is a plain token."""
 
@@ -69,6 +80,7 @@ class ModelsFile(_Closed):
     version: Literal[2]
     routes: dict[Name, Route] = Field(min_length=1)
     models: dict[Name, ModelEntry] = Field(min_length=1)
+    resilience: ResilienceBlock
 
 
 class ChecklistElement(_Closed):
@@ -115,6 +127,7 @@ class Checklist(_Closed):
 class ModelsConfig:
     routes: dict[str, Route]
     models: dict[str, ModelEntry]
+    resilience: ResilienceBlock
 
     def host_of(self, model: str) -> str:
         return self.routes[self.models[model].route].host

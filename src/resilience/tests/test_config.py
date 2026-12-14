@@ -2,32 +2,76 @@ import dataclasses
 
 import pytest
 
-from resilience import BadRetryPolicy, ResilienceError, RetryPolicy, codes
+from resilience import BadRetryPolicy, ResilienceError, RetryPolicy, backoff, codes
 
-pytestmark = pytest.mark.req("R-M10")
+pytestmark = pytest.mark.req("R-M9")
 
-
-def test_empty_mapping_gives_the_default_of_2_retries() -> None:
-    assert RetryPolicy.from_mapping({}) == RetryPolicy(retries=2)
+POLICY = RetryPolicy(tries=4, base_s=0.5, factor=2, cap_s=2)
 
 
-def test_a_mapping_sets_the_retries() -> None:
-    assert RetryPolicy.from_mapping({"retries": 0}) == RetryPolicy(retries=0)
+def test_empty_mapping_gives_3_tries_with_no_wait() -> None:
+    assert RetryPolicy.from_mapping({}) == RetryPolicy(tries=3, base_s=0.0, factor=1.0, cap_s=0.0)
+
+
+def test_a_mapping_sets_each_value() -> None:
+    mapping = {"tries": 4, "base_s": 0.5, "factor": 2, "cap_s": 2}
+    assert RetryPolicy.from_mapping(mapping) == POLICY
 
 
 def test_policy_is_frozen() -> None:
     with pytest.raises(dataclasses.FrozenInstanceError):
-        RetryPolicy().retries = 5  # type: ignore[misc]
+        RetryPolicy().tries = 5  # type: ignore[misc]
 
 
-@pytest.mark.parametrize("value", [-1, 1.5, "2", True, None])
-def test_a_bad_retry_count_is_refused(value: object) -> None:
+@pytest.mark.parametrize(
+    "mapping",
+    [
+        {"tries": 0},
+        {"tries": 11},
+        {"tries": 1.5},
+        {"tries": "2"},
+        {"tries": True},
+        {"tries": None},
+        {"base_s": -0.1},
+        {"base_s": "1"},
+        {"base_s": float("nan")},
+        {"factor": 0.5},
+        {"factor": float("inf")},
+        {"cap_s": -1},
+        {"cap_s": False},
+        {"retries": 2},
+    ],
+)
+def test_a_bad_value_or_an_unknown_name_is_refused(mapping: dict[str, object]) -> None:
     with pytest.raises(BadRetryPolicy) as error:
-        RetryPolicy.from_mapping({"retries": value})
+        RetryPolicy.from_mapping(mapping)
     assert error.value.code == codes.BAD_CONFIG
     assert isinstance(error.value, ResilienceError)
 
 
 def test_direct_construction_is_validated() -> None:
     with pytest.raises(BadRetryPolicy):
-        RetryPolicy(retries=-2)
+        RetryPolicy(tries=0)
+
+
+@pytest.mark.parametrize(
+    ("policy", "n", "wait_s"),
+    [
+        (POLICY, 1, 0.5),
+        (POLICY, 2, 1.0),
+        (POLICY, 3, 2.0),
+        (POLICY, 4, 2.0),
+        (RetryPolicy(tries=3, base_s=0.25, factor=3, cap_s=10), 3, 2.25),
+        (RetryPolicy(tries=3, base_s=0.5, factor=1, cap_s=10), 3, 0.5),
+        (RetryPolicy(tries=3, base_s=1.0, factor=2, cap_s=0), 2, 0.0),
+        (RetryPolicy(), 2, 0.0),
+    ],
+)
+def test_backoff_table(policy: RetryPolicy, n: int, wait_s: float) -> None:
+    assert backoff(policy, n) == pytest.approx(wait_s)
+
+
+@pytest.mark.parametrize("n", [0, -1, 1.0, True])
+def test_backoff_refuses_a_retry_number_below_1(n: int) -> None:
+    with pytest.raises(ValueError, match="bad_retry_number"):
+        backoff(POLICY, n)
