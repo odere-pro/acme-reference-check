@@ -24,6 +24,7 @@ class Code(StrEnum):
     AUDIT_UNAVAILABLE = "audit_unavailable"
     BAD_LOG_LEVEL = "bad_log_level"
     BAD_TRACE_MODE = "bad_trace_mode"
+    BAD_METRICS_MODE = "bad_metrics_mode"
     LOG_BAD_FIELD = "log_bad_field"
     REMOTE_ROUTE_REFUSED = "remote_route_refused"
     UNSUPPORTED_MEDIA_TYPE = "unsupported_media_type"
@@ -59,6 +60,7 @@ START_FAULTS = frozenset(
         Code.AUDIT_KEY_MISSING,
         Code.BAD_LOG_LEVEL,
         Code.BAD_TRACE_MODE,
+        Code.BAD_METRICS_MODE,
         Code.REMOTE_ROUTE_REFUSED,
     }
 )

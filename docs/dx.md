@@ -45,6 +45,7 @@ timestamp: 2026-12-10T13:00:00Z
 | One check ID | The `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. One search finds each record of a check | `src/pipeline/trail.py` |
 | One code for each fault | The audit tells a slow model (`time_out`) from a down model (`model_error`) and a bad answer (`bad_schema`) | `src/audit/AGENTS.md` |
 | A log event for each model call | `app_start` names the provider and the model of the run. `model_call` shows how long each call took and its outcome | `src/gateway/door.py` |
+| Metrics from the log events | `REFGAP_METRICS=console` prints a counter for each event. One table maps each event to its labels | `src/pipeline/meters.py` |
 | Traces without content | `REFGAP_TRACE=console` prints spans with the model, the route and the outcome, never the prompt | `src/observe/trace.py` |
 | Fail closed on the audit | A check whose audit line cannot be written gives no result: exit 4 or HTTP 503 | `write_line`, `AuditWriteFailed` |
 | Fail fast on the start | An unknown route, a missing model, an unlisted model, a missing key or a bad log level stops the start with a code, before any model call | `preflight` in `src/pipeline/wiring.py` |

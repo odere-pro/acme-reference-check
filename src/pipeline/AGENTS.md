@@ -19,6 +19,7 @@ Code decides the facts and the model only finds text. One place holds that order
 | `service.py` | `run`, the one flow of a check for each entry point: load, check, audit line, then `Outcome`. `end_state` gives the `CheckState` of a check |
 | `wiring.py` | `check`, `run_check`, `Deps` and `Checked` |
 | `contract.py` | `Output` and `Versions`, closed and frozen models, and `render`: the one text form of the output |
+| `meters.py` | `METRICS_TABLE`: for each log event, the counter labels and the histogram field. A test proves that each event in the code has one row |
 | `trail.py` | `check_line` and `failure_line`: the audit line of a check. It holds IDs, codes, counts, hashes and times, never free text |
 
 - **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.

@@ -10,7 +10,7 @@ timestamp: 2026-12-14T09:59:05Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-14 |
 | Requirement | R-M10 |
 | Source | `src/observe/log.py`, `src/observe/trace.py`, `src/config/settings.py`, [ADR 0011](0011-configuration.md) |
@@ -31,7 +31,7 @@ timestamp: 2026-12-14T09:59:05Z
 
 Option 3. The code will obey these rules:
 
-- `observe/metrics.py` holds the meter and the table.
+- `observe/metrics.py` holds the meter and the row type of the table. The table of this app is in `pipeline/meters.py`, because an event name is app glue ([ADR 0013](0013-operations-layer.md), rule 4).
 - Each row of the table maps one event name to its counter labels and, as an option, one histogram field.
 - `event()` feeds the meter. No other code calls the meter.
 - A label value must obey the same token check as a log field. A label with free text raises an error.
@@ -53,6 +53,6 @@ Option 3. The code will obey these rules:
 | No content in metrics | A test in the style of H6 in `make test` | The metric output holds a word of the referral text |
 | A bad mode stops the start | A test in `make test` | A bad `REFGAP_METRICS` value does not stop the start |
 
-Card C1 adds `metrics.py`, the table, the setting and the 4 tests. Then card C1 sets this ADR to Accepted.
+Card C1 added `metrics.py`, the table, the setting and the 4 tests, and set this ADR to Accepted. The tests are in `src/observe/tests/test_metrics.py`, `src/pipeline/tests/test_metrics_table.py` and `src/cli/tests/test_cli.py`.
 
 **Reviewer checks:** the reviewer checks that a new label value comes from a closed list or a code.

@@ -2,15 +2,18 @@
 
 from observe import codes
 from observe.config import ObserveConfig
-from observe.errors import BadLogLevel, BadTraceMode, LogFieldError, ObserveError
+from observe.errors import BadLogLevel, BadMetricsMode, BadTraceMode, LogFieldError, ObserveError
 from observe.log import event, logger, setup_logging
+from observe.metrics import MetricRow, setup_metrics, stop_metrics
 from observe.step import model_step
 from observe.trace import setup_tracing
 
 __all__ = [
     "BadLogLevel",
+    "BadMetricsMode",
     "BadTraceMode",
     "LogFieldError",
+    "MetricRow",
     "ObserveConfig",
     "ObserveError",
     "codes",
@@ -18,5 +21,7 @@ __all__ = [
     "logger",
     "model_step",
     "setup_logging",
+    "setup_metrics",
     "setup_tracing",
+    "stop_metrics",
 ]

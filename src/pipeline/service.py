@@ -8,10 +8,11 @@ from audit import AUDIT_RESULTS, AuditLine, AuditSink, AuditWriteFailed
 from bundle import Referral
 from kernel import INPUT_FAULTS, CheckState, Clock, Code, CodedError
 from pipeline.contract import render
+from pipeline.meters import METRICS_TABLE
 from pipeline.trail import check_line, failure_line, record
 from pipeline.wiring import NO_MODEL, REFUSALS, Checked, Deps, check, preflight
 
-__all__ = ["Deps", "Outcome", "Prepare", "Trail", "end_state", "preflight", "run"]
+__all__ = ["METRICS_TABLE", "Deps", "Outcome", "Prepare", "Trail", "end_state", "preflight", "run"]
 
 Prepare = Callable[[], tuple[Referral, Deps]]
 

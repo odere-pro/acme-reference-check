@@ -1,4 +1,5 @@
 import hashlib
+import importlib
 import json
 import re
 import subprocess
@@ -15,6 +16,7 @@ from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
 from cli import main
 from config import ModelEntry, Route
 from gateway import ModelClient
+from observe import event
 from pipeline import Output
 from privacy import Masked
 from rules import CHECKLIST_PATH
@@ -814,3 +816,43 @@ def test_bad_log_level_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytest.C
     code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=printed.append)
     assert code == 2
     assert "bad_log_level" in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+def test_outcome_metrics_count_the_events_and_hold_no_referral_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("REFGAP_METRICS", "console")
+    code, _output, _factory = run(_known_bundle(tmp_path))
+    err = capsys.readouterr().err
+    assert code == 0
+    for name in ("refgap.app_start", "refgap.model_call", "refgap.check_done", "refgap.check_done.latency_ms"):
+        assert f'"name": "{name}"' in err
+    assert audit_lines()[0]["request_id"] not in err.split('"resource_metrics"', 1)[-1]
+    assert [word for word in KNOWN_WORDS if word.lower() in err.lower()] == []
+    assert "stable angina" not in err
+
+
+@pytest.mark.req("R-M10")
+def test_bad_metrics_mode_exits_2(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("REFGAP_METRICS", "prometheus")
+    printed: list[str] = []
+    code = main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory(), out=printed.append)
+    assert code == 2
+    assert printed == []
+    assert "bad_metrics_mode" in capsys.readouterr().err
+
+
+@pytest.mark.req("R-M10")
+def test_a_crash_in_the_check_still_prints_the_metrics(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def crash(*_args: object) -> object:
+        event("app_start", provider="local", model="local/x", fallback="none")
+        raise RuntimeError("crash")
+
+    monkeypatch.setenv("REFGAP_METRICS", "console")
+    monkeypatch.setattr(importlib.import_module("cli.main"), "run", crash)
+    with pytest.raises(RuntimeError):
+        main(["check", str(bundle(1)), "--audit", str(AUDIT["path"])], factory=FakeFactory())
+    assert '"name": "refgap.app_start"' in capsys.readouterr().err

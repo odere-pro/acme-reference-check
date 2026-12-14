@@ -24,8 +24,8 @@ from config.files import load_prompt, load_rules
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
-from observe import setup_tracing
-from pipeline.service import Deps, Outcome, Trail, preflight, run
+from observe import setup_metrics, setup_tracing
+from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, preflight, run
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
 
@@ -121,6 +121,7 @@ def create_app(
     run = resolve(config, settings)
     refuse_remote(config, run.model)
     provider = setup_tracing(settings.trace_mode)
+    setup_metrics(settings.metrics_mode, METRICS_TABLE)
     deps = Deps(
         factory or real_factory(settings.keys, provider),
         config,

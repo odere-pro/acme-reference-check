@@ -29,6 +29,7 @@ Set them in `.env`. The file `.env.example` lists each one with its source.
 | `AI_GATEWAY_API_KEY` | The company AI Gateway key, only with `models.production.yaml` and `REFGAP_PROVIDER=ai_gateway` |
 | `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error`. One JSON line for each event on stderr |
 | `REFGAP_TRACE` | `console` prints the trace spans, without the prompt or the answer |
+| `REFGAP_METRICS` | `console` prints the counters and the histograms of the events, with token labels only |
 
 ### Each make target
 
