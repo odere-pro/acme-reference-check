@@ -89,12 +89,11 @@ secrets: ## gitleaks over the working tree
 	@command -v gitleaks >/dev/null || { echo "secrets: gitleaks not installed"; exit 1; }
 	gitleaks dir . --no-banner --redact
 
-docs: ## Spec linter on the requirement, spec, decision, architecture and slide files
+docs: ## Spec linter on the requirement, spec, decision and architecture files
 	$(UV) python scripts/spec_lint.py --ids spec/01-requirements.md
 	$(UV) python scripts/spec_lint.py --ids spec/02-compiled-spec.md
 	$(UV) python scripts/spec_lint.py --decisions spec/02-decisions.md
 	$(UV) python scripts/spec_lint.py --sources docs/architecture.md
-	$(UV) python scripts/spec_lint.py --slides docs/presentation/slides.md
 
 slice-check: ## Kit slice check: make slice-check BASE=origin/main REPORT=1
 	$(UV) python -m devkit_lints.slice_check --base $(BASE) $(if $(REPORT),--report,)
@@ -148,7 +147,7 @@ api: ## Start the local test API with Swagger on 127.0.0.1:8000 (needs AUDIT_HMA
 	@test -n "$$REFGAP_API_USER" && test -n "$$REFGAP_API_PASSWORD" || { echo "api_auth_missing: set REFGAP_API_USER and REFGAP_API_PASSWORD" >&2; exit 2; }
 	uv run refgap-api
 
-demo-check: ## Run the 5 demo steps of docs/presentation/demo.md with a fake model; exit 0 when all pass
+demo-check: ## Run the 5 demo steps with a fake model; exit 0 when all pass
 	bash scripts/demo_check.sh
 
 ai-inventory: ## Kit AI inventory: make ai-inventory WRITE=1

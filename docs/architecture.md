@@ -17,7 +17,6 @@ The target for a warm check is 2 s at the 95th percentile (p95), and the model s
 | Decision | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback |
 | Regulations | [regulations-result.md](regulations-result.md) |
 | Lint | `uv run python scripts/spec_lint.py --sources docs/architecture.md` |
-| Next file | [docs/presentation/slides.md](presentation/slides.md), slides 7 and 8 |
 
 ## Target product
 

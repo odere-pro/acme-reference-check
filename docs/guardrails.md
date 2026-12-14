@@ -14,7 +14,6 @@ timestamp: 2026-12-08T21:03:43Z
 | Measured on | `main` after S8-evidence merged, 2026-12-08 |
 | Repo | `oleksandrderechei-ai/acme-reference-check`, private |
 | Logs | `out/gate-*.log`. The folder `out/` is not in Git. Run the commands again to make the logs |
-| Next file | [docs/presentation/slides.md](presentation/slides.md), slides 11 and 12 |
 
 ## Guardrails with baselines
 
@@ -31,7 +30,7 @@ timestamp: 2026-12-08T21:03:43Z
 
 ### Measured PR signals
 
-This table is the one source of the PR and CI counts. It has counts only, no PR numbers. Slides 10 and 11 cite it.
+This table is the one source of the PR and CI counts. It has counts only, no PR numbers.
 
 | Signal | Count |
 |---|---:|

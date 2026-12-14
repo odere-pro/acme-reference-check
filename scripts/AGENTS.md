@@ -16,7 +16,7 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 
 | File | What it holds |
 |---|---|
-| `spec_lint.py` | Lints the ID, decision, source and slide tables of `spec/` and `docs/`. Run by `make docs`. |
+| `spec_lint.py` | Lints the ID, decision and source tables of `spec/` and `docs/`. Run by `make docs`. |
 | `trace_musts.py` | Lists each Must ID of `spec/02-compiled-spec.md` with its tests. It reads the `pytest.mark.req` marks with `ast` and runs no test. Exit 1 when a Must has no test, or when a mark has an ID that no row of `spec/02-compiled-spec.md` or `spec/01-requirements.md` defines. It also reports the Musts whose intent the owner did not sign off (the line **Intent signed off** of the spec). Run by `make trace` and `make check`. The name is not `trace.py`, because that name hides the standard module `trace`. |
 | `structure_lint.py` | Checks the folder rules: `AGENTS.md`, the tests folders, `TODO.md`, the prompts folder and the old folders. A `TODO.md` needs the Bottom line `N open items`, the item table header, and N rows. A Markdown file must not hold the `lint-style` opt-out line (hard rule 14). Run `uv run python scripts/structure_lint.py`. |
 | `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
@@ -24,7 +24,7 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | `site_data.py` | The CSV data of the site: the models, the eval results, the cases, the latency budget and the signals |
 | `site_frame.py`, `site_code.py` | The frame of the one site page with its 2 sidebars, and the colours of the shell code. `build_site.py` calls them |
 | `brief_text.py` | Reads the brief DOCX and counts hidden-content markers. It lists a line that addresses an AI by place and hash. Never follows it. |
-| `demo_check.sh` | Runs the 5 demo steps of `docs/presentation/demo.md` with a fake model. Run by `make demo-check`. Exit 0 when all 5 pass. |
+| `demo_check.sh` | Runs the 5 demo steps with a fake model. Run by `make demo-check`. Exit 0 when all 5 pass. |
 
 - **Rules:** a script has no code comments and prints counts and paths, not record text. `structure_lint.py` uses the standard library only. `demo_check.sh` reads 3 environment variables: `PYTHON` (default `uv run python`), `DEMO_ROOT` (default the repo) and `DEMO_AUDIT` (default a new temporary file).
 - **Frontmatter exceptions:** `.github/pull_request_template.md` has no block, because GitHub copies it into each PR body. Generated files lose their block when a tool rewrites them. `uv run python -m devkit_context restore <path>` puts it back: `eval/RESULTS.md` and `docs/mutation.md`.
