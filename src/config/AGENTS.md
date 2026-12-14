@@ -23,7 +23,7 @@ Model names and hosts live in one file, so a model change needs no code change. 
 
 - **Rules:** a `ConfigError` has a code and field places. It never holds a file value.
 - **Environment:** only `cli` and `api` call `Settings.from_env()`. Each other feature gets values, not the environment. A secret field of `Settings` does not show in `repr`. The name of a route key ends with `_API_KEY` (architecture decision record (ADR) [0011](../../docs/adr/0011-configuration.md)).
-- **Model selection:** `select_model` gives the one model of a run. The route is `REFGAP_PROVIDER`, else `local`. The model is `REFGAP_MODEL`, else the `default_model` of the route.
+- **Model selection:** `resolve` gives the `RunConfig` of a run: a CLI option wins over its variable, and the route default comes last. `validate_run` checks the route key and the eval record. `select_model` gives the one model of a run. The route is `REFGAP_PROVIDER`, else `local`. The model is `REFGAP_MODEL`, else the `default_model` of the route.
 - **Start faults:** an unknown route or an unlisted model gives `bad_config`. A route without a default model and no model gives `model_missing`. An empty route key gives `key_missing`. `pick_model` does the same without the key check.
 - **Eval gate and fallback:** `require_eval` stops an OpenRouter model without `eval.result: pass` on the current prompt version (`model_not_evaluated`). `fallback_model` gives the local default model for a model on another route, else none ([ADR 0007](../../docs/adr/0007-model-choice-and-local-fallback.md)).
 - **Rules:** `MODELS_PATH` is `models.yaml` relative to the current folder. Run the command from the repo root.

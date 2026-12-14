@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from config import ModelEntry, Route, load_models
+from config import ModelEntry, Route, Settings, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import ClientFactory, ModelClient
 from pipeline import NO_MODEL, Deps, Output, run_check
@@ -26,7 +26,8 @@ class Fake:
 
 
 def _deps(factory: ClientFactory) -> Deps:
-    return Deps(factory, load_models(), load_rules(), load_prompt())
+    config = load_models()
+    return Deps(factory, config, load_rules(), load_prompt(), resolve(config, Settings()))
 
 
 class FakeFactory:
