@@ -23,7 +23,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml"
 FIXTURE = ROOT / "src" / "privacy" / "tests" / "fixtures" / "planted_identity.json"
 TEST_LIMIT_S = 0.05
 ANSWER = '{"items": []}'
-CLEAN = "Question: stable angina?"
+CLEAN = mask("Question: stable angina?").text
 
 
 @dataclass

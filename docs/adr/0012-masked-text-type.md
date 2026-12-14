@@ -10,8 +10,8 @@ timestamp: 2026-12-14T00:40:59Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed. It becomes Accepted when the masked text card adds its gates |
-| Date | 2026-12-14 |
+| Status | Accepted |
+| Date | 2026-12-14, accepted 2026-12-14 with the type gate and `privacy.insert` |
 | Requirement | R-M4 |
 | Source | `src/privacy/mask.py`, `src/gateway/door.py`, `src/extract/step.py`, `src/pipeline/wiring.py` |
 
@@ -29,7 +29,8 @@ timestamp: 2026-12-14T00:40:59Z
 
 Option 3. The code will obey these rules:
 
-- `privacy/mask.py` holds `MaskedText = NewType("MaskedText", str)`. Only `mask()` calls `MaskedText(...)`.
+- `privacy/mask.py` holds `MaskedText = NewType("MaskedText", str)`. Only `mask()` and `insert()` call `MaskedText(...)`.
+- `insert(template, slot, masked)` puts masked text into a template from code. `fence()` and the prompt use it. The model gets the full prompt, not only the masked text.
 - `Gateway.call`, `extract()` and `fence()` accept `MaskedText`.
 - `pipeline.check()` masks the text one time and gives the same `MaskedText` to each step.
 - The runtime check with `find_pii` in `gateway/door.py` stays.
@@ -38,16 +39,17 @@ Option 3. The code will obey these rules:
 
 - `mypy --strict` finds a call to the model with unmasked text.
 - The second mask call in `pipeline/wiring.py` goes away.
-- A test that calls the gateway directly must call `mask()` first, or use a fixture of masked text.
+- A test that calls the gateway directly must call `mask()` first. A test that sends unmasked text on purpose uses `cast(MaskedText, ...)`, so the reader sees the choice.
+- `insert()` trusts its template. The template is the prompt file or a constant of the code. The runtime check of the gateway still finds personal data in a template.
 
 ## Enforcement
 
 | Rule | Gate | Fails when |
 |---|---|---|
-| The model gets only masked text | `mypy --strict` in `make type` | A caller gives a `str` to `Gateway.call`, `extract()` or `fence()` |
-| Only `mask()` makes `MaskedText` | `test_architecture.py` in `make test` | `MaskedText(` occurs outside `privacy/mask.py` and outside `tests/fixtures/` |
+| The model gets only masked text | `mypy --strict` in `make type`, and a type hint test in `test_architecture.py` | A caller gives a `str` to `Gateway.call`, `extract()` or `fence()`, or one of them accepts a `str` |
+| Only `privacy` makes `MaskedText` | `test_architecture.py` in `make test` | `MaskedText(` occurs outside `privacy/mask.py` |
 | The gateway refuses personal data | H1, `test_outcome_planted_personal_data_never_reaches_model` | Planted personal data gets to the fake model |
 
-The masked text card adds the first 2 gates. H1 exists now.
+The masked text card added the first 2 gates. H1 existed before.
 
 **Reviewer checks:** none.

@@ -14,7 +14,7 @@ from opentelemetry import trace
 from config import ModelEntry, ModelsConfig, Route
 from kernel import Code, CodedError
 from observe import event
-from privacy import Identity, find_pii
+from privacy import Identity, MaskedText, find_pii
 
 TIME_LIMIT_S = 10.0
 REMOTE_SHARE = 0.6
@@ -95,7 +95,9 @@ class Gateway:
         self.allowed_hosts = config.allowed_hosts()
         self.tracer = trace.get_tracer("refgap.gateway", tracer_provider=tracer_provider)
 
-    def call(self, model: str, text: str, identity: Identity | None = None, time_limit_s: float | None = None) -> Reply:
+    def call(
+        self, model: str, text: MaskedText, identity: Identity | None = None, time_limit_s: float | None = None
+    ) -> Reply:
         """One call to the selected model. A caller can lower the 10 s limit, never raise it."""
         if find_pii(text, identity):
             raise PiiRefusedError

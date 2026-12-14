@@ -14,7 +14,7 @@ from kernel import SYSTEM_CLOCK, Clock, Code
 from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
-from privacy import mask
+from privacy import Identity, MaskedText, mask
 from rules import CHECKLIST_PATH, RecordFact, Rules, load_rules, record_facts
 from validate import validate
 
@@ -71,25 +71,24 @@ def _output(referral: Referral, rules: Rules, findings: list[Finding], model: st
     return Output(request_id=referral.request_id, degraded=degraded, findings=findings, versions=versions)
 
 
-def _extract(gateway: Gateway, config: ModelsConfig, deps: Deps, names: list[str], referral: Referral) -> Extraction:
+def _extract(
+    gateway: Gateway, config: ModelsConfig, deps: Deps, names: list[str], masked: MaskedText, identity: Identity
+) -> Extraction:
     """A remote model gets 60 % of the limit. On a fault the local default model gets the rest. A refusal stops."""
     clock = deps.clock
     deadline = clock.monotonic() + deps.time_limit_s
-    masked = mask(referral.text, referral.identity).text
     prompt = load_prompt(deps.prompt)
     model = pick_model(config, deps.provider, deps.model)
     fallback = fallback_model(config, model)
     if fallback is None:
-        return extract(gateway, model, names, masked, referral.identity, prompt, deadline - clock.monotonic(), clock)
+        return extract(gateway, model, names, masked, identity, prompt, deadline - clock.monotonic(), clock)
     try:
-        return extract(
-            gateway, model, names, masked, referral.identity, prompt, deps.time_limit_s * REMOTE_SHARE, clock
-        )
+        return extract(gateway, model, names, masked, identity, prompt, deps.time_limit_s * REMOTE_SHARE, clock)
     except ExtractFailed as error:
         if error.code in REFUSALS:
             raise
         event("model_fallback", from_model=model, to_model=fallback, reason=error.code)
-    return extract(gateway, fallback, names, masked, referral.identity, prompt, deadline - clock.monotonic(), clock)
+    return extract(gateway, fallback, names, masked, identity, prompt, deadline - clock.monotonic(), clock)
 
 
 def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
@@ -103,7 +102,7 @@ def check(referral: Referral, rules: Rules, deps: Deps) -> Checked:
     config = load_models(deps.models)
     gateway = Gateway(config, deps.factory, deps.time_limit_s, deps.tracer_provider)
     try:
-        result = _extract(gateway, config, deps, rules.names(), referral)
+        result = _extract(gateway, config, deps, rules.names(), masked, referral.identity)
     except ExtractFailed as error:
         output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
         return Checked(output, RULES_ONLY, error.code, fenced, referral.patient_ref)
