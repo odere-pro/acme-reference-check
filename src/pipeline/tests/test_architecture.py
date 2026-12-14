@@ -207,3 +207,28 @@ def test_deps_hold_values_and_no_path() -> None:
     from pipeline import Deps
 
     assert [name for name, hint in get_type_hints(Deps).items() if Path in (hint, *getattr(hint, "__args__", ()))] == []
+
+
+WIRING = SRC / "pipeline" / "wiring.py"
+CHAIN_NAMES = frozenset({"fallback_model", "REMOTE_SHARE"})
+
+
+def _chain_problems(tree: ast.AST) -> list[str]:
+    names = sorted({node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id in CHAIN_NAMES})
+    handlers = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ExceptHandler) and isinstance(node.type, ast.Name) and node.type.id == "ExtractFailed"
+    ]
+    return names + (["more than 2 ExtractFailed handlers"] if len(handlers) > 2 else [])
+
+
+@pytest.mark.req("R-M9")
+def test_one_loop_runs_the_chain_and_the_chain_comes_from_config() -> None:
+    assert _chain_problems(ast.parse(WIRING.read_text(encoding="utf-8"))) == []
+
+
+@pytest.mark.req("R-M9")
+def test_the_chain_gate_finds_a_second_branch() -> None:
+    code = "x = fallback_model(c, m)\n" + "try:\n    pass\nexcept ExtractFailed:\n    pass\n" * 3
+    assert _chain_problems(ast.parse(code)) == ["fallback_model", "more than 2 ExtractFailed handlers"]

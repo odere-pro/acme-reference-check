@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 
 from opentelemetry.trace import TracerProvider
 
 from bundle import Referral, load_bundle
-from config import ModelsConfig, RunConfig, fallback_model, validate_run
+from config import Attempt, ModelsConfig, RunConfig, attempts, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
-from gateway import REMOTE_SHARE, TIME_LIMIT_S, ClientFactory, Gateway
+from gateway import TIME_LIMIT_S, ClientFactory, Gateway
 from kernel import SYSTEM_CLOCK, Clock, Code
 from merge import Finding, merge
 from observe import event
@@ -40,7 +41,8 @@ def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
     config = deps.config
     name = deps.run.model
     validate_run(config, deps.run, keys, PROMPT_VERSION)
-    fallback = fallback_model(config, name) or "none"
+    chain = attempts(config, deps.run, deps.time_limit_s)
+    fallback = chain[1].model if len(chain) > 1 else "none"
     event("app_start", provider=config.models[name].route, model=name, fallback=fallback)
 
 
@@ -63,24 +65,32 @@ def _output(referral: Referral, rules: Rules, findings: list[Finding], model: st
     return Output(request_id=referral.request_id, degraded=degraded, findings=findings, versions=versions)
 
 
-def _extract(
-    gateway: Gateway, config: ModelsConfig, deps: Deps, names: list[str], masked: MaskedText, identity: Identity
-) -> Extraction:
-    """A remote model gets 60 % of the limit. On a fault the local default model gets the rest. A refusal stops."""
+def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText, identity: Identity) -> Extraction:
+    """Each attempt of the chain gets its budget inside the one limit. A refusal stops. A fault goes to the next."""
     clock = deps.clock
     deadline = clock.monotonic() + deps.time_limit_s
-    prompt = deps.prompt
-    model = deps.run.model
-    fallback = fallback_model(config, model)
-    if fallback is None:
-        return extract(gateway, model, names, masked, prompt, identity, deadline - clock.monotonic(), clock)
-    try:
-        return extract(gateway, model, names, masked, prompt, identity, deps.time_limit_s * REMOTE_SHARE, clock)
-    except ExtractFailed as error:
-        if error.code in REFUSALS:
-            raise
-        event("model_fallback", from_model=model, to_model=fallback, reason=error.code)
-    return extract(gateway, fallback, names, masked, prompt, identity, deadline - clock.monotonic(), clock)
+    chain = attempts(deps.config, deps.run, deps.time_limit_s)
+    for attempt, following in pairwise(chain):
+        try:
+            return _attempt(gateway, deps, attempt, deadline, names, masked, identity)
+        except ExtractFailed as error:
+            if error.code in REFUSALS:
+                raise
+            event("model_fallback", from_model=attempt.model, to_model=following.model, reason=error.code)
+    return _attempt(gateway, deps, chain[-1], deadline, names, masked, identity)
+
+
+def _attempt(
+    gateway: Gateway,
+    deps: Deps,
+    attempt: Attempt,
+    deadline: float,
+    names: list[str],
+    masked: MaskedText,
+    identity: Identity,
+) -> Extraction:
+    limit = min(attempt.budget_s, deadline - deps.clock.monotonic())
+    return extract(gateway, attempt.model, names, masked, deps.prompt, identity, limit, deps.clock)
 
 
 def check(referral: Referral, deps: Deps) -> Checked:
@@ -95,7 +105,7 @@ def check(referral: Referral, deps: Deps) -> Checked:
     config = deps.config
     gateway = Gateway(config, deps.factory, deps.time_limit_s, deps.tracer_provider)
     try:
-        result = _extract(gateway, config, deps, rules.names(), masked, referral.identity)
+        result = _extract(gateway, deps, rules.names(), masked, referral.identity)
     except ExtractFailed as error:
         output = _output(referral, rules, merge(rules, facts, None), NO_MODEL, True)
         return Checked(output, RULES_ONLY, error.code, fenced, referral.patient_ref)

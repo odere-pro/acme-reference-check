@@ -53,9 +53,10 @@ The fallback:
 
 ### The fallback chain as data
 
-This part is Proposed. It becomes Accepted when the fallback chain card adds its gates.
+This part is Accepted since 2026-12-14. The fallback chain card added its gates.
 
-- `config.attempts(run_config, time_limit_s)` will give an ordered tuple of `Attempt(model, budget_s)`. It is a pure function. It uses `fallback_model` and `REMOTE_SHARE`.
+- `config.attempts(config, run, time_limit_s)` gives an ordered tuple of `Attempt(model, budget_s)`. It is a pure function. It uses `fallback_model` and `REMOTE_SHARE`, which is now in `config`.
+- Each attempt gets the smaller of its budget and the rest of the one limit.
 - A local run gets 1 attempt with the full 10 s. An OpenRouter run gets 2 attempts: the OpenRouter model with 6 s, then the local default model with the rest of the 10 s.
 - `pipeline` runs the attempts in one loop. A refusal stops the loop. A fault goes to the next attempt.
 - When no attempt is left, the end state is `degraded` ([ADR 0010](0010-error-codes-and-end-states.md)). The values of the audit line do not change.
@@ -77,9 +78,9 @@ This part is Proposed. It becomes Accepted when the fallback chain card adds its
 | The start check stops a bad selection | The tests of `config` in `make test` | A bad route, a missing model, a missing key or a model without eval does not stop the start |
 | A slow model gives the rules-only result | H4, `test_outcome_hanging_model_gives_degraded_result` | A hanging model does not give `degraded: true` within the 10 s limit |
 | The chain is data | A table test of `config.attempts()` in `make test` | One run kind gives a different model order or a different time share |
-| One loop runs the chain | `test_architecture.py` in `make test` | `pipeline/wiring.py` catches `ExtractFailed` in more than one place |
+| One loop runs the chain | `test_architecture.py` in `make test` | `pipeline/wiring.py` names `fallback_model` or `REMOTE_SHARE`, or has more than 2 `ExtractFailed` handlers: the loop and the degraded result |
 | A refusal stops the chain | A test in `make test` | `pii_refused` or `host_refused` starts the fallback |
 
-The first 2 gates exist now. The fallback chain card adds the other 3 gates and makes H4 use `FixedClock`.
+The fallback chain card added the table test and the loop gate. The refusal gate is `test_refused_openrouter_call_gives_no_fallback`. H4 still uses the real clock. The gateway waits for the model on a thread in real time, and the clock port does not control that wait.
 
 **Reviewer checks:** the reviewer checks that a new model in `models.yaml` has its eval record before its route gets a fallback.

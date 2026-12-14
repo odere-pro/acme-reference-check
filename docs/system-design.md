@@ -104,8 +104,8 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 |---|---|---|
 | Model choice | `select_model` in `src/config/loader.py`, called by `preflight` in `src/pipeline/wiring.py` | Picks the model from `REFGAP_PROVIDER` and `REFGAP_MODEL`, or from `--provider` and `--model`. Stops the start with `bad_config`, `model_missing` or `key_missing` |
 | Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when an OpenRouter model has no `eval` record with `result: pass` on `extract@v1` |
-| Fallback model | `fallback_model` in `src/config/loader.py`, used by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
-| Time split | `_extract` in `src/pipeline/wiring.py`, `REMOTE_SHARE` in `src/gateway/door.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
+| Fallback model | `attempts` and `fallback_model` in `src/config/loader.py`, run by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
+| Time split | `attempts` and `REMOTE_SHARE` in `src/config/loader.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
 | Retry on a bad answer | `extract` in `src/extract/step.py` | A reply that breaks the schema starts a new gateway call to the same model. The step makes at most 3 calls for each model (`RETRIES = 2`) |
 | One call | `Gateway.call` in `src/gateway/door.py` | Calls one model. An error or a time-out ends the call |
 
