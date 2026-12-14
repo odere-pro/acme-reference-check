@@ -9,6 +9,7 @@ from config import (
     Checklist,
     ConfigError,
     ModelsConfig,
+    breaker_policy,
     fallback_model,
     load_checklist,
     load_models,
@@ -16,7 +17,7 @@ from config import (
     retry_policy,
     select_model,
 )
-from resilience import RetryPolicy
+from resilience import BreakerPolicy, RetryPolicy
 
 pytestmark = pytest.mark.req("R-M5")
 
@@ -344,14 +345,29 @@ GOOD_RETRY = {"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1
 
 
 @pytest.mark.req("R-M9")
+def test_the_resilience_block_gives_the_breaker_policy() -> None:
+    assert breaker_policy(load_models(MODELS)) == BreakerPolicy(faults=3, cool_s=30)
+
+
+BREAKER = {"faults": 3, "cool_s": 30}
+
+
+@pytest.mark.req("R-M9")
 @pytest.mark.parametrize(
     ("block", "field"),
     [
-        ({"retry": {**GOOD_RETRY, "jitter": 1}}, "resilience.retry.jitter"),
-        ({"retry": {"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2}}, "resilience.retry.min_try_s"),
-        ({"retry": {"tries": "3", "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1}}, "resilience.retry.tries"),
-        ({"retry": {"tries": 0, "base_s": 0.5, "factor": 2, "cap_s": 2, "min_try_s": 1}}, "resilience.retry"),
-        ({"retry": {"tries": 3, "base_s": 0.5, "factor": 0.5, "cap_s": 2, "min_try_s": 1}}, "resilience.retry"),
+        ({"retry": {**GOOD_RETRY, "jitter": 1}, "breaker": BREAKER}, "resilience.retry.jitter"),
+        (
+            {"retry": {"tries": 3, "base_s": 0.5, "factor": 2, "cap_s": 2}, "breaker": BREAKER},
+            "resilience.retry.min_try_s",
+        ),
+        ({"retry": {**GOOD_RETRY, "tries": "3"}, "breaker": BREAKER}, "resilience.retry.tries"),
+        ({"retry": {**GOOD_RETRY, "tries": 0}, "breaker": BREAKER}, "resilience.retry"),
+        ({"retry": {**GOOD_RETRY, "factor": 0.5}, "breaker": BREAKER}, "resilience.retry"),
+        ({"retry": GOOD_RETRY}, "resilience.breaker"),
+        ({"retry": GOOD_RETRY, "breaker": {**BREAKER, "half_open": 1}}, "resilience.breaker.half_open"),
+        ({"retry": GOOD_RETRY, "breaker": {**BREAKER, "faults": 0}}, "resilience.breaker"),
+        ({"retry": GOOD_RETRY, "breaker": {**BREAKER, "cool_s": 0}}, "resilience.breaker"),
         (None, "resilience"),
     ],
 )

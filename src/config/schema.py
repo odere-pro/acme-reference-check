@@ -70,8 +70,14 @@ class RetryBlock(_Closed):
     min_try_s: StrictFloat | StrictInt
 
 
+class BreakerBlock(_Closed):
+    faults: StrictInt
+    cool_s: StrictFloat | StrictInt
+
+
 class ResilienceBlock(_Closed):
     retry: RetryBlock
+    breaker: BreakerBlock
 
 
 class ModelsFile(_Closed):

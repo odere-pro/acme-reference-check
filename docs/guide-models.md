@@ -90,13 +90,14 @@ Do not send real patient data to OpenRouter. The OpenRouter route is for the eva
 
 Two values control the time. The model step has a hard limit of 10 s, retries and the fallback included. The target for a warm check is 2 s at the 95th percentile (p95). On 2026-12-13 the warm local call took 1.8 s at p95 (`eval/RESULTS.md`). [ADR 0002](adr/0002-model-time-limit-10s.md) records the 2 values.
 
-The model has 1 of 3 faults:
+The model has 1 of 4 faults:
 
 | Fault | Code | Example |
 |---|---|---|
 | Error | `model_error` | The host is down, the key is wrong, the route refuses the call |
 | Time-out | `time_out` | The call passes its part of the time limit: 6 s for an OpenRouter model, the rest of the 10 s for the local model |
 | Bad schema | `bad_schema` | The answer does not match the closed output schema after 2 retries on the same model |
+| Open breaker | `circuit_open` | The API got 3 errors or time-outs from the model in a row, so it skips the model for 30 s. Then 1 trial call runs |
 
 What happens after a fault:
 

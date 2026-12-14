@@ -12,6 +12,7 @@ class Code(StrEnum):
     MODEL_ERROR = "model_error"
     BAD_SCHEMA = "bad_schema"
     GATEWAY_ERROR = "gateway_error"
+    CIRCUIT_OPEN = "circuit_open"
     BAD_BUNDLE = "bad_bundle"
     BAD_CHECKLIST = "bad_checklist"
     BAD_CONFIG = "bad_config"
@@ -48,7 +49,15 @@ class CheckState(StrEnum):
 
 
 MODEL_FAULTS = frozenset(
-    {Code.PII_REFUSED, Code.HOST_REFUSED, Code.TIME_OUT, Code.MODEL_ERROR, Code.BAD_SCHEMA, Code.GATEWAY_ERROR}
+    {
+        Code.PII_REFUSED,
+        Code.HOST_REFUSED,
+        Code.TIME_OUT,
+        Code.MODEL_ERROR,
+        Code.BAD_SCHEMA,
+        Code.GATEWAY_ERROR,
+        Code.CIRCUIT_OPEN,
+    }
 )
 START_FAULTS = frozenset(
     {

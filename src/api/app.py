@@ -19,13 +19,14 @@ from api.intake import check_length, check_media_type, check_size, decode, read
 from api.status import HTTP_STATUS
 from audit import DEFAULT_PATH, AuditLine, FileAuditSink, audit_key
 from bundle import Referral
-from config import MODELS_PATH, Settings, load_models, resolve
+from config import MODELS_PATH, Settings, breaker_policy, load_models, resolve
 from config.files import load_prompt, load_rules
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
 from observe import setup_metrics, setup_tracing
 from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, preflight, run
+from resilience import Breakers
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
 
@@ -131,6 +132,7 @@ def create_app(
         tracer_provider=provider,
         clock=clock,
         timer=timer,
+        breakers=Breakers(breaker_policy(config), timer),
     )
     preflight(deps, settings.keys)
     checker = Checker(deps, Trail(key, USER, FileAuditSink(audit), clock))
