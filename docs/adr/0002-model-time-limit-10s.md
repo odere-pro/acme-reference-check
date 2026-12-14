@@ -14,10 +14,13 @@ timestamp: 2026-12-08T15:31:44Z
 | Date | 2026-12-08, changed 2026-12-13 |
 | Requirement | R-M9 |
 | Source | `spec/02-compiled-spec.md`, notes on the Musts; `spec/04-models.md`; `src/gateway/door.py` |
+| Revised | [ADR 0014](0014-resilience-policy.md), 2026-12-14 (Proposed) |
+
+**Revised:** architecture decision record (ADR) [0014](0014-resilience-policy.md) adds a retry with backoff and a circuit breaker. Each retry and each sleep stay inside the 10 s limit of this ADR. The decision of this ADR does not change.
 
 ## Context
 
-The GP runs the check immediately before the GP sends the referral. The check must never block the send. A slow model must give a rules-only result, not a wait.
+The general practitioner (GP) runs the check immediately before the GP sends the referral. The check must never stop the send. A slow model must give a rules-only result, not a wait.
 
 The input pack records a limit of 4 s. Every warm call of the local model passed 4 s and fell back to rules-only. Thus that eval measured the rules, not the model. The first cold call took 8.1 s.
 
@@ -35,7 +38,7 @@ The eval allows 60 s for each call. That value only measures a model. It is not 
 
 1. **4 s.** Fast for the GP. With 4 s, every warm call fell back.
 2. **10 s.** The local model answers warm calls in time. A cold call of 8.1 s also fits.
-3. **No limit.** The check can block the send. This breaks R-M9.
+3. **No limit.** The check can stop the send. This breaks R-M9.
 
 ## Decision
 

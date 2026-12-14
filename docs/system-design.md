@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. Proposed: [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. Proposed: [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. |
 | Tests | [test-plan.md](test-plan.md) |
 
 ## Module layout
@@ -38,9 +38,25 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 - Only an entry point (`cli` or `api`) imports `pipeline`, and no feature imports an entry point. The imports have no cycle.
 - The prompt and the checklist load from the folder of their module. `models.yaml` and `out/audit.jsonl` are relative to the current folder.
 
+### Operations layer
+
+Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) (Proposed) plans the operations layer. It holds all operational logic in 3 self-contained modules. The table gives the planned state. The module layout above gives the current state.
+
+| Module | Holds | Decision |
+|---|---|---|
+| `observe` | The log events, the traces, the span and the timer of a model step, and the metrics | [ADR 0016](adr/0016-metrics.md) |
+| `secure` | The host check, the local-route check, the body limits, basic authentication and the TLS pair | [ADR 0015](adr/0015-api-access.md) |
+| `resilience` | The time limit, the retry with backoff, the fallback loop and the circuit breaker | [ADR 0014](adr/0014-resilience-policy.md) |
+
+- The 3 modules import only the standard library and their own third-party library. They import no package of this app, also not `kernel`.
+- Each module has its own `config.py`, `codes.py`, `ports.py` and `fakes.py`. A different project can reuse one folder with its own mapping.
+- The core does not import the 3 modules. Only `gateway`, `pipeline`, `cli` and `api` attach them.
+- `Gateway.call` will run the check for personal data, `secure.allowed_host`, `observe.model_step` and `resilience.call_with_limit`, in this order.
+- Each retry and each sleep stay inside the one limit of 10 s ([ADR 0002](adr/0002-model-time-limit-10s.md)).
+
 ## Pipeline
 
-![Data flow: a sequence from the EHR to the findings card](diagrams/data-flow.svg)
+![Data flow: a sequence from the electronic health record (EHR) to the findings card](diagrams/data-flow.svg)
 
 ![AI unavailable: the check gives the rules-only result](diagrams/ai-unavailable.svg)
 
@@ -77,7 +93,7 @@ The rules-only result starts on 1 of 4 faults. The gateway refuses, the call fai
 | `conflict` | Code only | The text says `stated_absent` and the record has 1 or more matching active items (S7) |
 | `outdated` | Code only | The newest record lab for the element is older than `max_lab_age` (S7) |
 
-The source of each finding is `rule`, `ehr` or `ai` (R-M8). A finding with source `ai` is a model finding (EU AI Act Art 50).
+The source of each finding is `rule`, `ehr` or `ai` (R-M8). A finding with source `ai` is a model finding (European Union (EU) AI Act Art 50).
 
 ## Model call
 
@@ -171,7 +187,7 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 | 422 | `{"error_code": "bad_bundle", "reason": ...}`. The reason is `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 500 | `{"error_code": "error"}` |
 
-- The server does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
+- The API does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
 - Each request writes one audit line with the user `api-user`. A refused request writes `result=bad_bundle`.
 
 ## Data rules
