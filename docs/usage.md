@@ -133,7 +133,7 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 
 | Variable | What it does | Default |
 |---|---|---|
-| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required | None: the app does not start |
+| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required, with 16 characters or more | None: the app does not start |
 | `REFGAP_PROVIDER` | The route of the run, for example `openrouter`. `--provider` wins over it | `local` |
 | `REFGAP_MODEL` | The model of the run, for example `openrouter/gemini-3.8-flash`. `--model` wins over it | The `default_model` of the route |
 | `ROUTER_API_KEY` | The OpenRouter key. Required for an OpenRouter model | None |

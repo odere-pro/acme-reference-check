@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import re
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -14,6 +15,9 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 from kernel import Code, CodedError
 
 DEFAULT_PATH = Path("out/audit.jsonl")
+MIN_KEY_CHARS = 16
+FILE_MODE = 0o600
+APPEND_FLAGS = os.O_WRONLY | os.O_APPEND | os.O_CREAT
 TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
 HEX64_RE = re.compile(r"[0-9a-f]{64}")
 TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
@@ -37,7 +41,7 @@ class AuditFieldError(ValueError):
 
 def audit_key(value: str) -> bytes:
     value = value.strip()
-    if not value:
+    if len(value) < MIN_KEY_CHARS:
         raise AuditKeyMissing
     return value.encode("utf-8")
 
@@ -148,7 +152,7 @@ AUDIT_FIELDS = tuple(AuditLine.__dataclass_fields__)
 def write_line(line: AuditLine, path: Path = DEFAULT_PATH) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as handle:
+        with os.fdopen(os.open(path, APPEND_FLAGS, FILE_MODE), "a", encoding="utf-8") as handle:
             handle.write(line.to_json() + "\n")
     except OSError:
         raise AuditWriteFailed from None
