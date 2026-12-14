@@ -24,7 +24,7 @@ timestamp: 2026-12-08T15:31:39Z
 
 ## Where the tests live
 
-Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 673 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
+Each feature has its tests in its own `tests` folder. The counts come from `uv run pytest --collect-only -q`, which collects 951 tests. `make test` skips the 7 tests with the `model` mark. Update the counts when you add or remove a test.
 
 | Folder | Tests | What they prove |
 |---|---:|---|
@@ -42,7 +42,7 @@ Each feature has its tests in its own `tests` folder. The counts come from `uv r
 | `src/observe/tests/` | 7 | The JSON log lines, the log level and the trace modes |
 | `src/pipeline/tests/` | 2 | The output contract for one bundle, and one top-level package for each feature |
 | `scripts/tests/` | 275 | The repo tools, for example the spec lint, the frontmatter check and the demo check |
-| `eval/tests/` | 32 | The eval task, the scorer, the cost script and the bench |
+| `eval/tests/` | 33 | The eval task, the scorer, the cost script and the bench |
 | `data/tests/` | 26 | The case counts, the split, the frozen hash of the test split and valid FHIR bundles |
 
 ## Golden test
