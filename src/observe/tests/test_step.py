@@ -56,7 +56,16 @@ def test_a_good_call_gives_the_answer_one_span_and_one_event() -> None:
         ("model_step", {"model": MODEL, "route": ROUTE, "outcome": "ok"})
     ]
     assert _lines(stream) == [
-        {"level": "info", "event": "model_call", "model": MODEL, "route": ROUTE, "ms": 250, "outcome": "ok"}
+        {
+            "level": "info",
+            "event": "model_call",
+            "model": MODEL,
+            "route": ROUTE,
+            "ms": 250,
+            "outcome": "ok",
+            "in_tokens": 0,
+            "out_tokens": 0,
+        }
     ]
 
 
@@ -84,3 +93,14 @@ def test_a_fault_off_the_list_keeps_the_ok_outcome() -> None:
         _run(fail, provider, stream)
     assert dict(exporter.get_finished_spans()[0].attributes or {})["outcome"] == "ok"
     assert [line["event"] for line in _lines(stream)] == ["model_call"]
+
+
+@pytest.mark.req("R-S2")
+def test_the_counts_of_the_answer_go_into_the_event() -> None:
+    provider, _ = _tracer()
+    stream = io.StringIO()
+    setup_logging("info", stream)
+    model_step(
+        provider.get_tracer("t"), MODEL, ROUTE, lambda: "answer", (Fault,), StepClock(1.0, 1.25), lambda _: (120, 30)
+    )
+    assert [(line["in_tokens"], line["out_tokens"]) for line in _lines(stream)] == [(120, 30)]

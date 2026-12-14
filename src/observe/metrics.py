@@ -23,6 +23,7 @@ Value = str | int | float | bool | None
 class MetricRow:
     labels: tuple[str, ...]
     histogram: str | None = None
+    sums: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,7 @@ class _Instruments:
     row: MetricRow
     counter: Counter
     histogram: Histogram | None
+    sums: Mapping[str, Counter]
 
 
 @dataclass(frozen=True)
@@ -46,7 +48,8 @@ def _instruments(provider: MeterProvider, table: Mapping[str, MetricRow]) -> dic
     made: dict[str, _Instruments] = {}
     for name, row in table.items():
         histogram = meter.create_histogram(f"{PREFIX}{name}.{row.histogram}", unit="ms") if row.histogram else None
-        made[name] = _Instruments(row, meter.create_counter(f"{PREFIX}{name}"), histogram)
+        sums = {field: meter.create_counter(f"{PREFIX}{name}.{field}") for field in row.sums}
+        made[name] = _Instruments(row, meter.create_counter(f"{PREFIX}{name}"), histogram, sums)
     return made
 
 
@@ -75,3 +78,7 @@ def record(name: str, fields: Mapping[str, Value]) -> None:
     value = fields.get(made.row.histogram or "")
     if made.histogram is not None and isinstance(value, int | float) and not isinstance(value, bool):
         made.histogram.record(value, labels)
+    for field, counter in made.sums.items():
+        amount = fields.get(field)
+        if isinstance(amount, int) and not isinstance(amount, bool) and amount > 0:
+            counter.add(amount, labels)
