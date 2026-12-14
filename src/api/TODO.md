@@ -19,7 +19,7 @@ Each one blocks a deployment and a test with real data.
 | Limit the rate and the parallel calls | No limit per caller (OWASP-06, NIS2). Ollama runs one call at a time, so many requests queue and pass the 10 s limit | owner |
 | Turn off Swagger outside tests | `/docs` and `/openapi.json` are always on. They show the API to each caller | owner |
 | Set server timeouts and a queue limit | uvicorn runs with its default timeouts. A slow client can hold a worker | owner |
-| Add a readiness probe | `/health` does not check the model route. A probe must check it without referral text | owner |
+| Warm the model again after a failed warm-up | The start warm-up runs one time. When the model comes up after the start, `/ready` gives 503 until a restart | owner |
 | Keep the keys in a secret manager | `AUDIT_HMAC_KEY` comes from the shell. No rotation exists | owner |
 | Scan the new suppliers | `fastapi`, `uvicorn` and the packages that they pull in are new suppliers (NIS2). No scan ran, and the lock file was not reviewed | owner |
 | Serve the Swagger files locally | `/docs` loads its script and style from `cdn.jsdelivr.net` with an unpinned version, and fonts from Google. These are suppliers that nobody declared, and their script runs on the page where a bundle is pasted | owner |

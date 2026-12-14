@@ -11,13 +11,13 @@ from opentelemetry.trace import TracerProvider
 from bundle import Referral, load_bundle
 from config import Attempt, ModelsConfig, RunConfig, attempts, breaker_policy, retry_policy, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
-from gateway import TIME_LIMIT_S, ClientFactory, Gateway
+from gateway import TIME_LIMIT_S, ClientFactory, Gateway, GatewayError
 from kernel import SETUP_FAULTS, SYSTEM_CLOCK, Clock, Code
 from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
 from privacy import Identity, MaskedText, mask
-from resilience import Breakers, CircuitOpen, Wait, first_good, retry
+from resilience import Breakers, CircuitOpen, State, Wait, first_good, retry
 from resilience import Clock as Timer
 from rules import RecordFact, Rules, record_facts
 from validate import validate
@@ -32,6 +32,7 @@ RETRY_TABLE: Mapping[Code, Wait] = MappingProxyType(
 BREAKER_FAULTS = frozenset({Code.TIME_OUT, Code.MODEL_ERROR})
 MS_PER_S = 1000
 MAX_TEXT_CHARS = 8000
+WARM_UP_TEXT = "Synthetic warm-up text. Referral to cardiology for chest pain on effort."
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,29 @@ def preflight(deps: Deps, keys: Mapping[str, str]) -> None:
     chain = attempts(config, deps.run, deps.time_limit_s)
     fallback = chain[1].model if len(chain) > 1 else "none"
     event("app_start", provider=config.models[name].route, model=name, fallback=fallback)
+
+
+def warm_up(deps: Deps) -> bool:
+    if deps.model_off:
+        return True
+    gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider)
+    try:
+        gateway.call(deps.run.model, mask(WARM_UP_TEXT).text)
+    except GatewayError as error:
+        return _warmed(deps, error.code)
+    return _warmed(deps, Code.OK)
+
+
+def _warmed(deps: Deps, outcome: Code) -> bool:
+    event("warm_up", model=deps.run.model, outcome=outcome)
+    return outcome is Code.OK
+
+
+def is_ready(deps: Deps, warmed: bool) -> bool:
+    if deps.model_off:
+        return True
+    breakers = deps.breakers
+    return warmed and (breakers is None or breakers.get(deps.run.model).state is State.CLOSED)
 
 
 def _empty_text(rules: Rules, facts: dict[str, RecordFact]) -> list[Finding]:

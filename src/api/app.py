@@ -24,13 +24,16 @@ from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, CheckState, Clock, Code
 from observe import event, setup_metrics, setup_tracing
-from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, failed, preflight, run
+from pipeline.service import METRICS_TABLE, Deps, Outcome, Trail, failed, is_ready, preflight, run, warm_up
 from resilience import Breakers
 from resilience import Clock as Timer
 from rules import CHECKLIST_PATH
 from secure import BasicAuthMiddleware
 
 USER = "api-user"
+HEALTH_PATH = "/health"
+READY_PATH = "/ready"
+OPEN_PATHS = frozenset({HEALTH_PATH, READY_PATH})
 INTERNAL_ERROR = Code.INTERNAL_ERROR
 AUDIT_UNAVAILABLE = Code.AUDIT_UNAVAILABLE
 FHIR_JSON = "application/fhir+json"
@@ -89,6 +92,14 @@ class Checker:
         return _response(outcome)
 
 
+def _warm_up(deps: Deps) -> bool:
+    try:
+        return warm_up(deps)
+    except Exception as error:
+        event("check_error", logging.ERROR, error_type=type(error).__name__)
+        return False
+
+
 def refused(reason: str) -> None:
     event(Code.UNAUTHORIZED, logging.WARNING, reason=reason)
 
@@ -142,15 +153,23 @@ def create_app(
         model_off=settings.model_off,
     )
     preflight(deps, settings.keys)
+    warmed = _warm_up(deps)
     trail = Trail(key, USER, FileAuditSink(audit), clock)
     checker = Checker(deps, trail)
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app, trail)
-    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused)
+    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS)
 
-    @app.get("/health")
+    @app.get(HEALTH_PATH)
     def health() -> dict[str, str]:
         return {"status": Code.OK}
+
+    @app.get(READY_PATH, response_model=None)
+    def ready() -> Response:
+        if is_ready(deps, warmed):
+            return JSONResponse({"status": Code.OK})
+        status = HTTP_STATUS[Code.MODEL_NOT_READY]
+        return JSONResponse({"error_code": Code.MODEL_NOT_READY}, status_code=status)
 
     @app.post("/v1/check", response_model=None, openapi_extra=request_body(examples))
     async def check_referral(request: Request) -> Response:

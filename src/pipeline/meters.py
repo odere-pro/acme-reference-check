@@ -12,6 +12,7 @@ METRICS_TABLE: Mapping[str, MetricRow] = MappingProxyType(
         "model_call": MetricRow(labels=("model", "route", "outcome"), histogram="ms"),
         "model_retry": MetricRow(labels=("model", "reason"), histogram="wait_ms"),
         "model_fallback": MetricRow(labels=("from_model", "to_model", "reason")),
+        "warm_up": MetricRow(labels=("model", "outcome")),
         "check_error": MetricRow(labels=("error_type",)),
         "check_done": MetricRow(labels=("result", "model", "route", "degraded"), histogram="latency_ms"),
         Code.AUDIT_WRITE_FAILED.value: MetricRow(labels=("result",)),

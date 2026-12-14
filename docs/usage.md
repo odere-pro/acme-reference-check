@@ -158,7 +158,7 @@ REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.lo
 
 ## Use the API
 
-The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` requires basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the 2 values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
+The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` and `/ready` requires basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the 2 values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
 
 TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths. One path alone stops the start with exit 2 and `bad_tls_config`.
 
@@ -180,6 +180,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 |---|---|
 | `POST /v1/check` | One check of one FHIR R4 Bundle. The body is the same JSON as the CLI output |
 | `GET /health` | Tells that the server runs. It calls no model |
+| `GET /ready` | 200 with `status: ok` when the start warm-up call passed and the breaker of the model is closed. Else 503 with `model_not_ready`. It calls no model |
 | `GET /docs` | Swagger. `GET /openapi.json` gives the schema |
 
 | Status | Body |
@@ -190,10 +191,11 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | 415 | `unsupported_media_type`: use `application/fhir+json` or `application/json`. HL7 v2 text is refused |
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 500 | `error` |
-| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result |
+| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result. From `/ready` only: `model_not_ready` |
 
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
 - Each request writes one line to `out/audit.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
+- At the start, the API sends one constant synthetic text to the model through the gateway. This warm-up call loads the model and writes no audit line. Its log event is `warm_up` with `model` and `outcome`. A failed warm-up does not stop the start, but `/ready` gives 503 until a restart.
 - The local model runs one call at a time. Parallel requests wait. When the model step of a request passes the hard limit of 10 s, the request gets the degraded result.
 
 ## How the kit helped to build it
