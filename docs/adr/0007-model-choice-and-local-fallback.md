@@ -11,9 +11,9 @@ timestamp: 2026-12-13T20:28:29Z
 | Field | Value |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-13 |
+| Date | 2026-12-13, changed 2026-12-14: the fallback chain as data, the end states and the gates |
 | Requirement | R-M4, R-M9 |
-| Source | `models.yaml`, `src/config/loader.py`, `src/pipeline/wiring.py` |
+| Source | `models.yaml`, `src/config/loader.py`, `src/pipeline/wiring.py`, `src/pipeline/tests/test_architecture.py` |
 
 ## Context
 
@@ -51,6 +51,17 @@ The fallback:
 - The local model has no fallback model. Its fault gives the rules-only result.
 - The log event `model_fallback` names the 2 models and the fault code.
 
+### The fallback chain as data
+
+This part is Proposed. It becomes Accepted when the fallback chain card adds its gates.
+
+- `config.attempts(run_config, time_limit_s)` will give an ordered tuple of `Attempt(model, budget_s)`. It is a pure function. It uses `fallback_model` and `REMOTE_SHARE`.
+- A local run gets 1 attempt with the full 10 s. An OpenRouter run gets 2 attempts: the OpenRouter model with 6 s, then the local default model with the rest of the 10 s.
+- `pipeline` runs the attempts in one loop. A refusal stops the loop. A fault goes to the next attempt.
+- When no attempt is left, the end state is `degraded` ([ADR 0010](0010-error-codes-and-end-states.md)). The values of the audit line do not change.
+- The loop gets the time from the `kernel.Clock` port ([ADR 0008](0008-ports-and-fakes.md)).
+- A third model in the chain is one more `Attempt`. It needs no new branch in the code.
+
 ## Consequences
 
 - `models.yaml` lists 4 models: the local default and the 3 OpenRouter models that passed the eval: `gpt-6.2-sol`, `gemini-3.8-flash` and `gemini-4-neon`. The 3 have closed weights. Use them with synthetic data only.
@@ -58,3 +69,17 @@ The fallback:
 - A new OpenRouter model needs an eval run first. Then add its `eval` record to `models.yaml`.
 - A new prompt version stops each OpenRouter model until a new eval run passes.
 - The output and the audit line name the model that gave the result. After a fallback, that is the local model.
+
+## Enforcement
+
+| Rule | Gate | Fails when |
+|---|---|---|
+| The start check stops a bad selection | The tests of `config` in `make test` | A bad route, a missing model, a missing key or a model without eval does not stop the start |
+| A slow model gives the rules-only result | H4, `test_outcome_hanging_model_gives_degraded_result` | A hanging model does not give `degraded: true` within the 10 s limit |
+| The chain is data | A table test of `config.attempts()` in `make test` | One run kind gives a different model order or a different time share |
+| One loop runs the chain | `test_architecture.py` in `make test` | `pipeline/wiring.py` catches `ExtractFailed` in more than one place |
+| A refusal stops the chain | A test in `make test` | `pii_refused` or `host_refused` starts the fallback |
+
+The first 2 gates exist now. The fallback chain card adds the other 3 gates and makes H4 use `FixedClock`.
+
+**Reviewer checks:** the reviewer checks that a new model in `models.yaml` has its eval record before its route gets a fallback.

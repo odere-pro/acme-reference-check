@@ -1,0 +1,63 @@
+---
+description: "The decision that the entry points read the environment once, load each configuration file once and resolve the model selection in one function."
+tags: [adr, docs]
+timestamp: 2026-12-14T00:40:59Z
+---
+
+# ADR 0011: configuration at the boundary
+
+**Bottom line:** only `cli` and `api` will read the environment, through `config.Settings.from_env()`. Each configuration file loads at the start. `Deps` holds no paths. `config.resolve()` holds the precedence of the model selection, and `preflight` calls one `validate_run()`.
+
+| Field | Value |
+|---|---|
+| Status | Proposed. It becomes Accepted when the 3 configuration cards add their gates |
+| Date | 2026-12-14 |
+| Requirement | R-M10 |
+| Source | `src/config/loader.py`, `src/pipeline/wiring.py`, `src/api/app.py`, `src/cli/main.py`, `src/audit/line.py`, `src/observe/log.py`, `src/observe/trace.py`, `src/gateway/clients.py` |
+
+## Context
+
+- 6 modules read the environment: `audit/line.py`, `observe/log.py`, `observe/trace.py`, `pipeline/wiring.py`, `gateway/clients.py` and `config/loader.py`.
+- `models.yaml` loads at the start, again in `preflight` and again in each check, because `check()` calls `load_models`.
+- `api/app.py` copies `models.yaml` to a temporary folder, so that a change to the file cannot change a running server.
+- The rule "CLI option, then variable, then the default model of the route" is in 3 places.
+- The start checks are in 4 places: the schema, `_check_links`, `select_model` and `require_eval`.
+
+## Options
+
+1. **Keep the current reads.** Each feature reads its own variable.
+2. **Layered configuration files with overlays for each environment.** One file overrides a different file.
+3. **One configuration boundary.** The entry point reads the environment and the files one time and gives values to the features.
+
+## Decision
+
+Option 3. The code will obey these rules:
+
+- `config/settings.py` holds `Settings.from_env(env, models)`. It is a frozen, closed schema. It holds the route, the model, the log level, the trace mode, the audit key and the keys of the routes.
+- A secret field has `repr=False`. A missing key stops the start with a code. A key has no default value.
+- `cli` and `api` call `Settings.from_env()` one time. Each other feature gets values.
+- `models.yaml`, the checklist and the prompt load one time, at the start. `Deps` holds `ModelsConfig`, `Rules`, the prompt text and `Settings`.
+- `config.resolve(options, settings, models) -> RunConfig` is the only place of the precedence: CLI option, then variable, then the default model of the route.
+- `preflight` calls one `validate_run(run_config)`. It reuses `_check_links`, `select_model` and `require_eval`.
+- Each environment has one models file, such as `models.yaml` or `models.production.yaml`. The repo will not use overlays, a reload while the server runs, or a configuration server.
+- The regcheck anchor `config:load_models` stays.
+
+## Consequences
+
+- A check does no file access. The temporary copy in `api/app.py` goes away.
+- One file lists each variable that the app reads.
+- One table test covers the precedence.
+
+## Enforcement
+
+| Rule | Gate | Fails when |
+|---|---|---|
+| Only the entry points read the environment | `test_architecture.py` in `make test` | `os.environ` or `os.getenv` occurs outside `cli` and `api` |
+| `Deps` holds values | `test_architecture.py` in `make test` | A field of `Deps` has the type `Path` |
+| The core does no file access | `make lint-layers` | A core module imports `config.loader` |
+| The precedence | A table test of `resolve()` in `make test` | One row of the precedence gives a different model |
+| A key has no default | A test in `make test` | A route with an empty key does not stop the start |
+
+The settings card adds the environment gate. The load-once card adds the `Deps` gate and the import gate. The precedence card adds the table test.
+
+**Reviewer checks:** the reviewer checks that a new variable is a field of `Settings` and that the variable is in `docs/guide-models.md`.
