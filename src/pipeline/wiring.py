@@ -31,6 +31,7 @@ RETRY_TABLE: Mapping[Code, Wait] = MappingProxyType(
 )
 BREAKER_FAULTS = frozenset({Code.TIME_OUT, Code.MODEL_ERROR})
 MS_PER_S = 1000
+MAX_TEXT_CHARS = 8000
 
 
 @dataclass(frozen=True)
@@ -147,6 +148,8 @@ def check(referral: Referral, deps: Deps) -> Checked:
         return Checked(output, NO_MODEL, None, fenced, referral.patient_ref)
     if deps.model_off:
         return _rules_only(referral, rules, facts, Code.MODEL_OFF, fenced)
+    if len(masked) > MAX_TEXT_CHARS:
+        return _rules_only(referral, rules, facts, Code.TEXT_TOO_LONG, fenced)
     gateway = Gateway(deps.config, deps.factory, deps.time_limit_s, deps.tracer_provider)
     try:
         result = _extract(gateway, deps, rules.names(), masked, referral.identity)
