@@ -71,9 +71,9 @@ class AgentClient:
             ],
         )
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         try:
-            return self.agent.run_sync(text).output
+            return self.agent.run_sync(text, model_settings=ModelSettings(timeout=timeout_s)).output
         except ModelAuthenticationError:
             raise GatewayFailed(Code.MODEL_AUTH_ERROR) from None
         except ModelNotFoundError:

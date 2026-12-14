@@ -46,7 +46,7 @@ class Scripted:
     received: list[str] = field(default_factory=list)
     never: threading.Event = field(default_factory=threading.Event)
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.received.append(text)
         return self.reply(len(self.received), text)
 

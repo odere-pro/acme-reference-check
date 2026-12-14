@@ -49,7 +49,7 @@ class Fake:
     host: str
     reply: Callable[[str], str]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         return self.reply(text)
 
 

@@ -38,7 +38,7 @@ def _sent(entry: ModelEntry, route: Route) -> tuple[dict[str, Any], str]:
         return httpx.Response(200, json=REPLY)
 
     http = httpx.AsyncClient(transport=httpx.MockTransport(answer))
-    assert AgentClient(entry, route, TEST_KEYS, http_client=http).complete("Question: stable angina?") == "ok"
+    assert AgentClient(entry, route, TEST_KEYS, http_client=http).complete("Question: stable angina?", 1.0) == "ok"
     body: dict[str, Any] = json.loads(seen[0].content)
     return body, seen[0].url.host
 

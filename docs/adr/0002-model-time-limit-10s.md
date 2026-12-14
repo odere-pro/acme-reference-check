@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-08, changed 2026-12-13 |
+| Date | 2026-12-08, changed 2026-12-13 and 2026-12-14 |
 | Requirement | R-M9 |
 | Source | `spec/02-compiled-spec.md`, notes on the Musts; `spec/04-models.md`; `src/gateway/door.py`; `src/config/loader.py` |
 | Revised | [ADR 0014](0014-resilience-policy.md), 2026-12-14 (Proposed) |
@@ -47,7 +47,7 @@ Option 2: 10 s for the whole model step.
 - The gateway holds the limit, not a prompt. A caller can lower the limit, never raise it.
 - The limit covers each call, the 2 retries on a bad answer, and the local fallback.
 - A run on OpenRouter gives OpenRouter 6 s. The local model gets the rest, 4 s or more.
-- A call that passes the limit stops. The check then gives the rules-only result with `degraded: true` and exit 0.
+- A call that passes the limit stops. The gateway stops the wait, and the model server also stops the call: `Gateway.call` gives the rest of its limit to `ModelClient.complete` as `timeout_s`. `AgentClient` puts this value in the `timeout` of the model settings, thus the HTTP request stops at the same time. The check then gives the rules-only result with `degraded: true` and exit 0.
 - Tests use a hanging fake model and a short limit. No test waits 10 s.
 
 ## Consequences
