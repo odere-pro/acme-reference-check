@@ -24,6 +24,7 @@ The rest of the check needs typed facts, not raw JSON. This feature serves R-M1:
 - **Reads:** exactly one `ServiceRequest` (ID, `authoredOn`, note text) and exactly one `Patient` (names, identifiers, phones, addresses). Each `MedicationStatement` gives text and status. Each `Observation` code gives a lab code and a date.
 - **Gives:** a `Referral`. Its `identity` is a `privacy.Identity`. `cli` calls `load_bundle`. `rules` imports `Referral` from `bundle.model`, not from `bundle`. `make lint-layers` stops a core import of `bundle.adapter` or of `fhir` (architecture decision record (ADR) 0003).
 - **Rules:** raise `BadBundle` for bad JSON, a missing file, or a wrong count of `ServiceRequest` or `Patient`. The error holds only the code.
+- **Dates:** `authoredOn` and each lab `effectiveDateTime` become a date in UTC. A dateTime changes to UTC before the code takes the date. A partial date, such as "2026-12" or "2026", gives `BadBundle`.
 - **Run:** `make test`: runs the tests of this folder.
 - **Tests:** `src/bundle/tests/test_bundle.py`: R-M1, with synthetic bundles from `data/synthetic/`.
 - **Docs:** `docs/system-design.md` and `docs/test-plan.md`.

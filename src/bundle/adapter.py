@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -40,11 +41,20 @@ def _medication(resource: Any) -> Medication:
     return Medication(text=str(concept.text or "") if concept else "", status=str(resource.status))
 
 
+def _utc_day(when: Any) -> date:
+    if isinstance(when, datetime):
+        aware = when if when.tzinfo is not None else when.replace(tzinfo=UTC)
+        return aware.astimezone(UTC).date()
+    if isinstance(when, date):
+        return when
+    raise BadBundle
+
+
 def _labs(resource: Any) -> list[Lab]:
     when = resource.effectiveDateTime
     if when is None:
         return []
-    day = when.date() if hasattr(when, "date") and callable(when.date) else when
+    day = _utc_day(when)
     return [Lab(code=str(c.code), effective=day) for c in (resource.code.coding or []) if c.code]
 
 
@@ -68,7 +78,7 @@ def read_bundle(raw: str) -> Referral:
     return Referral(
         request_id=str(request.id),
         patient_ref=f"Patient/{patient.id}",
-        authored_on=request.authoredOn,
+        authored_on=_utc_day(request.authoredOn),
         text=" ".join(_texts(n.text for n in request.note or [])),
         identity=_identity(patient),
         medications=tuple(_medication(m) for m in found.get("MedicationStatement", [])),
