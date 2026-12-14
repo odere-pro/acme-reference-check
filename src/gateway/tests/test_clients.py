@@ -18,6 +18,7 @@ REPLY = {
     "object": "chat.completion",
     "created": 0,
     "model": "fake/model",
+    "provider": "fake-provider",
     "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "ok"}}],
     "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
 }
@@ -74,3 +75,9 @@ def test_provider_settings_on_a_route_that_cannot_send_them_are_refused(kind: st
     other = route.model_copy(update={"kind": kind})
     with pytest.raises(RuntimeError, match=Code.BAD_CONFIG.value):
         AgentClient(entry, other, TEST_KEYS)
+
+
+def test_openrouter_request_holds_the_reasoning_setting_of_the_model() -> None:
+    entry, route = _remote()
+    body, _ = _sent(entry, route)
+    assert body["reasoning"] == entry.settings["openrouter_reasoning"]
