@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from secure import BadSecureConfig, BasicAuth, BasicAuthMiddleware, codes
+from secure import MIN_PASSWORD_CHARS, BadSecureConfig, BasicAuth, BasicAuthMiddleware, Throttle, codes
 
 pytestmark = pytest.mark.req("R-M10")
 
@@ -40,10 +40,14 @@ def test_check_accepts_only_the_exact_user_and_password(header: str | None, expe
 
 
 def test_a_password_with_a_colon_is_accepted() -> None:
-    assert BasicAuth(USER, "a:b").check(basic(USER, "a:b")) is True
+    password = "a:b" + "c" * MIN_PASSWORD_CHARS
+    assert BasicAuth(USER, password).check(basic(USER, password)) is True
 
 
-@pytest.mark.parametrize(("user", "password"), [("", PASSWORD), (USER, ""), ("  ", PASSWORD), ("a:b", PASSWORD)])
+@pytest.mark.parametrize(
+    ("user", "password"),
+    [("", PASSWORD), (USER, ""), ("  ", PASSWORD), ("a:b", PASSWORD), (USER, "p" * (MIN_PASSWORD_CHARS - 1))],
+)
 def test_an_empty_or_bad_credential_is_refused_at_build(user: str, password: str) -> None:
     with pytest.raises(BadSecureConfig):
         BasicAuth(user, password)
@@ -69,10 +73,22 @@ class Recorder:
         await send({"type": "http.response.body", "body": b"ok"})
 
 
-def run(scope_type: str, path: str, header: str | None) -> tuple[list[MutableMapping[str, Any]], Recorder, list[str]]:
+class FakeTime:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def run(
+    scope_type: str, path: str, header: str | None, throttle: Throttle | None = None
+) -> tuple[list[MutableMapping[str, Any]], Recorder, list[str]]:
     inner = Recorder()
     refused: list[str] = []
-    middleware = BasicAuthMiddleware(inner, auth=AUTH, on_refuse=refused.append)
+    middleware = BasicAuthMiddleware(
+        inner, auth=AUTH, on_refuse=refused.append, throttle=throttle or Throttle(FakeTime())
+    )
     headers = [] if header is None else [(b"authorization", header.encode())]
     sent: list[MutableMapping[str, Any]] = []
 
@@ -82,7 +98,7 @@ def run(scope_type: str, path: str, header: str | None) -> tuple[list[MutableMap
     async def send(message: MutableMapping[str, Any]) -> None:
         sent.append(message)
 
-    scope = {"type": scope_type, "path": path, "headers": headers}
+    scope = {"type": scope_type, "path": path, "headers": headers, "client": ("127.0.0.1", 50000)}
     asyncio.run(middleware(scope, receive, send))
     return sent, inner, refused
 
@@ -116,3 +132,31 @@ def test_middleware_closes_a_websocket_without_a_credential() -> None:
     sent, inner, refused = run("websocket", "/ws", None)
     assert (inner.calls, refused) == (0, ["no_credential"])
     assert sent == [{"type": "websocket.close", "code": 1008}]
+
+
+def test_repeated_wrong_passwords_wait_longer_each_time() -> None:
+    time = FakeTime()
+    throttle = Throttle(time, free_tries=2, base_s=1.0, cap_s=4.0)
+    reasons = [run("http", "/v1/check", basic(USER, "wrong"), throttle)[2][0] for _ in range(3)]
+    assert reasons == ["bad_credential", "bad_credential", "too_many_tries"]
+    sent, inner, refused = run("http", "/v1/check", basic(USER, PASSWORD), throttle)
+    assert (inner.calls, refused, sent[0]["status"]) == (0, ["too_many_tries"], 401)
+    time.now = 1.0
+    assert run("http", "/v1/check", basic(USER, "wrong"), throttle)[2] == ["bad_credential"]
+    assert run("http", "/v1/check", basic(USER, PASSWORD), throttle)[2] == ["too_many_tries"]
+    time.now = 3.0
+    assert run("http", "/v1/check", basic(USER, PASSWORD), throttle)[1].calls == 1
+    assert run("http", "/v1/check", basic(USER, "wrong"), throttle)[2] == ["bad_credential"]
+
+
+def test_the_wait_has_a_cap_and_each_source_has_its_own_count() -> None:
+    time = FakeTime()
+    throttle = Throttle(time, free_tries=1, base_s=1.0, cap_s=2.0)
+    for _ in range(10):
+        throttle.fail("10.0.0.1")
+        time.now += 2.0
+    throttle.fail("10.0.0.1")
+    assert throttle.blocked("10.0.0.1") is True
+    assert throttle.blocked("10.0.0.2") is False
+    time.now += 2.0
+    assert throttle.blocked("10.0.0.1") is False

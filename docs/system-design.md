@@ -137,7 +137,7 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 | Part | Where | What it does |
 |---|---|---|
 | Model choice | `select_model` in `src/config/loader.py`, called by `preflight` in `src/pipeline/wiring.py` | Picks the model from `REFGAP_PROVIDER` and `REFGAP_MODEL`, or from `--provider` and `--model`. Stops the start with `bad_config`, `model_missing` or `key_missing` |
-| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when an OpenRouter model has no `eval` record with `result: pass` on `extract@v1` |
+| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when a model on a route that is not `ollama` has no `eval` record with `result: pass` on `extract@v1` and its own model id |
 | Fallback model | `attempts` and `fallback_model` in `src/config/loader.py`, run by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
 | Time split | `attempts` and `REMOTE_SHARE` in `src/config/loader.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
 | Retry | `_attempt` and `RETRY_TABLE` in `src/pipeline/wiring.py`, with `resilience.retry` | A bad schema retries at once. A model error retries with backoff. A time-out, an open breaker and a refusal stop the retry. The `retry` part of `models.yaml` gives at most 3 tries for each model |

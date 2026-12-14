@@ -121,7 +121,7 @@ The start check stops the start at the first fault, in this order. Each stop giv
 2. No model is given, and the route has no `default_model`: `model_missing`.
 3. The model is not in the models file, or it is on another route: `bad_config`.
 4. The route has `key_env`, and that key is empty: `key_missing`.
-5. An OpenRouter model has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`): `model_not_evaluated`.
+5. A model on a route that is not `ollama` has no passing `eval` record of its own id on the prompt version `extract@v1`: `model_not_evaluated`.
 
 The route `openrouter` has no default model. Thus OpenRouter always needs `REFGAP_MODEL`. An OpenRouter model gets 6 s of the 10 s limit of the model step. After a fault, the local default model answers in the rest of the 10 s.
 
@@ -133,7 +133,7 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 
 | Variable | What it does | Default |
 |---|---|---|
-| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required | None: the app does not start |
+| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. Required, with 16 characters or more | None: the app does not start |
 | `REFGAP_PROVIDER` | The route of the run, for example `openrouter`. `--provider` wins over it | `local` |
 | `REFGAP_MODEL` | The model of the run, for example `openrouter/gemini-3.8-flash`. `--model` wins over it | The `default_model` of the route |
 | `ROUTER_API_KEY` | The OpenRouter key. Required for an OpenRouter model | None |

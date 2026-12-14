@@ -2,6 +2,8 @@
 # src/config/loader.py checks this file with the same schema as models.yaml.
 # No other route. The key comes from the environment, never from this file.
 # Set REFGAP_PROVIDER=ai_gateway: the default route local is not in this file.
+# The model starts only with an eval record that passed on the current prompt and names its id.
+# It has no record yet, so it does not start until an eval run on the gateway model.
 # The host, the model id and the retention are [Assumption] until the AI Gateway team confirms them.
 schema: models
 version: 2

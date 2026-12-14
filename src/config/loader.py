@@ -19,7 +19,7 @@ BAD_CHECKLIST = Code.BAD_CHECKLIST
 KEY_MISSING = Code.KEY_MISSING
 MODEL_MISSING = Code.MODEL_MISSING
 MODEL_NOT_EVALUATED = Code.MODEL_NOT_EVALUATED
-EVALUATED_KINDS = frozenset({"openrouter"})
+UNGATED_KINDS = frozenset({"ollama"})
 DEFAULT_PROVIDER = "local"
 REMOTE_SHARE = 0.6
 
@@ -115,10 +115,10 @@ def select_model(config: ModelsConfig, provider: str | None, model: str | None, 
 
 def require_eval(config: ModelsConfig, model: str, prompt: str) -> None:
     entry = config.models[model]
-    if config.routes[entry.route].kind not in EVALUATED_KINDS:
+    if config.routes[entry.route].kind in UNGATED_KINDS:
         return
     record = entry.eval
-    if record is None or record.result != "pass" or record.prompt != prompt:
+    if record is None or record.result != "pass" or record.prompt != prompt or record.model != entry.id:
         raise ConfigError(MODEL_NOT_EVALUATED, ("models",))
 
 

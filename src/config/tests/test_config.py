@@ -241,7 +241,7 @@ def _with_eval(tmp_path: Path, value: dict[str, str] | None) -> tuple[ModelsConf
     if value is None:
         data["models"][name].pop("eval", None)
     else:
-        data["models"][name]["eval"] = value
+        data["models"][name]["eval"] = {"model": data["models"][name]["id"], **value}
     return load_models(_write(tmp_path, "models.yaml", data)), name
 
 
@@ -261,6 +261,7 @@ def test_each_openrouter_model_in_the_repo_passed_the_eval_on_the_current_prompt
         None,
         {"result": "fail", "prompt": PROMPT, "source": "test"},
         {"result": "pass", "prompt": "extract@v0", "source": "test"},
+        {"model": "other/model", "result": "pass", "prompt": PROMPT, "source": "test"},
     ],
 )
 def test_openrouter_model_without_a_passing_eval_stops_the_start(tmp_path: Path, value: dict[str, str] | None) -> None:
