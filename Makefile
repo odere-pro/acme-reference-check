@@ -13,7 +13,7 @@ BUNDLE ?= data/synthetic/bundle-08.json
 EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL -u REFGAP_TLS_CERT -u REFGAP_TLS_KEY
 
-.PHONY: help setup fmt lint type test test-run test-fast test-model bench check diagrams \
+.PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
         site bundle trace
@@ -50,6 +50,9 @@ test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 
 bench: ## p95 of the whole check through the local API with the real model (opt-in, needs Ollama): make bench BENCH_RUNS=20
 	$(SAFE_ENV) PYTHONPATH=eval $(UV) python eval/bench.py --runs $(or $(BENCH_RUNS),20)
+
+probe: ## The daily probe: 5 golden cases through the gateway with the configured model (opt-in, uses the model). Exit 1 when a case does not give its label
+	PYTHONPATH=eval $(UV) python eval/probe.py
 
 check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure trace lint-context lint-layers type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
