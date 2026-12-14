@@ -4,11 +4,10 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from gateway import Gateway, GatewayError
 from kernel import Code, CodedError
 from privacy import Identity, MaskedText, insert
 
@@ -38,6 +37,23 @@ class Answer(BaseModel):
 
 class ExtractFailed(CodedError):
     pass
+
+
+class ModelReply(Protocol):
+    @property
+    def text(self) -> str: ...
+
+    @property
+    def model(self) -> str: ...
+
+    @property
+    def route(self) -> str: ...
+
+
+class ModelDoor(Protocol):
+    def call(
+        self, model: str, text: MaskedText, identity: Identity | None = None, time_limit_s: float | None = None
+    ) -> ModelReply: ...
 
 
 @dataclass(frozen=True)
@@ -71,7 +87,7 @@ def _keep(answer: Answer, names: list[str]) -> dict[str, Item]:
 
 
 def extract(
-    gateway: Gateway,
+    gateway: ModelDoor,
     model: str,
     names: list[str],
     masked: MaskedText,
@@ -84,7 +100,7 @@ def extract(
     prompt = insert(template.replace("{elements}", elements), TEXT_SLOT, fenced)
     try:
         reply = gateway.call(model, prompt, identity, time_limit_s=time_limit_s)
-    except GatewayError as error:
+    except CodedError as error:
         raise ExtractFailed(error.code) from None
     try:
         answer = parse(reply.text)

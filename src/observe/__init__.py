@@ -4,6 +4,7 @@ from observe import codes
 from observe.config import ObserveConfig
 from observe.errors import BadLogLevel, BadTraceMode, LogFieldError, ObserveError
 from observe.log import event, logger, setup_logging
+from observe.step import model_step
 from observe.trace import setup_tracing
 
 __all__ = [
@@ -15,6 +16,7 @@ __all__ = [
     "codes",
     "event",
     "logger",
+    "model_step",
     "setup_logging",
     "setup_tracing",
 ]

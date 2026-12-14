@@ -168,7 +168,6 @@ name = "ADR 0013: the core does not import the operations layer"
 type = "forbidden"
 source_modules = ["kernel", "privacy", "rules", "validate", "merge", "extract", "bundle.model"]
 forbidden_modules = ["observe", "secure", "resilience"]
-allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "ADR 0003: kernel imports no feature"

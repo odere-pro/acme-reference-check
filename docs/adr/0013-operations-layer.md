@@ -65,6 +65,6 @@ The gateway stays the one model door (hard rule 2). `Gateway.call` will become a
 | Each module owns its parts | `test_architecture.py` in `make test` | One of the 3 modules has no `config.py` or no `codes.py` |
 | The module codes are app codes | A test in `make test` | A code in a `codes.py` is not a member of `kernel.Code` |
 
-Card B1 added the import contract for `observe`. Card B3 added both contracts in full and the `test_architecture.py` gates, and set this ADR to Accepted. The core contract has `allow_indirect_imports = true`, because `extract.step` imports `gateway`. Card B4 must remove that path, and then remove the option.
+Card B1 added the import contract for `observe`. Card B3 added both contracts in full and the `test_architecture.py` gates, and set this ADR to Accepted. Card B4 moved the span, the timer and the event to `observe.model_step`. `extract.step` now uses the port `ModelDoor` and does not import `gateway`. Thus the core contract also forbids the indirect imports.
 
 **Reviewer checks:** the reviewer checks that the glue of this app stays in `config` and `pipeline`, and not in the 3 modules.

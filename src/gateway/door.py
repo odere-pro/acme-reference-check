@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
@@ -11,7 +10,7 @@ from opentelemetry import trace
 
 from config.schema import ModelEntry, ModelsConfig, Route
 from kernel import Code, CodedError
-from observe import event
+from observe import event, model_step
 from privacy import Identity, MaskedText, find_pii
 from resilience import CallFailed, TimedOut, call_with_limit
 from secure import allowed_host
@@ -66,10 +65,6 @@ def _run(client: ModelClient, text: str, wait_s: float) -> str:
         raise GatewayFailed from None
 
 
-def _ms(started: float) -> int:
-    return int((time.monotonic() - started) * 1000)
-
-
 class Gateway:
     def __init__(
         self,
@@ -101,14 +96,10 @@ class Gateway:
             raise GatewayFailed from None
         if not allowed_host(client.host, self.allowed_hosts):
             raise GatewayRefused(Code.HOST_REFUSED)
-        started = time.monotonic()
-        outcome: str = Code.OK
-        with self.tracer.start_as_current_span("model_step", attributes={"model": model, "route": entry.route}) as span:
-            try:
-                return Reply(text=_run(client, text, limit), model=model, route=entry.route)
-            except GatewayError as error:
-                outcome = error.code
-                raise
-            finally:
-                span.set_attribute("outcome", outcome)
-                event("model_call", model=model, route=entry.route, ms=_ms(started), outcome=outcome)
+        return model_step(
+            self.tracer,
+            model,
+            entry.route,
+            lambda: Reply(text=_run(client, text, limit), model=model, route=entry.route),
+            (GatewayError,),
+        )

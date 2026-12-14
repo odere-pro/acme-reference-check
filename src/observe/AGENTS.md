@@ -20,6 +20,7 @@ An operator must see each model call, each fallback to the local model and each 
 |---|---|
 | `log.py` | `event`, `setup_logging`, the JSON format, the token pattern and the closed value check |
 | `trace.py` | `setup_tracing`: a console exporter when `REFGAP_TRACE=console` |
+| `step.py` | `model_step`: the `model_step` span, the timer and the `model_call` event around one model call |
 | `config.py` | `ObserveConfig`: a frozen dataclass with `from_mapping(mapping)` and the checks of the level and the trace mode |
 | `codes.py` | The code strings of `observe` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
@@ -33,6 +34,7 @@ An operator must see each model call, each fallback to the local model and each 
 - **Values:** a field value is a token of the audit pattern, a number, a flag or null. A value with a space or free text raises `LogFieldError`.
 - **Level:** `REFGAP_LOG_LEVEL` is `debug`, `info`, `warning` or `error`. The default is `info`. Another value stops the start with `bad_log_level`.
 - **Traces:** `REFGAP_TRACE=console` prints each span to stderr. Without it, no span leaves the process. Another value stops the start with `bad_trace_mode`.
+- **Model step:** `model_step(tracer, model, route, call, faults, clock)` runs `call` in one span. It writes one `model_call` event with the time in ms and the outcome. A fault of the `faults` list gives its `code` as the outcome. A different fault keeps `ok`.
 - **Events:** `observe` writes 5 events: `app_start`, `model_call`, `model_fallback`, `check_done` and `audit_write_failed`.
 - **Event fields:**
   - `app_start` has the route, the model and the fallback model of the run.

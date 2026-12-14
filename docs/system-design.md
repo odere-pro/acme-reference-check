@@ -51,7 +51,7 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) (Accepte
 - The 3 modules import only the standard library and their own third-party library. They import no package of this app, also not `kernel`.
 - Each module has its own `config.py` and `codes.py`. A module with a port also has `ports.py` and `fakes.py`. A different project can reuse one folder with its own mapping.
 - The core does not import the 3 modules. Only `gateway`, `pipeline`, `cli` and `api` attach them.
-- `Gateway.call` will run the check for personal data, `secure.allowed_host`, `observe.model_step` and `resilience.call_with_limit`, in this order.
+- `Gateway.call` runs the check for personal data, `secure.allowed_host`, `observe.model_step` and `resilience.call_with_limit`, in this order.
 - Each retry and each sleep stay inside the one limit of 10 s ([ADR 0002](adr/0002-model-time-limit-10s.md)).
 
 ## Pipeline

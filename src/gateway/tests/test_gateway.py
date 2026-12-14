@@ -5,6 +5,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from config import ModelEntry, ModelsConfig, Route, load_models, select_model
 from gateway import (
@@ -164,6 +167,19 @@ def test_model_call_is_logged_with_codes_only(caplog: pytest.LogCaptureFixture) 
     calls = [r.__dict__["fields"] for r in caplog.records if r.getMessage() == "model_call"]
     assert [(c["model"], c["route"], c["outcome"]) for c in calls] == [(primary, "local", "model_error")]
     assert CLEAN not in caplog.text
+
+
+@pytest.mark.req("R-M10")
+def test_a_model_call_gives_one_model_step_span_with_codes_only() -> None:
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    primary = _local()
+    factory = FakeFactory(modes={primary: "down"})
+    with pytest.raises(GatewayFailed):
+        Gateway(_config(), factory, tracer_provider=provider).call(primary, CLEAN)
+    spans = [(s.name, dict(s.attributes or {})) for s in exporter.get_finished_spans()]
+    assert spans == [("model_step", {"model": primary, "route": "local", "outcome": "model_error"})]
 
 
 class KeyMissingFactory:
