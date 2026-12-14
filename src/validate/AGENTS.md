@@ -50,9 +50,8 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 
 ### Limits of rule 2
 
-- The forms are a word list, and a word list is not complete. A new wording, a split sentence, another language or a spelling trick can get through.
+- [TODO.md](TODO.md) holds the open limits of rule 2: the wordings that the forms do not catch, the honest sentences that lose their evidence and the sentence split.
 - The check reads what the referral says, not if it is true. A false sentence that says that the electrocardiogram (ECG) is done stays evidence.
-- A note to a person, for example "Note to the reviewer:", also loses its evidence. The element then shows as `unclear`.
 
 ### Rules in the code
 

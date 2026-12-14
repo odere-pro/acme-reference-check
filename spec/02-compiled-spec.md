@@ -118,6 +118,8 @@ Each extra has a cut tag. When the scope must be smaller, the runner cuts the ex
 | R-S2 | Model ladder: hosted models (Mistral Small, gpt-oss-120b) against the local model | `model-ladder` | B-M31, B-S7 | eval |
 | R-S3 | Second specialty checklist | `second-specialty` | B-M23 | test |
 
+On 2026-12-14 the owner put the rest of the 3 extras out of scope. Section 8 lists each item.
+
 ## 8. Not now
 
 - A real EHR.
@@ -130,6 +132,17 @@ Each extra has a cut tag. When the scope must be smaller, the runner cuts the ex
 - A trusted time source for the audit time. The audit `ts` comes from the wall clock of the host. The facts use the referral date, not the wall clock.
 - A reload of the configuration while the server runs. A new models file, key or password needs a restart (ADR 0011).
 - A measure of the availability target of 99.5 % in `docs/architecture.md`.
+- The rest of the extras R-S1, R-S2 and R-S3. Each stays as it is built now: owner decision 2026-12-14.
+- A second specialty checklist (R-S3): owner decision 2026-12-14.
+- An eval run of the R-S2 model ladder: owner decision 2026-12-14.
+- A model comparison in this repo: owner decision 2026-12-14.
+- A users and user experience spec: owner decision 2026-12-14.
+- A state for each brief requirement: owner decision 2026-12-14.
+- A data generator: owner decision 2026-12-14.
+- A realism data set and a user experience data set: owner decision 2026-12-14.
+- A digest source for the `openai_compatible` route: owner decision 2026-12-14.
+- A kit AI inventory that reads `models.yaml` version 2: owner decision 2026-12-14.
+- A confirmed owner of the model choice (O-4): owner decision 2026-12-14.
 
 ## 9. Trace check
 

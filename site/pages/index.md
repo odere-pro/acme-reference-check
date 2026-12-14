@@ -11,7 +11,7 @@ A check in the referral form of the GP. It lists the missing information before 
 ## The idea
 
 - **Business problem:** about 1 in 5 referrals comes back, because information is missing **[Brief]**. Each return costs the GP a second send and adds weeks before care.
-- **The solution:** when the GP selects "Sign", the check reads the draft and the patient record. A card shows each missing or unclear item, with the text that proves it. The GP adds the item, or sends the referral as it is.
+- **The product:** when the GP selects "Sign", the check reads the draft and the patient record. A card shows each missing or unclear item, with the text that proves it. The GP adds the item, or sends the referral as it is.
 - **North star metric:** the share of referrals that come back because information is missing. The baseline is 1 in 5. The goal is a fall within 3 months of use.
 - **Guard metrics:** the card comes in 2 s or less, and the check never blocks the send.
 

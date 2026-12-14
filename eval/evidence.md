@@ -171,8 +171,8 @@ The build cut scope at this stage.
 
 - The cut order is: page, model ladder, second specialty, HL7. Stage 7 cut `page` (R-S1).
 - This stage cuts the next item: `model-ladder`, the extra R-S2 (hosted models against the local model).
-- R-S2 is not built. The eval uses the local model only.
-- The second specialty (R-S3) and HL7 stay in the plan.
+- At this stage R-S2 was not built. Later work added the OpenRouter route and 6 R-S2 tests, but no eval run of its models exists. The eval uses the local model only.
+- On 2026-12-14 the owner put the rest of R-S2 and the second specialty (R-S3) out of scope. HL7 is also out of scope. The "Not now" list of `spec/02-compiled-spec.md` holds each item.
 
 ## Acceptance commands
 

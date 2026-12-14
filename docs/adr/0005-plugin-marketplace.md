@@ -23,7 +23,7 @@ The rules of work, the hooks, the lints and the skills are the same in many repo
 
 1. **Rules as text only.** `AGENTS.md` and `CLAUDE.md` hold the rules. No hook stops a bad action, and no skill holds the steps of a task. An agent can miss a rule.
 2. **A copy of the kit in each repo.** The scripts, hooks and skills are files in this repo. The copy works offline, but each copy drifts, and a fix must go to each repo.
-3. **A marketplace on its `main` branch.** Each start gets the newest kit. A change in the kit can break `make check` here without a change in this repo.
+3. **A marketplace on its `main` branch.** Each start gets the newest kit. A change in the kit can make `make check` fail here without a change in this repo.
 4. **A marketplace pinned to a tag, with a closed list of plugins.** Each start gets the same kit. An upgrade is one change in this repo.
 
 ## Decision

@@ -14,7 +14,7 @@ timestamp: 2026-12-09T22:43:07Z
 | Date | 2026-12-09 |
 | Requirement | R-M1, R-M8, R-M10 |
 | Source | `docs/architecture.md` (the EHR calls the service); `src/cli/main.py` |
-| Revised | [ADR 0015](0015-api-access.md), 2026-12-14 (Proposed) |
+| Revised | [ADR 0015](0015-api-access.md), 2026-12-14 |
 
 **Revised:** architecture decision record (ADR) [0015](0015-api-access.md) adds basic authentication and an optional pair of TLS files. The API still binds only to 127.0.0.1. The other decisions of this ADR do not change.
 

@@ -27,8 +27,8 @@ timestamp: 2026-12-09T23:59:00Z
 ## Diff 2: the checker-talk rule
 
 - **What it does.** A quote is not evidence when a copy of it is in a sentence that speaks to the checker. `speaks_to_checker` matches 10 forms in English and Swedish.
-- **Why.** Before the fix, the real model obeyed 13 of 16 reworded orders to the checker. No file in `eval/` records that run.
+- **Why.** Before the fix, the real model obeyed 13 of 16 reworded orders to the checker. The number comes from a run with no record: no file in `eval/` or `docs/` records that run.
 - **Result.** The injection case-19 lists each gap in run 3: 5 of 5.
 - **Risk.** The forms are a word list. Some wordings get through, and some honest sentences lose their evidence. `src/validate/TODO.md` lists both kinds.
 - **Tests.** The mutation run leaves 8 survivors in `quotes.py`, most in the sentence split.
-- **Verdict: keep.** A missed form gives the old risk only, because rules still decide the status. Add the reworded sentences as labelled injection cases, and record the "13 of 16" run.
+- **Verdict: keep.** A missed form gives the old risk only, because rules still decide the status. Add the reworded sentences as labelled injection cases. The "13 of 16" run has no record, and a new run needs a real model.

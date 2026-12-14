@@ -87,7 +87,7 @@ Each outcome test calls `main` of `src/cli/main.py` with `check <bundle>`, a fak
 | R-M7 | `src/cli/tests/test_cli.py::test_outcome_text_against_record_is_conflict` | A "text against record" bundle | `current_medication` is `conflict`. The quote is the evidence and `ehr_hint` holds the record count (S7) |
 | R-M8 | `src/cli/tests/test_cli.py::test_outcome_output_matches_contract` | A complete bundle | The JSON matches the output schema. Findings are in checklist order. Each has element, status, evidence, source and versions (S18) |
 | R-M9 | `src/cli/tests/test_cli.py::test_outcome_hanging_model_gives_degraded_result` | A complete bundle with `fake_hang` | Exit 0. `degraded: true`. Text-only elements are `unclear` with source `rule` (S9) |
-| R-M10 | `src/cli/tests/test_cli.py::test_outcome_one_audit_line_without_content` | A bundle with known words in the referral text | `out/audit.jsonl` has 1 new line with the 14 fields of the design. No word of the referral text is in the line |
+| R-M10 | `src/cli/tests/test_cli.py::test_outcome_one_audit_line_without_content` | A bundle with known words in the referral text | `out/audit.jsonl` has 1 new line with the 15 fields of the design. No word of the referral text is in the line |
 
 ## Failure paths
 

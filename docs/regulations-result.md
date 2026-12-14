@@ -105,7 +105,7 @@ At stage 9, the check gave 30 PASS rows and 10 FAIL rows. The table keeps that r
 
 ## The REVIEW rows
 
-A REVIEW row is a question that code cannot answer. Examples: who reviews the audit log, and how long the audit lines are kept. Others: which users tried the output screen, and who accepted the residual risk of each hazard. Each question needs an owner and a written answer. [reg-review.md](reg-review.md) answers each of the 18 rows with cites. 9 answers say "Not decided. Gate before real data. Owner: QA/RA".
+A REVIEW row is a question that code cannot answer. Examples: who reviews the audit log, and how long the audit lines are kept. Others: which users tried the output screen, and who accepted the residual risk of each hazard. Each question needs an owner and a written answer. [reg-review.md](reg-review.md) answers each of the 18 rows with cites. 10 answers say "Not decided. Gate before real data. Owner: QA/RA".
 
 ## Limits
 

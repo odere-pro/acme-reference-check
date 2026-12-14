@@ -24,7 +24,7 @@ A model can invent a quote, obey text in a referral or fail. This folder limits 
 | `tests/test_extract.py` | Tests with a fake model |
 | `tests/test_door_contract.py` | The contract test: `Gateway` and `FakeDoor` give the same extraction and the same refusal |
 
-- **Rules:** do not edit `src/extract/prompts/extract@v1.md` without a new version and a new eval run. Keep the folder `src/extract/prompts/` free of other files. Do not import a provider library: use `gateway`.
+- **Rules:** do not edit `src/extract/prompts/extract@v1.md` without a new version and a new eval run. Keep the folder `src/extract/prompts/` free of other files. The test `test_prompt_body_is_unchanged` in `tests/test_extract.py` pins the prompt body. It compares the SHA-256 hash of the prompt text without frontmatter with `prompt_body` in `src/cli/tests/fixtures/golden.json`. An edit of the prompt fails it. Do not import a provider library: use `gateway`.
 - **Run:** `uv run pytest src/extract -q`: runs the extract tests.
 - **Docs:** [spec/04-models.md](../../spec/04-models.md) for the models and [docs/system-design.md](../../docs/system-design.md) for the call order.
 

@@ -1,5 +1,5 @@
 ---
-description: "The proposed decision to let the API use the production route when its host is on the allowlist and its model passed the eval."
+description: "The decision to let the API use the production route when its host is on the allowlist and its model passed the eval."
 tags: [adr, docs, api]
 timestamp: 2026-12-14T19:28:03Z
 ---

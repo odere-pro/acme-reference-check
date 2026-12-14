@@ -19,19 +19,19 @@ The local API sends referral text only to a model on this computer (architecture
 | File | What it holds |
 |---|---|
 | `checks.py` | `has_local_route(kind, host, policy)`, `has_gateway_route(kind, host, policy)`, `allowed_host(host, allowed)`, `media_type_ok(content_type, policy)` and `size_ok(size, policy)` |
-| `auth.py` | `BasicAuth(user, password)` with `check(header)`, and `BasicAuthMiddleware`: a pure ASGI middleware with no web framework import |
-| `config.py` | `BodyPolicy`, `LocalRoutePolicy` and `TlsConfig`: frozen dataclasses with `from_mapping(mapping)` and their checks |
+| `auth.py` | `BasicAuth(user, password)` with `check(header)`, `Throttle`, and `BasicAuthMiddleware`: a pure ASGI middleware with no web framework import |
+| `config.py` | `BodyPolicy`, `LocalRoutePolicy`, `GatewayRoutePolicy` and `TlsConfig`: frozen dataclasses with `from_mapping(mapping)` and their checks |
 | `codes.py` | The code strings of `secure` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
 | `__init__.py` | The public names. Import from `secure` |
-| `tests/` | The tests of the checks and of the configuration |
+| `tests/` | The tests of the checks, the configuration, the TLS pair, the middleware and the throttle (`test_auth.py`) |
 
 - **Local route:** `has_local_route` is true only for the kind `ollama` on `localhost`, `127.0.0.1` or `::1`. A `LocalRoutePolicy` changes the kind and the hosts.
 - **Gateway route:** `has_gateway_route` is true only for the kind `openai_compatible` on an allowed AI Gateway host. The default host is `ai-gateway.acme.example`. A `GatewayRoutePolicy` changes the kind and the hosts ([ADR 0019](../../docs/adr/0019-production-route-in-the-api.md)).
 - **Allowlist:** `allowed_host` is true only for a host in the given set. The gateway gives the set from `ModelsConfig.allowed_hosts`.
 - **Body:** `media_type_ok` reads the media type before the first `;` and ignores the case. `size_ok` is true for a size up to `BodyPolicy.max_bytes`.
 - **Basic authentication:** `check` compares the user and the password with `hmac.compare_digest`. An empty user or a password with fewer than `MIN_PASSWORD_CHARS` (16) characters raises `BadSecureConfig`. `repr` shows no credential.
-- **Middleware:** each path except `/health` needs the credential. A refusal gives 401 with `{"error_code":"unauthorized"}` and calls `on_refuse(reason)` with `no_credential` or `bad_credential`. The caller writes the log event.
+- **Middleware:** each path except an open path needs the credential. The default open path is `/health` only. `api.create_app` opens `/health` and `/ready` (`OPEN_PATHS` in `src/api/app.py` line 47). A refusal gives 401 with `{"error_code":"unauthorized"}` and calls `on_refuse(reason)` with `no_credential` or `bad_credential`. The caller writes the log event.
 - **Slow-down:** `Throttle` counts the wrong credentials of each client host. After 3 wrong tries, each new wrong try blocks the host for 1 s, then 2 s, 4 s and up to 60 s. A blocked request gets 401 and `on_refuse("too_many_tries")`, and the middleware does not check its credential. A good credential clears the count. A request with no credential does not count.
 - **Slow-down clock:** `Throttle` takes the clock function `monotonic`, so a test uses a fake time and no `sleep`. The refusal event has no source, because an address is personal data.
 - **TLS:** `TlsConfig(cert, key)` takes 2 file paths or none. One path alone raises `BadTlsConfig` with the code `bad_tls_config`. `enabled` is true when both paths are set. `secure` does not open the files.

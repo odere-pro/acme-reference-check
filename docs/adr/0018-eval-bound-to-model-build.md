@@ -1,5 +1,5 @@
 ---
-description: "The proposed decision to put the model digest in the eval record, and to compare the digest before each run."
+description: "The decision to put the model digest in the eval record, and to compare the digest before each run."
 tags: [adr, docs]
 timestamp: 2026-12-14T19:28:03Z
 ---
@@ -27,7 +27,7 @@ timestamp: 2026-12-14T19:28:03Z
 
 1. **Keep the name check.** The gate trusts the model name. A new build with the same name passes.
 2. **A digest in the eval record, checked at the start.** `make eval` writes the digest of the build that it measured. `preflight` gets the digest of the build that the route serves now and compares the two values.
-3. **A digest check on each call.** Each model reply gives its build. The check is exact, but most routes do not give the build in each reply, and the check adds time to each call.
+3. **A digest check on each call.** Each model output gives its build. The check is exact, but most routes do not give the build in each model output, and the check adds time to each call.
 
 ## Decision
 
@@ -59,6 +59,6 @@ Option 2. The code will obey these rules:
 The change of plan card C6 builds this record:
 
 - `Eval.digest` in `src/config/schema.py`, `require_eval` and `validate_run` in `src/config/loader.py`.
-- `model_digest` and `real_digests` in `src/gateway/clients.py`. The `ollama` route gives the digest of `/api/tags`. The `openrouter` route gives the `canonical_slug` of `/models`. The `openai_compatible` route gives no digest yet, so the AI Gateway route stops until the owner decides its source (`src/config/TODO.md`).
+- `model_digest` and `real_digests` in `src/gateway/clients.py`. The `ollama` route gives the digest of `/api/tags`. The `openrouter` route gives the `canonical_slug` of `/models`. The `openai_compatible` route gives no digest yet, so the AI Gateway route stops with `model_not_evaluated`. On 2026-12-14 the owner put the digest source of this route out of scope (the "Not now" list of `spec/02-compiled-spec.md`).
 - The line `Model digest` in `eval/RESULTS.md`, from `eval/evaltask/notes.py`.
 - The tests `src/config/tests/test_eval_digest.py`, `src/gateway/tests/test_digest.py` and `src/pipeline/tests/test_preflight_digest.py`.

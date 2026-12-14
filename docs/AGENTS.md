@@ -34,8 +34,9 @@ The files in this folder and in `adr/` are living docs. The sub-folders `present
 | `regulations-result.md` | The result of `make regcheck REG=all`, now and at stage 9 |
 | `reg-review.md` | The written answers to the regulation rules that a person must review, with file and line cites |
 | `mutation.md` | The generated mutation score of validate, merge and rules, from `make mutation` |
+| `ai-inventory.md` | The generated list of the model call sites, from `make ai-inventory WRITE=1`. `make check` compares it with the code. Do not edit it |
 | `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
-| `adr/` | The decision records 0001 to 0020. Each record from 0003 on has an Enforcement part that names its gate. A record with status Proposed is not yet true for the code |
+| `adr/` | The decision records 0001 to 0021. Each record from 0003 on has an Enforcement part that names its gate. A record with status Proposed is not yet true for the code |
 | `presentation/` | The 12 slides and the demo script of the talk |
 | `reviews/` | The agent review of the validate diffs. An agent review is not the review of a person |
 

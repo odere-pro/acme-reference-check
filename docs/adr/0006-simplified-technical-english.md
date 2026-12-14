@@ -37,6 +37,8 @@ Option 3.
 - The skill `house-rules:ste` writes, rewrites and audits text in STE.
 - A quote from a source document keeps its words. Tables, code blocks and command lines are not checked for sentence length.
 - No file has the line `lint-style: off`.
+- The lint runs at STE level 2 since 2026-12-14. `ste_vocab` in `devkit.toml` selects the kit vocabularies 1, 7 and 8: system design, security and privacy, and AI. Level 2 adds the "do not use" rule of these vocabularies.
+- `ste_keep` in `devkit.toml` lists each word that has a different meaning in this project. For example, a `lab` is a lab test, not a model provider, and `check` is the referral check.
 
 ## Consequences
 
