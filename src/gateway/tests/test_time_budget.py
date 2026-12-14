@@ -82,7 +82,7 @@ def _sent(timeout_s: float) -> httpx.Request:
 
     http = httpx.AsyncClient(transport=httpx.MockTransport(answer))
     client = AgentClient(entry, config.routes["openrouter"], TEST_KEYS, http_client=http)
-    assert client.complete("Question: stable angina?", timeout_s) == "ok"
+    assert client.complete("Question: stable angina?", timeout_s).text == "ok"
     assert json.loads(seen[0].content)["model"] == entry.id
     return seen[0]
 

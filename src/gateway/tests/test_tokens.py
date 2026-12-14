@@ -29,7 +29,7 @@ REPLY = {
 class CountingModel:
     host: str
 
-    def complete(self, text: str) -> Completion:
+    def complete(self, text: str, timeout_s: float) -> Completion:
         return Completion("{}", in_tokens=120, out_tokens=30)
 
 
@@ -37,7 +37,7 @@ class CountingModel:
 class PlainModel:
     host: str
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         return "{}"
 
 
@@ -78,7 +78,7 @@ def _completion() -> Completion | str:
     config = _config()
     entry = next(entry for entry in config.models.values() if entry.route == "openrouter")
     http = httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(200, json=REPLY)))
-    return AgentClient(entry, config.routes["openrouter"], TEST_KEYS, http_client=http).complete("Question?")
+    return AgentClient(entry, config.routes["openrouter"], TEST_KEYS, http_client=http).complete("Question?", 1.0)
 
 
 def test_the_agent_client_reads_the_usage_of_the_run() -> None:

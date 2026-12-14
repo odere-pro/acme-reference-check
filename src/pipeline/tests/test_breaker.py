@@ -77,7 +77,7 @@ class Broken:
     host: str
     calls: list[str]
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.calls.append(text)
         raise TypeError("bad code")
 

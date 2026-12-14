@@ -309,12 +309,12 @@ def test_scorer_rule_source_is_expected_only_when_degraded() -> None:
 class Counting:
     host: str = "localhost"
 
-    def complete(self, text: str) -> Completion:
+    def complete(self, text: str, timeout_s: float) -> Completion:
         return Completion("{}", in_tokens=120, out_tokens=30)
 
 
 @pytest.mark.req("R-S2")
 def test_recording_keeps_the_token_counts_of_each_call() -> None:
     calls: list[task.Call] = []
-    assert task.Recording(Counting(), MODEL, calls).complete("x") == Completion("{}", 120, 30)
+    assert task.Recording(Counting(), MODEL, calls).complete("x", 1.0) == Completion("{}", 120, 30)
     assert [(c.input_tokens, c.output_tokens, c.reply) for c in calls] == [(120, 30, "{}")]

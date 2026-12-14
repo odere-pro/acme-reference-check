@@ -23,9 +23,9 @@ class Blocked:
     host: str
     gate: threading.Event
 
-    def complete(self, text: str) -> str:
+    def complete(self, text: str, timeout_s: float) -> str:
         self.gate.wait()
-        return Fake(self.host).complete(text)
+        return Fake(self.host).complete(text, timeout_s)
 
 
 @dataclass
