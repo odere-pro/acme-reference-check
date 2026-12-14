@@ -19,6 +19,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `present
 | File | What it holds |
 |---|---|
 | `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line, the exit codes and the HTTP status codes |
+| `patterns.md` | The 14 design patterns: the code, the ADR, the gate and the steps to extend each one. `scripts/tests/test_patterns_doc.py` checks each code reference |
 | `usage.md` | The guide for users: what the service does, how to test it, the CLI and the API. The site shows its test table and its API part |
 | `framing.md` | Part 1 in full: the idea, the core technical problem and the riskiest assumption. `site/pages/index.md` is the short version |
 | `diagrams/*.svg` | The diagrams, written by `make diagrams` from `scripts/diagrams.py`. Do not edit an SVG file. Edit the spec in the script |
@@ -33,7 +34,7 @@ The files in this folder and in `adr/` are living docs. The sub-folders `present
 | `reg-review.md` | The written answers to the regulation rules that a person must review, with file and line cites |
 | `mutation.md` | The generated mutation score of validate, merge and rules, from `make mutation` |
 | `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
-| `adr/` | The decision records 0001 to 0012. Each record from 0003 on has an Enforcement part that names its gate. A record with status Proposed is not yet true for the code |
+| `adr/` | The decision records 0001 to 0016. Each record from 0003 on has an Enforcement part that names its gate. A record with status Proposed is not yet true for the code |
 | `presentation/` | The 12 slides and the demo script of the talk |
 | `reviews/` | The agent review of the validate diffs. An agent review is not the review of a person |
 

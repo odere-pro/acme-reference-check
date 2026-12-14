@@ -40,6 +40,8 @@ The local API sends referral text only to a model on this computer (architecture
 - **Codes:** `src/pipeline/tests/test_operations.py` proves that each code in `codes.py` is a member of `kernel.Code`.
 - **Run:** `uv run pytest src/secure -q`.
 
+- **Patterns:** [docs/patterns.md](../../docs/patterns.md) gives the patterns of this module, their gates and the steps to extend them.
+
 ### Reuse in another project
 
 Copy the folder `src/secure/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.

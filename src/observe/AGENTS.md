@@ -45,6 +45,8 @@ An operator must see each model call, each fallback to the local model and each 
 - **Run:** `uv run pytest src/observe -q`.
 - **Docs:** [docs/usage.md](../../docs/usage.md) and [docs/dx.md](../../docs/dx.md).
 
+- **Patterns:** [docs/patterns.md](../../docs/patterns.md) gives the patterns of this module, their gates and the steps to extend them.
+
 ### Reuse in another project
 
 Copy the folder `src/observe/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.

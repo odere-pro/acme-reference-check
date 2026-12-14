@@ -14,6 +14,7 @@ timestamp: 2026-12-08T15:31:13Z
 | Hard rules | [AGENTS.md](AGENTS.md) |
 | Feature map | [src/AGENTS.md](src/AGENTS.md) |
 | Design | [docs/system-design.md](docs/system-design.md) |
+| Patterns: where each one is in the code and how to extend it | [docs/patterns.md](docs/patterns.md) |
 | Tests | [docs/test-plan.md](docs/test-plan.md) |
 | GitHub setup | [docs/github-setup.md](docs/github-setup.md) |
 

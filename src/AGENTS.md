@@ -41,6 +41,7 @@ A small folder per feature keeps each change local and each rule easy to find. I
   - `secure` gives the host check, the local-route check, the body limits, basic authentication and the TLS pair ([ADR 0015](../docs/adr/0015-api-access.md)). The gateway runs the host check. The API attaches the rest.
   - `resilience` gives the time limit, the retry with backoff, the minimum try time, the circuit breaker and the fallback helper ([ADR 0014](../docs/adr/0014-resilience-policy.md)). The gateway runs the time limit. The config package builds the policies. The pipeline runs the retry, the breakers and the chain. The API keeps one breaker set.
   - The `AGENTS.md` of each module has a part "Reuse in another project".
+- **Patterns:** [docs/patterns.md](../docs/patterns.md) maps each pattern to its code, its ADR and its gate. Before you add a retry, a check, a port or a middleware, read its row. Extend the pattern that exists. Do not write a second copy.
 - **Ports:** a port is a narrow `Protocol` in `<feature>/ports.py`, with a fake in `<feature>/fakes.py` and one contract test ([ADR 0008](../docs/adr/0008-ports-and-fakes.md)). Before a change to the structure, read the Enforcement part of ADRs 0003 and 0007 to 0012.
 - **Run:** `make test`: runs the tests of all features.
 - **Tests:** `src/pipeline/tests/test_packages.py` proves that each feature is a top-level package.

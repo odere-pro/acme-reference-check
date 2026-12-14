@@ -40,7 +40,7 @@ Each agent reads only the layers that its task needs. Start at L0 and stop at th
 | L0 | This file: the hard rules | `AGENTS.md` |
 | L1 | The kit rules | The `house-rules`, `reg-check` and `pii-guard` plugins |
 | L2 | The rules of the folder that a change touches | The `AGENTS.md` of that folder, and its `TODO.md` when it has open items |
-| L3 | The spec and the design | `spec/` and `docs/`, first `docs/system-design.md` and `docs/test-plan.md` |
+| L3 | The spec, the design and the patterns | `spec/` and `docs/`, first `docs/system-design.md`, `docs/patterns.md` and `docs/test-plan.md` |
 | L4 | The kit skills | `house-rules:slice-plan`, `house-rules:verify`, `reg-check:<id>`, `pii-guard:check-privacy` |
 
 - Do not read a full layer when one file answers the question.

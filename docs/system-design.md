@@ -13,6 +13,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
 | Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. |
 | Tests | [test-plan.md](test-plan.md) |
+| Patterns | [patterns.md](patterns.md): the code, the decision record and the gate of each pattern, with the diagrams of the model call, the retry and the breaker |
 
 ## Module layout
 
@@ -111,6 +112,8 @@ For an OpenRouter model, the local default model answers first, before the rules
 The source of each finding is `rule`, `ehr` or `ai` (R-M8). A finding with source `ai` is a model finding (European Union (EU) AI Act Art 50).
 
 ## Model call
+
+![Model call: the patterns on the path of one check](diagrams/model-call.svg)
 
 The extract step calls `Gateway.call` in `src/gateway/door.py`. The gateway calls the model through `AgentClient` in `src/gateway/clients.py`, which wraps a PydanticAI `Agent`:
 

@@ -48,6 +48,8 @@ A slow model, a bad answer or a model fault must not stop a referral check. The 
 - **Threads:** only `resilience` imports `threading`. The test `test_only_resilience_imports_threading` in `src/pipeline/tests/test_architecture.py` stops a different module that imports it.
 - **Run:** `uv run pytest src/resilience -q`.
 
+- **Patterns:** [docs/patterns.md](../../docs/patterns.md) gives the patterns of this module, their gates and the steps to extend them.
+
 ### Reuse in another project
 
 Copy the folder `src/resilience/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.

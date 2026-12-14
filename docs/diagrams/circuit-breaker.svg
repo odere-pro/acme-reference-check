@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 410" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#1d1f21" role="img" aria-label="Circuit breaker: the 3 states of one model">
+<title>Circuit breaker: the 3 states of one model</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5560"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="1170" height="410" fill="#ffffff"/>
+<rect x="40" y="110" width="300" height="96" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="190.0" y="144.0" text-anchor="middle" font-weight="600">Closed</text>
+<text x="190.0" y="162.0" text-anchor="middle" fill="#5c6166" font-size="12">each call runs</text>
+<text x="190.0" y="180.0" text-anchor="middle" fill="#5c6166" font-size="12">a good call clears the count</text>
+<rect x="435" y="110" width="300" height="96" rx="8" fill="#fff6f5" stroke="#d68b84" stroke-dasharray="5 4"/>
+<text x="585.0" y="144.0" text-anchor="middle" font-weight="600">Open</text>
+<text x="585.0" y="162.0" text-anchor="middle" fill="#5c6166" font-size="12">each call raises CircuitOpen</text>
+<text x="585.0" y="180.0" text-anchor="middle" fill="#5c6166" font-size="12">pipeline gives circuit_open</text>
+<rect x="830" y="110" width="300" height="96" rx="8" fill="#ffffff" stroke="#6fa784"/>
+<text x="980.0" y="144.0" text-anchor="middle" font-weight="600">Half-open</text>
+<text x="980.0" y="162.0" text-anchor="middle" fill="#5c6166" font-size="12">1 trial call runs</text>
+<text x="980.0" y="180.0" text-anchor="middle" fill="#5c6166" font-size="12">the other calls raise CircuitOpen</text>
+<rect x="40" y="300" width="530" height="90" rx="8" fill="#f7f8f9" stroke="#c9d3dc"/>
+<text x="305.0" y="331.0" text-anchor="middle" font-weight="600">Code</text>
+<text x="305.0" y="349.0" text-anchor="middle" fill="#5c6166" font-size="12">resilience/breaker.py: Breaker, Breakers</text>
+<text x="305.0" y="367.0" text-anchor="middle" fill="#5c6166" font-size="12">resilience/config.py: BreakerPolicy</text>
+<rect x="600" y="300" width="530" height="90" rx="8" fill="#f7f8f9" stroke="#c9d3dc"/>
+<text x="865.0" y="331.0" text-anchor="middle" font-weight="600">Values and test</text>
+<text x="865.0" y="349.0" text-anchor="middle" fill="#5c6166" font-size="12">models.yaml resilience.breaker: faults 3, cool_s 30</text>
+<text x="865.0" y="367.0" text-anchor="middle" fill="#5c6166" font-size="12">src/resilience/tests/test_breaker.py</text>
+<g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)"><path d="M340 158H433"/><path d="M735 158H828"/><path d="M1030 206V250H190V208"/></g>
+<g fill="none" stroke="#b3261e" stroke-width="1.6" marker-end="url(#r)" stroke-dasharray="6 4"><path d="M930 110V70H585V108"/></g>
+<g font-size="12" fill="#4a5560"><text x="352" y="148">3 faults</text><text x="745" y="148">after 30 s</text><text x="470" y="268">a good trial closes it</text></g>
+<g font-size="12" fill="#b3261e"><text x="610" y="62">a failed trial opens it again, with a new cool-down</text></g>
+</svg>

@@ -50,7 +50,7 @@ You need Ollama with the model `gemma4:e4b-mlx`. The route and the model come fr
    uv run refgap check data/synthetic/bundle-08.json
    ```
 
-   `make run` uses `bundle-08.json` when you do not give `BUNDLE`. It stops before the check when `AUDIT_HMAC_KEY` is not set. `make` exits 2 on each failure, so use the CLI to see the exit codes below.
+   `make run` uses `bundle-08.json` when you do not give `BUNDLE`. It stops before the check when `AUDIT_HMAC_KEY` is not set. The `make` command exits 2 on each failure. Use the CLI to see the exit codes below.
 
 The output is JSON: `request_id`, `degraded`, `findings` and `versions`. Each finding has an element, a status, a source and its `evidence`. The evidence is an exact quote from the referral or a record reference. It is `null` when the element is missing.
 
@@ -102,5 +102,6 @@ The presentation site is at <https://odere-pro.github.io/acme-reference-check/>.
 - [CHANGELOG.md](CHANGELOG.md): the changes of each release.
 - [TODO.md](TODO.md): the open items of the project.
 - [docs/architecture.md](docs/architecture.md) and [docs/system-design.md](docs/system-design.md): the design.
+- [docs/patterns.md](docs/patterns.md): the design patterns, with the code, the decision record, the gate and the diagrams of each one.
 - [docs/test-plan.md](docs/test-plan.md): where each test lives and what it proves.
 - [spec/02-compiled-spec.md](spec/02-compiled-spec.md): the requirements with their IDs.

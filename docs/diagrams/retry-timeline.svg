@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 420" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#1d1f21" role="img" aria-label="Retry with backoff inside the 10 s limit: one example">
+<title>Retry with backoff inside the 10 s limit: one example</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5560"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect width="1170" height="420" fill="#ffffff"/>
+<rect x="25" y="40" width="670" height="180" rx="10" fill="#f3f6f9" stroke="#c9d3dc"/><text x="41" y="66" font-weight="700" font-size="15">Attempt 1: OpenRouter model, 6 s</text>
+<rect x="695" y="40" width="455" height="180" rx="10" fill="#f3f6f9" stroke="#c9d3dc"/><text x="711" y="66" font-weight="700" font-size="15">Attempt 2: local model, the rest</text>
+<rect x="35" y="120" width="165" height="64" rx="8" fill="#fff6f5" stroke="#d68b84" stroke-dasharray="5 4"/>
+<text x="117.5" y="147.0" text-anchor="middle" font-weight="600">try 1</text>
+<text x="117.5" y="165.0" text-anchor="middle" fill="#5c6166" font-size="12">model_error</text>
+<rect x="255" y="120" width="165" height="64" rx="8" fill="#fff6f5" stroke="#d68b84" stroke-dasharray="5 4"/>
+<text x="337.5" y="147.0" text-anchor="middle" font-weight="600">try 2</text>
+<text x="337.5" y="165.0" text-anchor="middle" fill="#5c6166" font-size="12">model_error</text>
+<rect x="530" y="120" width="160" height="64" rx="8" fill="#fff6f5" stroke="#d68b84" stroke-dasharray="5 4"/>
+<text x="610.0" y="147.0" text-anchor="middle" font-weight="600">try 3</text>
+<text x="610.0" y="165.0" text-anchor="middle" fill="#5c6166" font-size="12">time_out</text>
+<rect x="700" y="120" width="105" height="64" rx="8" fill="#fff6f5" stroke="#d68b84" stroke-dasharray="5 4"/>
+<text x="752.5" y="147.0" text-anchor="middle" font-weight="600">try 1</text>
+<text x="752.5" y="165.0" text-anchor="middle" fill="#5c6166" font-size="12">bad_schema</text>
+<rect x="810" y="120" width="128" height="64" rx="8" fill="#f6f1fb" stroke="#b19cd0"/>
+<text x="874.0" y="147.0" text-anchor="middle" font-weight="600">try 2</text>
+<text x="874.0" y="165.0" text-anchor="middle" fill="#5c6166" font-size="12">good answer</text>
+<rect x="35" y="300" width="540" height="96" rx="8" fill="#f7f8f9" stroke="#c9d3dc"/>
+<text x="305.0" y="325.0" text-anchor="middle" font-weight="600">Code</text>
+<text x="305.0" y="343.0" text-anchor="middle" fill="#5c6166" font-size="12">resilience/retry.py: retry, Wait</text>
+<text x="305.0" y="361.0" text-anchor="middle" fill="#5c6166" font-size="12">resilience/config.py: RetryPolicy, backoff</text>
+<text x="305.0" y="379.0" text-anchor="middle" fill="#5c6166" font-size="12">pipeline/wiring.py: RETRY_TABLE</text>
+<rect x="600" y="300" width="535" height="96" rx="8" fill="#f7f8f9" stroke="#c9d3dc"/>
+<text x="867.5" y="325.0" text-anchor="middle" font-weight="600">Values and test</text>
+<text x="867.5" y="343.0" text-anchor="middle" fill="#5c6166" font-size="12">models.yaml resilience.retry: tries 3, base_s 0.5,</text>
+<text x="867.5" y="361.0" text-anchor="middle" fill="#5c6166" font-size="12">factor 2, cap_s 2, min_try_s 1</text>
+<text x="867.5" y="379.0" text-anchor="middle" fill="#5c6166" font-size="12">src/pipeline/tests/test_retry.py</text>
+<g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)"><path d="M35 250H1140"/></g>
+<g fill="none" stroke="#b3261e" stroke-width="1.6" marker-end="url(#r)" stroke-dasharray="6 4"><path d="M1135 40V246"/></g>
+<g font-size="12" fill="#4a5560"><text x="196" y="112">wait 0.5 s</text><text x="440" y="112">wait 1 s</text><text x="770" y="112">at once</text></g>
+<g font-size="12" fill="#5c6166"><text x="27" y="272">0 s</text><text x="137" y="272">1 s</text><text x="247" y="272">2 s</text><text x="357" y="272">3 s</text><text x="467" y="272">4 s</text><text x="577" y="272">5 s</text><text x="687" y="272">6 s</text><text x="797" y="272">7 s</text><text x="907" y="272">8 s</text><text x="1017" y="272">9 s</text><text x="1127" y="272">10 s</text></g>
+<g font-size="12" fill="#b3261e"><text x="965" y="210">10 s limit, ADR 0002</text></g>
+</svg>
