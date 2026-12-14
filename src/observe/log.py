@@ -14,14 +14,12 @@ from kernel import Code, CodedError
 LOGGER_NAME = "refgap"
 DEFAULT_LEVEL = "INFO"
 LEVELS = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR}
-EXIT_BAD_LOG_LEVEL = 2
 
 Value = str | int | float | bool | None
 
 
 class BadLogLevel(CodedError):
     code = Code.BAD_LOG_LEVEL
-    exit_code = EXIT_BAD_LOG_LEVEL
 
 
 class LogFieldError(ValueError):

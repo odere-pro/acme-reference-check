@@ -20,9 +20,8 @@ NO_AUTHORED_ON = Code.NO_AUTHORED_ON
 
 
 class Refused(CodedError):
-    def __init__(self, status: int, code: Code, reason: Code | None = None) -> None:
+    def __init__(self, code: Code, reason: Code | None = None) -> None:
         super().__init__(code)
-        self.status = status
         self.reason = reason
 
     def body(self) -> dict[str, str]:
@@ -31,17 +30,17 @@ class Refused(CodedError):
 
 def check_media_type(content_type: str) -> None:
     if content_type.split(";")[0].strip().lower() not in MEDIA_TYPES:
-        raise Refused(415, UNSUPPORTED_MEDIA_TYPE)
+        raise Refused(UNSUPPORTED_MEDIA_TYPE)
 
 
 def check_length(content_length: str | None) -> None:
     if content_length and content_length.isdigit() and int(content_length) > MAX_BODY_BYTES:
-        raise Refused(413, BODY_TOO_LARGE)
+        raise Refused(BODY_TOO_LARGE)
 
 
 def check_size(size: int) -> None:
     if size > MAX_BODY_BYTES:
-        raise Refused(413, BODY_TOO_LARGE)
+        raise Refused(BODY_TOO_LARGE)
 
 
 def decode(body: bytes) -> str:
@@ -49,7 +48,7 @@ def decode(body: bytes) -> str:
     try:
         return body.decode("utf-8")
     except UnicodeDecodeError:
-        raise Refused(422, BAD_BUNDLE, NOT_JSON) from None
+        raise Refused(BAD_BUNDLE, NOT_JSON) from None
 
 
 def _resources(parsed: dict[str, Any]) -> list[dict[str, Any]]:
@@ -83,8 +82,8 @@ def reason(raw: str) -> Code | None:
 def read(raw: str) -> Referral:
     found = reason(raw)
     if found is not None:
-        raise Refused(422, BAD_BUNDLE, found)
+        raise Refused(BAD_BUNDLE, found)
     try:
         return read_bundle(raw)
     except BadBundle:
-        raise Refused(422, BAD_BUNDLE, NOT_FHIR_BUNDLE) from None
+        raise Refused(BAD_BUNDLE, NOT_FHIR_BUNDLE) from None

@@ -16,7 +16,8 @@ A user needs one command and an audit record that holds no content. It serves R-
 
 | File | What it holds |
 |---|---|
-| `main.py` | Argument parser, `main` and the exit codes |
+| `main.py` | Argument parser and `main` |
+| `exits.py` | `EXIT_CODES`: the one table from each `Code` to its exit code |
 | `trail.py` | Gives `check_line` and `failure_line` from `src/pipeline/trail.py` to `main.py` |
 | `__main__.py` | Entry for `python -m cli check <bundle>` |
 

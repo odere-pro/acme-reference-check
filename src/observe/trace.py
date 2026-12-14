@@ -13,12 +13,10 @@ from kernel import Code, CodedError
 
 CONSOLE = "console"
 SERVICE = "refgap"
-EXIT_BAD_TRACE_MODE = 2
 
 
 class BadTraceMode(CodedError):
     code = Code.BAD_TRACE_MODE
-    exit_code = EXIT_BAD_TRACE_MODE
 
 
 def setup_tracing(mode: str, stream: IO[str] | None = None) -> TracerProvider | None:

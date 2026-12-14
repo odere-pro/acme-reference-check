@@ -10,6 +10,7 @@ from pathlib import Path
 
 from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BadBundle
+from cli.exits import EXIT_CODES
 from cli.trail import check_line, failure_line, record
 from config import (
     MODEL_ENV,
@@ -30,8 +31,6 @@ from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
 from pipeline import Deps, preflight, render, run_check
 from rules import CHECKLIST_PATH, Rules
 
-EXIT_OK = 0
-EXIT_BAD_INPUT = 2
 DEFAULT_USER = "cli-user"
 INTERNAL_ERROR = Code.INTERNAL_ERROR
 
@@ -81,9 +80,9 @@ def _outcome(
         checked = run_check(args.bundle, deps)
     except (BadBundle, ConfigError) as error:
         line = failure_line(error.code, key, args.user, _ms(clock, started), clock.now())
-        return line, json.dumps({"error_code": error.code}), EXIT_BAD_INPUT
+        return line, json.dumps({"error_code": error.code}), EXIT_CODES[error.code]
     text = render(checked.output)
-    return check_line(checked, key, args.user, text, _ms(clock, started), clock.now()), text, EXIT_OK
+    return check_line(checked, key, args.user, text, _ms(clock, started), clock.now()), text, EXIT_CODES[Code.OK]
 
 
 def main(
@@ -103,7 +102,7 @@ def main(
         provider = setup_tracing(settings.trace_mode)
     except (AuditKeyMissing, BadLogLevel, BadTraceMode) as error:
         print(error.code, file=sys.stderr)
-        return error.exit_code
+        return EXIT_CODES[error.code]
     started = clock.monotonic()
     sink = FileAuditSink(args.audit)
     make = partial(
@@ -122,6 +121,6 @@ def main(
         record(line, sink)
     except AuditWriteFailed as error:
         print(error.code, file=sys.stderr)
-        return error.exit_code
+        return EXIT_CODES[error.code]
     out(text)
     return code

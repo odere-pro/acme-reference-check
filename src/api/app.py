@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException
 from api.examples import EXAMPLES_DIR, request_body
 from api.guard import refuse_remote
 from api.intake import Refused, check_length, check_media_type, check_size, decode, read
+from api.status import HTTP_STATUS
 from audit import DEFAULT_PATH, AuditLine, AuditSink, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BAD_BUNDLE
 from config import MODELS_PATH, Settings, load_models, resolve
@@ -67,7 +68,7 @@ class Checker:
             referral = read(decode(await _body(request)))
         except Refused as error:
             line = failure_line(BAD_BUNDLE, self.key, USER, _ms(self.deps.clock, started), self.deps.clock.now())
-            return JSONResponse(error.body(), status_code=error.status, headers=_headers(line)), line
+            return JSONResponse(error.body(), status_code=HTTP_STATUS[error.code], headers=_headers(line)), line
         checked = await run_in_threadpool(check, referral, self.deps)
         text = render(checked.output)
         line = check_line(checked, self.key, USER, text, _ms(self.deps.clock, started), self.deps.clock.now())
@@ -80,24 +81,28 @@ class Checker:
             response, line = await self._answer(request, started)
         except Exception:
             line = failure_line(INTERNAL_ERROR, self.key, USER, _ms(self.deps.clock, started), self.deps.clock.now())
-            response = JSONResponse({"error_code": INTERNAL_ERROR}, status_code=500, headers=_headers(line))
+            response = JSONResponse(
+                {"error_code": INTERNAL_ERROR}, status_code=HTTP_STATUS[INTERNAL_ERROR], headers=_headers(line)
+            )
         try:
             record(line, self.audit)
         except AuditWriteFailed:
-            return JSONResponse({"error_code": AUDIT_UNAVAILABLE}, status_code=503, headers=_headers(line))
+            return JSONResponse(
+                {"error_code": AUDIT_UNAVAILABLE}, status_code=HTTP_STATUS[AUDIT_UNAVAILABLE], headers=_headers(line)
+            )
         return response
 
 
 def _codes_only(app: FastAPI) -> None:
     async def http_error(request: Request, exc: Exception) -> Response:
-        status = exc.status_code if isinstance(exc, HTTPException) else 400
+        status = exc.status_code if isinstance(exc, HTTPException) else HTTP_STATUS[Code.HTTP_ERROR]
         return JSONResponse({"error_code": HTTP_CODES.get(status, Code.HTTP_ERROR)}, status_code=status)
 
     async def bad_request(request: Request, exc: Exception) -> Response:
-        return JSONResponse({"error_code": Code.BAD_REQUEST}, status_code=422)
+        return JSONResponse({"error_code": Code.BAD_REQUEST}, status_code=HTTP_STATUS[Code.BAD_REQUEST])
 
     async def internal(request: Request, exc: Exception) -> Response:
-        return JSONResponse({"error_code": INTERNAL_ERROR}, status_code=500)
+        return JSONResponse({"error_code": INTERNAL_ERROR}, status_code=HTTP_STATUS[INTERNAL_ERROR])
 
     app.add_exception_handler(HTTPException, http_error)
     app.add_exception_handler(RequestValidationError, bad_request)
