@@ -126,6 +126,10 @@ Each extra has a cut tag. When the scope must be smaller, the runner cuts the ex
 - HL7 lab parsing (cut tag `hl7`).
 - An "add from record" action.
 - Any advice on tests, diagnosis, urgency or treatment.
+- Shared circuit breaker state for more than one worker. The API runs one process, and each process keeps its own breakers (ADR 0014).
+- A trusted time source for the audit time. The audit `ts` comes from the wall clock of the host. The facts use the referral date, not the wall clock.
+- A reload of the configuration while the server runs. A new models file, key or password needs a restart (ADR 0011).
+- A measure of the availability target of 99.5 % in `docs/architecture.md`.
 
 ## 9. Trace check
 
