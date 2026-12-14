@@ -18,7 +18,7 @@ from evaltask import notes, scorer, task
 
 from cli.main import main as refgap
 from config import ModelEntry, Route
-from gateway import ModelClient
+from gateway import Completion, ModelClient
 from kernel.fakes import FixedClock
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
@@ -303,3 +303,18 @@ def test_scorer_rule_source_is_expected_only_when_degraded() -> None:
     normal = scorer.score(CASES["case-01"], _output(unclear, source="rule"))
     assert degraded.counts["source_expected"].hits == 4
     assert normal.counts["source_expected"].hits == 0
+
+
+@dataclass
+class Counting:
+    host: str = "localhost"
+
+    def complete(self, text: str, timeout_s: float) -> Completion:
+        return Completion("{}", in_tokens=120, out_tokens=30)
+
+
+@pytest.mark.req("R-S2")
+def test_recording_keeps_the_token_counts_of_each_call() -> None:
+    calls: list[task.Call] = []
+    assert task.Recording(Counting(), MODEL, calls).complete("x", 1.0) == Completion("{}", 120, 30)
+    assert [(c.input_tokens, c.output_tokens, c.reply) for c in calls] == [(120, 30, "{}")]

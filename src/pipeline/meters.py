@@ -9,7 +9,7 @@ from observe import MetricRow
 METRICS_TABLE: Mapping[str, MetricRow] = MappingProxyType(
     {
         "app_start": MetricRow(labels=("provider", "model", "fallback")),
-        "model_call": MetricRow(labels=("model", "route", "outcome"), histogram="ms"),
+        "model_call": MetricRow(labels=("model", "route", "outcome"), histogram="ms", sums=("in_tokens", "out_tokens")),
         "model_retry": MetricRow(labels=("model", "reason"), histogram="wait_ms"),
         "model_fallback": MetricRow(labels=("from_model", "to_model", "reason")),
         "check_error": MetricRow(labels=("error_type",)),

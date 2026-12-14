@@ -78,3 +78,16 @@ def test_unknown_mode_is_refused() -> None:
     with pytest.raises(BadMetricsMode) as error:
         setup_metrics("otlp", TABLE)
     assert error.value.code == "bad_metrics_mode"
+
+
+@pytest.mark.req("R-S2")
+def test_a_sum_field_adds_its_value_to_its_own_counter() -> None:
+    stream = io.StringIO()
+    table = {"model_call": MetricRow(labels=("model",), histogram="ms", sums=("in_tokens", "out_tokens"))}
+    assert setup_metrics("console", table, stream) is not None
+    event("model_call", model="local/x", ms=250, in_tokens=120, out_tokens=30)
+    event("model_call", model="local/x", ms=250, in_tokens=80, out_tokens=10)
+    stop_metrics()
+    points = _points(stream)
+    assert [p["value"] for p in points["refgap.model_call.in_tokens"]] == [200]
+    assert [p["value"] for p in points["refgap.model_call.out_tokens"]] == [40]

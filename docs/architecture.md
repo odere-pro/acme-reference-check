@@ -8,7 +8,7 @@ timestamp: 2026-12-08T21:06:42Z
 
 **Bottom line:** the check is a pipeline of small steps in code. Personal data stops at the mask, and only masked text goes through the one gateway to the model. When an OpenRouter model fails, the local model answers. When the local model fails or is slow, the check gives a rules-only result and never blocks the send.
 
-The target for a warm check is 2 s at the 95th percentile (p95), and the model step has a hard limit of 10 s. On 2026-12-13 the warm local model call took 1.778 s at p95. The cost per call is 0 dollars (USD) on the local model, but the token counts are not measured. Availability is not measured.
+The target for a warm check is 2 s at the 95th percentile (p95), and the model step has a hard limit of 10 s. On 2026-12-13 the warm local model call took 1.778 s at p95. The cost per call is 0 dollars (USD) on the local model. The gateway now keeps the token counts of each call, but no eval has measured them yet. Availability is not measured.
 
 | Field | Value |
 |---|---|
@@ -107,7 +107,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 |---|---|
 | Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.778 s on 2026-12-13, 100 calls on the local model. The cold warm-up call took 6.8 s, so warm the model first. Hard limit of the model step: 10 s |
 | Latency of the whole check | Target: 2 s or less. Measured: not yet. Each audit line holds `latency_ms`, so a load test can measure it |
-| Cost per call | Target: under 0.001 USD. Measured: 0 USD on the local model. Estimate for a hosted model: about 0.000135 USD. The gateway gives no token counts |
+| Cost per call | Target: under 0.001 USD. Measured: 0 USD on the local model. Hosted estimate: about 0.000135 USD. The `model_call` event holds `in_tokens` and `out_tokens` |
 | Availability | Target: 99.5 % in office hours. Measured: not yet. An outage gives no findings, and the GP can still send |
 | Security | Target: only masked text to the model, only hosts on the allowlist. Measured: the gateway refuses both. `make pii-scan` finds 0 strings |
 | Access control | Target: the token of the GP, no standing read, the EHR checks the care relationship, mutual TLS to the gateway. Measured: not built. The prototype reads a file |
@@ -174,7 +174,7 @@ Each metric comes from a field of the audit line in `src/audit/line.py`, or it i
 | Changed assumption | Effect on the architecture |
 |---|---|
 | Cloud-only model | The route changes to the AI Gateway or a zero-retention hosted route. The mask and the allowlist stay. A data processing agreement and a duty of secrecy for the supplier are needed. The latency target needs a new measurement |
-| Volume times 100 | The check becomes a service with a queue and more than one worker. A local model on one laptop is not enough: a model server or a hosted route is needed. The audit log needs rotation and a store. The cost per call then matters, so the gateway must give token counts |
+| Volume times 100 | The check becomes a service with a queue and more than one worker. A local model on one laptop is not enough: a model server or a hosted route is needed. The audit log needs rotation and a store. The cost per call then matters. The gateway gives the token counts of each call in the `model_call` event |
 | HL7 v2 only | An integration engine maps HL7 v2 to FHIR `Observation` before the adapter. The rest of the pipeline does not change. The cut tag `hl7` comes back into the plan |
 | Own checklist per clinic | The checklist path comes from the receiving clinic. Each clinic owns and signs its YAML file. The schema check of R-M2 stays. The eval needs labelled cases for each checklist |
 | Real patient data allowed | A DPIA, the PDL access log and an AuditEvent for each record read become release gates. QA/RA confirms the intended purpose and the MDR status. The synthetic data label in the README changes |

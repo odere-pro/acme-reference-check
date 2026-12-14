@@ -36,7 +36,7 @@ An operator must see each model call, each fallback to the local model and each 
 - **Level:** `REFGAP_LOG_LEVEL` is `debug`, `info`, `warning` or `error`. The default is `info`. Another value stops the start with `bad_log_level`.
 - **Traces:** `REFGAP_TRACE=console` prints each span to stderr. Without it, no span leaves the process. Another value stops the start with `bad_trace_mode`.
 - **Metrics:** `REFGAP_METRICS=console` prints the metrics to stderr when the run ends. Without it, no metric leaves the process. Another value stops the start with `bad_metrics_mode`. The app gives the table, so `observe` knows no event name of this app.
-- **Model step:** `model_step(tracer, model, route, call, faults, clock)` runs `call` in one span. It writes one `model_call` event with the time in ms and the outcome. A fault of the `faults` list gives its `code` as the outcome. A different fault keeps `ok`.
+- **Model step:** `model_step(tracer, model, route, call, faults, clock, counts)` runs `call` in one span. It writes one `model_call` event with the time in ms, the outcome and the token counts `in_tokens` and `out_tokens`. `counts` reads the counts from the answer. A fault gives 0. A fault of the `faults` list gives its `code` as the outcome. A different fault keeps `ok`.
 - **Events:** `observe` writes 5 events: `app_start`, `model_call`, `model_fallback`, `check_done` and `audit_write_failed`. The API adds the event `unauthorized` through `event()`. `pipeline.service` adds `check_error` with the error class name only.
 - **Event fields:**
   - `app_start` has the route, the model and the fallback model of the run.

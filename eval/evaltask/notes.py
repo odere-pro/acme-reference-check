@@ -13,7 +13,7 @@ SCORER_LINES = (
     "Scorer: recall_missing counts a labelled gap as found when the output is not present.",
     "Scorer: false_alarms_per_complete counts each complete case-run with one element not present.",
 )
-USAGE_LINE = "Token counts: the gateway gives none, so calls.jsonl holds 0 tokens. Latency is measured."
+USAGE_LINE = "Token counts: the gateway gives the counts of the model, or 0. Latency is measured."
 
 
 def _tags(report: EvalReport, cases: Sequence[Case]) -> list[str]:
