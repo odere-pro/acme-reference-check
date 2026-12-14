@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException
 from api.examples import EXAMPLES_DIR, request_body
 from api.guard import refuse_remote
 from api.intake import Refused, check_length, check_media_type, check_size, decode, read
-from audit import DEFAULT_PATH, AuditLine, AuditWriteFailed, audit_key
+from audit import DEFAULT_PATH, AuditLine, AuditSink, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BAD_BUNDLE
 from config import MODELS_PATH, load_models, pick_model
 from gateway import ClientFactory
@@ -61,7 +61,7 @@ def _freeze(models: Path) -> Path:
 
 
 class Checker:
-    def __init__(self, deps: Deps, rules: Rules, key: bytes, audit: Path) -> None:
+    def __init__(self, deps: Deps, rules: Rules, key: bytes, audit: AuditSink) -> None:
         self.deps = deps
         self.rules = rules
         self.key = key
@@ -135,7 +135,7 @@ def create_app(
         clock=clock,
     )
     preflight(deps, environ)
-    checker = Checker(deps, load_rules(deps.checklist), key, audit)
+    checker = Checker(deps, load_rules(deps.checklist), key, FileAuditSink(audit))
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app)
 

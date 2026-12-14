@@ -152,3 +152,11 @@ def write_line(line: AuditLine, path: Path = DEFAULT_PATH) -> None:
             handle.write(line.to_json() + "\n")
     except OSError:
         raise AuditWriteFailed from None
+
+
+@dataclass(frozen=True)
+class FileAuditSink:
+    path: Path = DEFAULT_PATH
+
+    def write(self, line: AuditLine) -> None:
+        write_line(line, self.path)

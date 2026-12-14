@@ -10,8 +10,8 @@ timestamp: 2026-12-14T00:40:59Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed. It becomes Accepted when the `AuditSink` card adds the port gate |
-| Date | 2026-12-14 |
+| Status | Accepted |
+| Date | 2026-12-14, accepted 2026-12-14 with the time gate and the port gate |
 | Requirement | R-M9, R-M10 |
 | Source | `src/gateway/door.py`, `src/pipeline/wiring.py`, `src/audit/line.py`, `src/extract/step.py` |
 
@@ -59,6 +59,6 @@ The repo will not use a DI container, a generic repository, a saga, a state-mach
 | The core does no file access | `test_architecture.py` in `make test` | A core module calls `open`, `Path.read_text`, `Path.read_bytes` or `Path.open` |
 | A port has a narrow interface | `test_architecture.py` in `make test` | A `Protocol` in a `ports.py` has more than 2 methods |
 
-The `Clock` card adds the time gate, and the `AuditSink` card adds the port gate. The configuration card of architecture decision record (ADR) [0011](0011-configuration.md) adds the file gate.
+The time gate, the port gate and the narrow interface gate are in `src/pipeline/tests/test_architecture.py`. The configuration card of architecture decision record (ADR) [0011](0011-configuration.md) adds the file gate. `gateway.door.ModelClient` is not yet in a `ports.py`. `src/gateway/TODO.md` holds that item.
 
 **Reviewer checks:** the reviewer checks that a contract test makes the same assertions on the fake and on the real adapter.

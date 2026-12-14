@@ -62,3 +62,42 @@ def test_the_time_gate_finds_each_form_of_a_direct_call() -> None:
         "from time import sleep",
         "time.monotonic",
     ]
+
+
+MAX_PORT_METHODS = 2
+
+
+def _is_protocol(node: ast.ClassDef) -> bool:
+    return any(isinstance(base, ast.Name) and base.id == "Protocol" for base in node.bases)
+
+
+def _port_problems(src: Path) -> list[str]:
+    problems: list[str] = []
+    for ports in sorted(src.glob("*/ports.py")):
+        feature = ports.parent
+        if not (feature / "fakes.py").is_file():
+            problems.append(f"{feature.name}: no fakes.py")
+        if not list((feature / "tests").glob("test_*contract*.py")):
+            problems.append(f"{feature.name}: no contract test")
+        for node in ast.walk(ast.parse(ports.read_text(encoding="utf-8"))):
+            methods = [n for n in getattr(node, "body", []) if isinstance(n, ast.FunctionDef)]
+            if isinstance(node, ast.ClassDef) and _is_protocol(node) and len(methods) > MAX_PORT_METHODS:
+                problems.append(f"{feature.name}.{node.name}: {len(methods)} methods")
+    return problems
+
+
+@pytest.mark.req("R-M10")
+def test_each_port_has_a_fake_a_contract_test_and_a_narrow_interface() -> None:
+    assert sorted(p.parent.name for p in SRC.glob("*/ports.py")) == ["audit", "kernel"]
+    assert _port_problems(SRC) == []
+
+
+@pytest.mark.req("R-M10")
+def test_the_port_gate_finds_each_problem(tmp_path: Path) -> None:
+    feature = tmp_path / "wide"
+    (feature / "tests").mkdir(parents=True)
+    methods = "".join(f"    def m{i}(self) -> None: ...\n" for i in range(3))
+    (feature / "ports.py").write_text(
+        f"from typing import Protocol\nclass Wide(Protocol):\n{methods}", encoding="utf-8"
+    )
+    assert _port_problems(tmp_path) == ["wide: no fakes.py", "wide: no contract test", "wide.Wide: 3 methods"]
