@@ -24,8 +24,8 @@ TEMPERATURE = 0
 INCLUDE_CONTENT = False
 
 
-def _provider(route: Route, env: Mapping[str, str]) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
-    key = env.get(route.key_env or "", "").strip() or None
+def _provider(route: Route, keys: Mapping[str, str]) -> OllamaProvider | OpenRouterProvider | OpenAIProvider:
+    key = keys.get(route.key_env or "", "").strip() or None
     if route.key_env and key is None:
         raise RuntimeError(Code.KEY_MISSING)
     if route.kind == "ollama":
@@ -37,13 +37,13 @@ def _provider(route: Route, env: Mapping[str, str]) -> OllamaProvider | OpenRout
 
 class AgentClient:
     def __init__(
-        self, entry: ModelEntry, route: Route, env: Mapping[str, str], tracer_provider: TracerProvider | None = None
+        self, entry: ModelEntry, route: Route, keys: Mapping[str, str], tracer_provider: TracerProvider | None = None
     ) -> None:
         self.host = route.host
         self.settings: dict[str, Any] = {**entry.settings, "temperature": TEMPERATURE}
         self.include_content = INCLUDE_CONTENT
         self.agent: Agent[None, str] = Agent(
-            OpenAIChatModel(entry.id, provider=_provider(route, env)),
+            OpenAIChatModel(entry.id, provider=_provider(route, keys)),
             output_type=str,
             model_settings=cast(ModelSettings, self.settings),
             capabilities=[
@@ -58,8 +58,8 @@ class AgentClient:
             raise RuntimeError(Code.MODEL_ERROR) from None
 
 
-def real_factory(env: Mapping[str, str], tracer_provider: TracerProvider | None = None) -> ClientFactory:
+def real_factory(keys: Mapping[str, str], tracer_provider: TracerProvider | None = None) -> ClientFactory:
     def make(name: str, entry: ModelEntry, route: Route) -> ModelClient:
-        return AgentClient(entry, route, env, tracer_provider)
+        return AgentClient(entry, route, keys, tracer_provider)
 
     return make

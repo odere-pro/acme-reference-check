@@ -11,7 +11,7 @@ timestamp: 2026-12-14T00:40:59Z
 | Field | Value |
 |---|---|
 | Status | Proposed. It becomes Accepted when the 3 configuration cards add their gates |
-| Date | 2026-12-14 |
+| Date | 2026-12-14, changed 2026-12-14: `from_env(env)` and the `_API_KEY` suffix |
 | Requirement | R-M10 |
 | Source | `src/config/loader.py`, `src/pipeline/wiring.py`, `src/api/app.py`, `src/cli/main.py`, `src/audit/line.py`, `src/observe/log.py`, `src/observe/trace.py`, `src/gateway/clients.py` |
 
@@ -33,7 +33,9 @@ timestamp: 2026-12-14T00:40:59Z
 
 Option 3. The code will obey these rules:
 
-- `config/settings.py` holds `Settings.from_env(env, models)`. It is a frozen, closed schema. It holds the route, the model, the log level, the trace mode, the audit key and the keys of the routes.
+- `config/settings.py` holds `Settings.from_env(env)`. It is a frozen dataclass. It holds the route, the model, the log level, the trace mode, the audit key and the keys of the routes.
+- The name of a route key ends with `_API_KEY`. The schema of `Route` checks it. `Settings` thus collects the route keys without the models file. The audit key thus stays the first check of the start, as before.
+- `Settings` holds the raw values. The feature that uses a value checks it, such as `audit_key()`, `setup_logging()` and `setup_tracing()`. The codes and the exit codes thus do not change.
 - A secret field has `repr=False`. A missing key stops the start with a code. A key has no default value.
 - `cli` and `api` call `Settings.from_env()` one time. Each other feature gets values.
 - `models.yaml`, the checklist and the prompt load one time, at the start. `Deps` holds `ModelsConfig`, `Rules`, the prompt text and `Settings`.
@@ -58,6 +60,6 @@ Option 3. The code will obey these rules:
 | The precedence | A table test of `resolve()` in `make test` | One row of the precedence gives a different model |
 | A key has no default | A test in `make test` | A route with an empty key does not stop the start |
 
-The settings card adds the environment gate. The load-once card adds the `Deps` gate and the import gate. The precedence card adds the table test.
+The settings card added the environment gate and the key name rule. The load-once card adds the `Deps` gate and the import gate. The precedence card adds the table test.
 
 **Reviewer checks:** the reviewer checks that a new variable is a field of `Settings` and that the variable is in `docs/guide-models.md`.

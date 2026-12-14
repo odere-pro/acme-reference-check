@@ -6,7 +6,6 @@ import hashlib
 import hmac
 import json
 import re
-from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -16,7 +15,6 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from kernel import Code, CodedError
 
-KEY_ENV = "AUDIT_HMAC_KEY"
 EXIT_AUDIT_KEY_MISSING = 3
 EXIT_AUDIT_WRITE_FAILED = 4
 DEFAULT_PATH = Path("out/audit.jsonl")
@@ -43,9 +41,9 @@ class AuditFieldError(ValueError):
         self.field = field
 
 
-def audit_key(env: Mapping[str, str]) -> bytes:
+def audit_key(value: str) -> bytes:
     """The HMAC key from the environment. It has no default value."""
-    value = env.get(KEY_ENV, "").strip()
+    value = value.strip()
     if not value:
         raise AuditKeyMissing
     return value.encode("utf-8")

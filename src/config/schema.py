@@ -13,13 +13,14 @@ class _Closed(BaseModel):
 
 
 Name = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}$")]
+KeyName = Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9_]*_API_KEY$")]
 Term = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Route(_Closed):
     kind: Literal["ollama", "openrouter", "openai_compatible"]
     base_url: str
-    key_env: str | None = None
+    key_env: KeyName | None = None
     provider: dict[str, Any] | None = None
     default_model: Name | None = None
 

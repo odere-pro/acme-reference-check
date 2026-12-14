@@ -16,6 +16,7 @@ from config.loader import (
     select_model,
 )
 from config.schema import Checklist, ChecklistElement, ModelEntry, Route
+from config.settings import MODEL_ENV, PROVIDER_ENV, Settings
 
 __all__ = [
     "BAD_CHECKLIST",
@@ -23,14 +24,17 @@ __all__ = [
     "DEFAULT_PROVIDER",
     "KEY_MISSING",
     "MODELS_PATH",
+    "MODEL_ENV",
     "MODEL_MISSING",
     "MODEL_NOT_EVALUATED",
+    "PROVIDER_ENV",
     "Checklist",
     "ChecklistElement",
     "ConfigError",
     "ModelEntry",
     "ModelsConfig",
     "Route",
+    "Settings",
     "fallback_model",
     "load_checklist",
     "load_models",

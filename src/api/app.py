@@ -18,12 +18,12 @@ from api.guard import refuse_remote
 from api.intake import Refused, check_length, check_media_type, check_size, decode, read
 from audit import DEFAULT_PATH, AuditLine, AuditSink, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BAD_BUNDLE
-from config import MODELS_PATH, load_models, pick_model
+from config import MODELS_PATH, Settings, load_models, pick_model
 from gateway import ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import setup_tracing
-from pipeline import Deps, check, preflight, render, selection_from
+from pipeline import Deps, check, preflight, render
 from pipeline.trail import check_line, failure_line, record
 from rules import Rules, load_rules
 
@@ -118,23 +118,24 @@ def create_app(
     audit: Path = DEFAULT_PATH,
     examples: Path = EXAMPLES_DIR,
     clock: Clock = SYSTEM_CLOCK,
+    settings: Settings | None = None,
 ) -> FastAPI:
-    environ = os.environ if env is None else env
-    key = audit_key(environ)
+    settings = settings or Settings.from_env(os.environ if env is None else env)
+    key = audit_key(settings.audit_key)
     frozen = _freeze(models)
-    route, model = selection_from(environ)
+    route, model = settings.provider, settings.model
     config = load_models(frozen)
     refuse_remote(config, pick_model(config, route, model))
-    provider = setup_tracing(environ)
+    provider = setup_tracing(settings.trace_mode)
     deps = Deps(
-        factory or real_factory(environ, provider),
+        factory or real_factory(settings.keys, provider),
         models=frozen,
         provider=route,
         model=model,
         tracer_provider=provider,
         clock=clock,
     )
-    preflight(deps, environ)
+    preflight(deps, settings.keys)
     checker = Checker(deps, load_rules(deps.checklist), key, FileAuditSink(audit))
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app)

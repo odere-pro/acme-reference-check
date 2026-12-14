@@ -348,7 +348,7 @@ def test_server_does_not_start_without_the_audit_key(monkeypatch: pytest.MonkeyP
 @pytest.mark.req("R-M4")
 def test_server_binds_to_the_loopback_host_only(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, Any] = {}
-    monkeypatch.setattr(api.main, "build", lambda: "app")
+    monkeypatch.setattr(api.main, "build", lambda settings: "app")
     monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: seen.update(kwargs))
     api.main.main()
     assert seen["host"] == "127.0.0.1"

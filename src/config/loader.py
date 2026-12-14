@@ -97,12 +97,12 @@ def pick_model(config: ModelsConfig, provider: str | None, model: str | None) ->
     return name
 
 
-def select_model(config: ModelsConfig, provider: str | None, model: str | None, env: Mapping[str, str]) -> str:
+def select_model(config: ModelsConfig, provider: str | None, model: str | None, keys: Mapping[str, str]) -> str:
     """A route with a key name needs that key in the environment before the start. No default key."""
     name = pick_model(config, provider, model)
     route_name = config.models[name].route
     key_env = config.routes[route_name].key_env
-    if key_env and not env.get(key_env, "").strip():
+    if key_env and not keys.get(key_env, "").strip():
         place = ".".join(("routes", route_name, "key_env"))
         raise ConfigError(KEY_MISSING, (place,))
     return name

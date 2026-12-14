@@ -104,18 +104,18 @@ def test_patient_ref_is_a_keyed_hash() -> None:
 
 def test_missing_audit_key_stops_the_check_with_exit_3() -> None:
     with pytest.raises(AuditKeyMissing) as error:
-        audit_key({})
+        audit_key("")
     assert error.value.code == "audit_key_missing"
     assert error.value.exit_code == 3
 
 
 def test_empty_audit_key_counts_as_missing() -> None:
     with pytest.raises(AuditKeyMissing):
-        audit_key({"AUDIT_HMAC_KEY": "  "})
+        audit_key("  ")
 
 
 def test_audit_key_comes_from_the_environment_only() -> None:
-    assert audit_key({"AUDIT_HMAC_KEY": "test-key-not-a-secret"}) == KEY
+    assert audit_key("test-key-not-a-secret") == KEY
 
 
 def test_unwritable_path_raises_audit_write_failed(tmp_path: Path) -> None:

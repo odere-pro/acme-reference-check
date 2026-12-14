@@ -10,12 +10,12 @@ from pathlib import Path
 from audit import DEFAULT_PATH, AuditKeyMissing, AuditLine, AuditWriteFailed, FileAuditSink, audit_key
 from bundle import BadBundle
 from cli.trail import check_line, failure_line, record
-from config import MODELS_PATH, ConfigError
+from config import MODEL_ENV, MODELS_PATH, PROVIDER_ENV, ConfigError, Settings
 from gateway import TIME_LIMIT_S, ClientFactory
 from gateway.clients import real_factory
 from kernel import SYSTEM_CLOCK, Clock, Code
 from observe import BadLogLevel, BadTraceMode, setup_logging, setup_tracing
-from pipeline import MODEL_ENV, PROVIDER_ENV, Deps, preflight, render, run_check, selection_from
+from pipeline import Deps, preflight, render, run_check
 from rules import CHECKLIST_PATH
 
 EXIT_OK = 0
@@ -54,10 +54,10 @@ def _ms(clock: Clock, started: float) -> int:
 
 
 def _outcome(
-    args: argparse.Namespace, deps: Deps, env: Mapping[str, str], key: bytes, started: float
+    args: argparse.Namespace, deps: Deps, keys: Mapping[str, str], key: bytes, started: float
 ) -> tuple[AuditLine, str, int]:
     try:
-        preflight(deps, env)
+        preflight(deps, keys)
         checked = run_check(args.bundle, deps)
     except (BadBundle, ConfigError) as error:
         line = failure_line(error.code, key, args.user, _ms(deps.clock, started), deps.clock.now())
@@ -76,29 +76,28 @@ def main(
 ) -> int:
     """The output goes to stdout only after its audit line is written. A failed audit write gives exit 4."""
     args = _parser().parse_args(argv)
-    environ = os.environ if env is None else env
+    settings = Settings.from_env(os.environ if env is None else env)
     try:
-        key = audit_key(environ)
-        setup_logging(environ)
-        provider = setup_tracing(environ)
+        key = audit_key(settings.audit_key)
+        setup_logging(settings.log_level)
+        provider = setup_tracing(settings.trace_mode)
     except (AuditKeyMissing, BadLogLevel, BadTraceMode) as error:
         print(error.code, file=sys.stderr)
         return error.exit_code
     started = clock.monotonic()
     sink = FileAuditSink(args.audit)
-    env_provider, env_model = selection_from(environ)
     deps = Deps(
-        factory or real_factory(environ, provider),
+        factory or real_factory(settings.keys, provider),
         checklist=args.checklist,
         models=args.models,
         time_limit_s=time_limit_s,
-        provider=args.provider or env_provider,
-        model=args.model or env_model,
+        provider=args.provider or settings.provider,
+        model=args.model or settings.model,
         tracer_provider=provider,
         clock=clock,
     )
     try:
-        line, text, code = _outcome(args, deps, environ, key, started)
+        line, text, code = _outcome(args, deps, settings.keys, key, started)
     except Exception:
         record(failure_line(INTERNAL_ERROR, key, args.user, _ms(clock, started), clock.now()), sink)
         raise
