@@ -1,3 +1,4 @@
+import io
 import json
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -6,13 +7,17 @@ import pytest
 
 from audit.fakes import MemoryAuditSink
 from bundle import BadBundle, Referral, load_bundle
-from config import Settings, load_models, resolve
+from config import ModelEntry, Route, Settings, breaker_policy, load_models, resolve
 from config.files import load_prompt, load_rules
+from gateway import GatewayFailed, ModelClient
+from gateway.clients import real_factory
 from kernel import CheckState, Code, CodedError
 from kernel.fakes import FixedClock
+from observe import setup_logging
 from pipeline import NO_MODEL, RULES_ONLY, Checked, Deps, Output, Versions
 from pipeline.service import Outcome, Trail, end_state, run
 from pipeline.tests.test_pipeline import BUNDLE, FakeFactory
+from resilience import Breakers
 
 pytestmark = pytest.mark.req("R-M10")
 
@@ -93,3 +98,71 @@ def _checked(route: str, failure: str | None, degraded: bool) -> Checked:
 )
 def test_each_check_has_one_end_state(checked: Checked, state: CheckState) -> None:
     assert end_state(checked) == state
+
+
+class NoKeyFactory:
+    def __init__(self) -> None:
+        self.made: list[str] = []
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        self.made.append(name)
+        if route.kind == "openrouter":
+            return real_factory({})(name, entry, route)
+        return FakeFactory()(name, entry, route)
+
+
+def test_a_missing_key_at_call_time_gives_key_missing_in_the_audit_line() -> None:
+    config = load_models()
+    remote = next(name for name, entry in config.models.items() if entry.route == "openrouter")
+    factory = NoKeyFactory()
+    run_config = resolve(config, Settings(provider="openrouter", model=remote))
+    deps = Deps(factory, config, load_rules(), load_prompt(), run_config)
+    sink = MemoryAuditSink()
+    outcome = _run(lambda: (load_bundle(BUNDLE), deps), sink)
+    assert sink.lines[0].result == Code.KEY_MISSING
+    assert outcome.result == CheckState.DEGRADED
+    assert factory.made == [remote]
+
+
+def _events(stream: io.StringIO, name: str) -> list[dict[str, object]]:
+    return [line for line in map(json.loads, stream.getvalue().splitlines()) if line["event"] == name]
+
+
+def test_an_unexpected_error_logs_its_type_and_never_its_message() -> None:
+    stream = io.StringIO()
+    setup_logging("info", stream)
+    _run(_raises(KeyError("Synthetic referral text")), MemoryAuditSink())
+    found = _events(stream, "check_error")
+    assert [(line["level"], line["error_type"]) for line in found] == [("error", "KeyError")]
+    assert "Synthetic" not in stream.getvalue()
+
+
+class AuthFailed:
+    host = "openrouter.ai"
+
+    def complete(self, text: str) -> str:
+        raise GatewayFailed(Code.MODEL_AUTH_ERROR)
+
+
+class AuthFactory:
+    def __init__(self) -> None:
+        self.made: list[str] = []
+
+    def __call__(self, name: str, entry: ModelEntry, route: Route) -> ModelClient:
+        self.made.append(name)
+        return AuthFailed() if route.kind == "openrouter" else FakeFactory()(name, entry, route)
+
+
+def test_a_rejected_key_is_not_tried_again_and_is_not_a_breaker_fault() -> None:
+    config = load_models()
+    remote = next(name for name, entry in config.models.items() if entry.route == "openrouter")
+    factory = AuthFactory()
+    breakers = Breakers(breaker_policy(config), FixedClock(START))
+    run_config = resolve(config, Settings(provider="openrouter", model=remote))
+    deps = Deps(factory, config, load_rules(), load_prompt(), run_config, breakers=breakers)
+    sink = MemoryAuditSink()
+    runs = breaker_policy(config).faults + 1
+    for _ in range(runs):
+        _run(lambda: (load_bundle(BUNDLE), deps), sink)
+    assert [line.result for line in sink.lines] == [Code.MODEL_AUTH_ERROR] * runs
+    assert factory.made == [remote] * runs

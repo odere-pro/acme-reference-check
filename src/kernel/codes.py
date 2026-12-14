@@ -10,6 +10,8 @@ class Code(StrEnum):
     HOST_REFUSED = "host_refused"
     TIME_OUT = "time_out"
     MODEL_ERROR = "model_error"
+    MODEL_AUTH_ERROR = "model_auth_error"
+    MODEL_NOT_FOUND = "model_not_found"
     BAD_SCHEMA = "bad_schema"
     GATEWAY_ERROR = "gateway_error"
     CIRCUIT_OPEN = "circuit_open"
@@ -57,11 +59,14 @@ MODEL_FAULTS = frozenset(
         Code.HOST_REFUSED,
         Code.TIME_OUT,
         Code.MODEL_ERROR,
+        Code.MODEL_AUTH_ERROR,
+        Code.MODEL_NOT_FOUND,
         Code.BAD_SCHEMA,
         Code.GATEWAY_ERROR,
         Code.CIRCUIT_OPEN,
     }
 )
+SETUP_FAULTS = frozenset({Code.KEY_MISSING, Code.MODEL_AUTH_ERROR, Code.MODEL_NOT_FOUND})
 START_FAULTS = frozenset(
     {
         Code.BAD_CHECKLIST,

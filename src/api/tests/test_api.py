@@ -1,4 +1,5 @@
 import base64
+import io
 import json
 import re
 from collections.abc import Callable
@@ -17,6 +18,7 @@ from cli import main as cli_main
 from config import ConfigError, ModelEntry, Route
 from gateway import ModelClient
 from kernel.fakes import FixedClock
+from observe import setup_logging
 from pipeline import Output
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
@@ -269,6 +271,24 @@ def test_unexpected_error_does_not_reach_the_server_log(tmp_path: Path) -> None:
     app = create_app(BrokenFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl")
     response = post(TestClient(app, raise_server_exceptions=True, headers=CREDENTIAL), raw(8))
     assert response.json() == {"error_code": "error"}
+
+
+@pytest.mark.req("R-M10")
+def test_an_error_outside_the_check_writes_its_type_and_one_audit_line(tmp_path: Path) -> None:
+    stream = io.StringIO()
+    setup_logging("info", stream)
+    app = create_app(FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+    def broken() -> None:
+        raise KeyError("Synthetic referral text")
+
+    app.add_api_route("/broken", broken)
+    response = TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL).get("/broken")
+    assert (response.status_code, response.json()) == (500, {"error_code": "error"})
+    assert [line["result"] for line in audit_lines(tmp_path)] == ["error"]
+    found = [json.loads(line) for line in stream.getvalue().splitlines()]
+    assert [line.get("error_type") for line in found if line["event"] == "check_error"] == ["KeyError"]
+    assert "Synthetic" not in stream.getvalue()
 
 
 @pytest.mark.req("R-M10")

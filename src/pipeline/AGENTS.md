@@ -25,6 +25,8 @@ Code decides the facts and the model only finds text. One place holds that order
 - **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.
 - **Rules:** `RETRY_TABLE` in `wiring.py` gives the retry of each code (ADR [0014](../../docs/adr/0014-resilience-policy.md)). `bad_schema` retries at once. `model_error` retries after a backoff and writes the event `model_retry`. Each other code stops the retry, also `circuit_open`. The policy comes from `models.yaml` and all tries stay inside the limit of 10 s.
 - **Rules:** each model call goes through the breaker of its model in `Deps.breakers`. `time_out` and `model_error` count as faults. An open breaker skips the model with the code `circuit_open`, and the chain goes to the fallback.
+- **Rules:** a setup fault (`key_missing`, `model_auth_error`, `model_not_found`) stops the chain at once. It has no retry, it is not a breaker fault and it goes to the audit line. A setup fault does not go to the fallback, so an eval run never measures a different model in secret (R-M10).
+- **Rules:** a catch-all handler writes the event `check_error` at the error level with the field `error_type`, the name of the error class. It never writes the error message.
 - **Rules:** an empty referral text skips the model. The route is `none` and each rule finding is `missing`.
 - **Rules:** only an entry point imports `pipeline`, and only `pipeline.service`. `Deps` holds loaded objects and the client factory, never a path.
 - **Run:** `uv run refgap check <bundle>`: prints the `Output` JSON.
@@ -38,9 +40,11 @@ Each row is a product rule of one part of the code.
 | File | Part | Rule |
 |---|---|---|
 | `service.py` | `run` | The output goes out only after its audit line is written. A failed audit write gives no output. |
+| `service.py` | `_unknown` | An unknown fault logs the error class name, never the message, and gives `error`. |
+| `service.py` | `failed` | An error outside the check logs its class name and writes one `error` audit line. |
 | `trail.py` | module | An audit line holds IDs, codes, counts, hashes and times. It holds no free text. |
 | `trail.py` | `record` | Write the audit line, then log the check with the same random check ID. A failed write is logged and raised. |
 | `wiring.py` | `preflight` | Before the first check: the selected model is listed and its route key is set. |
 | `wiring.py` | `_classify` | A bad schema retries at once. A model error retries after a backoff. Each other fault stops the retry. |
-| `wiring.py` | `_extract` | Each attempt of the chain gets its budget inside the one limit. A refusal stops. A fault goes to the next. |
+| `wiring.py` | `_extract` | Each attempt of the chain gets its budget inside the one limit. A refusal or a setup fault stops. A fault goes to the next. |
 | `wiring.py` | `check` | Run one check on a loaded referral. A model fault gives the rules-only result with `degraded: true`. |

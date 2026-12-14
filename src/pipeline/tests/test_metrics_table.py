@@ -13,7 +13,19 @@ pytestmark = pytest.mark.req("R-M10")
 SRC = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()) / "src"
 CONSTANTS = {"EVENT": step.EVENT}
 TOKEN_LABELS = frozenset(
-    {"provider", "model", "fallback", "from_model", "to_model", "reason", "result", "route", "degraded", "outcome"}
+    {
+        "provider",
+        "model",
+        "fallback",
+        "from_model",
+        "to_model",
+        "reason",
+        "result",
+        "route",
+        "degraded",
+        "outcome",
+        "error_type",
+    }
 )
 
 

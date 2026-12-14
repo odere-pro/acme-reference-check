@@ -12,7 +12,7 @@ from bundle import Referral, load_bundle
 from config import Attempt, ModelsConfig, RunConfig, attempts, breaker_policy, retry_policy, validate_run
 from extract import PROMPT_VERSION, ExtractFailed, Extraction, extract, fence
 from gateway import TIME_LIMIT_S, ClientFactory, Gateway
-from kernel import SYSTEM_CLOCK, Clock, Code
+from kernel import SETUP_FAULTS, SYSTEM_CLOCK, Clock, Code
 from merge import Finding, merge
 from observe import event
 from pipeline.contract import Output, Versions
@@ -25,6 +25,7 @@ from validate import validate
 NO_MODEL = "none"
 RULES_ONLY = "rules_only"
 REFUSALS = frozenset({Code.PII_REFUSED, Code.HOST_REFUSED})
+STOPS = REFUSALS | SETUP_FAULTS
 RETRY_TABLE: Mapping[Code, Wait] = MappingProxyType(
     {Code.BAD_SCHEMA: Wait.AT_ONCE, Code.MODEL_ERROR: Wait.BACKOFF, Code.CIRCUIT_OPEN: Wait.STOP}
 )
@@ -83,7 +84,7 @@ def _counts(error: Exception) -> bool:
 
 
 def _stops(error: Exception) -> bool:
-    return not isinstance(error, ExtractFailed) or error.code in REFUSALS
+    return not isinstance(error, ExtractFailed) or error.code in STOPS
 
 
 def _extract(gateway: Gateway, deps: Deps, names: list[str], masked: MaskedText, identity: Identity) -> Extraction:
