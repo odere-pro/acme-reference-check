@@ -1,0 +1,12 @@
+- main:
+  - heading "Radius" [level=1]
+  - list:
+    - listitem:
+      - code: "--ui-radius-key"
+      - text: 1px
+    - listitem:
+      - code: "--ui-radius-sm"
+      - text: 2px
+    - listitem:
+      - code: "--ui-radius-pill"
+      - text: 999px

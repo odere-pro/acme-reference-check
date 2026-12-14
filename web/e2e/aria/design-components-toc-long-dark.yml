@@ -1,0 +1,40 @@
+- main:
+  - navigation "All the sections of this part":
+    - paragraph: All the sections of this part
+    - list:
+      - listitem:
+        - link "Section 1 with a long title that wraps":
+          - /url: "#long-section-1"
+      - listitem:
+        - link "Section 2 with a long title that wraps":
+          - /url: "#long-section-2"
+      - listitem:
+        - link "Section 3 with a long title that wraps":
+          - /url: "#long-section-3"
+      - listitem:
+        - link "Section 4 with a long title that wraps":
+          - /url: "#long-section-4"
+      - listitem:
+        - link "Section 5 with a long title that wraps":
+          - /url: "#long-section-5"
+      - listitem:
+        - link "Section 6 with a long title that wraps":
+          - /url: "#long-section-6"
+      - listitem:
+        - link "Section 7 with a long title that wraps":
+          - /url: "#long-section-7"
+      - listitem:
+        - link "Section 8 with a long title that wraps":
+          - /url: "#long-section-8"
+      - listitem:
+        - link "Section 9 with a long title that wraps":
+          - /url: "#long-section-9"
+      - listitem:
+        - link "Section 10 with a long title that wraps":
+          - /url: "#long-section-10"
+      - listitem:
+        - link "Section 11 with a long title that wraps":
+          - /url: "#long-section-11"
+      - listitem:
+        - link "Section 12 with a long title that wraps":
+          - /url: "#long-section-12"

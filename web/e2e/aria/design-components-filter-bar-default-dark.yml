@@ -1,0 +1,6 @@
+- main:
+  - group "Filter":
+    - button "All" [pressed]
+    - button "Pass"
+    - button "Fail"
+    - status

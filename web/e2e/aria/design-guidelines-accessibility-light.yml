@@ -1,0 +1,192 @@
+- main:
+  - heading "Accessibility" [level=1]
+  - paragraph:
+    - strong: "Bottom line:"
+    - text: each page meets the Web Content Accessibility Guidelines (WCAG) 2.2, level double A (AA), in the dark mode and in the light mode. The keyboard reaches each control. The focus ring always shows. Each text has a contrast of 4.5:1 or more on its ground.
+  - heading "Why" [level=2]
+  - paragraph: Some readers use only a keyboard, a screen reader or a high zoom. The package gives each site the same access with no work on each page.
+  - heading "How" [level=2]
+  - heading "Gates" [level=3]
+  - table:
+    - rowgroup:
+      - row "Rule Gate":
+        - columnheader "Rule"
+        - columnheader "Gate"
+    - rowgroup:
+      - 'row "Each text colour has a contrast of 4.5:1 or more on its ground, in the dark mode and in the light mode The contrast test in npm test: tokens/contrast.ts and tokens/contrast.test.ts"':
+        - cell "Each text colour has a contrast of 4.5:1 or more on its ground, in the dark mode and in the light mode"
+        - 'cell "The contrast test in npm test: tokens/contrast.ts and tokens/contrast.test.ts"':
+          - text: The contrast test in
+          - code: npm test
+          - text: ":"
+          - code: tokens/contrast.ts
+          - text: and
+          - code: tokens/contrast.test.ts
+      - row "No serious or critical WCAG 2.2 AA issue on a page, in each mode A site that uses the package runs axe with the WCAG 2.2 AA tags on each built page":
+        - cell "No serious or critical WCAG 2.2 AA issue on a page, in each mode"
+        - cell "A site that uses the package runs axe with the WCAG 2.2 AA tags on each built page"
+      - row "The keys and the buttons work in a browser A site that uses the package runs a browser test on its pages":
+        - cell "The keys and the buttons work in a browser"
+        - cell "A site that uses the package runs a browser test on its pages"
+  - paragraph: axe does not find each issue. Also do the checks below by hand on the workbench.
+  - heading "Contrast" [level=3]
+  - list:
+    - listitem:
+      - text: A text colour needs a contrast of 4.5:1 or more on
+      - code: color.bg
+      - text: ","
+      - code: color.surface
+      - text: and
+      - code: color.raised
+      - text: (WCAG 1.4.3). This applies to
+      - code: color.text
+      - text: ","
+      - code: color.muted
+      - text: ","
+      - code: color.link
+      - text: ","
+      - code: color.accent
+      - text: and the state colours
+      - code: color.pass
+      - text: ","
+      - code: color.fail
+      - text: ","
+      - code: color.warn
+      - text: and
+      - code: color.neutral
+      - text: . The test also checks
+      - code: color.on-bar
+      - text: "on"
+      - code: color.done
+      - text: .
+    - listitem:
+      - code: color.faint
+      - text: is for lines and quiet marks only. Do not use it for text that the reader must read.
+    - listitem: A mark that gives meaning needs a contrast of 3:1 or more on its ground (WCAG 1.4.11). This applies to the focus ring, a chart bar, a target line and the boundary of a control. The contrast test does not check these marks. Check them by eye in each mode.
+    - listitem:
+      - text: The
+      - code: print
+      - text: set gives the colours on paper. The contrast test does not check it. Check a change of a
+      - code: print
+      - text: colour by hand.
+  - heading "Keyboard" [level=3]
+  - list:
+    - listitem:
+      - text: "Use a native element for each control:"
+      - code: a
+      - text: for a link,
+      - code: button
+      - text: for an action,
+      - code: progress
+      - text: for a progress bar. A native element gets the focus and the keys with no script.
+    - listitem:
+      - text: The tab order follows the order of the source. Do not set a positive
+      - code: tabindex
+      - text: .
+    - listitem:
+      - text: The key
+      - code: T
+      - text: switches the mode (
+      - code: ModeSwitch
+      - text: ","
+      - code: behaviours/mode.ts
+      - text: ). The key works only with no Alt, Ctrl or Meta key and outside a text field (WCAG 2.1.4). The
+      - code: shortcut
+      - text: prop changes the key.
+    - listitem:
+      - text: A new one-key shortcut obeys the same rule as
+      - code: T
+      - text: .
+  - heading "Focus" [level=3]
+  - list:
+    - listitem:
+      - code: theme/base.css
+      - text: draws the focus ring on
+      - code: :focus-visible
+      - text: ": a ring of"
+      - code: border.thick
+      - text: in
+      - code: color.accent
+      - text: ", with an offset of"
+      - code: border.thick
+      - text: .
+    - listitem: Do not remove the focus ring. Do not hide the focus ring under another style.
+    - listitem:
+      - text: A sticky part must not hide the element with the focus (WCAG 2.4.11).
+      - code: theme/base.css
+      - text: sets
+      - code: scroll-padding-top
+      - text: from a
+      - code: gap
+      - text: token, with a larger value on a mobile screen. Change it when a sticky part gets taller.
+  - heading "Pointer targets" [level=3]
+  - list:
+    - listitem:
+      - text: A control is 24 by 24 CSS pixels or more, or has that space around it (WCAG 2.5.8). Check the chips of
+      - code: FilterBar
+      - text: ","
+      - code: CopyButton
+      - text: and the links of
+      - code: PartNav
+      - text: and
+      - code: Toc
+      - text: on a mobile screen.
+  - heading "Screen readers" [level=3]
+  - list:
+    - listitem:
+      - text: Give each chart a name with the
+      - code: title
+      - text: prop of
+      - code: BarChart
+      - text: and
+      - code: BulletChart
+      - text: .
+    - listitem:
+      - text: Give each image a text with the
+      - code: alt
+      - text: prop of
+      - code: Figure
+      - text: .
+    - listitem:
+      - text: Give each table a
+      - code: caption
+      - text: .
+      - code: Table
+      - text: writes
+      - code: scope="col"
+      - text: on each head cell.
+    - listitem:
+      - code: FilterBar
+      - text: writes the count in a live region, so a screen reader reads the change.
+    - listitem:
+      - code: ProgressBar
+      - text: hides its value text from a screen reader, so the reader does not hear each scroll step. The native
+      - code: progress
+      - text: element gives the value.
+    - listitem:
+      - text: Use
+      - code: VisuallyHidden
+      - text: for words that only a screen reader needs, for example “opens a new tab”.
+    - listitem:
+      - code: ModeSwitch
+      - text: gives a label that names the action, with the
+      - code: toDark
+      - text: and
+      - code: toLight
+      - text: props.
+  - heading "Colour is not the only sign" [level=3]
+  - list:
+    - listitem:
+      - code: Badge
+      - text: says the state in its label. The tone colour only adds to the label.
+    - listitem:
+      - code: Legend
+      - text: names each series colour of a chart.
+    - listitem: A chart draws the target as a dashed line, so the target does not depend on colour.
+  - heading "Motion" [level=3]
+  - list:
+    - listitem:
+      - text: The reduced motion setting stops each transition and each animation. See
+      - link "motion.md":
+        - /url: ../motion/
+      - text: .

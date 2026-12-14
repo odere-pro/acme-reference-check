@@ -1,0 +1,62 @@
+- main:
+  - paragraph: component
+  - heading "Figure" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of Figure, from Figure.types.ts":
+    - caption: The props of Figure, from Figure.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "alt string no \"The flow of one request\"":
+        - cell "alt"
+        - cell "string"
+        - cell "no"
+        - cell "\"The flow of one request\""
+      - row "src string yes \"data:image/svg+xml,%3Csvg xmlns='http…":
+        - cell "src"
+        - cell "string"
+        - cell "yes"
+        - cell "\"data:image/svg+xml,%3Csvg xmlns='http…"
+      - 'row "caption string yes \"Figure 1: the flow.\""':
+        - cell "caption"
+        - cell "string"
+        - cell "yes"
+        - 'cell "\"Figure 1: the flow.\""'
+  - heading "Behaviour" [level=2]
+  - paragraph: Figure uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Figure handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/architecture/Diagram.astro
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - 'figure "Figure 1: the flow."':
+    - img "The flow of one request"
+    - text: "Figure 1: the flow."
+  - heading "Variants" [level=2]
+  - heading "image" [level=3]
+  - link "Open image alone":
+    - /url: image/
+  - 'figure "Figure 1: the flow."':
+    - img "The flow of one request"
+    - text: "Figure 1: the flow."
+  - heading "plain" [level=3]
+  - link "Open plain alone":
+    - /url: plain/
+  - figure:
+    - img "A diagram with no caption"
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - 'figure "Figure 2: the flow of one request. The request goes through each step in order, and each step writes its result before the next step starts."':
+    - img "A diagram of the flow of one request through each step of the check"
+    - text: "Figure 2: the flow of one request. The request goes through each step in order, and each step writes its result before the next step starts."

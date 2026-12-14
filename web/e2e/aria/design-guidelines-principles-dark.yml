@@ -1,0 +1,117 @@
+- main:
+  - heading "Principles" [level=1]
+  - paragraph:
+    - strong: "Bottom line:"
+    - text: the look comes only from the tokens. The text and the numbers come only from props and slots. Each page renders on the server, obeys the strict Content Security Policy (CSP) and is accessible.
+  - heading "Why" [level=2]
+  - paragraph: A designer can change the full look in one file. Another site can use the package with no change. A reader with a keyboard or a screen reader can use each page.
+  - heading "How" [level=2]
+  - heading "1. One source for the look" [level=3]
+  - list:
+    - listitem:
+      - code: tokens/tokens.json
+      - text: holds each colour, size, font and time. See tokens/AGENTS.md.
+    - listitem:
+      - text: A style uses only a
+      - code: "--ui-"
+      - text: variable from
+      - code: tokens/tokens.css
+      - text: . Do not write a hex colour or a length in a component.
+    - listitem:
+      - code: npm run lint:tokens
+      - text: finds each
+      - code: var(--ui-*)
+      - text: that has no token.
+    - listitem:
+      - text: To change the space of a component, point the component at another token. Do not change a
+      - code: gap
+      - text: value.
+  - heading "2. No project facts" [level=3]
+  - list:
+    - listitem: A component holds no project word, number or repo path. Its text and its numbers come in through props and slots.
+    - listitem:
+      - text: The fixtures in
+      - code: X.fixtures.ts
+      - text: give the example props. See components/AGENTS.md.
+  - heading "3. Server render first" [level=3]
+  - list:
+    - listitem: Each component renders at build time. The reader gets HTML and CSS first.
+    - listitem:
+      - text: A script only binds a behaviour from
+      - code: behaviours/
+      - text: . See behaviours/AGENTS.md.
+    - listitem:
+      - text: The text and the data of a page show with no JavaScript (JS).
+      - code: ModeSwitch
+      - text: ","
+      - code: FilterBar
+      - text: and
+      - code: CopyButton
+      - text: need JS to work.
+  - heading "4. Strict Content Security Policy" [level=3]
+  - list:
+    - listitem: The site sends a strict CSP with each page. The workbench pages of the package obey the same CSP.
+    - listitem:
+      - text: Do not write a
+      - code: style
+      - text: attribute or an inline event handler.
+    - listitem:
+      - text: A behaviour builds nodes with
+      - code: createElement
+      - text: and
+      - code: textContent
+      - text: . It does not use
+      - code: innerHTML
+      - text: .
+  - heading "5. Access for all" [level=3]
+  - list:
+    - listitem:
+      - text: Each page meets the Web Content Accessibility Guidelines (WCAG) 2.2, level double A (AA). See
+      - link "accessibility.md":
+        - /url: ../accessibility/
+      - text: .
+    - listitem: Colour is never the only sign of a state or a series.
+  - heading "6. Plain words" [level=3]
+  - list:
+    - listitem:
+      - text: Each text obeys Simplified Technical English (STE). See
+      - link "text-style.md":
+        - /url: ../text-style/
+      - text: .
+  - heading "7. Small parts and one home for each fact" [level=3]
+  - list:
+    - listitem: A component has one folder with a fixed set of files. components/AGENTS.md gives the files and the size limit.
+    - listitem: The workbench reads the package files. It holds no copy of a token, a fixture or a prop.
+    - listitem: A guideline names a token or a component. It does not copy a value. Read the value in the source.
+  - heading "Other guidelines" [level=2]
+  - table:
+    - rowgroup:
+      - row "Guideline What it covers":
+        - columnheader "Guideline"
+        - columnheader "What it covers"
+    - rowgroup:
+      - row "accessibility.md WCAG 2.2 AA, the keyboard, the focus and the contrast":
+        - cell "accessibility.md":
+          - link "accessibility.md":
+            - /url: ../accessibility/
+        - cell "WCAG 2.2 AA, the keyboard, the focus and the contrast"
+      - row "text-style.md Simplified Technical English (STE) in each label and each page":
+        - cell "text-style.md":
+          - link "text-style.md":
+            - /url: ../text-style/
+        - cell "Simplified Technical English (STE) in each label and each page"
+      - row "layout.md The frame, the screens and the space tokens":
+        - cell "layout.md":
+          - link "layout.md":
+            - /url: ../layout/
+        - cell "The frame, the screens and the space tokens"
+      - row "motion.md The times, the transitions and the reduced motion":
+        - cell "motion.md":
+          - link "motion.md":
+            - /url: ../motion/
+        - cell "The times, the transitions and the reduced motion"
+      - row "data-display.md The tables, the charts and the badges":
+        - cell "data-display.md":
+          - link "data-display.md":
+            - /url: ../data-display/
+        - cell "The tables, the charts and the badges"

@@ -1,0 +1,72 @@
+- main:
+  - heading "Type" [level=1]
+  - list:
+    - listitem:
+      - code: "--ui-size-font-step-n1"
+      - text: 13.4px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-step-0"
+      - text: 17px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-step-1"
+      - text: 21.6px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-step-2"
+      - text: 27.5px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-step-3"
+      - text: 44.5px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-xs"
+      - text: 11px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-label"
+      - text: 11.5px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-ui"
+      - text: 12px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-sm"
+      - text: 13px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-detail"
+      - text: 14px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-table"
+      - text: 14.5px The referral check reads each record
+    - listitem:
+      - code: "--ui-size-font-tile"
+      - text: 40px The referral check reads each record
+    - listitem:
+      - code: "--ui-font-weight-regular"
+      - text: 400 The referral check reads each record
+    - listitem:
+      - code: "--ui-font-weight-medium"
+      - text: 500 The referral check reads each record
+    - listitem:
+      - code: "--ui-font-weight-semibold"
+      - text: 600 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-tight"
+      - text: 1.1 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-heading"
+      - text: 1.2 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-snug"
+      - text: 1.3 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-label"
+      - text: 1.4 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-body"
+      - text: 1.5 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-side"
+      - text: 1.55 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-badge"
+      - text: 1.7 The referral check reads each record
+    - listitem:
+      - code: "--ui-leading-text"
+      - text: var(--ui-ratio-phi) The referral check reads each record

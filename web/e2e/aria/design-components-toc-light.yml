@@ -1,0 +1,92 @@
+- main:
+  - paragraph: component
+  - heading "Toc" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of Toc, from Toc.types.ts":
+    - caption: The props of Toc, from Toc.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "part string no \"1\"":
+        - cell "part"
+        - cell "string"
+        - cell "no"
+        - cell "\"1\""
+      - row "label string no \"On this part\"":
+        - cell "label"
+        - cell "string"
+        - cell "no"
+        - cell "\"On this part\""
+      - 'row "items { id: string; label: string }[] no [{\"id\":\"setup\",\"label\":\"Set up\"},{\"id\"…"':
+        - cell "items"
+        - 'cell "{ id: string; label: string }[]"'
+        - cell "no"
+        - 'cell "[{\"id\":\"setup\",\"label\":\"Set up\"},{\"id\"…"'
+  - heading "Behaviour" [level=2]
+  - paragraph: Toc uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Toc handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/index.astro
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - navigation "On this part":
+    - paragraph: On this part
+    - list:
+      - listitem:
+        - link "Set up":
+          - /url: "#setup"
+      - listitem:
+        - link "Run it":
+          - /url: "#run"
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - navigation "All the sections of this part":
+    - paragraph: All the sections of this part
+    - list:
+      - listitem:
+        - link "Section 1 with a long title that wraps":
+          - /url: "#long-section-1"
+      - listitem:
+        - link "Section 2 with a long title that wraps":
+          - /url: "#long-section-2"
+      - listitem:
+        - link "Section 3 with a long title that wraps":
+          - /url: "#long-section-3"
+      - listitem:
+        - link "Section 4 with a long title that wraps":
+          - /url: "#long-section-4"
+      - listitem:
+        - link "Section 5 with a long title that wraps":
+          - /url: "#long-section-5"
+      - listitem:
+        - link "Section 6 with a long title that wraps":
+          - /url: "#long-section-6"
+      - listitem:
+        - link "Section 7 with a long title that wraps":
+          - /url: "#long-section-7"
+      - listitem:
+        - link "Section 8 with a long title that wraps":
+          - /url: "#long-section-8"
+      - listitem:
+        - link "Section 9 with a long title that wraps":
+          - /url: "#long-section-9"
+      - listitem:
+        - link "Section 10 with a long title that wraps":
+          - /url: "#long-section-10"
+      - listitem:
+        - link "Section 11 with a long title that wraps":
+          - /url: "#long-section-11"
+      - listitem:
+        - link "Section 12 with a long title that wraps":
+          - /url: "#long-section-12"
