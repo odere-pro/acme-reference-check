@@ -6,7 +6,7 @@ timestamp: 2026-12-08T20:14:51Z
 
 # pipeline
 
-**Bottom line:** `pipeline` wires the steps of one check and defines the output. It is the only place where features meet.
+**Bottom line:** `pipeline` wires the steps of one check and defines the output. An entry point builds the `Deps` and the `Trail` and calls only `pipeline.service`.
 
 ## Why
 
@@ -23,7 +23,7 @@ Code decides the facts and the model only finds text. One place holds that order
 
 - **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.
 - **Rules:** an empty referral text skips the model. The route is `none` and each rule finding is `missing`.
-- **Rules:** only an entry point imports `pipeline`. Pass a path or a client factory through `Deps`.
+- **Rules:** only an entry point imports `pipeline`, and only `pipeline.service`. `Deps` holds loaded objects and the client factory, never a path.
 - **Run:** `uv run refgap check <bundle>`: prints the `Output` JSON.
 - **Tests:** `src/pipeline/tests/`: the output of one bundle, and each feature is a top-level package.
 - **Docs:** `docs/system-design.md`, `spec/02-compiled-spec.md`.
