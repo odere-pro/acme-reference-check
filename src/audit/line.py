@@ -15,6 +15,9 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 from kernel import MODEL_FAULTS, SETUP_FAULTS, Code, CodedError
 
 DEFAULT_PATH = Path("out/audit.jsonl")
+DEFAULT_DIR = Path("out")
+DAILY_NAME = "audit-{day}.jsonl"
+DAY_CHARS = 10
 MIN_KEY_CHARS = 16
 FILE_MODE = 0o600
 APPEND_FLAGS = os.O_WRONLY | os.O_APPEND | os.O_CREAT
@@ -158,3 +161,19 @@ class FileAuditSink:
 
     def write(self, line: AuditLine) -> None:
         write_line(line, self.path)
+
+
+def daily_path(folder: Path, ts: str) -> Path:
+    return folder / DAILY_NAME.format(day=ts[:DAY_CHARS])
+
+
+@dataclass(frozen=True)
+class DailyAuditSink:
+    folder: Path = DEFAULT_DIR
+
+    def write(self, line: AuditLine) -> None:
+        write_line(line, daily_path(self.folder, line.ts))
+
+
+def audit_sink(path: Path | None) -> FileAuditSink | DailyAuditSink:
+    return FileAuditSink(path) if path else DailyAuditSink()

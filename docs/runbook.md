@@ -52,7 +52,7 @@ The check never blocks the send. When a part fails, the GP still sends the refer
 | Symptom | Check | Do |
 |---|---|---|
 | Each result has `degraded: true` | The `result` codes of the audit lines: `time_out`, `circuit_open`, `model_error` | Check the model route. The GP still sees the gaps that code finds. When the route does not come back in 30 min `[Assumption]`, turn the model step off |
-| The API gives 503 on each check | The audit sink: the disk and the path of `out/audit.jsonl` | Free the disk or correct the path. The check gives no result without an audit line |
+| The API gives 503 on each check | The audit sink: the disk and the `out/` folder of the daily audit files | Free the disk or correct the path. The check gives no result without an audit line |
 | The API does not start | The exit code and the code on stderr, for example `audit_key_missing`, `key_missing` or `api_auth_missing` | Set the missing value in the environment and start again. See `docs/usage.md` for each code |
 | The API does not answer | The process and the port | Start the process again. A restart resets the breakers |
 
@@ -68,7 +68,7 @@ The check never blocks the send. When a part fails, the GP still sends the refer
 | Who reviews | A person whom QA/RA names `[Assumption]` |
 | Interval | Each week `[Assumption]` (HSLF-04) |
 | What the person reviews | The access by each `user`, the `result` codes, and lines that no request ID explains |
-| Retention | 10 years `[Assumption]` (HSLF-05). The audit file has no rotation and no store yet |
+| Retention | 10 years `[Assumption]` (HSLF-05). Each UTC day has its own audit file ([ADR 0021](adr/0021-daily-audit-file.md)). No job moves or deletes a file, and no store exists yet |
 | Record | The reviewer writes the date, the scope and the result of each review. The record holds no record text |
 
 QA/RA confirms the interval and the retention before real data. Until then, both values stay `[Assumption]`.

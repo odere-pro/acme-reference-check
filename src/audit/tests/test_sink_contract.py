@@ -7,7 +7,7 @@ import pytest
 
 from audit import AuditLine, AuditWriteFailed, patient_ref_hash, sha256_text
 from audit.fakes import MemoryAuditSink
-from audit.line import FileAuditSink
+from audit.line import DailyAuditSink, FileAuditSink
 from audit.ports import AuditSink
 
 pytestmark = pytest.mark.req("R-M10")
@@ -51,14 +51,29 @@ def _blocked_file_sink(tmp_path: Path) -> AuditSink:
     return FileAuditSink(blocked / "audit.jsonl")
 
 
-SINKS = {"file": _file_sink, "memory": _memory_sink}
+def _daily_sink(tmp_path: Path) -> tuple[AuditSink, Callable[[], list[str]]]:
+    path = tmp_path / "out" / "audit-2026-12-01.jsonl"
+    return DailyAuditSink(tmp_path / "out"), lambda: path.read_text(encoding="utf-8").splitlines()
+
+
+def _blocked_daily_sink(tmp_path: Path) -> AuditSink:
+    blocked = tmp_path / "blocked"
+    blocked.write_text("", encoding="utf-8")
+    return DailyAuditSink(blocked)
+
+
+SINKS = {"file": _file_sink, "memory": _memory_sink, "daily": _daily_sink}
 
 
 def _broken_memory_sink(tmp_path: Path) -> AuditSink:
     return MemoryAuditSink(broken=True)
 
 
-BROKEN: dict[str, Callable[[Path], AuditSink]] = {"file": _blocked_file_sink, "memory": _broken_memory_sink}
+BROKEN: dict[str, Callable[[Path], AuditSink]] = {
+    "file": _blocked_file_sink,
+    "memory": _broken_memory_sink,
+    "daily": _blocked_daily_sink,
+}
 
 
 @pytest.mark.parametrize("kind", sorted(SINKS))

@@ -26,6 +26,6 @@ Each one blocks a deployment and a test with real data.
 | Give each refusal its own audit result | A 413 and a 415 also write `result=bad_bundle`. The `result` list is in `src/audit/line.py`, inside the eval code hash, so a change needs a new eval run | owner |
 | Name who reviews the audit log | [docs/runbook.md](../../docs/runbook.md) proposes the reviewer, a weekly interval and the retention, each `[Assumption]`. QA/RA must confirm them (HSLF-FS 2016:40, HSLF-04, HSLF-05) | QA/RA |
 | Connect an API alert to the incident process | [docs/runbook.md](../../docs/runbook.md) gives the alert table and the incident path with the 72 h clock (NIS2-04). No code sends an alert yet, and QA/RA must confirm the path | owner |
-| Decide the gates for real data | Real bundles need a DPIA and a legal basis (GDPR Art 9, OSL). Decide where `out/audit.jsonl` lives and how long. Never commit real data | owner |
+| Decide the gates for real data | Real bundles need a DPIA and a legal basis (GDPR Art 9, OSL). Decide where the daily audit files of `out/` live and how long (ADR 0021). Never commit real data | owner |
 | Keep CORS closed and add security headers | No CORS middleware and no security headers. A browser client needs both | owner |
 | Add mutual TLS to the AI Gateway | The API accepts the AI Gateway route (ADR 0019), but the connection has no client certificate. Real data waits for mutual TLS | owner |

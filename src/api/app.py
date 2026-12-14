@@ -17,7 +17,7 @@ from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_fee
 from api.guard import refuse_remote, require_credential
 from api.intake import check_length, check_media_type, check_size, decode, read
 from api.status import HTTP_STATUS
-from audit import DEFAULT_PATH, AuditLine, FileAuditSink, audit_key
+from audit import AuditLine, audit_key, audit_sink
 from bundle import Referral
 from config import MODELS_PATH, DigestSource, Settings, breaker_policy, limit_policy, load_models, resolve
 from config.files import load_prompt, load_rules
@@ -137,7 +137,7 @@ def create_app(
     factory: ClientFactory | None = None,
     env: Mapping[str, str] | None = None,
     models: Path = MODELS_PATH,
-    audit: Path = DEFAULT_PATH,
+    audit: Path | None = None,
     examples: Path = EXAMPLES_DIR,
     feedback: Path = FEEDBACK_PATH,
     clock: Clock = SYSTEM_CLOCK,
@@ -167,7 +167,7 @@ def create_app(
     )
     preflight(deps, settings.keys)
     warmed = _warm_up(deps)
-    trail = Trail(key, USER, FileAuditSink(audit), clock)
+    trail = Trail(key, USER, audit_sink(audit), clock)
     checker = Checker(deps, trail)
     feedback_sink = FileFeedbackSink(feedback)
     names = frozenset(deps.rules.names())

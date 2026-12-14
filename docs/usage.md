@@ -198,7 +198,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result. From `/ready` only: `model_not_ready`. From `/v1/feedback` only: `feedback_write_failed` |
 
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
-- Each request writes one line to `out/audit.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
+- Each request writes one line to `out/audit-<day>.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
 - At the start, the API sends one constant synthetic text to the model through the gateway. This warm-up call loads the model and writes no audit line. Its log event is `warm_up` with `model` and `outcome`. A failed warm-up does not stop the start, but `/ready` gives 503 until a restart.
 - The local model runs one call at a time. Parallel requests wait. When the model step of a request passes the hard limit of 10 s, the request gets the degraded result.
 

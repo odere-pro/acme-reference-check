@@ -86,7 +86,7 @@ This build reads a synthetic bundle from a file. Each row below is an assumption
 
 ## Logs
 
-- Each check writes one JSON line to `out/audit.jsonl`. A failed check writes one line too.
+- Each check writes one JSON line to `out/audit-<day>.jsonl`, one file for each UTC day. A failed check writes one line too.
 - The line holds the time, the request ID, the user and a keyed hash (HMAC) of the patient reference.
 - It also holds the versions of rules, prompt and model, the route, `degraded`, the count of findings, the latency and 2 hashes.
 - The line never holds referral text, record text, a quote or an error message.
