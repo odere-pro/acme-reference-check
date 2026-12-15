@@ -10,4 +10,4 @@ timestamp: 2026-12-09T09:59:52Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Secure the API before a deployment or real data | `src/api` has an OIDC access token (ADR 0024) and an optional TLS pair (ADR 0015), but no access control and no rate limit per caller. [src/api/TODO.md](src/api/TODO.md) lists 15 open security items | owner |
+| Secure the API before a deployment or real data | `src/api` has an OIDC access token (ADR 0024) and an optional TLS pair (ADR 0015), but no access control and no rate limit per caller. [src/api/TODO.md](src/api/TODO.md) lists 14 open security items | owner |

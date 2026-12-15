@@ -6,7 +6,7 @@ timestamp: 2026-12-09T22:43:07Z
 
 # TODO: api
 
-**Bottom line:** 15 open items. Remove an item when it is done.
+**Bottom line:** 14 open items. Remove an item when it is done.
 
 Each one blocks a deployment and a test with real data.
 
