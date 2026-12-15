@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ssl
 from collections.abc import Mapping
 from typing import Any, cast
 from urllib.parse import urlsplit
@@ -45,6 +46,25 @@ def _provider(
     return OpenAIProvider(base_url=route.base_url, api_key=key, http_client=http_client)
 
 
+def client_tls(route: Route) -> ssl.SSLContext | None:
+    pair = route.client_pair
+    if pair is None:
+        return None
+    context = ssl.create_default_context()
+    try:
+        context.load_cert_chain(*pair)
+    except (OSError, ssl.SSLError):
+        raise RuntimeError(Code.BAD_CONFIG) from None
+    return context
+
+
+def _http(route: Route, http_client: httpx.AsyncClient | None) -> httpx.AsyncClient | None:
+    context = client_tls(route)
+    if http_client is not None or context is None:
+        return http_client
+    return httpx.AsyncClient(verify=context)
+
+
 def _routing(entry: ModelEntry, route: Route) -> dict[str, Any]:
     routing = {**(entry.provider or {}), **(route.provider or {})}
     if routing and route.kind != "openrouter":
@@ -62,7 +82,7 @@ class AgentClient:
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         routing = _routing(entry, route)
-        provider = _provider(route, keys, http_client)
+        provider = _provider(route, keys, _http(route, http_client))
         self.host = urlsplit(provider.base_url).hostname or ""
         self.settings: dict[str, Any] = {**entry.settings, "temperature": TEMPERATURE}
         if routing:

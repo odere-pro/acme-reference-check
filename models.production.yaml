@@ -14,6 +14,8 @@ routes:
     base_url: https://ai-gateway.acme.example/v1
     key_env: AI_GATEWAY_API_KEY
     default_model: ai_gateway/gemma4:e4b
+    # Mutual TLS (ADR 0019): set client_cert and client_key to the paths of the PEM files of the client pair.
+    # Set both or neither. A missing file stops the start with bad_config. The files never go in this repo.
 
 models:
   ai_gateway/gemma4:e4b:
