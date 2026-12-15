@@ -7,6 +7,7 @@ export type PanelData = {
   modes: Record<Mode, Record<string, string>>;
   space: Record<string, string>;
   radius: Record<string, string>;
+  tokens: Tree;
 };
 
 const scale = (tokens: Tree, name: string): Record<string, string> => {
@@ -21,4 +22,5 @@ export const panelData = (tokens: Tree): PanelData => ({
   },
   space: scale(tokens, "space"),
   radius: scale(tokens, "radius"),
+  tokens,
 });

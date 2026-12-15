@@ -12,6 +12,10 @@ const data: PanelData = {
   },
   space: { "--ui-space-1": "8px" },
   radius: { "--ui-radius-sm": "2px" },
+  tokens: {
+    core: { space: { 1: { $type: "dimension", $value: "8px" } } },
+    "mode-dark": { color: { bg: { $type: "color", $value: "#121212" } } },
+  },
 };
 
 const root = document.documentElement;
@@ -169,6 +173,46 @@ describe("theme panel", () => {
       ).rejects.toThrow("theme panel data");
       expect(panel()).toBeNull();
     }
+  });
+
+  it("R-S6 saves the changed tokens with the Save button and shows the result", async () => {
+    const trees: unknown[] = [];
+    const listeners = new Map<string, (event: Event) => void>();
+    const env = {
+      events: () => ({
+        addEventListener: (type: string, listener: (event: Event) => void) =>
+          void listeners.set(type, listener),
+        close: () => undefined,
+      }),
+      post: async () => new Response("{}"),
+      download: (_name: string, text: string) => trees.push(JSON.parse(text)),
+      reload: () => undefined,
+    };
+    mount(document, data, "dark", () => undefined, env);
+    const save = [...(panel()?.querySelectorAll("button") ?? [])].find(
+      (button) => button.textContent === "Save tokens",
+    );
+    const note = () => panel()?.querySelector("[role=status] p")?.textContent;
+    save?.click();
+    expect(note()).toBe("No change");
+    change("--ui-space-1", "1px;}");
+    save?.click();
+    expect(note()).toBe("Save refused: value");
+    change("--ui-space-1", "10px");
+    change("--ui-color-bg", "#000000");
+    save?.click();
+    expect(note()).toBe("Saving");
+    expect(save?.disabled).toBe(true);
+    listeners.get("error")?.(new Event("error"));
+    await new Promise((done) => setTimeout(done, 0));
+    expect(note()).toBe("Downloaded tokens.json");
+    expect(save?.disabled).toBe(false);
+    expect(trees).toEqual([
+      {
+        core: { space: { 1: { $type: "dimension", $value: "10px" } } },
+        "mode-dark": { color: { bg: { $type: "color", $value: "#000000" } } },
+      },
+    ]);
   });
 
   it("R-S6 builds the nodes with no HTML string", () => {

@@ -1,6 +1,7 @@
 import { currentMode } from "../../behaviours/mode.ts";
 import { AA, contrast, long, PAIRS } from "../../tokens/contrast.ts";
 import type { Mode, PanelData } from "./data.ts";
+import { applyChanges, browserEnv, saveTree, type SaveEnv } from "./save.ts";
 import "./panel.css";
 
 export type Check = { pair: string; ratio: number; pass: boolean };
@@ -61,6 +62,7 @@ export function mount(
   data: PanelData,
   mode: Mode,
   onClose: () => void,
+  env: SaveEnv = browserEnv(doc),
 ): Panel {
   const root = doc.documentElement;
   const colours = { ...data.modes[mode] };
@@ -74,7 +76,10 @@ export function mount(
   const status = element(doc, "div");
   status.setAttribute("role", "status");
   const list = element(doc, "ul");
-  status.append(list);
+  const note = element(doc, "p");
+  status.append(list, note);
+  const save = element(doc, "button", "Save tokens");
+  save.type = "button";
   const coloured = Object.fromEntries(
     Object.entries(colours).map(([key, value]) => [`${COLOUR}${key}`, value]),
   );
@@ -84,8 +89,24 @@ export function mount(
     group(doc, "Colour", coloured, "color"),
     group(doc, "Space", data.space, "text"),
     group(doc, "Radius", data.radius, "text"),
+    save,
     status,
   );
+  const onSave = (): void => {
+    const tree = changes.size
+      ? applyChanges(data.tokens, changes, mode)
+      : undefined;
+    if (!tree) {
+      note.textContent = changes.size ? "Save refused: value" : "No change";
+      return;
+    }
+    save.disabled = true;
+    note.textContent = "Saving";
+    void saveTree(tree, env).then((text) => {
+      note.textContent = text;
+      save.disabled = false;
+    });
+  };
   const onInput = (event: Event): void => {
     const field = event.target as HTMLInputElement;
     root.style.setProperty(field.name, field.value);
@@ -120,6 +141,7 @@ export function mount(
     if (event.key === "Escape") hide();
   });
   close.addEventListener("click", hide);
+  save.addEventListener("click", onSave);
   doc.body.append(panel);
   watcher.observe(root, { attributeFilter: ["data-theme"] });
   panel.querySelector("input")?.focus();
