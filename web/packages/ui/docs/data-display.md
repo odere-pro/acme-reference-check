@@ -46,7 +46,7 @@ Each component has an `AGENTS.md` file with its props. See [components/AGENTS.md
 - A target is a dashed line or a dashed mark, so the reader does not need the colour to find it.
 - `BarChart` and `BulletChart` draw their own `Legend`. Do not add a second one. Use `Legend` alone only for a chart that has no legend of its own.
 - Put a chart in a `Figure` to give it a caption.
-- The `bar` tokens set the height and the dot pattern of `ProgressBar`. The charts set the size of their bars in `behaviours/charts.ts`.
+- The `bar` tokens set the height and the dot pattern of `ProgressBar`. In a chart, `behaviours/charts.ts` sets the length and the place of each bar, and the component sets the height.
 
 ### Badges and states
 

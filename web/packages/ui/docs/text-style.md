@@ -1,5 +1,5 @@
 ---
-description: "The text style of odere_ds: Simplified Technical English (STE) in each label, each fixture and each guideline, after ADR 0006."
+description: "The text style of odere_ds: Simplified Technical English (STE) in each label, each fixture and each guideline."
 tags: [docs, design]
 timestamp: 2026-12-15T13:54:58Z
 ---

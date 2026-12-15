@@ -56,5 +56,5 @@ The `breakpoint` tokens name the screens. A `screen-` set changes some tokens be
 - The `size.font.step-` tokens are the type scale. `step-0` is the body text. Each step is a fixed value, not a calculation.
 - `size.heading.1`, `size.heading.2` and `size.heading.lead` point at the steps. `screen-mobile` makes them smaller.
 - The `size.font.` tokens with a name, for example `size.font.table` and `size.font.sm`, are fixed sizes outside the scale. Some are for one part, and some are shared.
-- `leading.text` sets the line height of the body text, from `ratio.phi`. The other `leading` tokens set the line height of headings, side columns, labels and badges.
+- `leading.text` sets the line height of the body text, from `ratio.phi`. The other `leading` tokens set the line height of headings, the lead, code, side columns, labels and badges.
 - `font.sans` is the body font. `font.mono` is the font of code, labels, badges and the side columns.
