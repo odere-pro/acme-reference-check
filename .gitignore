@@ -23,3 +23,5 @@ site/*.svg
 node_modules/
 web/dist/
 .astro/
+web/src/data/*.json
+web/src/data/*.csv

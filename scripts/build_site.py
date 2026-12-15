@@ -121,9 +121,12 @@ def csv_block(name: str, csv_text: str, chart: str = "") -> str:
     )
 
 
+def author_rows() -> list[tuple[str, str]]:
+    return re.findall(r"^\| (\w+) \| (https://\S+) \|$", read("docs/author.md"), re.M)
+
+
 def author_links() -> str:
-    rows = re.findall(r"^\| (\w+) \| (https://\S+) \|$", read("docs/author.md"), re.M)
-    return "".join(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{n}</a>' for n, u in rows)
+    return "".join(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{n}</a>' for n, u in author_rows())
 
 
 def prose(source: str) -> str:

@@ -13,7 +13,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-fast test-model check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify eval label-check test-hash ai-inventory demo-check api run \
-        site bundle web-setup web-build web-lint web-test web-verify
+        site bundle web-setup web-data web-build web-lint web-test web-verify
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -142,7 +142,10 @@ bundle: ## Zip the repo at REF (default HEAD) with the built site into out/bundl
 web-setup: ## Install the locked web tools from web/package-lock.json
 	npm --prefix web ci
 
-web-build: ## Build the Astro site into web/dist
+web-data: ## Write the site data as JSON and CSV into web/src/data
+	$(UV) python scripts/site_export.py
+
+web-build: web-data ## Build the Astro site into web/dist
 	npm --prefix web run build
 
 web-lint: ## ESLint, Stylelint, Prettier check and astro check of web/

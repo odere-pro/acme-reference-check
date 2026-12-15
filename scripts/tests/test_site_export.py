@@ -1,0 +1,125 @@
+import csv
+import io
+import json
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+from site_data import all_csv
+from site_export import DATASETS, export, main
+from site_widgets import TODO_GROUPS
+
+from bundle.adapter import load_bundle
+from privacy.mask import mask
+
+pytestmark = pytest.mark.req("R-S4")
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+NAMES = ("Anna", "Jesper", "Fatima", "Oskar", "Li")
+
+
+@pytest.fixture(scope="module")
+def out(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    folder = tmp_path_factory.mktemp("data")
+    export(folder)
+    return folder
+
+
+def load(out: Path, name: str) -> object:
+    return json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def test_the_export_writes_one_json_file_for_each_dataset(out: Path) -> None:
+    assert sorted(p.stem for p in out.glob("*.json")) == sorted(DATASETS)
+
+
+def test_each_csv_table_is_written_unchanged_and_as_json_rows(out: Path) -> None:
+    for name, text in all_csv(ROOT).items():
+        assert (out / f"{name}.csv").read_text(encoding="utf-8") == text
+        assert load(out, name) == list(csv.DictReader(io.StringIO(text)))
+
+
+def test_the_openapi_file_has_the_check_path_and_no_example_body(out: Path) -> None:
+    schema = load(out, "openapi")
+    assert isinstance(schema, dict)
+    assert "/v1/check" in schema["paths"]
+    assert '"examples"' not in json.dumps(schema)
+
+
+def test_the_make_rows_are_the_targets_of_the_makefile(out: Path) -> None:
+    targets = re.findall(r"^([\w-]+):.*?## ", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
+    rows = load(out, "make")
+    assert isinstance(rows, list)
+    assert [r["target"] for r in rows] == targets
+    assert all(r["help"] for r in rows)
+
+
+def test_the_cli_rows_hold_each_option_and_the_exit_codes(out: Path) -> None:
+    cli = load(out, "cli")
+    assert isinstance(cli, dict)
+    options = {r["option"] for r in cli["options"]}
+    assert {"bundle", "--checklist", "--models", "--audit", "--user", "none"} <= options
+    assert "refgap-api" in {r["command"] for r in cli["options"]}
+    assert not [r for r in cli["options"] if str(ROOT) in r["default"]]
+    assert cli["exits"] and all(set(r) == {"case", "code", "output"} for r in cli["exits"])
+    assert {r["code"] for r in cli["exits"]} == {"0", "2", "3", "4"}
+    assert [r["variable"] for r in cli["variables"]] == ["`REFGAP_PROVIDER`", "`REFGAP_MODEL`"]
+
+
+def test_the_pulls_start_with_the_default_local_model(out: Path) -> None:
+    raw = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))
+    pulls = load(out, "pulls")
+    assert isinstance(pulls, dict)
+    assert pulls["primary"] == raw["models"][raw["routes"]["local"]["default_model"]]["id"]
+    assert pulls["primary"] not in pulls["others"]
+
+
+def test_each_todo_item_comes_from_its_todo_file(out: Path) -> None:
+    groups = load(out, "todos")
+    assert isinstance(groups, list)
+    assert [g["title"] for g in groups] == [title for title, _ in TODO_GROUPS]
+    for group in groups:
+        for item in group["items"]:
+            source = ROOT / item["source"]
+            assert item["source"].endswith("TODO.md")
+            assert item["item"] in source.read_text(encoding="utf-8")
+
+
+def test_each_faq_question_of_the_faq_doc_is_exported(out: Path) -> None:
+    text = (ROOT / "docs" / "faq.md").read_text(encoding="utf-8")
+    items = load(out, "faq")
+    assert isinstance(items, list)
+    assert len(items) == len(re.findall(r"^\*\*(.+?)\*\*\n", text, re.M))
+    assert [i["number"] for i in items] == list(range(1, len(items) + 1))
+    assert {i["role"] for i in items} == set(re.findall(r"^## (.+)$", text, re.M))
+
+
+def test_each_note_is_the_masked_text_of_its_bundle(out: Path) -> None:
+    cases = yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text(encoding="utf-8"))["cases"]
+    notes = load(out, "notes")
+    assert isinstance(notes, dict)
+    assert sorted(notes) == sorted(c["id"] for c in cases)
+    for case in cases:
+        referral = load_bundle(ROOT / case["bundle"])
+        assert notes[case["id"]]["text"] == mask(referral.text, referral.identity).text
+        assert [n for n in referral.identity.names if n in json.dumps(notes[case["id"]])] == []
+    assert "[NAME-1]" in json.dumps(notes)
+
+
+def test_the_author_data_names_the_repo_and_each_link(out: Path) -> None:
+    author = load(out, "author")
+    assert isinstance(author, dict)
+    assert author["repo"].startswith("https://github.com/") and author["branch"] == "main"
+    assert [link["name"] for link in author["links"]] == ["LinkedIn", "Blog", "GitHub"]
+
+
+def test_no_export_file_names_a_team_member(out: Path) -> None:
+    for path in sorted(out.iterdir()):
+        text = path.read_text(encoding="utf-8")
+        assert [n for n in NAMES if re.search(rf"\b{n}\b", text)] == [], path.name
+
+
+def test_main_prints_the_count_and_the_folder(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--out", str(tmp_path)]) == 0
+    assert capsys.readouterr().out == f"site_export: {len(list(tmp_path.iterdir()))} files in {tmp_path}\n"
