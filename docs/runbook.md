@@ -36,7 +36,7 @@ Each alarm reads a field of the audit line in `src/audit/line.py`, or a source t
 
 ## Incident path
 
-Use this path for each High alert, for each outage that a GP sees, and for each possible breach of personal data. This path closes the decision part of NIS2-04: each alert follows this path (decision S29). No code sends an alert yet. The decision applies to the synthetic prototype only. Real data needs a new decision.
+Use this path for each High alert, for each outage that a GP sees, and for each possible breach of personal data. This path closes the decision part of NIS2-04: each alert follows this path (decision S29). [ops/alerts.yaml](../ops/alerts.yaml) holds the alert rules. No Alertmanager sends an alert yet. The decision applies to the synthetic prototype only. Real data needs a new decision.
 
 1. **Find.** The receiver reads the alert. The receiver opens an incident record with the alarm name, the time and the request IDs. The record holds no referral text.
 2. **Contain.** When the model step is the cause, turn the model step off ([Roll back](#roll-back)). When a route other than the AI Gateway route sends data, stop the service.
