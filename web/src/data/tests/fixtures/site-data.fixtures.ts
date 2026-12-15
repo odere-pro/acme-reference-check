@@ -73,6 +73,10 @@ export const siteData: Partial<SiteData> = {
     ],
   },
   make: [{ target: "check", help: "The gate <all>" }],
+  parts: [
+    { name: "index", label: "Idea", minutes: 3 },
+    { name: "faq", label: "FAQ", minutes: 1 },
+  ],
   latency: [
     { step: "Mask the text", budget_s: "0.1" },
     { step: "Model call", budget_s: "1.5" },
@@ -87,7 +91,8 @@ export const siteData: Partial<SiteData> = {
     patterns: "| Pattern | Where |\n|---|---|\n| Gateway | `src/gateway` |",
     pattern_why:
       "| Pattern | Why | Decision |\n|---|---|---|\n| Gateway | One door | ADR |",
-    sidecar: "The kernel runs in the same process.",
+    sidecar:
+      "The kernel runs in the same process.\n\n## Pipeline\n\nThe steps.\n\n### Fallback path\n\nThe path.",
   },
   signals: [
     { signal: "Lines of a change", value: "120", target: "300", unit: "lines" },

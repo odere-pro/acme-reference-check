@@ -20,7 +20,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `verdicts.ts` | `markVerdicts` gives a cell such as `0.950 PASS` the class `good` or `bad` and a badge |
 | `tones.ts` | The Badge tone of each result and status word, the filter labels and the table head with spaces |
 | `Review.astro` | The `{{review}}` widget: the FilterBar, the DataTable of the cases, one `template` with the masked note of each case, and the CSV link |
-| `cases.ts` | `bindCases`: a click, or the Enter key or the space key, on a case row shows its note in the panel under the table. A second click hides it |
+| `cases.ts` | `bindCases`: a click, or the Enter key or the space key, on a case row shows its note in the panel under the table. A second click hides it. The open row has the `data-open` attribute, because axe does not allow `aria-expanded` on a table row. The panel is `aria-live` |
 | `Evals.astro` | The `{{evals}}` widget: the DataTable of each eval metric with a Badge for each status, and the CSV link |
 | `widgets.test.ts` | The review and evals widgets with the Astro Container API, the synthetic site data and a CSV mock |
 | `cases.dom.test.ts` | `bindCases` in happy-dom |

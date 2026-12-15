@@ -25,6 +25,11 @@ describe("DataTable", () => {
     expect(doc.querySelector("table")?.id).toBe("runs");
   });
 
+  it("R-S6 lets the keyboard focus the table, so a wide table can scroll", async () => {
+    const { doc } = await render(fixtures.default ?? {});
+    expect(doc.querySelector("table")?.getAttribute("tabindex")).toBe("0");
+  });
+
   it("R-S6 shows a known value as a badge and writes the tags of each row", async () => {
     const { doc } = await render(fixtures.default ?? {});
     const first = doc.querySelector("tbody tr");

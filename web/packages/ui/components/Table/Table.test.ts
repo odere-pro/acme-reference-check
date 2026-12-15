@@ -12,6 +12,11 @@ const render = async (props: Record<string, unknown>) => {
 };
 
 describe("Table", () => {
+  it("R-S6 lets the keyboard focus the table, so a wide table can scroll", async () => {
+    const { doc } = await render(fixtures.default ?? {});
+    expect(doc.querySelector("table")?.getAttribute("tabindex")).toBe("0");
+  });
+
   it("R-S6 writes a caption, a head row and one row for each record", async () => {
     const { doc } = await render(fixtures.default ?? {});
     expect(doc.querySelector("caption")?.textContent).toBe(

@@ -1,5 +1,6 @@
 ---
-import Design from "./Design.astro";
+import Nodes from "../presentation/Nodes.astro";
+import { sidecarNodes } from "./nodes";
 ---
 
-<Design part="sidecar" />
+<Nodes nodes={await sidecarNodes()} />

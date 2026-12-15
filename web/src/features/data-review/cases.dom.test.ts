@@ -32,10 +32,11 @@ describe("case notes", () => {
     one?.click();
     expect(panel.hidden).toBe(false);
     expect(panel.textContent).toBe("Note one");
-    expect(one?.getAttribute("aria-expanded")).toBe("true");
+    expect(one?.hasAttribute("data-open")).toBe(true);
     two?.click();
     expect(panel.textContent).toBe("Note two");
-    expect(one?.getAttribute("aria-expanded")).toBe("false");
+    expect(one?.hasAttribute("data-open")).toBe(false);
+    expect(two?.hasAttribute("data-open")).toBe(true);
     two?.click();
     expect(panel.hidden).toBe(true);
     expect(panel.textContent).toBe("");

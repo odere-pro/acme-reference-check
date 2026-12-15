@@ -27,7 +27,7 @@ const notes = reviewNotes(rows, siteData.notes);
     badges={STATUS_TONES}
     tagColumns={["result", "tags"]}
   />
-  <div class="case-view" data-case-panel hidden></div>
+  <div class="case-view" data-case-panel aria-live="polite" hidden></div>
   {notes.map((note) => (
     <template id={note.id}>
       <h4>Referral text, masked</h4>
@@ -60,7 +60,7 @@ const notes = reviewNotes(rows, siteData.notes);
   .review :global(#review-cases tbody tr[tabindex]) {
     cursor: pointer;
   }
-  .review :global(#review-cases tbody tr[aria-expanded="true"] td) {
+  .review :global(#review-cases tbody tr[data-open] td) {
     background: var(--ui-color-raised);
   }
   .case-view {
