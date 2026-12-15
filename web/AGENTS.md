@@ -35,9 +35,13 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/lib/segments.ts` | Reads the title and the lead of a part, and renders its body to nodes |
 | `src/features/<feature>/` | One folder for each feature, with its `AGENTS.md` and `TODO.md`. A feature maps the data to the props of the design system package |
 | `vitest.config.ts` | Vitest with the Vite config of Astro (`getViteConfig`), so a test can render an `.astro` file with the Container API |
+| `src/catalogue/` | The catalogue of the design system, from the fixtures of `odere_ds` |
+| `src/pages/design.astro` | The `/design` page: each component in each fixture |
+| `pack-fixture/` | A small Astro app. `make web-pack-check` builds it from the packed file of `odere_ds` only |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 
 - **Install:** `make web-setup` runs `npm ci`. Use the Node.js version of `.nvmrc`.
+- **Pack check:** `make web-pack-check` packs `odere_ds` and builds `pack-fixture/` outside the repo. Thus the package needs nothing from `src/`.
 - **Build:** `make web-build` writes the site into `dist/`. `dist/`, `node_modules/` and `.astro/` are not in Git.
 - **Lint:** `make web-lint` runs ESLint, Stylelint, the Prettier check and `astro check`. `make check` runs it.
 - **Test:** `make web-test` runs Vitest with coverage. A test file is `*.test.ts` beside its module. Each test title starts with a requirement ID, for example `R-S4 joins the parts`. `scripts/web_trace.py` checks the titles in `make lint-tests`.
