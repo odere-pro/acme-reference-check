@@ -1,5 +1,6 @@
 import ts from "typescript";
-import type { Prop } from "./props.ts";
+
+export type Prop = { name: string; type: string; optional: boolean };
 
 const membersOf = (file: ts.SourceFile) => {
   const alias = file.statements
@@ -8,14 +9,19 @@ const membersOf = (file: ts.SourceFile) => {
   return alias && ts.isTypeLiteralNode(alias.type) ? alias.type.members : [];
 };
 
+const oneLine = (text: string) => text.replace(/\s+/g, " ").replace(/^\| /, "");
+
 export const readProps = (text: string): Prop[] => {
   const file = ts.createSourceFile("Props.ts", text, ts.ScriptTarget.Latest);
   return membersOf(file).flatMap((member) =>
     ts.isPropertySignature(member)
       ? [
           {
-            name: member.name.getText(file),
-            type: member.type?.getText(file).replace(/\s+/g, " ") ?? "unknown",
+            name:
+              ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)
+                ? member.name.text
+                : member.name.getText(file),
+            type: oneLine(member.type?.getText(file) ?? "unknown"),
             optional: member.questionToken !== undefined,
           },
         ]

@@ -42,7 +42,33 @@ describe("workbench props reader", () => {
     ]);
   });
 
+  it("R-S6 reads a quoted name without its quotes and a long union on one line", () => {
+    expect(
+      readProps(`export type Props = {
+  "aria-label": string;
+  tone:
+    | "a"
+    | "b";
+};`),
+    ).toEqual([
+      { name: "aria-label", type: "string", optional: false },
+      { name: "tone", type: '"a" | "b"', optional: false },
+    ]);
+  });
+
+  it("R-S6 reads the first Props only and no prop from a type in brackets", () => {
+    expect(
+      readProps(
+        "type Props = { a: string };\nexport type Props = { b: string };",
+      ),
+    ).toEqual([{ name: "a", type: "string", optional: false }]);
+    expect(readProps("export type Props = ({ a: string });")).toEqual([]);
+  });
+
   it("R-S6 finds at least one prop for each component and layout that has Props", () => {
+    expect(
+      registry.filter((entry) => PROPS.test(entry.types ?? "")).length,
+    ).toBeGreaterThan(0);
     for (const entry of registry) {
       if (PROPS.test(entry.types ?? "")) {
         expect(readProps(entry.types ?? "").length, entry.name).toBeGreaterThan(
@@ -53,6 +79,7 @@ describe("workbench props reader", () => {
   });
 
   it("R-S6 finds each prop that a fixture gives", () => {
+    expect(registry.length).toBeGreaterThan(0);
     for (const entry of registry) {
       const names = readProps(entry.types ?? "").map((prop) => prop.name);
       for (const [fixture, props] of Object.entries(entry.fixtures)) {

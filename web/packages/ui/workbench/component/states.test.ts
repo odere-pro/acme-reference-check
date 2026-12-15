@@ -18,7 +18,15 @@ describe("workbench state groups", () => {
     ]);
   });
 
+  it("R-S6 gives no group for no fixture and one group for variants only", () => {
+    expect(stateGroups({})).toEqual([]);
+    expect(stateGroups({ pass: {} })).toEqual([
+      { id: "variants", title: "Variants", fixtures: ["pass"] },
+    ]);
+  });
+
   it("R-S6 puts each fixture of the package in one group only", () => {
+    expect(registry.length).toBeGreaterThan(0);
     for (const entry of registry) {
       const grouped = stateGroups(entry.fixtures).flatMap(
         (group) => group.fixtures,
