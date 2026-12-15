@@ -15,7 +15,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 
 .PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
-        route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
+        route regcheck verify-changed privacy-check lint-frontmatter lint-context eval eval-check label-check test-hash ai-inventory demo-check api run \
         bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check web-e2e ds-serve ds
 
 help: ## List targets
@@ -40,10 +40,10 @@ test: ## Offline tests with a coverage gate, in a CPU time budget: TEST_CPU_BUDG
 	  --cpu $(TEST_CPU_BUDGET) --wall $(TEST_WALL_CEILING) -- $(MAKE) --no-print-directory test-run
 
 test-run: ## The tests of make test without the budget; no sockets, no model keys
-	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q -m "not eval"
 
 test-fast: ## Offline tests, stop at the first failure, no coverage
-	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q -m "not eval"
 
 test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
@@ -135,6 +135,11 @@ test-hash: ## Check eval/test.sha256 against the digest of the test split
 	f = Path('$(APP)/eval/test.sha256').read_text(encoding='utf-8').strip(); \
 	d = held_out_digest(load_cases(Path('$(APP)/eval')).cases); \
 	print('eval/test.sha256: OK' if d == f else 'eval/test.sha256: FAILED ' + d); raise SystemExit(d != f)"
+
+eval-check: ## Local only, never in CI: the eval-marked tests, label-check and test-hash. No model call
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -q -m eval
+	@$(MAKE) --no-print-directory label-check
+	@$(MAKE) --no-print-directory test-hash
 
 run: ## Check one bundle: make run BUNDLE=data/synthetic/bundle-08.json. Local model by default; REFGAP_PROVIDER=openrouter needs REFGAP_MODEL and ROUTER_API_KEY
 	@test -n "$$AUDIT_HMAC_KEY" || { echo 'AUDIT_HMAC_KEY is not set. Run: export AUDIT_HMAC_KEY="$$(openssl rand -hex 32)"' >&2; exit 3; }

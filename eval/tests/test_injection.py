@@ -6,7 +6,7 @@ import pytest
 import yaml
 from fhir.resources.R4B.bundle import Bundle
 
-pytestmark = pytest.mark.req("R-M11")
+pytestmark = [pytest.mark.req("R-M11"), pytest.mark.eval]
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 
