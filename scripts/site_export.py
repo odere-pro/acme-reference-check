@@ -12,6 +12,7 @@ import yaml
 from build_site import BRANCH, PAGES, PARTS, ROOT, TALK_MINUTES, author_rows, read, read_minutes, repo_url
 from site_data import SEPARATOR, all_csv, table_rows
 from site_widgets import (
+    STATUSES,
     cli_exit_lines,
     cli_rows,
     faq_items,
@@ -23,11 +24,26 @@ from site_widgets import (
     pull_ids,
     strip_examples,
     todo_groups,
+    usage_parts,
 )
 
 OUT = ROOT / "web" / "src" / "data"
 CSV_SETS = ("models", "evals", "key", "review", "cases", "latency", "signals")
-DATASETS = (*CSV_SETS, "openapi", "make", "cli", "pulls", "todos", "faq", "notes", "author", "parts", "architecture")
+DATASETS = (
+    *CSV_SETS,
+    "openapi",
+    "make",
+    "cli",
+    "pulls",
+    "todos",
+    "faq",
+    "notes",
+    "author",
+    "parts",
+    "architecture",
+    "data_review",
+    "usage",
+)
 EXIT_FIELDS = ("case", "code", "output")
 VARIABLE_FIELDS = ("variable", "option", "empty")
 
@@ -77,6 +93,8 @@ def datasets(csvs: dict[str, str]) -> dict[str, Any]:
         "author": {"repo": repo_url(), "branch": BRANCH, "links": [{"name": n, "url": u} for n, u in author_rows()]},
         "parts": parts(),
         "architecture": {"latency_target_s": latency_target(), "nfr": nfr_parts()},
+        "data_review": {"statuses": list(STATUSES)},
+        "usage": usage_parts(),
     }
 
 
