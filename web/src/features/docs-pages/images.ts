@@ -1,28 +1,50 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { UiNode } from "../../lib/nodes";
+import { repoRoot } from "../../lib/repo-files";
 
-const DIAGRAM = /^diagrams\/([\w-]+\.svg)$/;
+const DIAGRAM = /^diagrams\/([\w-]+)\.svg$/;
 
-export function docImages(
+const diagramOf = (node: UiNode): string | undefined =>
+  node.type === "element" && node.tag === "img"
+    ? DIAGRAM.exec(String(node.attrs["src"] ?? ""))?.[1]
+    : undefined;
+
+export const diagramNames = (): Set<string> =>
+  new Set(
+    readdirSync(join(repoRoot(), "docs", "diagrams"))
+      .filter((file) => file.endsWith(".svg"))
+      .map((file) => file.slice(0, -4)),
+  );
+
+function toWidgets(
   nodes: UiNode[],
-  urls: Record<string, string>,
+  names: Set<string>,
+  seen: Set<string>,
 ): UiNode[] {
   return nodes.map((node) => {
     if (node.type !== "element") return node;
-    const src = node.attrs["src"];
-    const name = typeof src === "string" ? DIAGRAM.exec(src)?.[1] : undefined;
-    const children = docImages(node.children, urls);
-    if (node.tag !== "img" || name === undefined) return { ...node, children };
-    const url = urls[name];
-    if (url === undefined)
-      throw new Error(`the doc names a missing diagram: ${name}`);
-    return { ...node, attrs: { ...node.attrs, src: url }, children };
+    const [only] = node.children;
+    const name = only === undefined ? undefined : diagramOf(only);
+    if (node.tag === "p" && node.children.length === 1 && name !== undefined) {
+      if (!names.has(name))
+        throw new Error(`the doc names a missing diagram: ${name}.svg`);
+      if (seen.has(name))
+        throw new Error(`the doc shows a diagram 2 times: ${name}.svg`);
+      seen.add(name);
+      const alt = only?.type === "element" ? only.attrs["alt"] : undefined;
+      if (typeof alt !== "string" || alt.trim() === "")
+        throw new Error(`a diagram of a doc needs alt text: ${name}.svg`);
+      return { type: "widget", name: "diagram", arg: name, caption: alt };
+    }
+    const lone = node.children.map(diagramOf).find((n) => n !== undefined);
+    if (lone !== undefined)
+      throw new Error(`a diagram stands alone in its paragraph: ${lone}.svg`);
+    return { ...node, children: toWidgets(node.children, names, seen) };
   });
 }
 
-export const diagramUrls = (files: Record<string, string>) =>
-  Object.fromEntries(
-    Object.entries(files).map(([path, url]) => [
-      path.split("/").pop() ?? path,
-      url,
-    ]),
-  );
+export const docImages = (
+  nodes: UiNode[],
+  names: Set<string> = diagramNames(),
+): UiNode[] => toWidgets(nodes, names, new Set());

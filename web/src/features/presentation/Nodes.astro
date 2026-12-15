@@ -19,7 +19,8 @@ const VOID = new Set([
 
 {nodes.map((node) => {
   if (node.type === "text") return node.value;
-  if (node.type === "widget") return <Widget name={node.name} arg={node.arg} />;
+  if (node.type === "widget")
+    return <Widget name={node.name} arg={node.arg} caption={node.caption} />;
   const Tag = node.tag;
   if (VOID.has(node.tag)) return <Tag {...node.attrs} />;
   const focus = node.tag === "pre" ? { tabindex: "0" } : {};

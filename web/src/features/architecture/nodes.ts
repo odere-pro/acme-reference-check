@@ -1,5 +1,6 @@
 import { siteData } from "../../data";
 import type { UiNode } from "../../lib/nodes";
+import { docImages } from "../docs-pages/images";
 import { markdownNodes } from "../presentation/markdown";
 
 export async function sidecarNodes(): Promise<UiNode[]> {
@@ -11,6 +12,6 @@ export async function sidecarNodes(): Promise<UiNode[]> {
   };
   return [
     heading,
-    ...(await markdownNodes(siteData.architecture.sidecar, "docs")),
+    ...docImages(await markdownNodes(siteData.architecture.sidecar, "docs")),
   ];
 }
