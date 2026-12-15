@@ -148,6 +148,8 @@ TODO_GROUPS = (
     ),
 )
 
+TODO_POINTED = ("src/api",)
+
 
 def todo_rows(folder: str) -> list[tuple[str, str]]:
     text = read(f"{folder}/TODO.md" if folder else "TODO.md")
