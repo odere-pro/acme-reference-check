@@ -48,6 +48,9 @@ describe("workbench component sections", () => {
       [...doc.querySelectorAll("section")].map((section) => section.id),
     ).toEqual(["state-default", "state-variants", "state-long"]);
     expect(doc.querySelector("#fixture-warn")?.textContent).toContain("WARN");
+    expect(doc.querySelector("#fixture-warn a")?.getAttribute("href")).toBe(
+      "warn/",
+    );
   });
 
   it("R-S6 names the fixtures of a layout and does not render the layout", async () => {

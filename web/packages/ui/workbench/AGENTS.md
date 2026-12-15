@@ -29,7 +29,7 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 
 - **Options:** `base` is the base path (default `design`). `pages: false` adds no page. `panel` turns the theme panel on or off (card W27 adds the panel). `csp` is the Content Security Policy (CSP) of the `meta` element of each page.
 - **No icon:** a design page has no icon link. The site gives its own icon at its root.
-- **Component page:** it shows the props table, then each fixture of a component in its state group, with a link to the isolated page of each fixture. A layout page links to its fixture pages only, because a layout makes a full page.
+- **Component page:** it shows the props table, then each fixture of a component in its state group. Each fixture has a link to its isolated page. A layout page links to its fixture pages only, because a layout makes a full page.
 - **Isolated page:** a fixture page shows only the component in a `main` element, with no menu. A layout shows alone, with no `main` element around it.
 - **Pack check:** `make web-pack-check` adds the integration to `web/pack-fixture/` and builds `/design/` from the packed file.
 - **Pages:** each path in `workbench.json` is relative to the base path of the workbench. `""` is the index, `components/<name>/` is a component page, and `components/<name>/<fixture>/` is the isolated page of a fixture. A layout uses `layouts/`. A pattern page is `patterns/<name>/`. The name of a component or a layout is in kebab case, for example `components/data-table/`. A fixture page keeps the key of the fixture, for example `components/button/chipOn/`.
