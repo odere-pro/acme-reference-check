@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { tagsFor } from "./tags";
 
 const FOLDER = join(import.meta.dirname, "..", "..", "docs", "diagrams");
 const files = readdirSync(FOLDER).filter((file) => file.endsWith(".svg"));
@@ -28,38 +29,46 @@ const pages = [
     .map((file) => `docs/${file.slice(0, -3)}/`),
 ];
 
-test("R-S4 the check covers the docs pages with diagrams", () => {
-  expect(pages).toContain("docs/system-design/");
-});
+test(
+  "R-S4 the check covers the docs pages with diagrams",
+  { tag: tagsFor(...pages) },
+  () => {
+    expect(pages).toContain("docs/system-design/");
+  },
+);
 
-test("R-S4 the home page shows each diagram of docs/diagrams", async ({
-  page,
-}) => {
-  await page.goto("");
-  for (const file of files)
-    await expect(
-      page.locator(`#figure-${file.slice(0, -4)} svg`).first(),
-    ).toBeAttached();
-});
+test(
+  "R-S4 the home page shows each diagram of docs/diagrams",
+  { tag: tagsFor("") },
+  async ({ page }) => {
+    await page.goto("");
+    for (const file of files)
+      await expect(
+        page.locator(`#figure-${file.slice(0, -4)} svg`).first(),
+      ).toBeAttached();
+  },
+);
 
 for (const path of pages) {
-  test(`R-S4 /${path} draws each diagram with no light colour in dark mode`, async ({
-    page,
-  }) => {
-    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-    await page.goto(path);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.locator('img[src*="diagrams"]')).toHaveCount(0);
-    const svgs = page.locator(".diagram svg");
-    expect(await svgs.count()).toBeGreaterThan(0);
-    const colours = await svgs.evaluateAll((roots) =>
-      roots.flatMap((root) =>
-        [root, ...root.querySelectorAll("*")].flatMap((node) => {
-          const style = getComputedStyle(node);
-          return [style.fill, style.stroke];
-        }),
-      ),
-    );
-    expect([...new Set(colours)].filter((c) => light.has(c))).toEqual([]);
-  });
+  test(
+    `R-S4 /${path} draws each diagram with no light colour in dark mode`,
+    { tag: tagsFor(path) },
+    async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await expect(page.locator('img[src*="diagrams"]')).toHaveCount(0);
+      const svgs = page.locator(".diagram svg");
+      expect(await svgs.count()).toBeGreaterThan(0);
+      const colours = await svgs.evaluateAll((roots) =>
+        roots.flatMap((root) =>
+          [root, ...root.querySelectorAll("*")].flatMap((node) => {
+            const style = getComputedStyle(node);
+            return [style.fill, style.stroke];
+          }),
+        ),
+      );
+      expect([...new Set(colours)].filter((c) => light.has(c))).toEqual([]);
+    },
+  );
 }

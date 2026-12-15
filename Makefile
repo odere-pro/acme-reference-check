@@ -187,6 +187,14 @@ web-verify: web-build pii-scan ## Build the site, scan the repo and web/dist for
 web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours, the JS budget and the visual baselines of each page
 	pnpm --dir web run e2e $(E2E_ARGS)
 
+.PHONY: web-e2e-changed
+web-e2e-changed: ## Playwright on the @page: and @ds: tags of out/plan.json: all when the plan is full or missing, none when it selects no tag
+	@sel="$$($(UV) python scripts/e2e_grep.py out/plan.json)"; \
+	if [ "$$sel" = "none" ]; then echo "no e2e test selected"; \
+	else $(MAKE) --no-print-directory web-build && \
+	  if [ "$$sel" = "all" ]; then pnpm --dir web run e2e $(E2E_ARGS); \
+	  else echo "e2e grep: $$sel"; pnpm --dir web exec playwright test --grep "$$sel" $(E2E_ARGS); fi; fi
+
 ds-serve: web-data ## Build the site, serve web/dist on 127.0.0.1 and build again after a change: make ds-serve ARGS="--once"
 	node web/packages/ui/cli/cli-serve.ts $(ARGS)
 

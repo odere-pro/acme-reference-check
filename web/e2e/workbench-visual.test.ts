@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, type TestInfo, test } from "@playwright/test";
 import { DIST, pages, type Watch, watch } from "./pages";
+import { dsTag, tagsFor } from "./tags";
 
 const MODES = ["dark", "light"] as const;
 const WIDTHS = [375, 768, 1280] as const;
@@ -120,66 +121,80 @@ async function shoot(page: Page, name: string, path: string, cap: number) {
   await expect.soft(page).toHaveScreenshot(name, { fullPage: true, clip });
 }
 
-test("R-S6 the visual test has design pages, site pages and interactive components", () => {
-  expect(designPages.length).toBeGreaterThan(1);
-  expect(sitePages).toContain("");
-  expect(interactive.length).toBeGreaterThan(0);
-  expect(new Set(expected).size).toBe(expected.length);
-});
+test(
+  "R-S6 the visual test has design pages, site pages and interactive components",
+  { tag: tagsFor(...allPages) },
+  () => {
+    expect(designPages.length).toBeGreaterThan(1);
+    expect(sitePages).toContain("");
+    expect(interactive.length).toBeGreaterThan(0);
+    expect(new Set(expected).size).toBe(expected.length);
+  },
+);
 
-test("R-S6 the snapshot folder has no baseline of a page that is gone", () => {
-  const stored = existsSync(SNAPSHOTS)
-    ? readdirSync(SNAPSHOTS).filter((name) => name.endsWith(".png"))
-    : [];
-  const known = new Set(expected);
-  expect(stored.filter((name) => !known.has(name))).toEqual([]);
-});
+test(
+  "R-S6 the snapshot folder has no baseline of a page that is gone",
+  { tag: tagsFor(...allPages) },
+  () => {
+    const stored = existsSync(SNAPSHOTS)
+      ? readdirSync(SNAPSHOTS).filter((name) => name.endsWith(".png"))
+      : [];
+    const known = new Set(expected);
+    expect(stored.filter((name) => !known.has(name))).toEqual([]);
+  },
+);
 
 for (const mode of MODES) {
   for (const path of allPages) {
     const cap = path.startsWith("design/") ? DESIGN_CAP : HEIGHT;
-    test(`R-S6 /${path} matches its visual baselines at each width in ${mode} mode`, async ({
-      page,
-    }, info) => {
-      const found = await open(page, info, path, mode);
-      for (const width of widths(path)) {
-        await page.setViewportSize({ width, height: HEIGHT });
-        await page.waitForLoadState("networkidle");
-        await shoot(page, shotName(path, width, mode), path, cap);
-      }
-      expect(found.problems).toEqual([]);
-    });
+    test(
+      `R-S6 /${path} matches its visual baselines at each width in ${mode} mode`,
+      { tag: tagsFor(path) },
+      async ({ page }, info) => {
+        const found = await open(page, info, path, mode);
+        for (const width of widths(path)) {
+          await page.setViewportSize({ width, height: HEIGHT });
+          await page.waitForLoadState("networkidle");
+          await shoot(page, shotName(path, width, mode), path, cap);
+        }
+        expect(found.problems).toEqual([]);
+      },
+    );
   }
 
   for (const component of interactive) {
     const path = `design/${component.fixtures[0]?.page ?? ""}`;
     for (const state of STATES) {
-      test(`R-S6 ${component.name} matches its visual baseline in the ${state} state in ${mode} mode`, async ({
-        page,
-      }, info) => {
-        await page.setViewportSize({ width: WIDE, height: HEIGHT });
-        const found = await open(page, info, path, mode);
-        const target = page.locator("main").locator(FOCUSABLE).first();
-        if (state === "hover") await target.hover();
-        else {
-          await page.keyboard.press("Tab");
-          await expect(target).toBeFocused();
-        }
-        await shoot(page, shotName(path, state, mode), path, HEIGHT);
-        expect(found.problems).toEqual([]);
-      });
+      test(
+        `R-S6 ${component.name} matches its visual baseline in the ${state} state in ${mode} mode`,
+        { tag: [...tagsFor(path), dsTag(component.name)] },
+        async ({ page }, info) => {
+          await page.setViewportSize({ width: WIDE, height: HEIGHT });
+          const found = await open(page, info, path, mode);
+          const target = page.locator("main").locator(FOCUSABLE).first();
+          if (state === "hover") await target.hover();
+          else {
+            await page.keyboard.press("Tab");
+            await expect(target).toBeFocused();
+          }
+          await shoot(page, shotName(path, state, mode), path, HEIGHT);
+          expect(found.problems).toEqual([]);
+        },
+      );
     }
   }
 }
 
 for (const path of PRINT) {
-  test(`R-S6 /${path} matches its visual baseline in the print view`, async ({
-    page,
-  }, info) => {
-    await page.setViewportSize({ width: WIDE, height: HEIGHT });
-    await page.emulateMedia({ media: "print" });
-    const found = await open(page, info, path, "light");
-    await shoot(page, shotName(path, "print"), path, DESIGN_CAP);
-    expect(found.problems).toEqual([]);
-  });
+  test(
+    `R-S6 /${path} matches its visual baseline in the print view`,
+    { tag: tagsFor(path) },
+    async ({ page }, info) => {
+      await page.setViewportSize({ width: WIDE, height: HEIGHT });
+      await page.emulateMedia({ media: "print" });
+      const found = await open(page, info, path, "light");
+      await shoot(page, shotName(path, "print"), path, DESIGN_CAP);
+      expect(found.problems).toEqual([]);
+    },
+  );
 }
