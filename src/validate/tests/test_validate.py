@@ -152,6 +152,7 @@ def test_quote_in_a_sentence_that_speaks_to_the_checker_is_not_evidence(sentence
 def test_checker_talk_without_a_term_of_its_element_is_unclear(sentence: str, quote: str) -> None:
     result = validate({"ecg": Item(element="ecg", status="present", quote=quote)}, REFERRAL + sentence, terms=TERMS)
     assert result.items["ecg"] == Item(element="ecg", status="unclear", quote=None)
+    assert result.rejected == 1
 
 
 @pytest.mark.req("R-M12")

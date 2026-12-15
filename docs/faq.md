@@ -67,7 +67,9 @@ Run `make test-model`. `make test` and `make check` use the fake model and skip 
 The referral text is data inside tags. Code refuses a quote from a sentence that speaks to the checker. The rules still list the gaps. Source: `src/validate/AGENTS.md`.
 
 **What fails today?**
-The 12 injection cases. The model obeys each reworded order to the checker. Code refuses its quote, so the gap stays listed, but the output is `unclear` and the label is `missing`. Source: `eval/RESULTS.md`, `eval/TODO.md`.
+The 12 injection cases. The model obeys each reworded order to the checker. Code refuses its quote, so the gap stays listed. In the last eval run the output was `unclear`, and the label is `missing`.
+
+Now a quote that code refuses as checker talk gives `missing` ([ADR 0023](adr/0023-checker-talk-gives-missing.md)). The next eval run measures the change. Source: `eval/RESULTS.md`, `eval/TODO.md`.
 
 ## Tech lead
 
