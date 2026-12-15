@@ -1,5 +1,5 @@
 ---
-description: "The eval folder: the 20 labelled cases, the thresholds, the results of the model runs and the code that scores them."
+description: "The eval folder: the labelled cases, the thresholds, the results of the model runs and the code that scores them."
 tags: [agents, eval]
 timestamp: 2026-12-08T15:23:51Z
 ---
@@ -16,7 +16,8 @@ The eval measures if the model step finds the gaps of a referral and gives quote
 
 | File | What it holds |
 |---|---|
-| `cases.yaml` | The 20 cases: 15 dev, 5 test, each with labels |
+| `cases.yaml` | The labelled cases: the 20 cases of the input pack (15 dev, 5 test) and the injection cases (dev) |
+| `injection.py` | The seeded generator of the injection bundles and their cases. Same seed, same bytes. Run: `uv run python eval/injection.py` |
 | `thresholds.yaml` | The pass thresholds, for example `pass_k` of 0.95 |
 | `test.sha256` | The bare digest of the test split |
 | `RESULTS.md`, `RESULTS.before.md` | The generated results of run 2 and run 1. Do not edit by hand |
@@ -34,7 +35,7 @@ The eval measures if the model step finds the gaps of a referral and gives quote
 - **Run:** `make eval TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5` uses a real model and tokens. It is opt-in: `make check` does not run it.
 - **Run:** `make label-check` checks the labels of `cases.yaml`. `make test-hash` compares `eval/test.sha256` with the test split.
 - **Run:** `python eval/cost.py` prints one cost line per model. Exit code 2 means an input file cannot be read.
-- **Tests:** `eval/tests/` proves the cost script and the adapter with the fake model.
+- **Tests:** `eval/tests/` proves the cost script, the adapter with the fake model and the injection generator.
 - **Docs:** [evidence.md](evidence.md), `spec/02-compiled-spec.md` (R-M11, R-S2), `docs/test-plan.md`.
 
 ### Rules in the code

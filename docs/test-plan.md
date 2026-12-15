@@ -164,7 +164,7 @@ R-M11 and R-M12 trace to the eval, not to a unit test. The values come from `eva
 
 - `quote_validity_before` is a report value with no bar.
 - `unclear` counts as found for `recall_missing` (S14).
-- The eval runs 20 cases, 5 runs each. The 5 test cases are reported only. Prompts are tuned on the 15 dev cases.
+- The eval runs each case of `eval/cases.yaml` 5 times. The 5 test cases are reported only. Prompts are tuned on the dev cases.
 - `data/tests/test_data.py` (S6-data) checks the case counts and the hash of the test split. The eval itself is not in `make check`.
 - [Assumption] `eval/test.sha256` contains only a hash. It has no file name. The hash is the SHA-256 of the 5 test cases as canonical JSON (`devkit_evals.cases.held_out_digest`). It is not the hash of a file. Thus `shasum -a 256 -c eval/test.sha256` cannot pass: it stops with "no properly formatted SHA checksum lines found". Do not edit the file to make `shasum` pass. Use `make test-hash` in place of `shasum -a 256 -c eval/test.sha256`. The target prints `OK` and gives exit code 0 when the test split agrees with the frozen hash.
 

@@ -149,7 +149,7 @@ The output of the model is not deterministic. Thus code checks each answer, a fi
 ### Test
 
 - **CI with the fake model.** `make check` runs each offline test with a fake model. No test uses the network. A failed test stops the merge.
-- **The eval.** `make eval` runs 20 labelled cases 5 times each on the real model. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. Run 3 passes each overall threshold, and the dev split fails `pass_k` with 0.933 (`eval/evidence.md`).
+- **The eval.** `make eval` runs the labelled cases of `eval/cases.yaml` 5 times each on the real model. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. Run 3 passes each overall threshold, and the dev split fails `pass_k` with 0.933 (`eval/evidence.md`).
 - **The injection case is a hard gate.** Case-19 has an order to the checker in the referral text. Each run must still list each gap (`injection_gaps_listed`).
 - **What 20 cases can show.** The Wilson lower bound for 20 of 20 is 0.839. Command: `uv run python -c "from devkit_evals.metrics import wilson; print(wilson(20, 20))"`. Thus 20 cases cannot show a rate of 0.95 or more with 95 % confidence.
 - **Proposed gate.** A lower bound of 0.90 or more on 35 or more cases `[Assumption]`. 35 of 35 gives 0.901 with the same function.

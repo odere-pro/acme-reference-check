@@ -81,7 +81,7 @@ Do these steps once. After them, each new terminal in the repo folder loads the 
 | `make check` | Each gate: lints, types, the offline tests with a fake model, the PII scan, the secret scan and the regulation checks | Nothing more |
 | `make demo-check` | The 5 demo steps give the expected findings, with a fake model | Nothing more |
 | `make test-model` | The check works end to end with the real local model | Ollama |
-| `make eval TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5` | The 20 labelled cases, 5 runs each, against the rules-only baseline | Ollama |
+| `make eval TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5` | The labelled cases of `eval/cases.yaml`, 5 runs each, against the rules-only baseline | Ollama |
 
 ## Use the CLI
 
@@ -212,7 +212,7 @@ The project used the plugins of the **agentic-dev-kit** marketplace, commit `708
 | `reg-check` | One check per regulation, for 11 declared regulations, and a compliance agent | `make regcheck REG=all` gives 31 PASS rows, 18 answered review rows and 7 SKIP rows, with no FAIL row. A review row names the question that a person must answer | [docs/regulations-result.md](regulations-result.md), [spec/regulations.yaml](../spec/regulations.yaml) |
 | `pii-guard` | Hooks and a scan for personal data | The hooks stop personal data before it reaches a log, a commit or the agent. The scan finds 0 PII-shaped strings outside synthetic data | `make pii-scan`, [docs/guardrails.md](guardrails.md) |
 | `gateway-guard` | A hook that stops a model call outside `src/gateway` | One model door without a review of each import. The AI inventory finds 0 call sites outside the gateway | `make ai-inventory`, [docs/guardrails.md](guardrails.md) |
-| `eval-kit` | The eval runner, the label check and the frozen test split | One command runs the 20 cases 5 times against a rules-only baseline | `make eval`, [eval/RESULTS.md](../eval/RESULTS.md) |
+| `eval-kit` | The eval runner, the label check and the frozen test split | One command runs the labelled cases 5 times against a rules-only baseline | `make eval`, [eval/RESULTS.md](../eval/RESULTS.md) |
 | `team-build` | Role agents and a task-file runner | Planned cards for each role. The stage sessions did not have the role agents | None |
 
 **Developer experience (DX).**
