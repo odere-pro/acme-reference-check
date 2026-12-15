@@ -105,12 +105,8 @@ mutation: ## Kit mutation score of the app (slow, not in check)
 route: ## Kit router: pick the regulation documents
 	$(UV) python -m devkit_regcheck route --app $(APP)
 
-regcheck: ## Kit regulation checks: make regcheck REG=all STRICT=1. At stage scaffold a FAIL is reported, not gated
-	@stage=$$(awk '/^stage:/ {print $$2}' spec/regulations.yaml); \
-	$(UV) python -m devkit_regcheck --reg $(REG) --app $(APP) $(if $(STRICT),--strict,); rc=$$?; \
-	if [ $$rc -eq 1 ] && [ "$$stage" = scaffold ]; then \
-	  echo "regcheck: stage scaffold in spec/regulations.yaml; FAIL rows are open work, not a gate"; exit 0; fi; \
-	exit $$rc
+regcheck: ## Kit regulation checks: make regcheck REG=all STRICT=1. A FAIL row exits 1
+	$(UV) python -m devkit_regcheck --reg $(REG) --app $(APP) $(if $(STRICT),--strict,)
 
 verify-changed: ## Kit verify: run the checks that match the change: make verify-changed [BASE=HEAD] [ARGS=--list|--all]
 	$(UV) python -m devkit_lints.verify --base $(BASE) $(ARGS)

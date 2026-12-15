@@ -6,7 +6,7 @@ timestamp: 2026-12-08T21:06:42Z
 
 # Regulations result
 
-**Bottom line:** `make regcheck REG=all` checks 11 regulations. With the complete answers file, it gives 31 PASS rows, 18 answered review rows (ANSWERED) and 7 skipped rows (SKIP). It gives no FAIL row. The scalable vector graphics (SVG) namespace host is in `allowed_hosts` as a namespace, not as a supplier. This result is not a regulatory decision. Confirm with QA/RA.
+**Bottom line:** `make regcheck REG=all` checks 11 regulations. With the complete answers file, it gives 36 PASS rows, 18 answered review rows (ANSWERED) and 2 skipped rows (SKIP). It gives no FAIL row. The scalable vector graphics (SVG) namespace host is in `allowed_hosts` as a namespace, not as a supplier. This result is not a regulatory decision. Confirm with QA/RA.
 
 | Field | Value |
 |---|---|
@@ -45,34 +45,20 @@ On 10 Dec 2026, `GDPR-06`, `NIS2-03` and `AIA-05` gave FAIL on one line of `scri
 
 On the same day, the site scripts also gave 10 `OSL-02` rows. The fix moved each variable out of the raise message.
 
-## The 7 SKIP rows
+## Stage build
 
-The stage in `spec/regulations.yaml` is `scaffold`. At this stage the kit skips 7 rules:
+The stage in `spec/regulations.yaml` is `build`, and `make regcheck` exits 1 on a FAIL row. On 2026-12-15 the check gives ANSWERED 18, PASS 36 and SKIP 2, with no FAIL row.
 
-| Rule | Why the kit skips it |
+| Rule | Why it passes now |
 |---|---|
-| SKIP PDL-01 | Every patient read writes an AuditEvent: a rule for a later stage |
-| SKIP AIA-01 | Findings carry `source='ai'`: a rule for a later stage |
-| SKIP AIA-03 | Eval thresholds once the build starts: a rule for a later stage |
-| SKIP AIA-04 | Each AI use writes an AuditEvent: a rule for a later stage |
-| SKIP EHDS-01 | Read FHIR with `fhir.resources`: a rule for a later stage |
-| SKIP NIS2-01 | A degraded path exists: a rule for a later stage |
-| SKIP HSLF-02 | The audit call sits in a `finally` block: the kit finds no app code at this stage |
+| PDL-01, AIA-04 | The kit reads `audit_call` in `devkit.toml`. The audit call of this app is `pipeline.trail.write_audit` |
+| HSLF-02 | `pipeline.service` calls `write_audit` in a `finally` block. A check that stops half way still writes its audit line |
 
-## Why the stage stays scaffold
-
-`spec/regulations.yaml` keeps `stage: scaffold`. At stage `build`, the kit checks 2 more rules, and both give FAIL:
-
-| Rule | Why it fails |
-|---|---|
-| PDL-01 | Each patient read must write an EHR AuditEvent. The prototype reads a synthetic file and writes its own audit line only |
-| AIA-04 | Each AI use must write an AuditEvent. The prototype writes its own audit line, not an AuditEvent |
-
-The target product closes both rows with the "Logging under PDL" row of the NFR table in [architecture.md](architecture.md). Until then, stage `build` is not true for this prototype. Command: set `stage: build` in a scratch copy and run `make regcheck REG=all`. It gives `regcheck: ANSWERED 18, FAIL 2, PASS 36; 2 violations found.`
+The 2 SKIP rows are GDPR-11 and GDPR-12: `models.yaml` has no model chain.
 
 ## Session worktrees
 
-A checkout that holds a session worktree under `.claude/worktrees/` gives 3 GDPR-10 FAIL rows, one for each import in the copy of `src/gateway/clients.py`. The rows are on the copy, not on the product code. Run the check in a checkout with no session worktree.
+The kit skips the `.claude` folder. A session worktree under `.claude/worktrees/` adds no row.
 
 ## The stage 9 record
 

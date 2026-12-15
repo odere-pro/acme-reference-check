@@ -207,3 +207,13 @@ def test_each_model_fault_and_setup_fault_is_an_audit_result_that_the_trail_keep
     faults = MODEL_FAULTS | SETUP_FAULTS
     assert faults <= AUDIT_RESULTS
     assert {code for code in faults if _result(code) != code} == set()
+
+
+def test_outcome_a_check_that_stops_half_way_still_writes_its_audit_line() -> None:
+    def stops() -> tuple[Referral, Deps]:
+        raise KeyboardInterrupt
+
+    sink = MemoryAuditSink()
+    with pytest.raises(KeyboardInterrupt):
+        _run(stops, sink)
+    assert [line.result for line in sink.lines] == [Code.INTERNAL_ERROR]

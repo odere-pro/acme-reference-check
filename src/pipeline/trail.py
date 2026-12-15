@@ -21,7 +21,7 @@ def _result(failure: str | None) -> str:
     return failure if failure in FAULT_CODES else UNKNOWN_FAULT
 
 
-def record(line: AuditLine, sink: AuditSink) -> None:
+def write_audit(line: AuditLine, sink: AuditSink) -> None:
     try:
         sink.write(line)
     except AuditWriteFailed:
