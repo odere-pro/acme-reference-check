@@ -182,25 +182,32 @@ def figure(name: str) -> str:
     return f'<figure class="diagram" id="figure-{name}">{svg}<figcaption>{alt}</figcaption></figure>'
 
 
-def nfr() -> str:
+def nfr_parts() -> dict[str, Any]:
     part = after_heading(part_of(read("docs/architecture.md"), "NFR table"))
     table, sources = part.split("### NFR sources")
+    return {"table": table, "sources": list(dict.fromkeys(re.findall(r"`([\w./@-]+)`", sources)))}
+
+
+def nfr() -> str:
+    found = nfr_parts()
     cells = (
-        md(table, "docs")
+        md(found["table"], "docs")
         .replace("<td>Target: ", "<td><b>Target:</b> ")
         .replace(". Measured: ", ".<br><b>Measured:</b> ")
     )
-    paths = dict.fromkeys(re.findall(r"`([\w./@-]+)`", sources))
-    return cells + md("Sources: " + ", ".join(f"`{p}`" for p in paths) + ".", "docs")
+    return cells + md("Sources: " + ", ".join(f"`{p}`" for p in found["sources"]) + ".", "docs")
+
+
+def latency_target() -> float:
+    target = TARGET_S.search(part_of(read("docs/architecture.md"), "Latency budget", "###"))
+    if target is None:
+        raise ValueError("docs/architecture.md: the latency budget has no target")
+    return float(target.group(1))
 
 
 def latency(csvs: dict[str, str]) -> str:
-    text = part_of(read("docs/architecture.md"), "Latency budget", "###")
-    target = TARGET_S.search(text)
-    if target is None:
-        raise ValueError("docs/architecture.md: the latency budget has no target")
     p95 = next(r["model"] for r in rows(csvs["key"]) if r["metric"] == "p95_latency_s")
-    return site_charts.latency(rows(csvs["latency"]), float(target.group(1)), float(p95)) + csv_link("latency")
+    return site_charts.latency(rows(csvs["latency"]), latency_target(), float(p95)) + csv_link("latency")
 
 
 MODEL_COLUMNS = (
@@ -270,7 +277,16 @@ TODO_GROUPS = (
         ),
     ),
     ("Data and eval", ("data", "eval")),
-    ("The site", ("web", "web/src/features/presentation")),
+    (
+        "The site",
+        (
+            "web",
+            "web/src/features/presentation",
+            "web/src/features/overview",
+            "web/src/features/try",
+            "web/src/features/architecture",
+        ),
+    ),
 )
 TODO_POINTED = ("src/api",)
 
