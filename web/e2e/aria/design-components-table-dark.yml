@@ -1,7 +1,38 @@
 - main:
   - paragraph: component
   - heading "Table" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of Table, from Table.types.ts":
+    - caption: The props of Table, from Table.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "head string[] no [\"Case\",\"Result\",\"Time (s)\"]":
+        - cell "head"
+        - cell "string[]"
+        - cell "no"
+        - cell "[\"Case\",\"Result\",\"Time (s)\"]"
+      - row "rows string[][] no [[\"case-01\",\"PASS\",\"1.2\"],[\"case-02\",\"…":
+        - cell "rows"
+        - cell "string[][]"
+        - cell "no"
+        - cell "[[\"case-01\",\"PASS\",\"1.2\"],[\"case-02\",\"…"
+      - row "caption string yes \"Results of each run\"":
+        - cell "caption"
+        - cell "string"
+        - cell "yes"
+        - cell "\"Results of each run\""
+      - row "numeric number[] yes [2]":
+        - cell "numeric"
+        - cell "number[]"
+        - cell "yes"
+        - cell "[2]"
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - table "Results of each run":
@@ -20,7 +51,8 @@
         - cell "case-02"
         - cell "FAIL"
         - cell "0.9"
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - table "Results of each run in a long batch, with long values that wrap":

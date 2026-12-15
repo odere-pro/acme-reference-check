@@ -15,6 +15,7 @@ grep -q 'data-tone="pass"' dist/index.html
 grep -q 'data-ui-mode' dist/index.html
 grep -q 'components/badge/' dist/design/index.html
 grep -q '"layouts/frame/"' dist/design/workbench.json
+grep -q 'id="props"' dist/design/components/badge/index.html
 test -f dist/design/components/badge/pass/index.html
 test -f dist/design/patterns/filtered-table/index.html
 echo "web-pack-check: the fixture app builds / and /design/ from $(basename "$tarball")"

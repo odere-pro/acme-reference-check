@@ -1,7 +1,33 @@
 - main:
   - paragraph: component
   - heading "PartNav" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of PartNav, from PartNav.types.ts":
+    - caption: The props of PartNav, from PartNav.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "label string no \"Parts\"":
+        - cell "label"
+        - cell "string"
+        - cell "no"
+        - cell "\"Parts\""
+      - 'row "counter string no \"Part {part} of {total}\""':
+        - cell "counter"
+        - cell "string"
+        - cell "no"
+        - 'cell "\"Part {part} of {total}\""'
+      - 'row "parts { id: string; number: string; label: string }[] no [{\"id\":\"overview\",\"number\":\"1\",\"label\"…"':
+        - cell "parts"
+        - 'cell "{ id: string; number: string; label: string }[]"'
+        - cell "no"
+        - 'cell "[{\"id\":\"overview\",\"number\":\"1\",\"label\"…"'
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - navigation "Parts":
@@ -13,7 +39,8 @@
         - link "2 Try it · 5 min":
           - /url: "#try"
   - paragraph: Part 1 of 2
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - navigation "All the parts":

@@ -57,6 +57,7 @@ Option 4. The workbench obeys these rules:
 - Each component needs a `default` and a `long` fixture.
 - `ds serve` writes files in the repo. It accepts only a same-origin JSON request and writes only `tokens/tokens.json`.
 - A site page cannot set its own colour or size. The look comes only from the package.
+- `odere_ds` has `typescript` as a runtime dependency. The props reader uses the TypeScript compiler API in the build of the site. The owner chose this over a generated data file.
 
 ## Enforcement
 

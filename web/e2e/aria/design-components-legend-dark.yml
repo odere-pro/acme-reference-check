@@ -1,19 +1,37 @@
 - main:
   - paragraph: component
   - heading "Legend" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of Legend, from Legend.types.ts":
+    - caption: The props of Legend, from Legend.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - 'row "items { key: Key; label: string }[] no [{\"key\":\"s1\",\"label\":\"First step\"},{\"k…"':
+        - cell "items"
+        - 'cell "{ key: Key; label: string }[]"'
+        - cell "no"
+        - 'cell "[{\"key\":\"s1\",\"label\":\"First step\"},{\"k…"'
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - paragraph: First step Measured
-  - heading "series" [level=2]
+  - heading "Variants" [level=2]
+  - heading "series" [level=3]
   - link "Open series alone":
     - /url: series/
   - paragraph: First step Second step Measured
-  - heading "target" [level=2]
+  - heading "target" [level=3]
   - link "Open target alone":
     - /url: target/
   - paragraph: Value now Target
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - paragraph: Key 1 with a long label that wraps Key 2 with a long label that wraps Key 3 with a long label that wraps Key 4 with a long label that wraps Key 5 with a long label that wraps Key 6 with a long label that wraps Key 7 with a long label that wraps Key 8 with a long label that wraps

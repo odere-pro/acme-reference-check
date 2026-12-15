@@ -1,12 +1,54 @@
 - main:
   - paragraph: component
   - heading "BarChart" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of BarChart, from BarChart.types.ts":
+    - caption: The props of BarChart, from BarChart.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "title string no \"Time budget against the target\"":
+        - cell "title"
+        - cell "string"
+        - cell "no"
+        - cell "\"Time budget against the target\""
+      - 'row "steps Step[] no [{\"label\":\"First step\",\"value\":0.5},{\"…"':
+        - cell "steps"
+        - cell "Step[]"
+        - cell "no"
+        - 'cell "[{\"label\":\"First step\",\"value\":0.5},{\"…"'
+      - row "target number no 2":
+        - cell "target"
+        - cell "number"
+        - cell "no"
+        - cell "2"
+      - row "measured number no 1.723":
+        - cell "measured"
+        - cell "number"
+        - cell "no"
+        - cell "1.723"
+      - row "unit string no \"s\"":
+        - cell "unit"
+        - cell "string"
+        - cell "no"
+        - cell "\"s\""
+      - 'row "texts { budget: string; measured: string; target: string; measuredKey: string; } no {\"budget\":\"Budget for each step\",\"meas…"':
+        - cell "texts"
+        - 'cell "{ budget: string; measured: string; target: string; measuredKey: string; }"'
+        - cell "no"
+        - 'cell "{\"budget\":\"Budget for each step\",\"meas…"'
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - img "Time budget against the target": Budget for each step 2 s Second step, measured 1.723 s Target 2 s
   - paragraph: First step Second step Measured
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - img "Time budget of each step of a long run against the target time": Budget for each step of the run 5.25 s Last step, measured over the target 5.25 s Target time for the full run 6 s

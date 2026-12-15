@@ -1,11 +1,33 @@
 - main:
   - paragraph: layout
   - heading "Section" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of Section, from Section.types.ts":
+    - caption: The props of Section, from Section.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "id string no \"setup\"":
+        - cell "id"
+        - cell "string"
+        - cell "no"
+        - cell "\"setup\""
+      - row "title string no \"Set up\"":
+        - cell "title"
+        - cell "string"
+        - cell "no"
+        - cell "\"Set up\""
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - paragraph: A layout makes a full page.
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - paragraph: A layout makes a full page.

@@ -1,13 +1,11 @@
 ---
 import Kicker from "../../components/Kicker/Kicker.astro";
-import Link from "../../components/Link/Link.astro";
 import Frame from "../../layouts/Frame/Frame.astro";
-import Section from "../../layouts/Section/Section.astro";
+import PropsTable from "../component/PropsTable.astro";
+import States from "../component/States.astro";
 import Nav from "../Nav.astro";
 import { pageOf, registry, slug, type RegistryEntry } from "../registry.ts";
 import Shell from "../Shell.astro";
-
-type View = (props: Record<string, unknown>) => unknown;
 
 export const getStaticPaths = () =>
   registry.map((entry) => ({
@@ -16,7 +14,6 @@ export const getStaticPaths = () =>
   }));
 
 const { entry } = Astro.props as { entry: RegistryEntry };
-const Component = entry.component as View;
 ---
 
 <Shell title={`${entry.name}: design system`}>
@@ -25,16 +22,8 @@ const Component = entry.component as View;
     <div>
       <Kicker text={entry.kind} />
       <h1>{entry.name}</h1>
-      {Object.entries(entry.fixtures).map(([name, props]) => (
-        <Section id={`fixture-${name}`} title={name}>
-          <Link href={`${name}/`} label={`Open ${name} alone`} />
-          {entry.kind === "component" ? (
-            <Component {...(props as Record<string, unknown>)} />
-          ) : (
-            <p>A layout makes a full page.</p>
-          )}
-        </Section>
-      ))}
+      <PropsTable entry={entry} />
+      <States entry={entry} />
     </div>
   </Frame>
 </Shell>

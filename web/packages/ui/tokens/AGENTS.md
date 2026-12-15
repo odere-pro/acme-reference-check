@@ -30,7 +30,7 @@ One file holds the full look. Figma Tokens Studio reads and writes this file, so
 | File | What it does |
 |---|---|
 | `build.ts` | Turns the sets into CSS. It stops when an alias points to no token |
-| `contrast.ts` | `contrast` gives the contrast ratio of two colours. `PAIRS` lists each text colour and its ground, and `AA` is the limit of 4.5:1. The test of the tokens and the colour page of the workbench use the same pairs |
+| `contrast.ts` | `contrast` gives the contrast ratio of two colours. `PAIRS` lists each text colour and its ground, and `AA` is the limit of 4.5:1. `contrastFailures` names each pair below `AA` in each mode. The test of the tokens, the colour page of the workbench and the save endpoint of `ds serve` use the same pairs |
 | `lint.ts` | Finds each `var(--ui-*)` in a `.astro`, `.css` or `.ts` file that has no token |
 | `cli-build.ts`, `cli-lint.ts` | The commands `npm run tokens` and `npm run lint:tokens`. Give more folders to the lint, for example `npm run lint:tokens -- ../../src`, to check the site that uses the package |
 | `tokens.css` | Generated. Not in Git |

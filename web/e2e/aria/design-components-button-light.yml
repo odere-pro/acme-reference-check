@@ -1,23 +1,56 @@
 - main:
   - paragraph: component
   - heading "Button" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of Button, from Button.types.ts":
+    - caption: The props of Button, from Button.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "label string no \"Copy\"":
+        - cell "label"
+        - cell "string"
+        - cell "no"
+        - cell "\"Copy\""
+      - row "variant \"plain\" | \"chip\" yes":
+        - cell "variant"
+        - cell "\"plain\" | \"chip\""
+        - cell "yes"
+        - cell
+      - row "pressed boolean yes":
+        - cell "pressed"
+        - cell "boolean"
+        - cell "yes"
+        - cell
+      - row "value string yes":
+        - cell "value"
+        - cell "string"
+        - cell "yes"
+        - cell
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - button "Copy"
-  - heading "plain" [level=2]
+  - heading "Variants" [level=2]
+  - heading "plain" [level=3]
   - link "Open plain alone":
     - /url: plain/
   - button "Copy"
-  - heading "chip" [level=2]
+  - heading "chip" [level=3]
   - link "Open chip alone":
     - /url: chip/
   - button "Fail"
-  - heading "chipOn" [level=2]
+  - heading "chipOn" [level=3]
   - link "Open chipOn alone":
     - /url: chipOn/
   - button "Pass" [pressed]
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - button "Copy the full text of the result to the clipboard"

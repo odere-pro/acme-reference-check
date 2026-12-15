@@ -58,3 +58,12 @@ export function modeColours(
     ]),
   );
 }
+
+export function contrastFailures(tokens: Tree): string[] {
+  return ["mode-dark", "mode-light"].flatMap((mode) => {
+    const colours = modeColours(tokens, mode);
+    return PAIRS.filter(
+      ([a, b]) => !(contrast(colours[a] ?? "", colours[b] ?? "") >= AA),
+    ).map(([a, b]) => `${mode}: ${a} on ${b}`);
+  });
+}

@@ -1,7 +1,43 @@
 - main:
   - paragraph: component
   - heading "DataTable" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of DataTable, from DataTable.types.ts":
+    - caption: The props of DataTable, from DataTable.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "csv string no \"id,result,tags\\nrun-1,PASS,slow\\nrun-…":
+        - cell "csv"
+        - cell "string"
+        - cell "no"
+        - cell "\"id,result,tags\\nrun-1,PASS,slow\\nrun-…"
+      - row "id string yes \"runs\"":
+        - cell "id"
+        - cell "string"
+        - cell "yes"
+        - cell "\"runs\""
+      - row "caption string yes \"Each run\"":
+        - cell "caption"
+        - cell "string"
+        - cell "yes"
+        - cell "\"Each run\""
+      - 'row "badges Record<string, Tone> yes {\"PASS\":\"pass\",\"FAIL\":\"fail\"}"':
+        - cell "badges"
+        - cell "Record<string, Tone>"
+        - cell "yes"
+        - 'cell "{\"PASS\":\"pass\",\"FAIL\":\"fail\"}"'
+      - row "tagColumns string[] yes [\"result\",\"tags\"]":
+        - cell "tagColumns"
+        - cell "string[]"
+        - cell "yes"
+        - cell "[\"result\",\"tags\"]"
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - table "Each run":
@@ -24,7 +60,8 @@
         - cell "run-3"
         - cell "PASS"
         - cell
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - table "Each run of a long batch, with long values that wrap":

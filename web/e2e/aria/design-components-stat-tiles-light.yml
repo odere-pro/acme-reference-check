@@ -1,7 +1,23 @@
 - main:
   - paragraph: component
   - heading "StatTiles" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of StatTiles, from StatTiles.types.ts":
+    - caption: The props of StatTiles, from StatTiles.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - 'row "tiles Tile[] no [{\"name\":\"First measure\",\"value\":\"95%\"…"':
+        - cell "tiles"
+        - cell "Tile[]"
+        - cell "no"
+        - 'cell "[{\"name\":\"First measure\",\"value\":\"95%\"…"'
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - paragraph: First measure
@@ -12,7 +28,8 @@
   - paragraph: 4%
   - paragraph: 1 of 25 items failed
   - paragraph: "Before: 0% · Goal: 10% or less"
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - paragraph: Measure 1 with a long name that wraps

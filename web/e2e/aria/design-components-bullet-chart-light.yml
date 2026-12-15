@@ -1,17 +1,45 @@
 - main:
   - paragraph: component
   - heading "BulletChart" [level=1]
-  - heading "default" [level=2]
+  - heading "Props" [level=2]
+  - table "The props of BulletChart, from BulletChart.types.ts":
+    - caption: The props of BulletChart, from BulletChart.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "title string no \"Rows against their targets\"":
+        - cell "title"
+        - cell "string"
+        - cell "no"
+        - cell "\"Rows against their targets\""
+      - 'row "rows Row[] no [{\"label\":\"Change size\",\"value\":182.5,…"':
+        - cell "rows"
+        - cell "Row[]"
+        - cell "no"
+        - 'cell "[{\"label\":\"Change size\",\"value\":182.5,…"'
+      - 'row "texts { scale: string; value: string; valueKey: string; targetKey: string } no {\"scale\":\"Scale 0 to\",\"value\":\"Value n…"':
+        - cell "texts"
+        - 'cell "{ scale: string; value: string; valueKey: string; targetKey: string }"'
+        - cell "no"
+        - 'cell "{\"scale\":\"Scale 0 to\",\"value\":\"Value n…"'
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
   - link "Open default alone":
     - /url: default/
   - img "Rows against their targets": Change size 182.5 lines
   - paragraph: Value now Target
-  - heading "two" [level=2]
+  - heading "Variants" [level=2]
+  - heading "two" [level=3]
   - link "Open two alone":
     - /url: two/
   - img "Rows against their targets": Change size 182.5 lines Review time 3 h
   - paragraph: Value now Target
-  - heading "long" [level=2]
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
   - link "Open long alone":
     - /url: long/
   - img "Many rows with long labels against their targets": Signal 1 with a long label that must wrap 40 lines Signal 2 with a long label that must wrap 80 lines Signal 3 with a long label that must wrap 120 lines Signal 4 with a long label that must wrap 160 lines Signal 5 with a long label that must wrap 200 lines Signal 6 with a long label that must wrap 240 lines Signal 7 with a long label that must wrap 280 lines Signal 8 with a long label that must wrap 320 lines
