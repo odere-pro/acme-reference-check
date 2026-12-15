@@ -9,7 +9,8 @@ from api.tests.test_api import ENV
 
 pytestmark = pytest.mark.req("R-M10")
 
-PLAIN = {"host": "127.0.0.1", "port": 8000, "ssl_certfile": None, "ssl_keyfile": None}
+LIMITS = {"timeout_keep_alive": 5, "limit_concurrency": 16, "backlog": 64}
+PLAIN = {"host": "127.0.0.1", "port": 8000, "ssl_certfile": None, "ssl_keyfile": None, **LIMITS}
 
 
 def start(monkeypatch: pytest.MonkeyPatch, tls: dict[str, str]) -> list[dict[str, Any]]:
@@ -39,7 +40,7 @@ def test_outcome_one_tls_value_alone_stops_the_start_with_exit_2(
     with pytest.raises(SystemExit) as stopped:
         start(monkeypatch, one)
     assert stopped.value.code == 2
-    assert capsys.readouterr().err.strip() == "bad_tls_config"
+    assert capsys.readouterr().err.startswith("bad_tls_config: ")
 
 
 def test_outcome_both_tls_values_go_to_the_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -51,6 +52,7 @@ def test_outcome_both_tls_values_go_to_the_server(tmp_path: Path, monkeypatch: p
             "port": 8000,
             "ssl_certfile": pair["REFGAP_TLS_CERT"],
             "ssl_keyfile": pair["REFGAP_TLS_KEY"],
+            **LIMITS,
         }
     ]
 
@@ -61,3 +63,17 @@ def test_outcome_no_tls_values_start_plain_http(monkeypatch: pytest.MonkeyPatch)
 
 def test_outcome_empty_tls_values_start_plain_http(monkeypatch: pytest.MonkeyPatch) -> None:
     assert start(monkeypatch, {"REFGAP_TLS_CERT": " ", "REFGAP_TLS_KEY": ""}) == [PLAIN]
+
+
+@pytest.mark.parametrize("name", ["REFGAP_TLS_CERT", "REFGAP_TLS_KEY"])
+def test_outcome_a_missing_tls_file_stops_the_start_with_a_code_and_no_traceback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    pair = {**synthetic_pair(tmp_path), name: str(tmp_path / "missing.pem")}
+    with pytest.raises(SystemExit) as stopped:
+        start(monkeypatch, pair)
+    assert stopped.value.code == 2
+    err = capsys.readouterr().err
+    assert err.startswith("bad_tls_config: ")
+    assert "Traceback" not in err
+    assert "missing.pem" not in err

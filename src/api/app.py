@@ -18,6 +18,7 @@ from api.examples import EXAMPLES_DIR, request_body
 from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
 from api.guard import refuse_remote, require_access
 from api.intake import check_length, check_media_type, check_size, decode, read
+from api.server import SERVER_PATH, ServerPolicy, load_server
 from api.status import HTTP_STATUS
 from audit import AuditLine, audit_key, audit_sink
 from bundle import Referral
@@ -42,6 +43,7 @@ from pipeline.service import (
 from resilience import Breakers, Slots
 from rules import CHECKLIST_PATH
 from secure import BasicAuth, BasicAuthMiddleware, Throttle
+from secure.bucket import RateLimitMiddleware, TokenBucket
 from secure.token import CLAIMS_KEY, BearerAuth, BearerMiddleware
 
 USER = "api-user"
@@ -139,6 +141,26 @@ def refused(reason: str) -> None:
     event(Code.UNAUTHORIZED, logging.WARNING, reason=reason)
 
 
+def limited(reason: str) -> None:
+    event(Code.RATE_LIMITED, logging.WARNING)
+
+
+class Readiness:
+    def __init__(self, deps: Deps, policy: ServerPolicy, clock: Clock) -> None:
+        self.deps = deps
+        self.retry_s = policy.ready_retry_s
+        self.clock = clock
+        self.last = clock.monotonic()
+        self.warmed = _warm_up(deps)
+
+    def __call__(self) -> bool:
+        now = self.clock.monotonic()
+        if not self.warmed and now - self.last >= self.retry_s:
+            self.last = now
+            self.warmed = _warm_up(self.deps)
+        return is_ready(self.deps, self.warmed)
+
+
 def _guard(app: FastAPI, auth: BasicAuth | BearerAuth, clock: Clock) -> None:
     if isinstance(auth, BearerAuth):
         app.add_middleware(BearerMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS)
@@ -173,6 +195,7 @@ def create_app(
     examples: Path = EXAMPLES_DIR,
     feedback: Path = FEEDBACK_PATH,
     care: Path = CARE_PATH,
+    server: Path = SERVER_PATH,
     clock: Clock = SYSTEM_CLOCK,
     settings: Settings | None = None,
     digests: DigestSource | None = None,
@@ -200,13 +223,16 @@ def create_app(
         digests=digests or real_digests(settings.keys),
     )
     preflight(deps, settings.keys)
-    warmed = _warm_up(deps)
+    policy = load_server(server)
+    readiness = Readiness(deps, policy, clock)
     trail = Trail(key, USER, audit_sink(audit), clock)
     checker = Checker(deps, trail, load_care(care))
     feedback_sink = FileFeedbackSink(feedback)
     names = frozenset(deps.rules.names())
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app, trail)
+    bucket = TokenBucket(policy.rate_per_minute / 60, policy.burst, clock.monotonic)
+    app.add_middleware(RateLimitMiddleware, bucket=bucket, on_refuse=limited, open_paths=OPEN_PATHS)
     _guard(app, auth, clock)
 
     @app.get(HEALTH_PATH)
@@ -215,7 +241,7 @@ def create_app(
 
     @app.get(READY_PATH, response_model=None)
     def ready() -> Response:
-        if is_ready(deps, warmed):
+        if readiness():
             return JSONResponse({"status": Code.OK})
         status = HTTP_STATUS[Code.MODEL_NOT_READY]
         return JSONResponse({"error_code": Code.MODEL_NOT_READY}, status_code=status)

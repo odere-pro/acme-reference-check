@@ -98,7 +98,7 @@ def test_outcome_a_missing_credential_stops_the_start_with_exit_2(
     with pytest.raises(SystemExit) as stopped:
         api.main.main()
     assert stopped.value.code == 2
-    assert capsys.readouterr().err.strip() == "api_auth_missing"
+    assert capsys.readouterr().err.startswith("api_auth_missing: ")
 
 
 def test_the_401_body_is_json_with_a_code_only(tmp_path: Path) -> None:

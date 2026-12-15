@@ -25,5 +25,6 @@ METRICS_TABLE: Mapping[str, MetricRow] = MappingProxyType(
         ),
         Code.AUDIT_WRITE_FAILED.value: MetricRow(labels=("result",)),
         Code.UNAUTHORIZED.value: MetricRow(labels=("reason",)),
+        Code.RATE_LIMITED.value: MetricRow(labels=()),
     }
 )
