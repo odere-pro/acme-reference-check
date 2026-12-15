@@ -16,7 +16,7 @@ async function render(nodes: UiNode[]): Promise<string> {
 }
 
 describe("Nodes.astro", () => {
-  it("R-S4 renders void elements with no end tag and keeps the text of a code block", async () => {
+  it("R-S4 renders void elements with no end tag, and a code block that the keyboard can scroll", async () => {
     const html = await render([
       el("p", {}, text("a"), el("br", {}), text("b")),
       el("hr", {}),
@@ -31,7 +31,7 @@ describe("Nodes.astro", () => {
     expect(html).toContain('<p>a<br/>b</p><hr/><img src="a.svg" alt="A"/>');
     expect(html).toContain('<input type="checkbox" checked disabled/>');
     expect(html).toContain(
-      '<pre><code class="language-bash">make check\n</code></pre>',
+      '<pre tabindex="0"><code class="language-bash">make check\n</code></pre>',
     );
     expect(html).not.toMatch(/<\/(br|hr|img|input)>|style=|<script/);
   });

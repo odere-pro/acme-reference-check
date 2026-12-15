@@ -15,7 +15,7 @@ describe("Figure", () => {
   it("R-S6 shows an image with its text and a caption", async () => {
     const { doc } = await render(fixtures.image ?? {});
     const img = doc.querySelector("figure img");
-    expect(img?.getAttribute("src")).toBe("/diagram.svg");
+    expect(img?.getAttribute("src")).toBe(fixtures.image?.src);
     expect(img?.getAttribute("alt")).toBe("The flow of one request");
     expect(doc.querySelector("figcaption")?.textContent).toBe(
       "Figure 1: the flow.",

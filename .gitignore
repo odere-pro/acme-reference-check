@@ -22,6 +22,8 @@ site/*.svg
 !site/favicon.svg
 node_modules/
 web/dist/
+web/test-results/
+web/playwright-report/
 .astro/
 web/src/data/*.json
 web/src/data/*.csv

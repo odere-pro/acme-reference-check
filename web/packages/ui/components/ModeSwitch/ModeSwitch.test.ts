@@ -16,7 +16,9 @@ describe("ModeSwitch", () => {
     const button = await render(fixtures.default ?? {});
     expect(button?.type).toBe("button");
     expect(button?.textContent).toBe("◐ Dark");
-    expect(button?.getAttribute("aria-label")).toBe("Switch to light mode");
+    expect(button?.getAttribute("aria-label")).toBe(
+      "◐ Dark: Switch to light mode",
+    );
     expect(button?.getAttribute("aria-keyshortcuts")).toBe("T");
     expect(button?.dataset.light).toBe("◑ Light");
     expect(button?.hasAttribute("data-ui-mode")).toBe(true);

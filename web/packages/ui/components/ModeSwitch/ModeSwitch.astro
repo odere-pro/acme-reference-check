@@ -14,7 +14,7 @@ const { dark, light, toDark, toLight, shortcut = "t" } = Astro.props;
   data-to-light={toLight}
   data-shortcut={shortcut}
   aria-keyshortcuts={shortcut.toUpperCase()}
-  aria-label={toLight}
+  aria-label={`${dark}: ${toLight}`}
 >
   {dark}
 </button>

@@ -90,7 +90,7 @@ describe("mode", () => {
     const node = button();
     bind(node, env);
     expect(node.textContent).toBe("Dark");
-    expect(node.getAttribute("aria-label")).toBe("To light");
+    expect(node.getAttribute("aria-label")).toBe("Dark: To light");
     node.click();
     expect(env.root.dataset.theme).toBe("light");
     expect(node.textContent).toBe("Light");

@@ -13,7 +13,8 @@
     "build": "astro build",
     "check": "astro check",
     "lint": "eslint --max-warnings 0 . && stylelint --allow-empty-input \"**/*.css\" && prettier --check . && astro check && npm -w odere_ds run lint:tokens -- ../../src",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",
@@ -24,7 +25,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",

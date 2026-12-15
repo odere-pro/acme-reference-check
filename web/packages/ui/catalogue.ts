@@ -50,6 +50,7 @@ export type Entry = {
   component: (props: never) => unknown;
   fixtures: Record<string, object>;
   page?: boolean;
+  sample?: string;
 };
 
 export const catalogue: Entry[] = [
@@ -61,7 +62,12 @@ export const catalogue: Entry[] = [
     fixtures: bulletChartFixtures,
   },
   { name: "Button", component: Button, fixtures: buttonFixtures },
-  { name: "CopyButton", component: CopyButton, fixtures: copyButtonFixtures },
+  {
+    name: "CopyButton",
+    component: CopyButton,
+    fixtures: copyButtonFixtures,
+    sample: "npm run build",
+  },
   { name: "DataTable", component: DataTable, fixtures: dataTableFixtures },
   {
     name: "DocLayout",

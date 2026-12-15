@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { docFrontmatter } from "./frontmatter";
+import { diagramUrls, docImages } from "./images";
 import { docFolder, docNodes, docPage, navGroups, type DocSource } from "./nav";
 
 const good = {
@@ -102,5 +103,32 @@ describe("docs pages", () => {
     expect(() =>
       docNodes([{ type: "widget", name: "faq", arg: "" }], "faq"),
     ).toThrow("the doc holds a widget line of the parts: faq");
+  });
+
+  it("R-S4 points each diagram image of a doc at its built file", () => {
+    const urls = diagramUrls({
+      "../../docs/diagrams/flow.svg": "/a/flow.1.svg",
+    });
+    const img = (src: string) => ({
+      type: "element" as const,
+      tag: "img",
+      attrs: { src, alt: "x" },
+      children: [],
+    });
+    const page = [
+      {
+        type: "element" as const,
+        tag: "p",
+        attrs: {},
+        children: [img("diagrams/flow.svg")],
+      },
+    ];
+    expect(docImages(page, urls)).toEqual([
+      { ...page[0], children: [img("/a/flow.1.svg")] },
+    ]);
+    expect(docImages([img("other.svg")], urls)).toEqual([img("other.svg")]);
+    expect(() => docImages([img("diagrams/none.svg")], urls)).toThrow(
+      "missing diagram: none.svg",
+    );
   });
 });

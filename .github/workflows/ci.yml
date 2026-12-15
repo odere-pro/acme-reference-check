@@ -41,6 +41,29 @@ jobs:
       - name: make check (fake model only, no keys, no network in tests)
         run: make check
 
+  web-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: uv sync --frozen
+      - run: make web-setup
+      - name: Install the Chromium of Playwright
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: make web-e2e (axe, CSP, behaviours, JS budget)
+        run: make web-e2e
+
   privacy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
