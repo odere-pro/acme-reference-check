@@ -1,0 +1,150 @@
+- main:
+  - heading "Site pages" [level=1]
+  - list:
+    - listitem:
+      - link "/":
+        - /url: ../../
+    - listitem:
+      - link "/docs/adr/0001-rules-decide-model-extracts/":
+        - /url: ../../docs/adr/0001-rules-decide-model-extracts/
+    - listitem:
+      - link "/docs/adr/0002-model-time-limit-10s/":
+        - /url: ../../docs/adr/0002-model-time-limit-10s/
+    - listitem:
+      - link "/docs/adr/0003-feature-packages/":
+        - /url: ../../docs/adr/0003-feature-packages/
+    - listitem:
+      - link "/docs/adr/0004-local-http-api/":
+        - /url: ../../docs/adr/0004-local-http-api/
+    - listitem:
+      - link "/docs/adr/0005-plugin-marketplace/":
+        - /url: ../../docs/adr/0005-plugin-marketplace/
+    - listitem:
+      - link "/docs/adr/0006-simplified-technical-english/":
+        - /url: ../../docs/adr/0006-simplified-technical-english/
+    - listitem:
+      - link "/docs/adr/0007-model-choice-and-local-fallback/":
+        - /url: ../../docs/adr/0007-model-choice-and-local-fallback/
+    - listitem:
+      - link "/docs/adr/0008-ports-and-fakes/":
+        - /url: ../../docs/adr/0008-ports-and-fakes/
+    - listitem:
+      - link "/docs/adr/0009-one-use-case-service/":
+        - /url: ../../docs/adr/0009-one-use-case-service/
+    - listitem:
+      - link "/docs/adr/0010-error-codes-and-end-states/":
+        - /url: ../../docs/adr/0010-error-codes-and-end-states/
+    - listitem:
+      - link "/docs/adr/0011-configuration/":
+        - /url: ../../docs/adr/0011-configuration/
+    - listitem:
+      - link "/docs/adr/0012-masked-text-type/":
+        - /url: ../../docs/adr/0012-masked-text-type/
+    - listitem:
+      - link "/docs/adr/0013-operations-layer/":
+        - /url: ../../docs/adr/0013-operations-layer/
+    - listitem:
+      - link "/docs/adr/0014-resilience-policy/":
+        - /url: ../../docs/adr/0014-resilience-policy/
+    - listitem:
+      - link "/docs/adr/0015-api-access/":
+        - /url: ../../docs/adr/0015-api-access/
+    - listitem:
+      - link "/docs/adr/0016-metrics/":
+        - /url: ../../docs/adr/0016-metrics/
+    - listitem:
+      - link "/docs/adr/0017-audit-fail-closed/":
+        - /url: ../../docs/adr/0017-audit-fail-closed/
+    - listitem:
+      - link "/docs/adr/0018-eval-bound-to-model-build/":
+        - /url: ../../docs/adr/0018-eval-bound-to-model-build/
+    - listitem:
+      - link "/docs/adr/0019-production-route-in-the-api/":
+        - /url: ../../docs/adr/0019-production-route-in-the-api/
+    - listitem:
+      - link "/docs/adr/0020-audit-key-id/":
+        - /url: ../../docs/adr/0020-audit-key-id/
+    - listitem:
+      - link "/docs/adr/0021-daily-audit-file/":
+        - /url: ../../docs/adr/0021-daily-audit-file/
+    - listitem:
+      - link "/docs/adr/0022-throttle-after-the-credential-check/":
+        - /url: ../../docs/adr/0022-throttle-after-the-credential-check/
+    - listitem:
+      - link "/docs/adr/0023-checker-talk-gives-missing/":
+        - /url: ../../docs/adr/0023-checker-talk-gives-missing/
+    - listitem:
+      - link "/docs/adr/0024-oidc-access-tokens/":
+        - /url: ../../docs/adr/0024-oidc-access-tokens/
+    - listitem:
+      - link "/docs/adr/0025-astro-site-and-design-system/":
+        - /url: ../../docs/adr/0025-astro-site-and-design-system/
+    - listitem:
+      - link "/docs/adr/0026-design-system-workbench/":
+        - /url: ../../docs/adr/0026-design-system-workbench/
+    - listitem:
+      - link "/docs/agents/":
+        - /url: ../../docs/agents/
+    - listitem:
+      - link "/docs/architecture/":
+        - /url: ../../docs/architecture/
+    - listitem:
+      - link "/docs/author/":
+        - /url: ../../docs/author/
+    - listitem:
+      - link "/docs/dx/":
+        - /url: ../../docs/dx/
+    - listitem:
+      - link "/docs/faq/":
+        - /url: ../../docs/faq/
+    - listitem:
+      - link "/docs/framing/":
+        - /url: ../../docs/framing/
+    - listitem:
+      - link "/docs/github-setup/":
+        - /url: ../../docs/github-setup/
+    - listitem:
+      - link "/docs/guardrails/":
+        - /url: ../../docs/guardrails/
+    - listitem:
+      - link "/docs/guide-models/":
+        - /url: ../../docs/guide-models/
+    - listitem:
+      - link "/docs/mutation/":
+        - /url: ../../docs/mutation/
+    - listitem:
+      - link "/docs/patterns/":
+        - /url: ../../docs/patterns/
+    - listitem:
+      - link "/docs/plan/astro/profile/":
+        - /url: ../../docs/plan/astro/profile/
+    - listitem:
+      - link "/docs/plan/astro/tasks/":
+        - /url: ../../docs/plan/astro/tasks/
+    - listitem:
+      - link "/docs/plan/workbench/profile/":
+        - /url: ../../docs/plan/workbench/profile/
+    - listitem:
+      - link "/docs/plan/workbench/tasks/":
+        - /url: ../../docs/plan/workbench/tasks/
+    - listitem:
+      - link "/docs/reg-review/":
+        - /url: ../../docs/reg-review/
+    - listitem:
+      - link "/docs/regulations-result/":
+        - /url: ../../docs/regulations-result/
+    - listitem:
+      - link "/docs/runbook/":
+        - /url: ../../docs/runbook/
+    - listitem:
+      - link "/docs/system-design/":
+        - /url: ../../docs/system-design/
+    - listitem:
+      - link "/docs/test-plan/":
+        - /url: ../../docs/test-plan/
+    - listitem:
+      - link "/docs/todo/":
+        - /url: ../../docs/todo/
+    - listitem:
+      - link "/docs/usage/":
+        - /url: ../../docs/usage/

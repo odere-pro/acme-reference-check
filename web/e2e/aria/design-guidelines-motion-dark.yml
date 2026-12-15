@@ -1,0 +1,68 @@
+- main:
+  - heading "Motion" [level=1]
+  - paragraph:
+    - strong: "Bottom line:"
+    - text: use motion only to show a change of state. Take each time from a
+    - code: duration
+    - text: token and each curve from
+    - code: easing.standard
+    - text: . When the reader sets the reduced motion setting, the page has no motion.
+  - heading "Why" [level=2]
+  - paragraph: Motion can help the reader see what changed. Too much motion stops the reader and can make some readers ill. A time from a token keeps each transition the same.
+  - heading "How" [level=2]
+  - heading "Tokens" [level=3]
+  - table:
+    - rowgroup:
+      - row "Token Use":
+        - columnheader "Token"
+        - columnheader "Use"
+    - rowgroup:
+      - row "duration.fast The change of colour, border or ground of a control on hover and on focus":
+        - cell "duration.fast":
+          - code: duration.fast
+        - cell "The change of colour, border or ground of a control on hover and on focus"
+      - row "duration.bar The change of a bar value. No component of the package uses it yet":
+        - cell "duration.bar":
+          - code: duration.bar
+        - cell "The change of a bar value. No component of the package uses it yet"
+      - row "easing.standard The curve of a new transition. Button uses the default curve of the browser":
+        - cell "easing.standard":
+          - code: easing.standard
+        - cell "The curve of a new transition. Button uses the default curve of the browser":
+          - text: The curve of a new transition.
+          - code: Button
+          - text: uses the default curve of the browser
+  - list:
+    - listitem: Do not write a time or a curve in a component. Use a token, or no curve.
+    - listitem:
+      - code: Button
+      - text: "is the reference: it changes"
+      - code: border-color
+      - text: ","
+      - code: background
+      - text: and
+      - code: color
+      - text: in
+      - code: duration.fast
+      - text: .
+  - heading "Rules" [level=3]
+  - list:
+    - listitem: Move only colour, opacity and transform. Do not move a width, a height or a margin, because the page then moves the content around it.
+    - listitem: Do not loop an animation. Do not start an animation that the reader did not cause.
+    - listitem: Do not flash content more than 3 times in one second (Web Content Accessibility Guidelines (WCAG) 2.3.1).
+    - listitem: A state change does not wait for the motion. The new state is true at the start of the transition.
+    - listitem:
+      - text: The scroll behaviours (
+      - code: behaviours/progress.ts
+      - text: and
+      - code: behaviours/scrollspy.ts
+      - text: ) set a value or a mark. They do not animate.
+  - heading "Reduced motion" [level=3]
+  - list:
+    - listitem:
+      - code: theme/base.css
+      - text: stops each transition and each animation when the reader sets
+      - code: "prefers-reduced-motion: reduce"
+      - text: . It also turns off the smooth scroll.
+    - listitem: Do not override this rule in a component.
+    - listitem: Check each change with the reduced motion setting on. The page must show each state with no motion.
