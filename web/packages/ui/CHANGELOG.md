@@ -19,3 +19,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Add the chart maths `charts.ts` and the `StatTiles` and `Legend` components.
 - Add the `BarChart` and `BulletChart` components.
 - Add `DataTable` and `CopyButton`, with the `csv-table.ts` and `copy.ts` behaviours.
+- Add `FilterBar`, with the `filters.ts` behaviour.
