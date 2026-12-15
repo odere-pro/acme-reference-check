@@ -6,7 +6,7 @@ timestamp: 2026-12-09T22:43:07Z
 
 # TODO: api
 
-**Bottom line:** 14 open items. Remove an item when it is done.
+**Bottom line:** 15 open items. Remove an item when it is done.
 
 Each one blocks a deployment and a test with real data.
 
@@ -24,5 +24,6 @@ Each one blocks a deployment and a test with real data.
 | Scan the new suppliers | `fastapi`, `uvicorn` and the packages that they pull in are new suppliers (NIS2). No scan ran, and the lock file was not reviewed | owner |
 | Serve the Swagger files locally | `/docs` loads its script and style from `cdn.jsdelivr.net` with an unpinned version, and fonts from Google. These are suppliers that nobody declared, and their script runs on the page where a bundle is pasted | owner |
 | Name who reviews the audit log | [docs/runbook.md](../../docs/runbook.md) proposes the reviewer, a weekly interval and the retention, each `[Assumption]`. QA/RA must confirm them (HSLF-FS 2016:40, HSLF-04, HSLF-05) | QA/RA |
+| Set the client pair of the AI Gateway | The gateway route can send a client certificate (ADR 0019), but `models.production.yaml` names no pair and no code requires one. Real data waits for the pair from the AI Gateway team | owner |
 | Decide the gates for real data | Real bundles need a DPIA and a legal basis (GDPR Art 9, OSL). Decide where the daily audit files of `out/` live and how long (ADR 0021). Never commit real data | owner |
 | Keep CORS closed and add security headers | No CORS middleware and no security headers. A browser client needs both | owner |

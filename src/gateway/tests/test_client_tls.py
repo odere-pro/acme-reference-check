@@ -2,12 +2,15 @@ import shutil
 import ssl
 import subprocess
 from pathlib import Path
+from typing import Any
 
+import httpx
+import httpx2
 import pytest
 
 from config import ModelEntry, Route, load_models
 from gateway import clients
-from gateway.clients import AgentClient, client_tls
+from gateway.clients import AgentClient, client_tls, tls_client
 from kernel import Code
 
 pytestmark = [
@@ -18,6 +21,14 @@ pytestmark = [
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 KEYS = {"AI_GATEWAY_API_KEY": "test-gateway-key"}
 NEW_PAIR = ("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes")
+REPLY = {
+    "id": "gen-1",
+    "object": "chat.completion",
+    "created": 0,
+    "model": "gemma4:e4b",
+    "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "ok"}}],
+    "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
+}
 
 
 @pytest.fixture
@@ -34,43 +45,73 @@ def _gateway(cert: str | None, key: str | None) -> tuple[ModelEntry, Route]:
     return config.models["ai_gateway/gemma4:e4b"], route
 
 
-def test_a_route_without_a_pair_gives_no_client_context() -> None:
-    _, route = _gateway(None, None)
-    assert client_tls(route) is None
-
-
-def test_a_synthetic_pair_loads_into_the_client_context(pair: tuple[str, str]) -> None:
-    _, route = _gateway(*pair)
-    context = client_tls(route)
+def test_a_synthetic_pair_loads_into_a_client_context(pair: tuple[str, str]) -> None:
+    context = client_tls(*pair)
     assert isinstance(context, ssl.SSLContext)
     assert context.verify_mode == ssl.CERT_REQUIRED
 
 
-def test_the_http_client_of_the_gateway_route_holds_the_client_context(
+def test_the_transport_of_the_pair_holds_the_client_context(
     pair: tuple[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    seen: list[Any] = []
+    real = httpx2.AsyncHTTPTransport
+
+    def transport(**options: Any) -> httpx2.AsyncHTTPTransport:
+        seen.append(options["verify"])
+        return real(**options)
+
+    monkeypatch.setattr(httpx2, "AsyncHTTPTransport", transport)
+    tls_client.cache_clear()
+    first = tls_client(*pair)
+    assert tls_client(*pair) is first
+    assert len(seen) == 1 and isinstance(seen[0], ssl.SSLContext)
+    tls_client.cache_clear()
+
+
+def test_the_agent_client_of_a_route_with_a_pair_calls_through_the_pair_client(
+    pair: tuple[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sent: list[tuple[str, str]] = []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json=REPLY)
+
+    def made(cert: str, key: str) -> httpx2.AsyncClient:
+        sent.append((cert, key))
+        return httpx2.AsyncClient(transport=httpx2.MockTransport(answer))
+
+    monkeypatch.setattr(clients, "tls_client", made)
     entry, route = _gateway(*pair)
-    context = client_tls(route)
-    monkeypatch.setattr(clients, "client_tls", lambda _route: context)
-    http = clients._http(route, None)
-    assert http is not None
-    assert http._transport._pool._ssl_context is context  # type: ignore[attr-defined]
-    assert AgentClient(entry, route, KEYS).host == "ai-gateway.acme.example"
+    assert AgentClient(entry, route, KEYS).complete("masked text", 5).text == "ok"
+    assert sent == [pair]
+
+
+def _refuse(request: httpx.Request) -> httpx.Response:
+    return httpx.Response(500)
+
+
+def _given() -> httpx.AsyncClient:
+    return httpx.AsyncClient(transport=httpx.MockTransport(_refuse))
+
+
+def test_a_route_with_a_pair_refuses_a_given_http_client(pair: tuple[str, str]) -> None:
+    entry, route = _gateway(*pair)
+    given = _given()
+    with pytest.raises(RuntimeError, match=Code.BAD_CONFIG.value):
+        AgentClient(entry, route, KEYS, http_client=given)
 
 
 @pytest.mark.parametrize("missing", ["cert", "key"])
 def test_a_missing_file_of_the_pair_gives_bad_config(pair: tuple[str, str], tmp_path: Path, missing: str) -> None:
     cert, key = pair
     gone = str(tmp_path / "gone.pem")
-    _, route = _gateway(gone if missing == "cert" else cert, gone if missing == "key" else key)
     with pytest.raises(RuntimeError, match=Code.BAD_CONFIG.value):
-        client_tls(route)
+        client_tls(gone if missing == "cert" else cert, gone if missing == "key" else key)
 
 
-def test_a_key_of_another_pair_gives_bad_config(pair: tuple[str, str], tmp_path: Path) -> None:
-    cert, _ = pair
+def test_a_key_that_is_not_a_key_gives_bad_config(pair: tuple[str, str], tmp_path: Path) -> None:
     other = tmp_path / "other.key"
     other.write_text("not a key\n", encoding="utf-8")
-    _, route = _gateway(cert, str(other))
     with pytest.raises(RuntimeError, match=Code.BAD_CONFIG.value):
-        client_tls(route)
+        client_tls(pair[0], str(other))
