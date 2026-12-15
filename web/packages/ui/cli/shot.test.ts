@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { run } from "./ds.ts";
 import type { Driver } from "./probe.ts";
 import { shot, type Browse } from "./shot.ts";
 
@@ -211,5 +212,17 @@ describe("ds shot", () => {
     } finally {
       rmSync(other, { recursive: true, force: true });
     }
+  });
+
+  it("R-S6 the ds command runs shot with its browse option, and diff with no option", async () => {
+    const paths = { pkg: cwd, site: cwd };
+    const done = await run(["shot", "", "--out", "a.png"], {
+      ...paths,
+      browse: browse(),
+    });
+    expect(done.code).toBe(0);
+    const file = join(cwd, "a.png");
+    expect((await run(["diff", file, file], paths)).code).toBe(2);
+    expect((await run(["shot", ""], paths)).code).toBe(2);
   });
 });
