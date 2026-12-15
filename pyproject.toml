@@ -5,6 +5,7 @@ description = "Lists what a GP referral misses, with evidence. Synthetic data on
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pydantic-ai-slim[openai]==2.77.0",
+    "httpx2==2.18.1",
     "pydantic-evals==2.77.0",
     "fhir.resources==8.4.0",
     "opentelemetry-sdk==1.45.3",

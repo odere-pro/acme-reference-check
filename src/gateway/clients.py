@@ -26,6 +26,7 @@ from gateway.ports import ClientFactory, Completion, ModelClient
 from kernel import Code
 
 HttpClient = httpx.AsyncClient | httpx2.AsyncClient
+ONE_USE = httpx2.Limits(max_keepalive_connections=0)
 TEMPERATURE = 0
 INCLUDE_CONTENT = False
 DIGEST_TIMEOUT_S = 5.0
@@ -49,6 +50,7 @@ def _provider(
     return OpenAIProvider(base_url=route.base_url, api_key=key, http_client=http_client)
 
 
+@cache
 def client_tls(cert: str, key: str) -> ssl.SSLContext:
     context = ssl.create_default_context()
     try:
@@ -58,9 +60,9 @@ def client_tls(cert: str, key: str) -> ssl.SSLContext:
     return context
 
 
-@cache
 def tls_client(cert: str, key: str) -> httpx2.AsyncClient:
-    return httpx2.AsyncClient(transport=httpx2.AsyncHTTPTransport(verify=client_tls(cert, key)))
+    transport = httpx2.AsyncHTTPTransport(verify=client_tls(cert, key), limits=ONE_USE)
+    return httpx2.AsyncClient(transport=transport)
 
 
 def _http(route: Route, http_client: HttpClient | None) -> HttpClient | None:

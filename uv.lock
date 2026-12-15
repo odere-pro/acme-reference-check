@@ -9,6 +9,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "fhir-resources" },
+    { name = "httpx2" },
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-sdk" },
     { name = "pydantic-ai-slim", extra = ["openai"] },
@@ -38,6 +39,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = "==0.166.0" },
     { name = "fhir-resources", specifier = "==8.4.0" },
+    { name = "httpx2", specifier = "==2.18.1" },
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = "==1.45.3" },
     { name = "opentelemetry-sdk", specifier = "==1.45.3" },
     { name = "pydantic-ai-slim", extras = ["openai"], specifier = "==2.77.0" },

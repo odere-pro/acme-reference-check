@@ -1,6 +1,7 @@
 import shutil
 import ssl
 import subprocess
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,7 @@ import pytest
 
 from config import ModelEntry, Route, load_models
 from gateway import clients
-from gateway.clients import AgentClient, client_tls, tls_client
+from gateway.clients import AgentClient, client_tls
 from kernel import Code
 
 pytestmark = [
@@ -46,27 +47,40 @@ def _gateway(cert: str | None, key: str | None) -> tuple[ModelEntry, Route]:
 
 
 def test_a_synthetic_pair_loads_into_a_client_context(pair: tuple[str, str]) -> None:
+    client_tls.cache_clear()
     context = client_tls(*pair)
     assert isinstance(context, ssl.SSLContext)
     assert context.verify_mode == ssl.CERT_REQUIRED
 
 
-def test_the_transport_of_the_pair_holds_the_client_context(
+def test_each_call_gets_its_own_client_and_the_context_loads_once(
     pair: tuple[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    seen: list[Any] = []
-    real = httpx2.AsyncHTTPTransport
+    contexts: list[Any] = []
 
-    def transport(**options: Any) -> httpx2.AsyncHTTPTransport:
-        seen.append(options["verify"])
-        return real(**options)
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json=REPLY)
+
+    def transport(**options: Any) -> httpx2.MockTransport:
+        contexts.append(options["verify"])
+        return httpx2.MockTransport(answer)
 
     monkeypatch.setattr(httpx2, "AsyncHTTPTransport", transport)
-    tls_client.cache_clear()
-    first = tls_client(*pair)
-    assert tls_client(*pair) is first
-    assert len(seen) == 1 and isinstance(seen[0], ssl.SSLContext)
-    tls_client.cache_clear()
+    client_tls.cache_clear()
+    entry, route = _gateway(*pair)
+    results: list[str] = []
+
+    def call() -> None:
+        results.append(AgentClient(entry, route, KEYS).complete("masked text", 5).text)
+
+    for _ in range(2):
+        thread = threading.Thread(target=call)
+        thread.start()
+        thread.join()
+    client_tls.cache_clear()
+    assert results == ["ok", "ok"]
+    assert len(contexts) == 2 and contexts[0] is contexts[1]
+    assert isinstance(contexts[0], ssl.SSLContext)
 
 
 def test_the_agent_client_of_a_route_with_a_pair_calls_through_the_pair_client(

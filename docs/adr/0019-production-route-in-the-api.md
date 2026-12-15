@@ -68,5 +68,6 @@ The change of plan card C7 builds this record:
 
 - `Route` in `src/config/schema.py` has the optional fields `client_cert` and `client_key`. A route needs both or neither.
 - `load_models` in `src/config/loader.py` stops the start with `bad_config` when a file of the pair does not exist. The error holds the field place, not the path.
-- `client_tls` in `src/gateway/clients.py` loads the pair into an `ssl.SSLContext`. `AgentClient` gives the provider an HTTP client with that context.
+- `client_tls` in `src/gateway/clients.py` loads the pair into an `ssl.SSLContext` one time for each pair. A renewed pair needs a restart.
+- `tls_client` gives each `AgentClient` a new `httpx2` client with that context. A route with a pair refuses a given `http_client` with `bad_config`.
 - `models.production.yaml` has no pair yet. The owner sets the 2 paths before a test with real data.
