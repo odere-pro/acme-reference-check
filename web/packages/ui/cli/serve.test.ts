@@ -352,7 +352,7 @@ describe("ds serve parts", () => {
 
   it("R-S6 watches a folder tree and skips the build output folders and tokens.css", async () => {
     mkdirSync(join(root, "node_modules"));
-    mkdirSync(join(root, "deep"));
+    mkdirSync(join(root, "deep", "tokens"), { recursive: true });
     const seen: string[] = [];
     let done: () => void = () => undefined;
     const changed = new Promise<void>((resolve) => (done = resolve));
@@ -362,7 +362,7 @@ describe("ds serve parts", () => {
     });
     const touch = setInterval(() => {
       writeFileSync(join(root, "node_modules", "a.ts"), "x");
-      writeFileSync(join(root, "deep", "tokens.css"), "x");
+      writeFileSync(join(root, "deep", "tokens", "tokens.css"), "x");
       writeFileSync(join(root, "deep", "b.ts"), "x");
     }, 20);
     await changed;

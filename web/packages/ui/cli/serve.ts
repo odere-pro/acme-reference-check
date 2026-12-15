@@ -43,13 +43,8 @@ export interface Served {
 
 const HOST = "127.0.0.1";
 const EVENTS = "/__ds/events";
-const SKIP = new Set([
-  "node_modules",
-  "dist",
-  ".astro",
-  "coverage",
-  "tokens.css",
-]);
+const SKIP = new Set(["node_modules", "dist", ".astro", "coverage"]);
+const BUILT = join("tokens", "tokens.css");
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -88,7 +83,8 @@ export function commandBuild(
 
 export const fsWatch: Watch = (dir, onChange) =>
   watch(dir, { recursive: true }, (_event, file) => {
-    if (file && !file.split(sep).some((part) => SKIP.has(part))) {
+    const parts = file?.split(sep) ?? [];
+    if (file && !file.endsWith(BUILT) && !parts.some((p) => SKIP.has(p))) {
       onChange(file);
     }
   });

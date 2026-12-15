@@ -28,6 +28,7 @@ let site: string;
 let served: Served | undefined;
 let builds = 0;
 let built: () => void = () => undefined;
+let seen: string[] = [];
 
 interface Reply {
   status: number;
@@ -79,6 +80,7 @@ async function start(
 ): Promise<{ port: number; served: Served }> {
   const build: Build = async () => {
     builds += 1;
+    seen.push(stored());
     built();
     return { ok: true, ms: builds };
   };
@@ -104,6 +106,7 @@ async function start(
 beforeEach(() => {
   builds = 0;
   built = () => undefined;
+  seen = [];
   top = mkdtempSync(join(tmpdir(), "ds-save-"));
   pkg = join(top, "ui");
   site = join(top, "src");
@@ -114,7 +117,7 @@ beforeEach(() => {
   writeFileSync(join(pkg, "tokens", "tokens.json"), SOURCE);
   writeFileSync(
     join(pkg, "components", "box.css"),
-    ".box { color: var(--ui-color-text); }",
+    ".box { color: var(--ui-color-text); border-radius: var(--ui-radius-pill); }",
   );
   writeFileSync(
     join(site, "page.css"),
@@ -148,17 +151,44 @@ describe("ds serve save", () => {
     }
     const headers: Record<string, string> = { ...same(port) };
     delete headers.Origin;
-    expect((await post(port, body, headers)).status).toBe(403);
+    const bare = await post(port, body, headers);
+    expect(bare.status).toBe(403);
+    expect(JSON.parse(bare.body)).toEqual({ result: "origin" });
+    const both = await post(port, "x", {
+      ...same(port),
+      Origin: "http://evil.test",
+      "Content-Type": "text/plain",
+    });
+    expect(both.status).toBe(403);
     expect(stored()).toBe(SOURCE);
   });
 
   it("R-S6 accepts only a JSON object body under the size limit", async () => {
     const { port } = await start(64);
-    const text = await post(port, "{}", {
+    for (const type of [
+      "text/plain",
+      "text/json",
+      "application/json-patch+json",
+    ]) {
+      const reply = await post(port, "{}", {
+        ...same(port),
+        "Content-Type": type,
+      });
+      expect(reply.status, type).toBe(415);
+      expect(JSON.parse(reply.body)).toEqual({ result: "type" });
+    }
+    const untyped: Record<string, string> = { ...same(port) };
+    delete untyped["Content-Type"];
+    expect((await post(port, "{}", untyped)).status).toBe(415);
+    const charset = await post(port, "[]", {
       ...same(port),
-      "Content-Type": "text/plain",
+      "Content-Type": "application/json; charset=utf-8",
     });
-    expect(text.status).toBe(415);
+    expect(charset.status).toBe(400);
+    const edge = `"${"x".repeat(62)}"`;
+    expect((await post(port, edge, same(port))).status).toBe(400);
+    const over = `"${"x".repeat(63)}"`;
+    expect((await post(port, over, same(port))).status).toBe(413);
     const big = await post(
       port,
       JSON.stringify({ a: "x".repeat(100) }),
@@ -183,6 +213,10 @@ describe("ds serve save", () => {
     };
     const lint = tokens();
     delete ((lint.core as Tree).space as Tree)["1"];
+    const own = tokens();
+    delete ((own.core as Tree).radius as Tree).pill;
+    const nested = tokens();
+    nested.core = { color: null };
     const dark = tokens();
     ((dark["mode-dark"] as Tree).color as Tree).text = {
       $type: "color",
@@ -191,6 +225,7 @@ describe("ds serve save", () => {
     const cases: [Tree, unknown][] = [
       [alias, { result: "build" }],
       [lint, { result: "lint", count: 1 }],
+      [own, { result: "lint", count: 1 }],
       [dark, { result: "contrast", count: 3 }],
     ];
     for (const [tree, answer] of cases) {
@@ -198,6 +233,11 @@ describe("ds serve save", () => {
       expect(reply.status).toBe(422);
       expect(JSON.parse(reply.body)).toEqual(answer);
     }
+    const odd = await post(port, JSON.stringify({ core: null }), same(port));
+    expect(odd.status).toBe(400);
+    expect((await post(port, JSON.stringify(nested), same(port))).status).toBe(
+      422,
+    );
     expect(stored()).toBe(SOURCE);
     expect(readdirSync(join(pkg, "tokens"))).toEqual(["tokens.json"]);
     expect(builds).toBe(1);
@@ -225,6 +265,7 @@ describe("ds serve save", () => {
     );
     await rebuilt;
     expect(builds).toBe(2);
+    expect(seen).toEqual([SOURCE, expected]);
   });
 
   it("R-S6 answers 500 and keeps the old file when the write fails", async () => {
@@ -240,5 +281,23 @@ describe("ds serve save", () => {
     expect(reply.status).toBe(500);
     expect(reply.body).toBe("");
     expect(stored()).toBe(SOURCE);
+  });
+
+  it("R-S6 keeps the default size limit of 256 KiB", async () => {
+    const { port } = await start();
+    const edge = `"${"x".repeat(262142)}"`;
+    expect((await post(port, edge, same(port))).status).toBe(400);
+    const over = `"${"x".repeat(262143)}"`;
+    expect((await post(port, over, same(port))).status).toBe(413);
+  });
+
+  it("R-S6 removes the temp file and answers 500 when the rename fails", async () => {
+    const { port } = await start();
+    rmSync(join(pkg, "tokens", "tokens.json"));
+    mkdirSync(join(pkg, "tokens", "tokens.json", "inner"), { recursive: true });
+    const reply = await post(port, SOURCE, same(port));
+    expect(reply.status).toBe(500);
+    expect(readdirSync(join(pkg, "tokens"))).toEqual(["tokens.json"]);
+    expect(builds).toBe(1);
   });
 });

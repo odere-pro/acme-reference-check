@@ -1,7 +1,8 @@
-import { renameSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { renameSync, rmSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
-import { format } from "prettier";
+import { format, resolveConfig } from "prettier";
 import { buildCss, type Tree } from "../tokens/build.ts";
 import { contrastFailures } from "../tokens/contrast.ts";
 import { definedNames, lintFiles } from "../tokens/lint.ts";
@@ -60,12 +61,16 @@ function check(tree: Tree, dirs: string[]): Answer | undefined {
   } catch {
     return [422, { result: "build" }];
   }
-  const defined = definedNames(tree);
-  const unknown = dirs.flatMap((dir) => lintFiles(dir, defined));
-  if (unknown.length) return [422, { result: "lint", count: unknown.length }];
-  const low = contrastFailures(tree);
-  if (low.length) return [422, { result: "contrast", count: low.length }];
-  return undefined;
+  try {
+    const defined = definedNames(tree);
+    const unknown = dirs.flatMap((dir) => lintFiles(dir, defined));
+    if (unknown.length) return [422, { result: "lint", count: unknown.length }];
+    const low = contrastFailures(tree);
+    if (low.length) return [422, { result: "contrast", count: low.length }];
+    return undefined;
+  } catch {
+    return [400, { result: "body" }];
+  }
 }
 
 export function saveTokens(options: SaveOptions): Route {
@@ -77,7 +82,9 @@ export function saveTokens(options: SaveOptions): Route {
     if (type !== "application/json") {
       return reply(res, [415, { result: "type" }]);
     }
-    const text = await readBody(req, options.limit ?? 262144);
+    const limit = options.limit ?? 262144;
+    const length = Number(req.headers["content-length"] ?? 0);
+    const text = length > limit ? undefined : await readBody(req, limit);
     if (text === undefined) {
       res.setHeader("Connection", "close");
       return reply(res, [413, { result: "size" }]);
@@ -86,12 +93,17 @@ export function saveTokens(options: SaveOptions): Route {
     if (!tree) return reply(res, [400, { result: "body" }]);
     const failed = check(tree, dirs);
     if (failed) return reply(res, failed);
-    const temp = `${file}.${process.pid}.tmp`;
-    writeFileSync(
-      temp,
-      await format(JSON.stringify(tree, null, 2), { parser: "json" }),
-    );
-    renameSync(temp, file);
+    const config = (await resolveConfig(file)) ?? {};
+    const json = JSON.stringify(tree, null, 2);
+    const output = await format(json, { ...config, parser: "json" });
+    const temp = `${file}.${randomUUID()}.tmp`;
+    try {
+      writeFileSync(temp, output, { flag: "wx" });
+      renameSync(temp, file);
+    } catch (error) {
+      rmSync(temp, { force: true });
+      throw error;
+    }
     context.changed();
     reply(res, [200, { result: "saved" }]);
   };

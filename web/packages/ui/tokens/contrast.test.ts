@@ -34,4 +34,41 @@ describe("contrast", () => {
       "mode-dark: on-bar on done",
     ]);
   });
+
+  it("R-S6 holds the line at 4.5:1 for each pair, in the light mode too", () => {
+    const set = (overrides: Record<string, string>): Tree => {
+      const colours: Record<string, string> = {
+        ...Object.fromEntries(
+          ["text", "muted", "accent", "link", "pass", "fail", "warn"]
+            .concat(["neutral", "done"])
+            .map((key) => [key, "#000000"]),
+        ),
+        ...Object.fromEntries(
+          ["bg", "surface", "raised", "on-bar"].map((key) => [key, "#ffffff"]),
+        ),
+        ...overrides,
+      };
+      const color = Object.fromEntries(
+        Object.entries(colours).map(([key, value]) => [key, { $value: value }]),
+      );
+      return { "mode-dark": { color }, "mode-light": { color } };
+    };
+    const light = (overrides: Record<string, string>): Tree => ({
+      ...set({}),
+      "mode-light": set(overrides)["mode-light"],
+    });
+    expect(contrastFailures(set({}))).toEqual([]);
+    expect(contrastFailures(light({ text: "#767676" }))).toEqual([]);
+    expect(contrastFailures(light({ text: "#777777" }))).toEqual([
+      "mode-light: text on bg",
+      "mode-light: text on surface",
+      "mode-light: text on raised",
+    ]);
+    expect(contrastFailures(light({ accent: "#777777" }))).toEqual([
+      "mode-light: accent on bg",
+      "mode-light: accent on surface",
+      "mode-light: accent on raised",
+      "mode-light: surface on accent",
+    ]);
+  });
 });
