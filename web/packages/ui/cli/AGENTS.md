@@ -33,7 +33,7 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 - **Build again:** `fs.watch` watches the package and `web/src/`. A burst of changes in 300 ms gives one build. A change during a build gives one more build after it. A build that throws gives a failed event with the code 1, and the next change starts a new build.
 - **Events:** `GET /__ds/events` sends one server-sent event for each build: `{"status":"ok","ms":N}` or `{"status":"failed","code":N,"ms":N}`. An event has no file content and no build output.
 - **Routes:** the option `routes` adds a handler for a method and a path, for example `"POST /__ds/tokens"`. A route gets `changed()`, which starts a build after the debounce. A route that throws gives the status 500. The server sends the status 405 for each other method that is not `GET` or `HEAD`.
-- **Save endpoint:** `POST /__ds/tokens` takes the full token set as one JSON object. It obeys red line RL-7 of `docs/plan/workbench/PROFILE.md`:
+- **Save endpoint:** `POST /__ds/tokens` takes the full token set as one JSON object. It writes only `tokens/tokens.json`, and only after these checks pass:
   1. The `Host` header must be `127.0.0.1` with the port of the server, and the `Origin` header must be `http://` with the same host. Else the answer is 403.
   2. The `Content-Type` must be `application/json`. Else the answer is 415.
   3. The body must be 256 KiB or less. Else the answer is 413. A `Content-Length` over the limit gets 413 before the read. The body must be a JSON object, with an object for each set. Else the answer is 400.

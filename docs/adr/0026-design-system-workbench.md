@@ -13,7 +13,7 @@ timestamp: 2026-12-15T09:48:04Z
 | Status | Proposed |
 | Date | 2026-12-15 |
 | Requirement | R-S6 |
-| Source | `docs/adr/0025-astro-site-and-design-system.md`, `web/packages/ui/catalogue.ts`, `web/src/catalogue/Catalogue.astro`, `docs/plan/workbench/TASKS.md` |
+| Source | `docs/adr/0025-astro-site-and-design-system.md`, `web/packages/ui/catalogue.ts`, `web/src/catalogue/Catalogue.astro` |
 
 ## Context
 

@@ -22,3 +22,4 @@ web/playwright-report/
 .astro/
 web/src/data/*.json
 web/src/data/*.csv
+docs/plan/
