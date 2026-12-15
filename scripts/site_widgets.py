@@ -115,7 +115,8 @@ def cli_reference() -> str:
             default = action.default if isinstance(action.default, str | Path) else ""
             shown = Path(default).relative_to(ROOT) if str(default).startswith(str(ROOT)) else default
             lines.append(f"| `refgap {name}` | `{option}` | {f'`{shown}`' if shown else ''} | {action.help} |")
-    lines.append(f"| `refgap-api` | none | `{HOST}:{PORT}` | Starts the test API. Swagger is at `/docs` with `REFGAP_API_DOCS=on` |")
+    swagger = "Swagger is at `/docs` with `REFGAP_API_DOCS=on`"
+    lines.append(f"| `refgap-api` | none | `{HOST}:{PORT}` | Starts the test API. {swagger} |")
     exits = [line for line in part_of(read("docs/usage.md"), "Use the CLI").splitlines() if line.startswith("|")]
     return md("\n".join(lines)) + md("Exit codes of `refgap check`:\n\n" + "\n".join(exits), "docs")
 

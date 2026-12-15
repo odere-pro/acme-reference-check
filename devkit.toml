@@ -63,3 +63,6 @@ max_pack_lines = 600
 
 [team]
 mode = "team"
+
+[privacy]
+allowed_paths = ["src/api/swagger/swagger-ui-bundle.js"]
