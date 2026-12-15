@@ -16,7 +16,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 
 | File | What it holds |
 |---|---|
-| `.nvmrc` | The Node.js version: 22, the long-term support (LTS) line |
+| `.nvmrc` | The Node.js version: 26, the active long-term support (LTS) line |
 | `package.json`, `pnpm-lock.yaml` | The exact versions of the tools, and the pnpm version in `packageManager` |
 | `pnpm-workspace.yaml` | The workspace `packages/ui` and the install rules of pnpm: exact versions on add, a stop on a wrong Node.js version or a missing peer dependency, and no build script of a dependency. `allowBuilds` is the allow list of build scripts. It is empty, because no dependency needs its build script |
 | `.npmrc` | The registry. pnpm reads only the registry and the login keys from this file, so the install rules are in `pnpm-workspace.yaml` |
