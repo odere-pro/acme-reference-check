@@ -214,7 +214,8 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 | Status | Body |
 |---:|---|
 | 200 | The result. It can have `degraded: true` |
-| 401 | `{"error_code": "unauthorized"}`: the basic authentication credential is missing or wrong |
+| 401 | `{"error_code": "unauthorized"}`: the access token or the basic authentication credential is missing or wrong |
+| 403 | `{"error_code": "no_care_relationship"}`: the clinician of the token has no care relationship with the patient |
 | 413 | `{"error_code": "body_too_large"}`: the body is over 1 MiB |
 | 415 | `{"error_code": "unsupported_media_type"}`: the media type is not `application/fhir+json` or `application/json` |
 | 422 | `{"error_code": "bad_bundle", "reason": ...}`. The reason is `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
@@ -225,7 +226,7 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
 - The API does not start with only one of `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` (exit 2, `bad_tls_config`).
 - A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` and `/ready` need no credential.
-- Each request writes one audit line with the user `api-user`. A refused body writes its own result: `unsupported_media_type` for a 415, `body_too_large` for a 413 and `bad_bundle` for a 422.
+- Each request writes one audit line. The user is the `sub` of the access token, or `api-user` with basic authentication. A refused body writes its own result: `unsupported_media_type` for a 415, `body_too_large` for a 413 and `bad_bundle` for a 422. A patient with no care relationship writes `no_care_relationship`.
 
 ## Data rules
 

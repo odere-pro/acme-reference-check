@@ -7,10 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import ApiAuthMissing, create_app
-from api.tests.test_api import ENV, MODELS, SYNTHETIC, FakeFactory, audit_lines
+from api.care import BadCareTable
+from api.tests.test_api import ENV, MODELS, SYNTHETIC, FakeFactory, answer_missing, audit_lines
 from kernel.fakes import FixedClock
 from observe import setup_logging
-from secure.tests.test_token import AUDIENCE, ISSUER, NOW, bearer, jwks, token
+from secure.tests.test_token import AUDIENCE, ISSUER, NOW, SUBJECT, bearer, jwks, token
 
 pytestmark = pytest.mark.req("R-M10")
 
@@ -24,18 +25,26 @@ def oidc_env(tmp_path: Path) -> dict[str, str]:
     return {**base, "REFGAP_OIDC_ISSUER": ISSUER, "REFGAP_OIDC_AUDIENCE": AUDIENCE, "REFGAP_OIDC_JWKS": str(path)}
 
 
-def send(tmp_path: Path, headers: dict[str, str]) -> Any:
-    app = create_app(
-        FakeFactory(), env=oidc_env(tmp_path), models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock()
-    )
-    body = (SYNTHETIC / "bundle-08.json").read_bytes()
+def send(
+    tmp_path: Path, headers: dict[str, str], bundle: str = "bundle-08.json", prompts: list[str] | None = None
+) -> Any:
+    seen = [] if prompts is None else prompts
+
+    def reply(prompt: str) -> str:
+        seen.append(prompt)
+        return answer_missing(prompt)
+
+    factory = FakeFactory(reply)
+    app = create_app(factory, env=oidc_env(tmp_path), models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock())
+    seen.clear()
+    body = (SYNTHETIC / bundle).read_bytes()
     return TestClient(app, raise_server_exceptions=False).post("/v1/check", content=body, headers={**FHIR, **headers})
 
 
 def test_outcome_a_good_token_gives_the_check(tmp_path: Path) -> None:
     response = send(tmp_path, bearer(token()))
     assert response.status_code == 200
-    assert [line["result"] for line in audit_lines(tmp_path)] == ["ok"]
+    assert [(line["result"], line["user"]) for line in audit_lines(tmp_path)] == [("ok", SUBJECT)]
 
 
 @pytest.mark.parametrize(
@@ -77,3 +86,66 @@ def test_an_unreadable_key_file_stops_the_start(tmp_path: Path) -> None:
     env = {**oidc_env(tmp_path), "REFGAP_OIDC_JWKS": str(tmp_path / "missing.json")}
     with pytest.raises(ApiAuthMissing):
         create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl")
+
+
+@pytest.mark.parametrize(
+    ("changes", "bundle"),
+    [
+        ({}, "bundle-15.json"),
+        ({"clinician_id": "clinician-0002"}, "bundle-08.json"),
+        ({"clinician_id": None}, "bundle-08.json"),
+    ],
+)
+def test_outcome_a_patient_with_no_care_relationship_gives_403_and_an_audit_line(
+    tmp_path: Path, changes: dict[str, Any], bundle: str
+) -> None:
+    prompts: list[str] = []
+    response = send(tmp_path, bearer(token(**changes)), bundle, prompts)
+    assert response.status_code == 403
+    assert prompts == []
+    assert response.json() == {"error_code": "no_care_relationship"}
+    lines = audit_lines(tmp_path)
+    assert [(line["result"], line["user"], line["n_findings"]) for line in lines] == [
+        ("no_care_relationship", SUBJECT, 0)
+    ]
+
+
+def test_outcome_the_feedback_user_is_the_token_subject(tmp_path: Path) -> None:
+    feedback = tmp_path / "feedback.jsonl"
+    app = create_app(
+        FakeFactory(),
+        env=oidc_env(tmp_path),
+        models=MODELS,
+        audit=tmp_path / "audit.jsonl",
+        feedback=feedback,
+        clock=FixedClock(),
+    )
+    body = {"request_id": "req-1", "element": "ecg", "action": "accept"}
+    response = TestClient(app).post("/v1/feedback", json=body, headers=bearer(token()))
+    assert response.status_code == 200
+    assert json.loads(feedback.read_text().splitlines()[0])["user"] == SUBJECT
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "- a list",
+        "claim: ''\nrelationships: {}",
+        "claim: c\nrelationships: []",
+        "claim: c\nrelationships: {a: [1]}",
+    ],
+)
+def test_a_bad_care_table_stops_the_start(tmp_path: Path, text: str) -> None:
+    path = tmp_path / "care.yaml"
+    path.write_text(text)
+    with pytest.raises(BadCareTable):
+        create_app(FakeFactory(), env=oidc_env(tmp_path), models=MODELS, audit=tmp_path / "audit.jsonl", care=path)
+    with pytest.raises(BadCareTable):
+        create_app(
+            FakeFactory(),
+            env=oidc_env(tmp_path),
+            models=MODELS,
+            audit=tmp_path / "a.jsonl",
+            care=tmp_path / "missing.yaml",
+        )

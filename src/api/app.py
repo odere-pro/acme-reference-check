@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from api.care import CARE_PATH, CareTable, load_care
 from api.examples import EXAMPLES_DIR, request_body
 from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
 from api.guard import refuse_remote, require_access
@@ -40,7 +42,7 @@ from pipeline.service import (
 from resilience import Breakers, Slots
 from rules import CHECKLIST_PATH
 from secure import BasicAuth, BasicAuthMiddleware, Throttle
-from secure.token import BearerAuth, BearerMiddleware
+from secure.token import CLAIMS_KEY, BearerAuth, BearerMiddleware
 
 USER = "api-user"
 HEALTH_PATH = "/health"
@@ -77,10 +79,27 @@ async def _read(request: Request) -> bytes | Exception:
         return error
 
 
-def _load(body: bytes | Exception, deps: Deps) -> tuple[Referral, Deps]:
+def _load(body: bytes | Exception, deps: Deps, care: Callable[[str], None]) -> tuple[Referral, Deps]:
     if isinstance(body, Exception):
         raise body
-    return read(decode(body)), deps
+    referral = read(decode(body))
+    care(referral.patient_ref)
+    return referral, deps
+
+
+def _claims(request: Request) -> Mapping[str, object] | None:
+    state = request.scope.get("state") or {}
+    claims = state.get(CLAIMS_KEY)
+    return claims if isinstance(claims, Mapping) else None
+
+
+def _user(request: Request) -> str:
+    claims = _claims(request)
+    return str(claims["sub"]) if claims is not None else USER
+
+
+def _any_patient(patient_ref: str) -> None:
+    return None
 
 
 def _response(outcome: Outcome) -> Response:
@@ -93,14 +112,18 @@ def _response(outcome: Outcome) -> Response:
 
 
 class Checker:
-    def __init__(self, deps: Deps, trail: Trail) -> None:
+    def __init__(self, deps: Deps, trail: Trail, care: CareTable) -> None:
         self.deps = deps
         self.trail = trail
+        self.care = care
 
     async def __call__(self, request: Request) -> Response:
         started = self.trail.clock.monotonic()
         body = await _read(request)
-        outcome = await run_in_threadpool(run, partial(_load, body, self.deps), self.trail, started)
+        claims = _claims(request)
+        trail = replace(self.trail, user=_user(request))
+        care = _any_patient if claims is None else partial(self.care.require, claims)
+        outcome = await run_in_threadpool(run, partial(_load, body, self.deps, care), trail, started)
         return _response(outcome)
 
 
@@ -149,6 +172,7 @@ def create_app(
     audit: Path | None = None,
     examples: Path = EXAMPLES_DIR,
     feedback: Path = FEEDBACK_PATH,
+    care: Path = CARE_PATH,
     clock: Clock = SYSTEM_CLOCK,
     settings: Settings | None = None,
     digests: DigestSource | None = None,
@@ -178,7 +202,7 @@ def create_app(
     preflight(deps, settings.keys)
     warmed = _warm_up(deps)
     trail = Trail(key, USER, audit_sink(audit), clock)
-    checker = Checker(deps, trail)
+    checker = Checker(deps, trail, load_care(care))
     feedback_sink = FileFeedbackSink(feedback)
     names = frozenset(deps.rules.names())
     app = FastAPI(title=TITLE, summary=SUMMARY)
@@ -201,8 +225,8 @@ def create_app(
         return await checker(request)
 
     @app.post("/v1/feedback", response_model=None)
-    def give_feedback(body: FeedbackIn) -> Response:
-        result = record_feedback(body, names, USER, clock.now(), feedback_sink)
+    def give_feedback(body: FeedbackIn, request: Request) -> Response:
+        result = record_feedback(body, names, _user(request), clock.now(), feedback_sink)
         if result is Code.OK:
             return JSONResponse({"status": Code.OK})
         return JSONResponse({"error_code": result}, status_code=HTTP_STATUS[result])

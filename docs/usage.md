@@ -191,6 +191,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 |---:|---|
 | 200 | The result. It can have `degraded: true` |
 | 401 | `unauthorized`: the credential is missing or wrong. No check runs and no audit line is written |
+| 403 | `no_care_relationship`: the clinician of the token has no care relationship with the patient of the bundle. No model call runs. The audit line has `result=no_care_relationship` |
 | 413 | `body_too_large`: the body is over 1 MiB |
 | 415 | `unsupported_media_type`: use `application/fhir+json` or `application/json`. HL7 v2 text is refused |
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
