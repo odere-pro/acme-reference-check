@@ -13,7 +13,7 @@ timestamp: 2026-12-14T19:25:11Z
 | Requirement | R-M10 |
 | Regulations | NIS2-04, HSLF-04, HSLF-05 in `docs/reg-review.md` |
 | Source | `docs/architecture.md` (Monitor and Roll back), `docs/guardrails.md`, [ADR 0011](adr/0011-configuration.md), [ADR 0014](adr/0014-resilience-policy.md), `src/audit/line.py` |
-| Status | Prototype. No code sends an alert yet. The operations team builds the alert rules from this table |
+| Status | Prototype. [ops/alerts.yaml](../ops/alerts.yaml) holds the alert rules of the alarms that read a metric of the code. No Alertmanager is set up yet |
 
 ## Alert table
 
@@ -31,6 +31,7 @@ Each alarm reads a field of the audit line in `src/audit/line.py`, or a source t
 | Return rate of referrals | expected: from the receiving unit | No fall from the baseline of 1 in 5 `[Brief]` after 3 months | Low | QA/RA `[Assumption]` |
 
 - **Severity:** High starts the incident path at once. Medium gets a ticket and a review on the next work day. Low goes to the monthly review of the owner and QA/RA.
+- **Rules:** [ops/alerts.yaml](../ops/alerts.yaml) has one Prometheus rule for each alarm that reads a metric of the code. Each rule has the severity and the receiver of this table and names the [incident path](#incident-path). `ops/tests/test_alerts.py` checks the rules against this table. The daily probe and the return rate have no rule yet.
 - **Receiver:** the operations team names a person or a rota for each receiver before a deployment. Until then, each receiver is `[Assumption]`.
 
 ## Incident path

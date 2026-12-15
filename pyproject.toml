@@ -97,7 +97,7 @@ module = ["devkit_evals.*", "devkit_lints.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["src", "eval", "scripts", "data"]
+testpaths = ["src", "eval", "scripts", "data", "ops"]
 addopts = "--strict-markers -p no:cacheprovider --import-mode=importlib"
 pythonpath = ["src", "scripts", "eval"]
 markers = [

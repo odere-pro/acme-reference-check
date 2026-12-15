@@ -10,4 +10,4 @@ timestamp: 2026-12-10T01:59:58Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Add alerts on the metrics | The counters and the histograms exist since card C1, but no alert reads them. [docs/runbook.md](../../docs/runbook.md) gives the threshold, the severity and the receiver of each alarm. The alert rules are not built, and the receivers are `[Assumption]` | owner |
+| Alert on the 2 expected sources | `ops/alerts.yaml` has a rule for each alarm of [docs/runbook.md](../../docs/runbook.md) that reads a metric of the code. The daily probe (`make probe`) and the return rate of referrals emit no metric, so they have no rule. The receivers are `[Assumption]` and no Alertmanager is set up | owner |
