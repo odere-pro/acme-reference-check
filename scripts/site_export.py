@@ -25,6 +25,7 @@ from site_widgets import (
     pull_ids,
     strip_examples,
     todo_groups,
+    usage_parts,
 )
 
 OUT = ROOT / "web" / "src" / "data"
@@ -42,6 +43,7 @@ DATASETS = (
     "parts",
     "architecture",
     "data_review",
+    "usage",
 )
 EXIT_FIELDS = ("case", "code", "output")
 VARIABLE_FIELDS = ("variable", "option", "empty")
@@ -93,6 +95,7 @@ def datasets(csvs: dict[str, str]) -> dict[str, Any]:
         "parts": parts(),
         "architecture": {"latency_target_s": latency_target(), "nfr": nfr_parts()},
         "data_review": {"statuses": list(STATUSES), "evidence": eval_evidence_md()},
+        "usage": usage_parts(),
     }
 
 

@@ -177,6 +177,7 @@ export const schemas = {
     statuses: z.array(status).min(1),
     evidence: text.min(1),
   }),
+  usage: z.strictObject({ tests: text.min(1), api: text.min(1) }),
   author: z.strictObject({
     repo: z.url(),
     branch: text.min(1),

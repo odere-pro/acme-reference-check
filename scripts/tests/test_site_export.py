@@ -144,6 +144,13 @@ def test_the_data_review_holds_the_statuses_and_the_cut_evidence(out: Path) -> N
     assert not re.search(r"^## ", review["evidence"], re.M) and "**Bottom line:**" in review["evidence"]
 
 
+def test_the_usage_parts_come_from_the_usage_doc(out: Path) -> None:
+    usage = load(out, "usage")
+    text = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
+    assert isinstance(usage, dict) and set(usage) == {"tests", "api"}
+    assert all(part.strip() and part.strip() in text for part in usage.values())
+
+
 def test_no_export_file_names_a_team_member(out: Path) -> None:
     for path in sorted(out.iterdir()):
         text = path.read_text(encoding="utf-8")

@@ -91,6 +91,7 @@ const good: Record<string, unknown> = {
     nfr: { table: "| NFR | Target and measured |", sources: ["eval/cost.py"] },
   },
   data_review: { statuses: ["present"], evidence: "**Bottom line:** run." },
+  usage: { tests: "Run `make test`.", api: "Start the API." },
   author: {
     repo: "https://github.com/o/r",
     branch: "main",
