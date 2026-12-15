@@ -24,11 +24,18 @@ function markText(value: string): UiNode[] {
   ];
 }
 
-export function markNfr(nodes: UiNode[], inCell = false): UiNode[] {
-  return nodes.flatMap((node) => {
-    if (node.type === "text") return inCell ? markText(node.value) : [node];
-    if (node.type === "widget") return [node];
-    const cell = node.tag === "td" || (inCell && node.tag !== "code");
-    return [{ ...node, children: markNfr(node.children, cell) }];
+function markCell(children: UiNode[]): UiNode[] {
+  const first = children.findIndex((node) => node.type === "text");
+  return children.flatMap((node, at) =>
+    at === first && node.type === "text" ? markText(node.value) : [node],
+  );
+}
+
+export function markNfr(nodes: UiNode[]): UiNode[] {
+  return nodes.map((node) => {
+    if (node.type !== "element") return node;
+    if (node.tag === "td")
+      return { ...node, children: markCell(node.children) };
+    return { ...node, children: markNfr(node.children) };
   });
 }

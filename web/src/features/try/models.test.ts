@@ -24,10 +24,12 @@ describe("try models", () => {
       model("b", "Pass"),
       model("c", "Not measured"),
       model("d", "Too slow"),
-      model("e", "Odd"),
     ]);
     expect(lists.passed.map((m) => m.name)).toEqual(["b"]);
-    expect(lists.failed.map((m) => m.name)).toEqual(["d", "a", "c", "e"]);
+    expect(lists.failed.map((m) => m.name)).toEqual(["d", "a", "c"]);
+    expect(() => modelLists([model("a", "Fail"), model("e", "Odd")])).toThrow(
+      "the model has an unknown result: Odd",
+    );
   });
 
   it("R-S4 maps each result to a badge", () => {

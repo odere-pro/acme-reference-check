@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Dataset } from "../../data/schema";
 import type { UiNode } from "../../lib/nodes";
+import { repoRoot } from "../../lib/repo-files";
 import { html } from "../../lib/test-html";
 import { diagram } from "./diagrams";
 import { latencyProps } from "./latency";
@@ -38,6 +41,18 @@ describe("architecture", () => {
     expect(() =>
       diagram("bad", "<svg><foreignObject></foreignObject></svg>"),
     ).toThrow("does not allow");
+  });
+
+  it("R-S4 maps each diagram of docs/diagrams with a title", () => {
+    const folder = join(repoRoot(), "docs", "diagrams");
+    const names = readdirSync(folder).filter((file) => file.endsWith(".svg"));
+    expect(names.length).toBeGreaterThan(0);
+    for (const file of names) {
+      const name = file.replace(/\.svg$/, "");
+      const found = diagram(name, readFileSync(join(folder, file), "utf8"));
+      expect(found.caption).not.toBe(name);
+      expect(found.nodes.length).toBeGreaterThan(0);
+    }
   });
 
   it("R-S4 uses the name when a diagram has no title", () => {
@@ -79,13 +94,28 @@ describe("architecture", () => {
         children: [
           cell("Target: 2 s or less. Measured: 1.8 s"),
           cell("Latency"),
+          {
+            type: "element",
+            tag: "td",
+            attrs: {},
+            children: [
+              {
+                type: "element",
+                tag: "code",
+                attrs: {},
+                children: [{ type: "text", value: "Target: a" }],
+              },
+              { type: "text", value: "Target: b. Measured: c" },
+              { type: "text", value: "Target: d" },
+            ],
+          },
         ],
       },
       { type: "text", value: "Target: x" },
       { type: "widget", name: "nfr", arg: "" },
     ];
     expect(html(markNfr(nodes))).toBe(
-      "<tr><td><strong>Target:</strong> 2 s or less.<br></br><strong>Measured:</strong> 1.8 s</td><td>Latency</td></tr>Target: x{{nfr}}",
+      "<tr><td><strong>Target:</strong> 2 s or less.<br></br><strong>Measured:</strong> 1.8 s</td><td>Latency</td><td><code>Target: a</code><strong>Target:</strong> b.<br></br><strong>Measured:</strong> cTarget: d</td></tr>Target: x{{nfr}}",
     );
   });
 });

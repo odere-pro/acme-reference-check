@@ -35,7 +35,8 @@ export function badgeOf(result: string): Badge {
 
 function rank(result: string): number {
   const at = ORDER.indexOf(result);
-  return at === -1 ? ORDER.length : at;
+  if (at === -1) throw new Error(`the model has an unknown result: ${result}`);
+  return at;
 }
 
 export function modelLists(models: ModelRow[]): {

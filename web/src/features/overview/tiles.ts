@@ -29,13 +29,17 @@ const GOAL: Record<string, string> = { "<=": "or less", ">=": "or more" };
 const ALL_RUNS = /^cases_pass_all_(\d+)_runs$/;
 
 export function percent(value: number): string {
-  return `${(value * 100).toFixed(0)}%`;
+  const scaled = value * 100;
+  const floor = Math.floor(scaled);
+  const half = scaled - floor === 0.5;
+  const whole = half ? floor + (floor % 2) : Math.round(scaled);
+  return `${whole}%`;
 }
 
 export function goal(target: string): string {
-  const [op = "", number = ""] = target.split(" ");
+  const [op = "", number = "", ...rest] = target.trim().split(/\s+/);
   const word = GOAL[op];
-  if (word === undefined)
+  if (word === undefined || number === "" || rest.length > 0)
     throw new Error(`the eval target has no known operator: ${target}`);
   return `Goal: ${percent(Number(number))} ${word}`;
 }

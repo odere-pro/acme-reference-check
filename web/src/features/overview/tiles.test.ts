@@ -23,9 +23,15 @@ describe("overview tiles", () => {
   it("R-S4 writes a share as a whole percent and a target as a goal", () => {
     expect(percent(0.95)).toBe("95%");
     expect(percent(0)).toBe("0%");
+    expect(percent(0.125)).toBe("12%");
+    expect(percent(0.625)).toBe("62%");
+    expect(percent(0.135)).toBe("14%");
     expect(goal("<= 0.2")).toBe("Goal: 20% or less");
     expect(goal(">= 1")).toBe("Goal: 100% or more");
+    expect(goal("<=  0.2")).toBe("Goal: 20% or less");
     expect(() => goal("report")).toThrow("no known operator");
+    expect(() => goal("<= 0.2 0.3")).toThrow("no known operator");
+    expect(() => goal("<=")).toThrow("no known operator");
   });
 
   it("R-S4 takes the number of runs from the eval data", () => {
