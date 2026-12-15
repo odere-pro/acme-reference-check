@@ -11,7 +11,7 @@ export const collections = {
     schema: docFrontmatter,
   }),
   adr: defineCollection({
-    loader: glob({ pattern: "*.md", base: "../docs/adr" }),
+    loader: glob({ pattern: "**/*.md", base: "../docs/adr" }),
     schema: docFrontmatter,
   }),
 };

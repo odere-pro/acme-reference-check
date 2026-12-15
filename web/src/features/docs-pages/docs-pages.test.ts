@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { docFrontmatter } from "./frontmatter";
-import { docFolder, docLink, navGroups, type DocSource } from "./nav";
+import { docFolder, docNodes, docPage, navGroups, type DocSource } from "./nav";
 
 const good = {
   description: "The design of the site.",
@@ -14,7 +14,7 @@ const source = (
 ): DocSource => ({
   collection,
   id,
-  body: `Intro.\n\n# Title of ${id}\n\nText.`,
+  body: `Intro.\n\n# Title of \`${id}\`\n\nText.`,
   filePath,
   description: "d.",
 });
@@ -46,7 +46,7 @@ describe("docs pages", () => {
   });
 
   it("R-S4 gives each doc a slug, a link under the site base and a title", () => {
-    const adr = docLink(
+    const adr = docPage(
       source("adr", "0013-astro", "../docs/adr/0013-astro.md"),
       "/site/",
     );
@@ -57,13 +57,13 @@ describe("docs pages", () => {
       folder: "docs/adr",
     });
     expect(
-      docLink(source("docs", "usage", "../docs/usage.md"), "/").folder,
+      docPage(source("docs", "usage", "../docs/usage.md"), "/").folder,
     ).toBe("docs");
   });
 
   it("R-S4 stops on a doc with no title or outside the docs folder", () => {
     expect(() =>
-      docLink(
+      docPage(
         { ...source("docs", "x", "../docs/x.md"), body: "No title" },
         "/",
       ),
@@ -79,7 +79,7 @@ describe("docs pages", () => {
       source("adr", "0001-a", "../docs/adr/0001-a.md"),
       source("docs", "plan/astro/tasks", "../docs/plan/astro/TASKS.md"),
       source("docs", "faq", "../docs/faq.md"),
-    ].map((s) => docLink(s, "/"));
+    ].map((s) => docPage(s, "/"));
     expect(
       navGroups(links).map((g) => [g.folder, g.links.map((l) => l.slug)]),
     ).toEqual([
@@ -87,5 +87,20 @@ describe("docs pages", () => {
       ["docs/adr", ["adr/0001-a", "adr/0002-b"]],
       ["docs/plan/astro", ["plan/astro/tasks"]],
     ]);
+  });
+
+  it("R-S4 keeps the body out of the navigation links", () => {
+    const [group] = navGroups([
+      docPage(source("docs", "faq", "../docs/faq.md"), "/"),
+    ]);
+    expect(group?.links[0]).not.toHaveProperty("body");
+  });
+
+  it("R-S4 stops on a doc that holds a widget line of the parts", () => {
+    const text = { type: "text" as const, value: "x" };
+    expect(docNodes([text], "faq")).toEqual([text]);
+    expect(() =>
+      docNodes([{ type: "widget", name: "faq", arg: "" }], "faq"),
+    ).toThrow("the doc holds a widget line of the parts: faq");
   });
 });

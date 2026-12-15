@@ -16,10 +16,10 @@ Architecture decision record (ADR) [0013](../../../../docs/adr/0013-astro-site-a
 
 | File | What it holds |
 |---|---|
-| `frontmatter.ts` | `docFrontmatter`: the Zod schema of the 3 keys `description`, `tags` and `timestamp`. A doc with a missing key, an extra key or a bad value stops the build |
-| `nav.ts` | `docLink` gives the slug, the link, the title and the folder of a doc. `navGroups` groups the links by folder, with `docs` first |
+| `frontmatter.ts` | `docFrontmatter`: the Zod schema of the 3 keys `description`, `tags` and `timestamp`. A doc with a missing key, an extra key or a bad value stops the build. `scripts/md_frontmatter.py` in `make docs` stays the full check: the tag list, the key order and the time format |
+| `nav.ts` | `docPage` gives the slug, the link, the title, the folder and the body of a doc. `navGroups` groups the links by folder, with `docs` first, and with no body. `docNodes` stops the build on a doc with a `{{name: arg}}` line, because a widget belongs to a part only |
 | `docs-pages.test.ts` | The schema, the links and the groups |
 
-- **Collections:** `src/content.config.ts` reads `docs/**/*.md` as `docs` and `docs/adr/*.md` as `adr`. It does not read `docs/ai-inventory.md`, because a script makes that file with no frontmatter.
+- **Collections:** `src/content.config.ts` reads `docs/**/*.md` as `docs` and `docs/adr/**/*.md` as `adr`. It does not read `docs/ai-inventory.md`, because a script makes that file with no frontmatter.
 - **Safe Markdown:** the page uses `markdownRenderer` of `src/lib/markdown.ts` with raw HTML off, and not the HTML that Astro makes for the collection.
 - **Check:** `npx vitest run src/features/docs-pages` in `web/`, and `make web-build`.

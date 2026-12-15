@@ -2,9 +2,10 @@
 import { getCollection } from "astro:content";
 import { siteData } from "../../data";
 import {
-  docLink,
+  docNodes,
+  docPage,
   navGroups,
-  type DocLink,
+  type DocPage,
   type NavGroup,
 } from "../../features/docs-pages/nav";
 import Nodes from "../../features/presentation/Nodes.astro";
@@ -13,7 +14,7 @@ import { markdownRenderer } from "../../lib/markdown";
 import { toNodes } from "../../lib/nodes";
 import { kindIn, repoRoot } from "../../lib/repo-files";
 
-type Props = { link: DocLink; groups: NavGroup[] };
+type Props = { link: DocPage; groups: NavGroup[] };
 
 export async function getStaticPaths() {
   const entries = [
@@ -27,7 +28,7 @@ export async function getStaticPaths() {
     })),
   ];
   const links = entries.map((entry) =>
-    docLink(
+    docPage(
       {
         collection: entry.collection,
         id: entry.id,
@@ -51,7 +52,10 @@ const render = markdownRenderer({
   branch: siteData.author.branch,
   kindOf: kindIn(repoRoot()),
 });
-const nodes = toNodes(await render(link.body, link.folder));
+const nodes = docNodes(
+  toNodes(await render(link.body, link.folder)),
+  link.slug,
+);
 ---
 
 <Frame title={link.title}>
