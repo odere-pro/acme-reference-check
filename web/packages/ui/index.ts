@@ -1,5 +1,11 @@
+export { default as Button } from "./components/Button/Button.astro";
+export type { Props as ButtonProps } from "./components/Button/Button.types.ts";
 export { default as Figure } from "./components/Figure/Figure.astro";
 export type { Props as FigureProps } from "./components/Figure/Figure.types.ts";
+export { default as ProgressBar } from "./components/ProgressBar/ProgressBar.astro";
+export type { Props as ProgressBarProps } from "./components/ProgressBar/ProgressBar.types.ts";
+export { default as Table } from "./components/Table/Table.astro";
+export type { Props as TableProps } from "./components/Table/Table.types.ts";
 export { default as Badge } from "./components/Badge/Badge.astro";
 export type { Props as BadgeProps } from "./components/Badge/Badge.types.ts";
 export { default as Kicker } from "./components/Kicker/Kicker.astro";
