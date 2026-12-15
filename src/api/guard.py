@@ -53,11 +53,22 @@ class TlsConfigRefused(CodedError):
     code = Code.BAD_TLS_CONFIG
 
 
+def _readable(path: str) -> bool:
+    try:
+        with Path(path).open("rb"):
+            return True
+    except OSError:
+        return False
+
+
 def require_tls(settings: Settings) -> TlsConfig:
     try:
-        return TlsConfig(settings.tls_cert, settings.tls_key)
+        tls = TlsConfig(settings.tls_cert, settings.tls_key)
     except BadTlsConfig:
         raise TlsConfigRefused from None
+    if tls.enabled and not (_readable(tls.cert) and _readable(tls.key)):
+        raise TlsConfigRefused
+    return tls
 
 
 def _evaluated(config: ModelsConfig, model: str) -> bool:

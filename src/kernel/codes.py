@@ -46,6 +46,7 @@ class Code(StrEnum):
     BAD_REQUEST = "bad_request"
     UNAUTHORIZED = "unauthorized"
     NO_CARE_RELATIONSHIP = "no_care_relationship"
+    RATE_LIMITED = "rate_limited"
     MODEL_NOT_READY = "model_not_ready"
     API_AUTH_MISSING = "api_auth_missing"
     BAD_TLS_CONFIG = "bad_tls_config"
@@ -110,6 +111,7 @@ HTTP_FAULTS = frozenset(
         Code.HTTP_ERROR,
         Code.UNAUTHORIZED,
         Code.NO_CARE_RELATIONSHIP,
+        Code.RATE_LIMITED,
         Code.MODEL_NOT_READY,
     }
 )

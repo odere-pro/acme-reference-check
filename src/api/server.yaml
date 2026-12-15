@@ -1,0 +1,6 @@
+timeout_keep_alive_s: 5
+limit_concurrency: 16
+backlog: 64
+rate_per_minute: 60
+burst: 10
+ready_retry_s: 30
