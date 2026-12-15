@@ -20,3 +20,6 @@ site/data/
 site/openapi.json
 site/*.svg
 !site/favicon.svg
+node_modules/
+web/dist/
+.astro/
