@@ -49,8 +49,10 @@ const interactive = data.components.filter((component) =>
   ),
 );
 
-const shotName = (path: string, ...parts: (string | number)[]) =>
-  `${[...path.split("/").filter(Boolean), ...parts].join("-") || "home"}.png`;
+const shotName = (path: string, ...parts: (string | number)[]) => {
+  const names = path.split("/").filter(Boolean);
+  return `${[...(names.length > 0 ? names : ["home"]), ...parts].join("-")}.png`;
+};
 
 const allPages = [...designPages, ...sitePages];
 const expected = [
