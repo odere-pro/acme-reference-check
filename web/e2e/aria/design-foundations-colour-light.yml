@@ -1,0 +1,420 @@
+- main:
+  - heading "Colour" [level=1]
+  - heading "Both modes" [level=2]
+  - list:
+    - listitem:
+      - code: "--ui-color-terminal-bg"
+      - text: "#0b0b0b"
+    - listitem:
+      - code: "--ui-color-terminal-text"
+      - text: "#e6e6e6"
+  - heading "Dark mode" [level=2]
+  - list:
+    - listitem:
+      - code: "--ui-color-bg"
+      - text: "#121212"
+    - listitem:
+      - code: "--ui-color-surface"
+      - text: "#171717"
+    - listitem:
+      - code: "--ui-color-raised"
+      - text: "#1f1f1f"
+    - listitem:
+      - code: "--ui-color-line"
+      - text: "#262626"
+    - listitem:
+      - code: "--ui-color-text"
+      - text: "#ededed"
+    - listitem:
+      - code: "--ui-color-muted"
+      - text: "#8a8a8a"
+    - listitem:
+      - code: "--ui-color-faint"
+      - text: "#4d4d4d"
+    - listitem:
+      - code: "--ui-color-accent"
+      - text: "#d97757"
+    - listitem:
+      - code: "--ui-color-link"
+      - text: "#7aa7ff"
+    - listitem:
+      - code: "--ui-color-pass"
+      - text: "#5fbf87"
+    - listitem:
+      - code: "--ui-color-fail"
+      - text: "#e5675f"
+    - listitem:
+      - code: "--ui-color-warn"
+      - text: "#d9b45a"
+    - listitem:
+      - code: "--ui-color-neutral"
+      - text: "#8a8a8a"
+    - listitem:
+      - code: "--ui-color-series-1"
+      - text: "#7aa7ff"
+    - listitem:
+      - code: "--ui-color-series-2"
+      - text: "#b39ddb"
+    - listitem:
+      - code: "--ui-color-series-3"
+      - text: "#6cc5c0"
+    - listitem:
+      - code: "--ui-color-series-4"
+      - text: "#c9a66b"
+    - listitem:
+      - code: "--ui-color-series-5"
+      - text: "#d68fb0"
+    - listitem:
+      - code: "--ui-color-series-6"
+      - text: "#9aa3ad"
+    - listitem:
+      - code: "--ui-color-done"
+      - text: "#7aa7ff"
+    - listitem:
+      - code: "--ui-color-on-bar"
+      - text: "#121212"
+  - heading "Light mode" [level=2]
+  - list:
+    - listitem:
+      - code: "--ui-color-bg"
+      - text: "#fafaf9"
+    - listitem:
+      - code: "--ui-color-surface"
+      - text: "#fff"
+    - listitem:
+      - code: "--ui-color-raised"
+      - text: "#f3f3f2"
+    - listitem:
+      - code: "--ui-color-line"
+      - text: "#e5e5e5"
+    - listitem:
+      - code: "--ui-color-text"
+      - text: "#171717"
+    - listitem:
+      - code: "--ui-color-muted"
+      - text: "#5f5f5f"
+    - listitem:
+      - code: "--ui-color-faint"
+      - text: "#b8b8b8"
+    - listitem:
+      - code: "--ui-color-accent"
+      - text: "#a84d2b"
+    - listitem:
+      - code: "--ui-color-link"
+      - text: "#2459d6"
+    - listitem:
+      - code: "--ui-color-pass"
+      - text: "#187444"
+    - listitem:
+      - code: "--ui-color-fail"
+      - text: "#c23a32"
+    - listitem:
+      - code: "--ui-color-warn"
+      - text: "#8a6400"
+    - listitem:
+      - code: "--ui-color-neutral"
+      - text: "#5f5f5f"
+    - listitem:
+      - code: "--ui-color-series-1"
+      - text: "#2459d6"
+    - listitem:
+      - code: "--ui-color-series-2"
+      - text: "#6b4fb3"
+    - listitem:
+      - code: "--ui-color-series-3"
+      - text: "#0f7f7a"
+    - listitem:
+      - code: "--ui-color-series-4"
+      - text: "#8a6a2a"
+    - listitem:
+      - code: "--ui-color-series-5"
+      - text: "#a3416f"
+    - listitem:
+      - code: "--ui-color-series-6"
+      - text: "#5b6570"
+    - listitem:
+      - code: "--ui-color-done"
+      - text: "#2459d6"
+    - listitem:
+      - code: "--ui-color-on-bar"
+      - text: "#fff"
+  - 'heading "Contrast: Dark mode" [level=2]'
+  - table "Each pair needs 4.5:1 or more.":
+    - caption: Each pair needs 4.5:1 or more.
+    - rowgroup:
+      - row "Text Ground Ratio 4.5:1":
+        - columnheader "Text"
+        - columnheader "Ground"
+        - columnheader "Ratio"
+        - columnheader "4.5:1"
+    - rowgroup:
+      - row "text bg 16.00:1 PASS":
+        - cell "text"
+        - cell "bg"
+        - cell "16.00:1"
+        - cell "PASS"
+      - row "text surface 15.31:1 PASS":
+        - cell "text"
+        - cell "surface"
+        - cell "15.31:1"
+        - cell "PASS"
+      - row "text raised 14.08:1 PASS":
+        - cell "text"
+        - cell "raised"
+        - cell "14.08:1"
+        - cell "PASS"
+      - row "muted bg 5.43:1 PASS":
+        - cell "muted"
+        - cell "bg"
+        - cell "5.43:1"
+        - cell "PASS"
+      - row "muted surface 5.19:1 PASS":
+        - cell "muted"
+        - cell "surface"
+        - cell "5.19:1"
+        - cell "PASS"
+      - row "muted raised 4.77:1 PASS":
+        - cell "muted"
+        - cell "raised"
+        - cell "4.77:1"
+        - cell "PASS"
+      - row "accent bg 6.00:1 PASS":
+        - cell "accent"
+        - cell "bg"
+        - cell "6.00:1"
+        - cell "PASS"
+      - row "accent surface 5.74:1 PASS":
+        - cell "accent"
+        - cell "surface"
+        - cell "5.74:1"
+        - cell "PASS"
+      - row "accent raised 5.28:1 PASS":
+        - cell "accent"
+        - cell "raised"
+        - cell "5.28:1"
+        - cell "PASS"
+      - row "link bg 7.85:1 PASS":
+        - cell "link"
+        - cell "bg"
+        - cell "7.85:1"
+        - cell "PASS"
+      - row "link surface 7.51:1 PASS":
+        - cell "link"
+        - cell "surface"
+        - cell "7.51:1"
+        - cell "PASS"
+      - row "link raised 6.91:1 PASS":
+        - cell "link"
+        - cell "raised"
+        - cell "6.91:1"
+        - cell "PASS"
+      - row "pass bg 8.29:1 PASS":
+        - cell "pass"
+        - cell "bg"
+        - cell "8.29:1"
+        - cell "PASS"
+      - row "pass surface 7.93:1 PASS":
+        - cell "pass"
+        - cell "surface"
+        - cell "7.93:1"
+        - cell "PASS"
+      - row "pass raised 7.29:1 PASS":
+        - cell "pass"
+        - cell "raised"
+        - cell "7.29:1"
+        - cell "PASS"
+      - row "fail bg 5.74:1 PASS":
+        - cell "fail"
+        - cell "bg"
+        - cell "5.74:1"
+        - cell "PASS"
+      - row "fail surface 5.50:1 PASS":
+        - cell "fail"
+        - cell "surface"
+        - cell "5.50:1"
+        - cell "PASS"
+      - row "fail raised 5.05:1 PASS":
+        - cell "fail"
+        - cell "raised"
+        - cell "5.05:1"
+        - cell "PASS"
+      - row "warn bg 9.48:1 PASS":
+        - cell "warn"
+        - cell "bg"
+        - cell "9.48:1"
+        - cell "PASS"
+      - row "warn surface 9.07:1 PASS":
+        - cell "warn"
+        - cell "surface"
+        - cell "9.07:1"
+        - cell "PASS"
+      - row "warn raised 8.34:1 PASS":
+        - cell "warn"
+        - cell "raised"
+        - cell "8.34:1"
+        - cell "PASS"
+      - row "neutral bg 5.43:1 PASS":
+        - cell "neutral"
+        - cell "bg"
+        - cell "5.43:1"
+        - cell "PASS"
+      - row "neutral surface 5.19:1 PASS":
+        - cell "neutral"
+        - cell "surface"
+        - cell "5.19:1"
+        - cell "PASS"
+      - row "neutral raised 4.77:1 PASS":
+        - cell "neutral"
+        - cell "raised"
+        - cell "4.77:1"
+        - cell "PASS"
+      - row "on-bar done 7.85:1 PASS":
+        - cell "on-bar"
+        - cell "done"
+        - cell "7.85:1"
+        - cell "PASS"
+      - row "surface accent 5.74:1 PASS":
+        - cell "surface"
+        - cell "accent"
+        - cell "5.74:1"
+        - cell "PASS"
+  - 'heading "Contrast: Light mode" [level=2]'
+  - table "Each pair needs 4.5:1 or more.":
+    - caption: Each pair needs 4.5:1 or more.
+    - rowgroup:
+      - row "Text Ground Ratio 4.5:1":
+        - columnheader "Text"
+        - columnheader "Ground"
+        - columnheader "Ratio"
+        - columnheader "4.5:1"
+    - rowgroup:
+      - row "text bg 17.17:1 PASS":
+        - cell "text"
+        - cell "bg"
+        - cell "17.17:1"
+        - cell "PASS"
+      - row "text surface 17.93:1 PASS":
+        - cell "text"
+        - cell "surface"
+        - cell "17.93:1"
+        - cell "PASS"
+      - row "text raised 16.15:1 PASS":
+        - cell "text"
+        - cell "raised"
+        - cell "16.15:1"
+        - cell "PASS"
+      - row "muted bg 6.11:1 PASS":
+        - cell "muted"
+        - cell "bg"
+        - cell "6.11:1"
+        - cell "PASS"
+      - row "muted surface 6.39:1 PASS":
+        - cell "muted"
+        - cell "surface"
+        - cell "6.39:1"
+        - cell "PASS"
+      - row "muted raised 5.75:1 PASS":
+        - cell "muted"
+        - cell "raised"
+        - cell "5.75:1"
+        - cell "PASS"
+      - row "accent bg 5.35:1 PASS":
+        - cell "accent"
+        - cell "bg"
+        - cell "5.35:1"
+        - cell "PASS"
+      - row "accent surface 5.58:1 PASS":
+        - cell "accent"
+        - cell "surface"
+        - cell "5.58:1"
+        - cell "PASS"
+      - row "accent raised 5.03:1 PASS":
+        - cell "accent"
+        - cell "raised"
+        - cell "5.03:1"
+        - cell "PASS"
+      - row "link bg 5.79:1 PASS":
+        - cell "link"
+        - cell "bg"
+        - cell "5.79:1"
+        - cell "PASS"
+      - row "link surface 6.04:1 PASS":
+        - cell "link"
+        - cell "surface"
+        - cell "6.04:1"
+        - cell "PASS"
+      - row "link raised 5.44:1 PASS":
+        - cell "link"
+        - cell "raised"
+        - cell "5.44:1"
+        - cell "PASS"
+      - row "pass bg 5.55:1 PASS":
+        - cell "pass"
+        - cell "bg"
+        - cell "5.55:1"
+        - cell "PASS"
+      - row "pass surface 5.80:1 PASS":
+        - cell "pass"
+        - cell "surface"
+        - cell "5.80:1"
+        - cell "PASS"
+      - row "pass raised 5.22:1 PASS":
+        - cell "pass"
+        - cell "raised"
+        - cell "5.22:1"
+        - cell "PASS"
+      - row "fail bg 5.10:1 PASS":
+        - cell "fail"
+        - cell "bg"
+        - cell "5.10:1"
+        - cell "PASS"
+      - row "fail surface 5.32:1 PASS":
+        - cell "fail"
+        - cell "surface"
+        - cell "5.32:1"
+        - cell "PASS"
+      - row "fail raised 4.79:1 PASS":
+        - cell "fail"
+        - cell "raised"
+        - cell "4.79:1"
+        - cell "PASS"
+      - row "warn bg 5.15:1 PASS":
+        - cell "warn"
+        - cell "bg"
+        - cell "5.15:1"
+        - cell "PASS"
+      - row "warn surface 5.38:1 PASS":
+        - cell "warn"
+        - cell "surface"
+        - cell "5.38:1"
+        - cell "PASS"
+      - row "warn raised 4.85:1 PASS":
+        - cell "warn"
+        - cell "raised"
+        - cell "4.85:1"
+        - cell "PASS"
+      - row "neutral bg 6.11:1 PASS":
+        - cell "neutral"
+        - cell "bg"
+        - cell "6.11:1"
+        - cell "PASS"
+      - row "neutral surface 6.39:1 PASS":
+        - cell "neutral"
+        - cell "surface"
+        - cell "6.39:1"
+        - cell "PASS"
+      - row "neutral raised 5.75:1 PASS":
+        - cell "neutral"
+        - cell "raised"
+        - cell "5.75:1"
+        - cell "PASS"
+      - row "on-bar done 6.04:1 PASS":
+        - cell "on-bar"
+        - cell "done"
+        - cell "6.04:1"
+        - cell "PASS"
+      - row "surface accent 5.58:1 PASS":
+        - cell "surface"
+        - cell "accent"
+        - cell "5.58:1"
+        - cell "PASS"

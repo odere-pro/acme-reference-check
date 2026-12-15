@@ -1,0 +1,4 @@
+- main:
+  - 'figure "Figure 2: the flow of one request. The request goes through each step in order, and each step writes its result before the next step starts."':
+    - img "A diagram of the flow of one request through each step of the check"
+    - text: "Figure 2: the flow of one request. The request goes through each step in order, and each step writes its result before the next step starts."

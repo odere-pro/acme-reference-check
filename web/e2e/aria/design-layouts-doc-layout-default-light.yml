@@ -1,0 +1,4 @@
+- main:
+  - article:
+    - paragraph: Docs
+    - heading "A document" [level=1]
