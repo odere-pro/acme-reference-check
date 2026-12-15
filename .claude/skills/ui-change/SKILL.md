@@ -1,5 +1,5 @@
 ---
-description: "Change the look of the site or of odere_ds with the ds command. Use for a change to a token, a fixture or a component."
+description: "Change the look of the site or of odere_ds: a colour, a space, a style, a token, a fixture, a component or a layout. Use it for each visual change of the user interface (UI)."
 tags: [docs, design]
 timestamp: 2026-12-15T19:31:46Z
 ---
