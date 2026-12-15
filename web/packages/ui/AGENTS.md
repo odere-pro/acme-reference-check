@@ -30,6 +30,7 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 - **Tokens only:** a style uses only the `--ui-` variables of `tokens.css`. Each `var(--ui-*)` must have a token.
 - **No project facts:** text and numbers come in through props and slots.
 - **Tests:** each test title starts with `R-S6`. Tests use no network.
+- **Dependency:** `typescript` is a dependency. The workbench reads each `X.types.ts` with the TypeScript compiler API in the build of the site that uses the package.
 
 ## Commands
 
