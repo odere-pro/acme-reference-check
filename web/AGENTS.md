@@ -28,6 +28,7 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 | `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0013 |
 | `public/theme-init.js` | Sets the saved mode before the first paint. An external file, because the CSP allows no inline script |
 | `src/pages/index.astro` | The one page of the presentation |
+| `src/content.config.ts`, `src/pages/docs/[...slug].astro` | The collections of `docs/` and `docs/adr/`, and one page for each doc. See `src/features/docs-pages/AGENTS.md` |
 | `src/data/` | `schema.ts` and `load.ts`: the Zod schemas of the site data. `index.ts` loads the data, and `pages/index.astro` imports it, so a missing file, an extra file or bad data stops the build. Each page that uses the site data imports it from `src/data`. Do not remove the import in `pages/index.astro`: it is the build gate. `scripts/site_export.py` writes the JSON and CSV files here. They are not in Git. `tests/fixtures/` holds a synthetic test personal identity number, which the schema must refuse |
 | `src/content/parts/` | The Markdown text of the 9 parts, with the `{{name: arg}}` lines. See its `AGENTS.md` |
 | `src/lib/markdown.ts`, `nodes.ts`, `repo-links.ts`, `repo-files.ts` | `markdown.ts` renders Markdown to a tree with raw HTML off. `nodes.ts` turns the tree into plain nodes and each `{{name: arg}}` paragraph into a widget node. `repo-links.ts` links each repo file to GitHub and marks each verdict cell of a table as a badge, also in an aligned column. `repo-files.ts` finds the repo root |

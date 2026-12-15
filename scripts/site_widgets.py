@@ -305,6 +305,7 @@ TODO_GROUPS = (
             "web/src/features/reference",
             "web/src/features/backlog",
             "web/src/features/faq",
+            "web/src/features/docs-pages",
         ),
     ),
 )
