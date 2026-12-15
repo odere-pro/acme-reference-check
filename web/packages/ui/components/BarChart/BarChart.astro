@@ -1,0 +1,115 @@
+---
+import { CHART, general, stackLayout } from "../../behaviours/charts.ts";
+import Legend from "../Legend/Legend.astro";
+import type { Key } from "../Legend/Legend.types.ts";
+import type { Props } from "./BarChart.types.ts";
+
+const { title, steps, target, measured, unit, texts } = Astro.props;
+const layout = stackLayout(
+  steps.map((step) => step.value),
+  target,
+  measured,
+);
+const keys = steps.map((_, i) => `s${(i % 6) + 1}` as Key);
+const end = CHART.label - 10;
+const show = (value: number) => `${general(value)} ${unit}`;
+const items = [
+  ...steps.map((step, i) => ({ key: keys[i] ?? "s1", label: step.label })),
+  { key: "done" as Key, label: texts.measuredKey },
+];
+---
+
+<svg
+  class="viz"
+  viewBox={`0 0 ${CHART.width} 112`}
+  role="img"
+  aria-label={title}
+>
+  <title>{title}</title>
+  <text class="t" x={end} y="30" text-anchor="end">
+    {texts.budget}
+  </text>
+  {layout.segments.map((segment, i) => (
+    <rect
+      data-key={keys[i]}
+      x={segment.x}
+      y="16"
+      width={segment.w}
+      height="22"
+      rx="3"
+    >
+      <title>{`${steps[i]?.label}: ${show(steps[i]?.value ?? 0)}`}</title>
+    </rect>
+  ))}
+  <text class="m" x={layout.totalX} y="32">
+    {show(layout.total)}
+  </text>
+  <text class="t" x={end} y="74" text-anchor="end">
+    {texts.measured}
+  </text>
+  <rect
+    data-key="done"
+    x={CHART.label}
+    y="60"
+    width={layout.measuredW}
+    height="22"
+    rx="3"
+  >
+    <title>{`${texts.measured}: ${show(measured)}`}</title>
+  </rect>
+  <text class="m" x={layout.measuredTextX} y="76">
+    {show(measured)}
+  </text>
+  <path class="target" d={`M${layout.targetX} 8V92`}></path>
+  <text class="m" x={layout.targetX} y="106" text-anchor="middle">
+    {`${texts.target} ${show(target)}`}
+  </text>
+</svg>
+<Legend items={items} />
+
+<style>
+  .viz {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: var(--ui-gap-16) 0;
+    font: var(--ui-size-font-sm) var(--ui-font-sans);
+  }
+
+  .t {
+    fill: var(--ui-color-text);
+  }
+
+  .m {
+    fill: var(--ui-color-muted);
+  }
+
+  .target {
+    stroke: var(--ui-color-text);
+    stroke-width: var(--ui-border-chart);
+    stroke-dasharray: var(--ui-gap-4) var(--ui-gap-3);
+  }
+
+  [data-key="done"] {
+    fill: var(--ui-color-done);
+  }
+
+  [data-key="s1"] {
+    fill: var(--ui-color-series-1);
+  }
+  [data-key="s2"] {
+    fill: var(--ui-color-series-2);
+  }
+  [data-key="s3"] {
+    fill: var(--ui-color-series-3);
+  }
+  [data-key="s4"] {
+    fill: var(--ui-color-series-4);
+  }
+  [data-key="s5"] {
+    fill: var(--ui-color-series-5);
+  }
+  [data-key="s6"] {
+    fill: var(--ui-color-series-6);
+  }
+</style>

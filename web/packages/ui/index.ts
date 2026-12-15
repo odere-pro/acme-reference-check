@@ -1,3 +1,7 @@
+export { default as BarChart } from "./components/BarChart/BarChart.astro";
+export type { Props as BarChartProps } from "./components/BarChart/BarChart.types.ts";
+export { default as BulletChart } from "./components/BulletChart/BulletChart.astro";
+export type { Props as BulletChartProps } from "./components/BulletChart/BulletChart.types.ts";
 export { default as Legend } from "./components/Legend/Legend.astro";
 export type { Props as LegendProps } from "./components/Legend/Legend.types.ts";
 export { default as StatTiles } from "./components/StatTiles/StatTiles.astro";
