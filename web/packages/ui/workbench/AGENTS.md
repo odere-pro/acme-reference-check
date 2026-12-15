@@ -23,6 +23,7 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 | `Shell.astro` | The HTML document of each design page: the policy of the `csp` option, the theme and `mode-init.js` |
 | `mode-init.js` | A blocking script in the head. It sets the stored mode before the first paint, so no colour moves after the load |
 | `Nav.astro`, `links.ts` | The left menu of the design pages, with the mode switch. `fromPage` gives a relative link, so the pages work under each base path of a site |
+| `foundations/` | The foundation pages. `colour.astro` shows each colour token of the core set and of each mode set as a swatch, and the contrast pairs of each mode with PASS or FAIL at 4.5:1. `colour.ts` reads the tokens with `flatten` of `tokens/build.ts` and checks the pairs with `contrast` and `PAIRS` of `tokens/contrast.ts`. `swatches.ts` serves `swatches.css` with one class for each swatch. `pages.ts` lists the foundation pages for the menu and `workbench.json` |
 | `pages/` | The route files: `index.astro`, `entry.astro` (a component or a layout), `fixture.astro` (one fixture alone) and `pattern.astro` |
 
 - **Options:** `base` is the base path (default `design`). `pages: false` adds no page. `panel` turns the theme panel on or off (card W27 adds the panel). `csp` is the Content Security Policy (CSP) of the `meta` element of each page.
@@ -33,4 +34,6 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 - **Pages:** each path in `workbench.json` is relative to the base path of the workbench. `""` is the index, `components/<name>/` is a component page, and `components/<name>/<fixture>/` is the isolated page of a fixture. A layout uses `layouts/`. A pattern page is `patterns/<name>/`. The name of a component or a layout is in kebab case, for example `components/data-table/`. A fixture page keeps the key of the fixture, for example `components/button/chipOn/`.
 - **Component file:** only `X/X.astro` is the component of the folder `X`. Another `.astro` file in the folder is a part of it.
 - **Completeness:** the registry test fails when `gaps(registry)` is not empty. Each new folder needs a `Props` type, a `default` fixture and a `long` fixture. The `long` fixture has long text and many items, so the page shows the overflow and the wrap.
+- **Foundation page:** its path is `foundations/<name>/`, for example `foundations/colour/`. `foundations/pages.ts` lists each foundation page.
+- **No style attribute:** the CSP has `style-src 'self'`, so a page sets no `style` attribute. A colour from the tokens comes from a class of a generated style sheet, for example `swatches.css`. A page adds its style sheet with the `head` slot of `Shell.astro`.
 - **Tests:** each test title starts with `R-S6`.

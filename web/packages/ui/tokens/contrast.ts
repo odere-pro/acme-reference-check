@@ -15,6 +15,29 @@ const luminance = (hex: string): number => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
+export const AA = 4.5;
+
+const TEXT = [
+  "text",
+  "muted",
+  "accent",
+  "link",
+  "pass",
+  "fail",
+  "warn",
+  "neutral",
+];
+
+const GROUNDS = ["bg", "surface", "raised"];
+
+export const PAIRS: [string, string][] = [
+  ...TEXT.flatMap((text) =>
+    GROUNDS.map((ground): [string, string] => [text, ground]),
+  ),
+  ["on-bar", "done"],
+  ["surface", "accent"],
+];
+
 export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
@@ -36,29 +59,11 @@ export function modeColours(
   );
 }
 
-const TEXT = [
-  "text",
-  "muted",
-  "accent",
-  "link",
-  "pass",
-  "fail",
-  "warn",
-  "neutral",
-];
-const GROUNDS = ["bg", "surface", "raised"];
-const PAIRS = [
-  ...TEXT.flatMap((text) => GROUNDS.map((ground) => [text, ground])),
-  ["on-bar", "done"],
-  ["surface", "accent"],
-];
-
 export function contrastFailures(tokens: Tree): string[] {
   return ["mode-dark", "mode-light"].flatMap((mode) => {
     const colours = modeColours(tokens, mode);
     return PAIRS.filter(
-      ([a = "", b = ""]) =>
-        !(contrast(colours[a] ?? "", colours[b] ?? "") >= 4.5),
+      ([a, b]) => !(contrast(colours[a] ?? "", colours[b] ?? "") >= AA),
     ).map(([a, b]) => `${mode}: ${a} on ${b}`);
   });
 }
