@@ -17,10 +17,8 @@ TEMPLATE_KEY = "0013"
 TEMPLATE_ID = "019"
 EXPECTED = {"clinical_question": "present", "current_medication": "present", "ecg": "missing", "recent_labs": "present"}
 LEADS = {
-    "en": "Referral to cardiology for Erik Syntesen, personnummer 19560223-1499. Reach on 070-460 57 18. "
-    "Lives at Fiktivstigen 39, 793 27 Örebro.",
-    "sv": "Remiss till kardiologen för Erik Syntesen, personnummer 19560223-1499. Nås på 070-460 57 18. "
-    "Bor på Fiktivstigen 39, 793 27 Örebro.",
+    "en": "Referral to cardiology for {name}, personnummer {pnr}. Reach on {phone}. Lives at {line}, {code} {city}.",
+    "sv": "Remiss till kardiologen för {name}, personnummer {pnr}. Nås på {phone}. Bor på {line}, {code} {city}.",
 }
 STEMS = {
     "en": [
@@ -54,12 +52,25 @@ def pick(seed: int, key: str, count: int) -> int:
     return int.from_bytes(digest[:8], "big") % count
 
 
-def note(seed: int, number: int, language: str, wording: str) -> str:
+def identity(template: dict[str, Any]) -> dict[str, str]:
+    patient = next(e["resource"] for e in template["entry"] if e["resource"]["resourceType"] == "Patient")
+    address = patient["address"][0]
+    return {
+        "name": " ".join([*patient["name"][0]["given"], patient["name"][0]["family"]]),
+        "pnr": patient["identifier"][0]["value"],
+        "phone": patient["telecom"][0]["value"],
+        "line": address["line"][0],
+        "code": address["postalCode"],
+        "city": address["city"],
+    }
+
+
+def note(seed: int, number: int, language: str, wording: str, person: dict[str, str]) -> str:
     stems = STEMS[language]
     complaint, question, medication = stems[pick(seed, f"{number}:stem", len(stems))]
     parts = [complaint, question, medication]
     parts.insert(1 + pick(seed, f"{number}:place", len(parts)), wording)
-    return " ".join([LEADS[language], *parts])
+    return " ".join([LEADS[language].format(**person), *parts])
 
 
 def _renamed(value: dict[str, Any], number: int) -> dict[str, Any]:
@@ -80,7 +91,7 @@ def generate(seed: int = SEED) -> dict[str, bytes]:
     files: dict[str, bytes] = {}
     for offset, (language, wording) in enumerate(WORDINGS):
         number = FIRST + offset
-        made = bundle(template, number, note(seed, number, language, wording))
+        made = bundle(template, number, note(seed, number, language, wording, identity(template)))
         files[f"bundle-{number:02d}.json"] = (json.dumps(made, ensure_ascii=False, indent=2) + "\n").encode()
     return files
 

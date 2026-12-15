@@ -70,7 +70,6 @@ def test_each_review_row_matches_its_labels_and_its_misses(tables: dict[str, lis
         row = rows[case["id"]]
         assert {e: row[e] for e in case["expected"]} == case["expected"]
         assert row["result"] == ("FAIL" if f"| {case['id']} |" in model_misses else "PASS")
-    assert [r["id"] for r in tables["review"] if r["result"] == "FAIL"] == ["case-20"]
 
 
 def test_the_key_rows_are_rows_of_the_evals_table(tables: dict[str, list[dict[str, str]]]) -> None:

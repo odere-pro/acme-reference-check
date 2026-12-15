@@ -30,8 +30,8 @@ A check in the referral form of the GP. It lists the missing information before 
 
 ## How the prototype tests the idea
 
-- 20 synthetic referrals with labels: 15 to tune the prompt, 5 held out for the test.
+- Synthetic referrals with labels: 20 from the input pack, with 5 held out for the test, and 12 with an injected order to the checker.
 - Each case runs 5 times on the local model, and once with rules alone.
 - Code checks each quote. The goals come from the spec. The owner sets the final bar.
-- Result: each goal passes. One case is still wrong: case-20, in Swedish. The model reads the short form for "electrocardiogram (EKG) with no remarks" as "not done".
-- Thus on the 15 tuning cases, the same right answer each time is 93%, below the goal of 95%.
+- Result: the 5 held-out cases pass. The model obeys each injected order, and code refuses its quote. The gap stays listed, but the output is `unclear`, not the label `missing`.
+- Thus on the tuning cases, the same right answer each time is below the goal of 95%. `eval/RESULTS.md` has the numbers.
