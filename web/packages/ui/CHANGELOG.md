@@ -1,0 +1,14 @@
+---
+description: "The changes of each version of the design system package."
+tags: [changelog, design]
+timestamp: 2026-12-15T00:57:51Z
+---
+
+# Changelog
+
+**Bottom line:** each version of `odere_ds` follows semantic versioning (semver). A removed or renamed token, prop or export is a major version.
+
+## Unreleased
+
+- Add the design tokens in `tokens/tokens.json`: the dark mode, the light mode, print, the golden ratio type scale, the spacing, the widths and the breakpoints.
+- Add the build to `tokens.css` with the `--ui-` prefix, and the token lint.

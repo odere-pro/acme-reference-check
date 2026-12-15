@@ -12,7 +12,7 @@
   "scripts": {
     "build": "astro build",
     "check": "astro check",
-    "lint": "eslint --max-warnings 0 . && stylelint --allow-empty-input \"**/*.css\" && prettier --check . && astro check",
+    "lint": "eslint --max-warnings 0 . && stylelint --allow-empty-input \"**/*.css\" && prettier --check . && astro check && npm -w odere_ds run lint:tokens -- ../../src",
     "test": "vitest run --coverage"
   },
   "dependencies": {
