@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, type TestInfo, test } from "@playwright/test";
-import { DIST, pages } from "./pages";
+import { DIST, pages, type Watch, watch } from "./pages";
 
 const MODES = ["dark", "light"] as const;
 const WIDTHS = [375, 768, 1280] as const;
@@ -13,7 +13,7 @@ const PRINT = ["design/foundations/print/", "", "docs/system-design/"];
 const MARGIN = 16;
 const SNAPSHOTS = join(import.meta.dirname, "__snapshots__");
 const REASON =
-  "The visual baselines come from Linux CI only, because the font rendering of macOS and Windows differs";
+  "The visual baselines come from Linux CI only, because the font rendering of each machine differs";
 
 type Component = { name: string; fixtures: { page: string }[] };
 type Clip = { x: number; y: number; width: number; height: number };
@@ -68,14 +68,16 @@ async function open(
   info: TestInfo,
   path: string,
   mode: string,
-): Promise<void> {
-  info.skip(process.platform !== "linux", REASON);
+): Promise<Watch> {
+  info.skip(process.platform !== "linux" || !process.env["CI"], REASON);
+  const found = await watch(page);
   await page.addInitScript((m) => localStorage.setItem("theme", m), mode);
   const response = await page.goto(path);
   expect(response?.status()).toBe(200);
   await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
+  return found;
 }
 
 const contentBox = (page: Page): Promise<Clip | null> =>
@@ -133,11 +135,13 @@ for (const mode of MODES) {
     test(`R-S6 /${path} matches its visual baselines at each width in ${mode} mode`, async ({
       page,
     }, info) => {
-      await open(page, info, path, mode);
+      const found = await open(page, info, path, mode);
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: HEIGHT });
+        await page.waitForLoadState("networkidle");
         await shoot(page, shotName(path, width, mode), path, cap);
       }
+      expect(found.problems).toEqual([]);
     });
   }
 
@@ -148,7 +152,7 @@ for (const mode of MODES) {
         page,
       }, info) => {
         await page.setViewportSize({ width: 1280, height: HEIGHT });
-        await open(page, info, path, mode);
+        const found = await open(page, info, path, mode);
         const target = page.locator("main").locator(FOCUSABLE).first();
         if (state === "hover") await target.hover();
         else {
@@ -156,6 +160,7 @@ for (const mode of MODES) {
           await expect(target).toBeFocused();
         }
         await shoot(page, shotName(path, state, mode), path, HEIGHT);
+        expect(found.problems).toEqual([]);
       });
     }
   }
@@ -167,7 +172,8 @@ for (const path of PRINT) {
   }, info) => {
     await page.setViewportSize({ width: 1280, height: HEIGHT });
     await page.emulateMedia({ media: "print" });
-    await open(page, info, path, "light");
+    const found = await open(page, info, path, "light");
     await shoot(page, shotName(path, "print"), path, DESIGN_CAP);
+    expect(found.problems).toEqual([]);
   });
 }
