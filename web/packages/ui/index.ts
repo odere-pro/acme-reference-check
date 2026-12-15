@@ -2,6 +2,8 @@ export { default as CopyButton } from "./components/CopyButton/CopyButton.astro"
 export type { Props as CopyButtonProps } from "./components/CopyButton/CopyButton.types.ts";
 export { default as DataTable } from "./components/DataTable/DataTable.astro";
 export type { Props as DataTableProps } from "./components/DataTable/DataTable.types.ts";
+export { default as FilterBar } from "./components/FilterBar/FilterBar.astro";
+export type { Props as FilterBarProps } from "./components/FilterBar/FilterBar.types.ts";
 export { parseCsv, toRecords } from "./behaviours/csv-table.ts";
 export { default as BarChart } from "./components/BarChart/BarChart.astro";
 export type { Props as BarChartProps } from "./components/BarChart/BarChart.types.ts";

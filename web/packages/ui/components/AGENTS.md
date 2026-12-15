@@ -23,6 +23,7 @@ A component gets all its text and numbers through props and slots. Thus it holds
 | [CopyButton](CopyButton/AGENTS.md) | A copy button over a code block |
 | [DataTable](DataTable/AGENTS.md) | A table from comma separated values |
 | [Figure](Figure/AGENTS.md) | An image or a drawing with a caption |
+| [FilterBar](FilterBar/AGENTS.md) | Chips that filter the rows of a table |
 | [Kicker](Kicker/AGENTS.md) | A short label above a heading |
 | [Lead](Lead/AGENTS.md) | The opening sentence of a part |
 | [Legend](Legend/AGENTS.md) | The keys of a chart |

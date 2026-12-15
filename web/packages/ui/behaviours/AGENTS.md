@@ -20,6 +20,7 @@ The logic is easy to test without a browser. The same logic can serve another co
 | `copy.ts` | Copies the text of a code block and shows the done text or the failed text, then the label again |
 | `csv-table.ts` | Reads comma separated values (CSV) into rows and records. A doubled quote is one quote |
 | `progress.ts` | Finds the percent of the page that the reader passed, and sets the `value` of each progress bar and its text |
+| `filters.ts` | Shows the rows that have the tag of the pressed chip, and writes the count |
 | `mode.ts` | Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key `theme` |
 
 ## Rules
