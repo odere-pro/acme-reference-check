@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:55:08Z
 
 # TODO: web
 
-**Bottom line:** 6 open items. Remove an item when it is done.
+**Bottom line:** 7 open items. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
@@ -17,3 +17,4 @@ timestamp: 2026-12-15T00:55:08Z
 | Match the braces and the closing tags of an Astro template in `scripts/web_comments.py` | `</` starts a regex skip that can hide a `//`. A brace in a string, like `{"{"}`, breaks the brace count | owner |
 | Keep the `#` part of a repo link | `repoPath` in `src/lib/repo-links.ts` drops it, as `repo_path` in `scripts/build_site.py` does. A link to a section of a doc goes to the top of the file | owner |
 | Check the heading ids against the section ids of the frame | `src/lib/markdown.ts` adds an id to each heading, and the old page did not (card W17) | owner |
+| Start `repoRoot` from the folder of the module, not from `process.cwd()` | `src/lib/repo-files.ts` finds `pyproject.toml` above the folder where the command runs, so a test or a build from outside the repo fails | owner |
