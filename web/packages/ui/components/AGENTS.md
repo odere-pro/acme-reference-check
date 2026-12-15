@@ -20,6 +20,8 @@ A component gets all its text and numbers through props and slots. Thus it holds
 | [BarChart](BarChart/AGENTS.md) | Step budgets against a target, with a measured bar |
 | [BulletChart](BulletChart/AGENTS.md) | One bullet bar for each signal |
 | [Button](Button/AGENTS.md) | A button with a plain look or a chip look |
+| [CopyButton](CopyButton/AGENTS.md) | A copy button over a code block |
+| [DataTable](DataTable/AGENTS.md) | A table from comma separated values |
 | [Figure](Figure/AGENTS.md) | An image or a drawing with a caption |
 | [Kicker](Kicker/AGENTS.md) | A short label above a heading |
 | [Lead](Lead/AGENTS.md) | The opening sentence of a part |
