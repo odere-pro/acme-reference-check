@@ -1,4 +1,5 @@
 import type { ElementContent, Properties, Root, RootContent } from "hast";
+import { find, html, svg, type Schema } from "property-information";
 
 export type Attrs = Record<string, string | true>;
 export type UiNode =
@@ -9,24 +10,21 @@ export type UiNode =
 const WIDGET = /^\{\{([\w-]+)(?:: ([^}]+))?\}\}$/;
 const WIDGET_LIKE = /^\{\{[\s\S]*\}\}$/;
 const UNSAFE_URL = /^\s*(javascript|vbscript|data):/i;
-const NAMES: Record<string, string> = { className: "class", htmlFor: "for" };
 const TAGS = new Set(
   "a blockquote br code del div em h1 h2 h3 h4 h5 h6 hr img input li ol p pre section span strong sup table tbody td th thead tr ul".split(
     " ",
   ),
 );
+const SVG_TAGS = new Set(
+  "svg g defs marker title desc rect path line polyline polygon circle ellipse text tspan".split(
+    " ",
+  ),
+);
 
-function attrName(key: string): string {
-  if (/^aria[A-Z]/.test(key)) return `aria-${key.slice(4).toLowerCase()}`;
-  if (/^data[A-Z]/.test(key))
-    return key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-  return NAMES[key] ?? key.toLowerCase();
-}
-
-export function attrsOf(properties: Properties): Attrs {
+export function attrsOf(properties: Properties, schema: Schema = html): Attrs {
   const out: Attrs = {};
   for (const [key, value] of Object.entries(properties)) {
-    const name = attrName(key);
+    const name = find(schema, key).attribute;
     if (
       value === false ||
       value === null ||
@@ -64,28 +62,30 @@ function widgetOf(node: ElementContent): UiNode | null {
     : null;
 }
 
-function toNode(node: RootContent): UiNode[] {
+function toNode(node: RootContent, schema: Schema = html): UiNode[] {
   if (node.type === "text") return [{ type: "text", value: node.value }];
   if (node.type !== "element") return [];
-  if (!TAGS.has(node.tagName)) {
+  const inSvg = schema === svg || node.tagName === "svg";
+  if (!(inSvg ? SVG_TAGS : TAGS).has(node.tagName)) {
     throw new Error(
       `the Markdown holds an element that the site does not allow: ${node.tagName}`,
     );
   }
-  const widget = widgetOf(node);
+  const widget = inSvg ? null : widgetOf(node);
   if (widget) return [widget];
+  const next = inSvg ? svg : html;
   return [
     {
       type: "element",
       tag: node.tagName,
-      attrs: attrsOf(node.properties),
-      children: node.children.flatMap(toNode),
+      attrs: attrsOf(node.properties, next),
+      children: node.children.flatMap((child) => toNode(child, next)),
     },
   ];
 }
 
 export function toNodes(root: Root): UiNode[] {
-  return root.children.flatMap(toNode);
+  return root.children.flatMap((child) => toNode(child));
 }
 
 export function widgetsIn(nodes: UiNode[]): { name: string; arg: string }[] {

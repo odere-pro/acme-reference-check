@@ -15,7 +15,9 @@ from site_widgets import (
     cli_exit_lines,
     cli_rows,
     faq_items,
+    latency_target,
     make_rows,
+    nfr_parts,
     note_parts,
     openapi_schema,
     pull_ids,
@@ -25,7 +27,7 @@ from site_widgets import (
 
 OUT = ROOT / "web" / "src" / "data"
 CSV_SETS = ("models", "evals", "key", "review", "cases", "latency", "signals")
-DATASETS = (*CSV_SETS, "openapi", "make", "cli", "pulls", "todos", "faq", "notes", "author", "parts")
+DATASETS = (*CSV_SETS, "openapi", "make", "cli", "pulls", "todos", "faq", "notes", "author", "parts", "architecture")
 EXIT_FIELDS = ("case", "code", "output")
 VARIABLE_FIELDS = ("variable", "option", "empty")
 
@@ -74,6 +76,7 @@ def datasets(csvs: dict[str, str]) -> dict[str, Any]:
         "notes": notes(),
         "author": {"repo": repo_url(), "branch": BRANCH, "links": [{"name": n, "url": u} for n, u in author_rows()]},
         "parts": parts(),
+        "architecture": {"latency_target_s": latency_target(), "nfr": nfr_parts()},
     }
 
 

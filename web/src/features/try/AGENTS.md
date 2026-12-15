@@ -1,0 +1,23 @@
+---
+description: "The try feature: the models that you can use and the pull commands of the local models."
+tags: [agents, presentation]
+timestamp: 2026-12-15T01:38:54Z
+---
+
+# web/src/features/try
+
+**Bottom line:** `models.ts` splits the models that pass from the others, and `pulls.ts` writes the pull commands. The feature holds no number of its own. Each number comes from the export in `web/src/data/`.
+
+## Why
+
+Architecture decision record (ADR) [0013](../../../../docs/adr/0013-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of the design system package.
+
+## How
+
+| File | What it holds |
+|---|---|
+| `models.ts` | The columns of the 2 model tables, `modelLists` and the badge of each result |
+| `pulls.ts` | `pullCommands`: one `ollama pull` line for each local model of `models.yaml` |
+| `models.test.ts` | The order of the results, the badges, the columns and the pull commands |
+
+- **Check:** `npx vitest run src/features/try` in `web/`.
