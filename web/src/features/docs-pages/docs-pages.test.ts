@@ -146,6 +146,13 @@ describe("docs pages", () => {
         names,
       ),
     ).toThrow("the doc shows a diagram 2 times: flow.svg");
+    const noAlt = {
+      ...img("diagrams/flow.svg"),
+      attrs: { src: "diagrams/flow.svg", alt: " " },
+    };
+    expect(() => docImages([para(noAlt)], names)).toThrow(
+      "a diagram of a doc needs alt text: flow.svg",
+    );
   });
 
   it("R-S4 finds each diagram name of docs/diagrams", () => {

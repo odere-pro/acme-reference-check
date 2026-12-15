@@ -18,7 +18,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 |---|---|
 | `frontmatter.ts` | `docFrontmatter`: the Zod schema of the 3 keys `description`, `tags` and `timestamp`. A doc with a missing key, an extra key or a bad value stops the build. `scripts/md_frontmatter.py` in `make docs` stays the full check: the tag list, the key order and the time format |
 | `nav.ts` | `docPage` gives the slug, the link, the title, the folder and the body of a doc. `navGroups` groups the links by folder, with `docs` first, and with no body. `docNodes` stops the build on a doc with a `{{name: arg}}` line, because a widget belongs to a part only |
-| `images.ts` | `docImages` changes each paragraph with one `diagrams/<name>.svg` image into the `{{diagram: name}}` widget, with the alt text as the caption. The diagram is inline, so it follows the mode and the tokens. A missing diagram, a diagram in a paragraph with other text, or one diagram 2 times on a page stops the build. The home page uses `docImages` for the sidecar text too |
+| `images.ts` | `docImages` changes each paragraph with one `diagrams/<name>.svg` image into the `{{diagram: name}}` widget, with the alt text as the caption. The diagram is inline, so it follows the mode and the tokens. A missing diagram, a diagram with no alt text, a diagram in a paragraph with other text, or one diagram 2 times on a page stops the build. The home page uses `docImages` for the sidecar text too |
 | `docs-pages.test.ts` | The schema, the links, the groups and the images |
 
 - **Collections:** `src/content.config.ts` reads `docs/**/*.md` as `docs` and `docs/adr/**/*.md` as `adr`. It does not read `docs/ai-inventory.md`, because a script makes that file with no frontmatter.

@@ -7,14 +7,14 @@ import Nodes from "../presentation/Nodes.astro";
 import { diagram } from "./diagrams";
 
 type Props = { arg: string; caption?: string | undefined };
-const { arg, caption: alt } = Astro.props;
+const { arg, caption: docCaption } = Astro.props;
 if (!/^[\w-]+$/.test(arg))
   throw new Error(`the diagram widget needs a diagram name: ${arg}`);
 const file = join(repoRoot(), "docs", "diagrams", `${arg}.svg`);
-const prefix = alt === undefined ? arg : `doc-${arg}`;
+const prefix = docCaption === undefined ? arg : `doc-${arg}`;
 const found = diagram(prefix, readFileSync(file, "utf8"));
 const { id, nodes } = found;
-const caption = alt ?? found.caption;
+const caption = docCaption ?? found.caption;
 ---
 
 <div class="diagram" id={id}>

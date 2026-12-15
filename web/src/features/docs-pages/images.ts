@@ -33,12 +33,9 @@ function toWidgets(
         throw new Error(`the doc shows a diagram 2 times: ${name}.svg`);
       seen.add(name);
       const alt = only?.type === "element" ? only.attrs["alt"] : undefined;
-      return {
-        type: "widget",
-        name: "diagram",
-        arg: name,
-        ...(typeof alt === "string" && alt !== "" ? { caption: alt } : {}),
-      };
+      if (typeof alt !== "string" || alt.trim() === "")
+        throw new Error(`a diagram of a doc needs alt text: ${name}.svg`);
+      return { type: "widget", name: "diagram", arg: name, caption: alt };
     }
     const lone = node.children.map(diagramOf).find((n) => n !== undefined);
     if (lone !== undefined)
