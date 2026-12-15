@@ -3,7 +3,7 @@ import { markdownRenderer, type Render } from "../../lib/markdown";
 import { toNodes, type UiNode } from "../../lib/nodes";
 import { kindIn, repoRoot } from "../../lib/repo-files";
 
-export const PARTS_BASE = "web/src/content/parts";
+const PARTS_BASE = "web/src/content/parts";
 let render: Render | undefined;
 
 export async function markdownNodes(

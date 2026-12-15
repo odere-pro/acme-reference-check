@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { csvOf } from "./csv";
 import { GET, getStaticPaths } from "../pages/data/[name].csv";
 
 vi.mock("./csv", () => ({
@@ -19,6 +18,9 @@ describe("site data files", () => {
     const response = await GET(context);
     expect(response.headers.get("Content-Type")).toContain("text/csv");
     expect(await response.text()).toBe("metric,model\nrecall,0.9\n");
-    expect(() => csvOf("nope")).toThrow("site data nope.csv is missing");
+    const actual = await vi.importActual<typeof import("./csv")>("./csv");
+    expect(() => actual.csvOf("nope")).toThrow(
+      "site data nope.csv is missing: run uv run python scripts/site_export.py",
+    );
   });
 });
