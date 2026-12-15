@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 from site_data import all_csv
-from site_export import DATASETS, export, main
+from site_export import DATASETS, cli_table, export, main
 from site_widgets import TODO_GROUPS
 
 from bundle.adapter import load_bundle
@@ -65,6 +65,11 @@ def test_the_cli_rows_hold_each_option_and_the_exit_codes(out: Path) -> None:
     assert cli["exits"] and all(set(r) == {"case", "code", "output"} for r in cli["exits"])
     assert {r["code"] for r in cli["exits"]} == {"0", "2", "3", "4"}
     assert [r["variable"] for r in cli["variables"]] == ["`REFGAP_PROVIDER`", "`REFGAP_MODEL`"]
+
+
+def test_a_missing_cli_table_stops_the_export() -> None:
+    with pytest.raises(ValueError, match="no single table"):
+        cli_table(["| Case | Exit code | Output |", "|---|---|---|"], "| Variable | CLI option | Value when empty |")
 
 
 def test_the_pulls_start_with_the_default_local_model(out: Path) -> None:

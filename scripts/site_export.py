@@ -30,15 +30,23 @@ EXIT_FIELDS = ("case", "code", "output")
 VARIABLE_FIELDS = ("variable", "option", "empty")
 
 
+def cli_table(lines: list[str], header: str) -> list[list[str]]:
+    starts = [i for i, line in enumerate(lines) if line.startswith(header)]
+    if len(starts) != 1:
+        raise ValueError("docs/usage.md: the Use the CLI part has no single table with this header", header)
+    body = lines[starts[0] + 2 :]
+    ends = [i for i, line in enumerate(body[1:], 1) if SEPARATOR.match(line)]
+    return table_rows("\n".join(body[: ends[0] - 1] if ends else body))
+
+
 def cli_data() -> dict[str, Any]:
     lines = cli_exit_lines()
-    starts = [i - 1 for i, line in enumerate(lines) if SEPARATOR.match(line)]
-    ends = [*starts[1:], len(lines)]
-    exits, variables = (table_rows("\n".join(lines[a:b])) for a, b in zip(starts, ends, strict=True))
+    exits = cli_table(lines, "| Case | Exit code | Output |")
+    variables = cli_table(lines, "| Variable | CLI option | Value when empty |")
     return {
         "options": cli_rows(),
-        "exits": [dict(zip(EXIT_FIELDS, r, strict=True)) for r in exits[1:]],
-        "variables": [dict(zip(VARIABLE_FIELDS, r, strict=True)) for r in variables[1:]],
+        "exits": [dict(zip(EXIT_FIELDS, r, strict=True)) for r in exits],
+        "variables": [dict(zip(VARIABLE_FIELDS, r, strict=True)) for r in variables],
     }
 
 
