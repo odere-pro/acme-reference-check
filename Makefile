@@ -182,7 +182,7 @@ web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the beha
 ds-serve: web-data ## Build the site, serve web/dist on 127.0.0.1 and build again after a change: make ds-serve ARGS="--once"
 	node web/packages/ui/cli/cli-serve.ts $(ARGS)
 
-ds: ## The ds command of odere_ds on web/src: make ds ARGS="list", ARGS="show Badge --json", ARGS="usage Badge"
+ds: ## The ds command of odere_ds on web/src: make ds ARGS="list", ARGS="show Badge --json", ARGS="check". See web/packages/ui/cli/AGENTS.md
 	@cd web && node packages/ui/cli/cli-ds.ts $(ARGS)
 
 web-pack-check: ## Pack odere_ds and build a fixture app against the tarball only

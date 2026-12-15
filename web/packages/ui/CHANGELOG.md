@@ -32,4 +32,8 @@ timestamp: 2026-12-15T00:57:51Z
 - Add the props table and the state groups to each component page and layout page. Add `typescript` 6.0.3 as a dependency, because the props reader runs in the build of the site.
 - Add the workbench pages `guidelines/<name>/`, `site/` and `changes/`. The package ships `docs/`.
 - Add the behaviour row, the keyboard table and the use on the site to each component page and layout page. The behaviours `copy.ts`, `filters.ts` and `mode.ts` export `keyboard`, and `mode.ts` exports `SHORTCUT`.
+- Add the foundation pages: colour with the contrast pairs, type, space, radius, screens, modes and print.
+- Add the `ds serve` work loop: one build, a static server on `127.0.0.1`, a new build after a change, and the build events. The save route writes `tokens/tokens.json` only after the token checks pass.
+- Add the theme panel: the key `D` or the address part `#design` opens it, and it changes a `--ui-` variable live on the page.
+- Add the `ds` command, the `bin` entry `ds`: `list`, `show`, `usage`, `token get`, `token set`, `fixture add`, `shot`, `diff` and `check`.
 - Add the save of the theme panel. Through `ds serve` it writes `tokens/tokens.json` and loads the page again after a good build. On a static host it gives `tokens.json` as a download.

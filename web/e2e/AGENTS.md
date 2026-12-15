@@ -1,12 +1,12 @@
 ---
-description: "The browser tests of the site: accessibility, the Content Security Policy (CSP), the behaviours and the JavaScript (JS) budget."
+description: "The browser tests of the site: accessibility, the Content Security Policy (CSP), the behaviours, the JavaScript (JS) budget, the visual baselines and the ds command."
 tags: [agents, design]
 timestamp: 2026-12-15T10:31:33Z
 ---
 
 # web/e2e
 
-**Bottom line:** Playwright opens each built page in Chromium. A test fails on a serious or critical issue of the Web Content Accessibility Guidelines (WCAG) 2.2, level double A (AA). A test also fails on a console error, on a request to another host, or on more than 30 kilobytes (KB) of gzip JavaScript (JS).
+**Bottom line:** Playwright opens each built page in Chromium. A test fails on an issue of the Web Content Accessibility Guidelines (WCAG) 2.2, level double A (AA). On a site page, only a serious or critical issue fails. On a design page, each issue fails. A test also fails on a console error, on a request to another host, or on more than 30 kilobytes (KB) of gzip JavaScript (JS).
 
 ## Why
 
@@ -16,7 +16,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 
 | File | What it checks |
 |---|---|
-| `pages.ts` | Finds each `index.html` in `web/dist`. It gives `watch` from `odere_ds/cli/probe.ts`, the same code as `ds check`. `watch` records each console error, each page error, each failed request and each request to a host that is not `127.0.0.1`. It stops the request to another host |
+| `pages.ts` | Finds each `index.html` in `web/dist`. It gives `watch` from `odere_ds/cli/probe.ts`, the same code as `ds check`. `watch` records each console error and warning, each page error, each answer with a status of 400 or more, and each request to a host that is not `127.0.0.1`. It stops the request to another host |
 | `a11y.test.ts` | axe with the WCAG 2.2 AA tags on each page, in the dark mode and in the light mode. No serious or critical issue |
 | `csp.test.ts` | Each page loads, switches the mode and clicks each filter with no CSP or Trusted Types violation |
 | `home.test.ts` | A smoke test of the home page: the title, the CSP meta tag, the mode script and one `main` |
@@ -32,7 +32,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 
 - **Run:** `make web-e2e`. `E2E_ARGS` passes more options to Playwright, for example `E2E_ARGS="--shard=1/2"`, as CI does. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.
 - **Browser:** install Chromium once with `npx playwright install chromium` in `web/`. CI installs it in the `web-e2e` task.
-- **Update the tree files:** after a change to a design page, run `make web-build`, then `npx playwright test e2e/workbench.test.ts --update-snapshots=changed` in `web/`. A new page gets its files on a local run. CI writes no file. Delete the files of a removed page. Read the diff of `aria/` before the commit: each change must come from the change to the page.
+- **Update the tree files:** after a change to a design page, run `make web-build`, then `npx playwright test e2e/workbench.test.ts --update-snapshots=changed` in `web/`. A new page gets its files on a local run. CI writes no tree file. Delete the files of a removed page. Read the diff of `aria/` before the commit: each change must come from the change to the page.
 - **Titles:** each test title starts with a requirement ID. `scripts/web_trace.py` checks the titles.
 - **Data:** the tests use the synthetic data of the export only, and no outside host.
 
