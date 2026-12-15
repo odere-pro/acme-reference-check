@@ -16,7 +16,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 
 | File | What it checks |
 |---|---|
-| `pages.ts` | Finds each `index.html` in `web/dist`. `watch` records each console error, each page error, each failed request and each request to a host that is not `127.0.0.1`. It stops the request to another host |
+| `pages.ts` | Finds each `index.html` in `web/dist`. It gives `watch` from `odere_ds/cli/probe.ts`, the same code as `ds check`. `watch` records each console error, each page error, each failed request and each request to a host that is not `127.0.0.1`. It stops the request to another host |
 | `a11y.test.ts` | axe with the WCAG 2.2 AA tags on each page, in the dark mode and in the light mode. No serious or critical issue |
 | `csp.test.ts` | Each page loads, switches the mode and clicks each filter with no CSP or Trusted Types violation |
 | `home.test.ts` | A smoke test of the home page: the title, the CSP meta tag, the mode script and one `main` |
@@ -27,7 +27,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `__snapshots__/` | The visual baselines that Linux CI made, for example `design-components-badge-default-375-dark.png` and `home-1280-light.png`. A file of a page that is gone makes the test fail |
 | `behaviour.test.ts` | The `T` key and the mode button on `/design/`, the filters on `/design/patterns/filtered-table/` and Copy on `/design/patterns/code-copy/` |
 | `panel.test.ts` | The key `D` opens the theme panel on `/design/` and on the home page. A change of a colour token and a space token shows in the computed style, with no CSP or Trusted Types violation. The `#design` address part opens the panel |
-| `ds.test.ts` | `ds shot` and `ds diff` of `odere_ds` with a real browser: two shots of one page are equal, and a shot in the dark mode is different |
+| `ds.test.ts` | `ds shot`, `ds diff` and `ds check` of `odere_ds` with a real browser: two shots of one page are equal, a shot in the dark mode is different, and `ds check` finds no problem on two built pages and a 404 on a missing page |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
 - **Run:** `make web-e2e`. `E2E_ARGS` passes more options to Playwright, for example `E2E_ARGS="--shard=1/2"`, as CI does. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.

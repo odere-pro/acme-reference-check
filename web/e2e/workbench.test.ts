@@ -1,10 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { axe } from "../packages/ui/cli/probe.ts";
 import { DIST, watch } from "./pages";
 
-const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const MODES = ["dark", "light"] as const;
 const ARIA = join(import.meta.dirname, "aria");
 
@@ -35,8 +34,7 @@ for (const mode of MODES) {
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
       await page.waitForLoadState("networkidle");
-      const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      expect(result.violations.map((v) => `${v.id}: ${v.impact}`)).toEqual([]);
+      expect(await axe(page)).toEqual([]);
       const main = page.locator("main");
       const root = (await main.count()) === 1 ? main : page.locator("body");
       expect(`${await root.ariaSnapshot()}\n`).toMatchSnapshot(

@@ -62,7 +62,7 @@ export async function site(
   );
   if (bad !== undefined) return fail(`ds: no page ${bad} in workbench.json`);
   const path = (page: string) =>
-    page.startsWith("/") ? page : `/design/${page}`;
+    page.startsWith("/") ? page.replace(/\/?$/, "/") : `/design/${page}`;
   return { known, path };
 }
 
