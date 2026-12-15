@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registry } from "../registry.ts";
+import { registry } from "../registry-files.ts";
 import { aboutOf, behaviours, behavioursOf, usesOf } from "./behaviours.ts";
 
 const agents = `| File | What it does |

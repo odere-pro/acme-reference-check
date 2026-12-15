@@ -170,3 +170,17 @@
       - text: . The package ships
       - code: docs/
       - text: .
+    - listitem:
+      - text: Add the behaviour row, the keyboard table and the use on the site to each component page and layout page. The behaviours
+      - code: copy.ts
+      - text: ","
+      - code: filters.ts
+      - text: and
+      - code: mode.ts
+      - text: export
+      - code: keyboard
+      - text: ", and"
+      - code: mode.ts
+      - text: exports
+      - code: SHORTCUT
+      - text: .

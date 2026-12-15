@@ -2,15 +2,19 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { readSite, siteUses } from "./site-uses.ts";
+import { importsOf, readSite, siteUses } from "./site-uses.ts";
 
 const files = {
-  "src/pages/index.astro": `import {
+  "src/pages/index.astro": `---
+import {
   Badge,
   Frame as UiFrame,
   type BadgeTone,
-} from "odere_ds";`,
-  "src/features/a.astro": 'import { Badge } from "odere_ds";',
+} from "odere_ds";
+---
+<Badge label="A" />`,
+  "src/features/a.astro": '---\nimport { Badge } from "odere_ds";\n---\n',
+  "src/features/e.astro": '<p>import { Lead } from "odere_ds";</p>',
   "src/features/b.ts": 'import type { Table } from "odere_ds";',
   "src/features/c.ts": 'import { Lead } from "other";',
 };
@@ -58,6 +62,16 @@ describe("workbench use on the site", () => {
       Kicker: [],
       Table: ["src/b.ts"],
     });
+  });
+
+  it("R-S6 gives the local name and the line of each import in a page", () => {
+    expect(
+      importsOf(
+        "src/pages/index.astro",
+        files["src/pages/index.astro"],
+        "Frame",
+      ),
+    ).toEqual([{ local: "UiFrame", line: 4 }]);
   });
 
   it("R-S6 finds no use in an import that a comment holds", () => {

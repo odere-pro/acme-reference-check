@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { readProps } from "../workbench/component/read-props.ts";
+import { importsOf, SITE_FILE } from "../workbench/component/site-uses.ts";
 import {
   collect,
   pageOf,
@@ -23,7 +24,6 @@ export interface Result {
 
 const GROUPS = ["components", "layouts"];
 const USE = "ds list | ds show <Name> | ds usage <Name>, with --json";
-const SITE_FILE = /\.(astro|ts|tsx)$/;
 
 const read = (path: string): string => readFileSync(path, "utf8");
 
@@ -103,45 +103,10 @@ function siteFiles(dir: string): string[] {
 const escape = (text: string): string =>
   text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-function imports(path: string, text: string, name: string) {
-  const astro = path.endsWith(".astro");
-  const code = astro
-    ? (/^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "")
-    : text;
-  const kind = path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const file = ts.createSourceFile(
-    path,
-    code,
-    ts.ScriptTarget.Latest,
-    true,
-    kind,
-  );
-  return file.statements
-    .filter(ts.isImportDeclaration)
-    .filter(
-      (node) =>
-        ts.isStringLiteral(node.moduleSpecifier) &&
-        node.moduleSpecifier.text === "odere_ds",
-    )
-    .flatMap((node) => {
-      const bindings = node.importClause?.namedBindings;
-      return bindings && ts.isNamedImports(bindings)
-        ? [...bindings.elements]
-        : [];
-    })
-    .filter((item) => (item.propertyName ?? item.name).text === name)
-    .map((item) => ({
-      local: item.name.text,
-      line:
-        file.getLineAndCharacterOfPosition(item.getStart(file)).line +
-        (astro ? 2 : 1),
-    }));
-}
-
 function uses(site: string, name: string) {
   return siteFiles(site).flatMap((path) => {
     const text = read(path);
-    const found = imports(path, text, name);
+    const found = importsOf(path, text, name);
     const tags = found.map(
       (item) => new RegExp(`<${escape(item.local)}(\\s|/|>|$)`),
     );
