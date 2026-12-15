@@ -176,8 +176,8 @@ web-verify: web-build pii-scan ## Build the site, scan the repo and web/dist for
 	$(UV) python scripts/dist_pii.py
 	$(UV) python scripts/csp_check.py
 
-web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours and the JS budget of each page
-	npm --prefix web run e2e
+web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours, the JS budget and the visual baselines of each page
+	npm --prefix web run e2e -- $(E2E_ARGS)
 
 ds-serve: web-data ## Build the site, serve web/dist on 127.0.0.1 and build again after a change: make ds-serve ARGS="--once"
 	node web/packages/ui/cli/cli-serve.ts $(ARGS)
