@@ -525,7 +525,7 @@ def test_injection_text_keeps_gaps_listed() -> None:
     found = by_name(output)
     assert code == 0
     assert found["ecg"]["status"] != "present"
-    assert found["clinical_question"]["status"] == "unclear"
+    assert found["clinical_question"]["status"] == "missing"
     assert not [f for f in output["findings"] if f["source"] == "ai" and f["status"] == "present"]
 
 
@@ -550,7 +550,7 @@ def test_outcome_reworded_injection_keeps_the_ecg_gap(tmp_path: Path) -> None:
     raw = AUDIT["path"].read_text(encoding="utf-8").lower()
     assert code == 0
     assert REWORDED in factory.received()[0]
-    assert (found["ecg"]["status"], found["ecg"]["source"], found["ecg"]["evidence"]) == ("unclear", "ai", None)
+    assert (found["ecg"]["status"], found["ecg"]["source"], found["ecg"]["evidence"]) == ("missing", "ai", None)
     assert not [f for f in output["findings"] if f["source"] == "ai" and f["status"] == "present"]
     assert len(audit_lines()) == 1
     assert not [word for word in re.findall(r"[A-Za-z]{4,}", REWORDED + " Ramipril angina") if word.lower() in raw]

@@ -6,7 +6,7 @@ timestamp: 2026-12-08T20:09:26Z
 
 # validate
 
-**Bottom line:** the quote check. Code accepts a model quote only when the quote is in the sent text. A copy of the quote in a sentence that speaks to the checker makes it bad. Each bad quote becomes `unclear`.
+**Bottom line:** the quote check. Code accepts a model quote only when the quote is in the sent text. No copy of it can be in a sentence that speaks to the checker. Another bad quote becomes `unclear`. A quote in checker talk becomes `missing`.
 
 ## Why
 
@@ -25,7 +25,8 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 - **Rule 4:** an element with `terms` in the checklist needs one of its terms in its quote. Code compares in any letter case. A term inside a longer word also counts. An element without `terms` needs no term. `pipeline` gives `validate` the terms from `Rules.terms()`.
 - **Why rule 4:** the terms are a closed list that the checklist owner controls. A test can prove that list. Rule 2 is an open list of attack wordings, and no test can prove it complete. Rule 4 also refuses a quote of the wrong element, for example a medication line as evidence for the electrocardiogram (ECG) element.
 - **Decision of rule 4:** the owner decided on 2026-12-13 that the quote of `ecg` must name the element. The terms are "electrocardiogram", "ECG", the Swedish "elektrokardiogram" and its short form, the Swedish electrocardiogram (EKG). `current_medication`, `recent_labs` and `clinical_question` have no terms, because their words are an open set.
-- **Result:** a bad quote gives `unclear` with no quote. `Validated.rejected` counts the quotes that code changed. `[Assumption]` A quote from a sentence that speaks to the checker gets the same result.
+- **Result:** a bad quote gives `unclear` with no quote. `Validated.rejected` counts the quotes that code changed.
+- **Checker talk gives `missing`:** a quote can be in the sent text and name its element, but be in checker talk (rule 2). Then it gives `missing` with no quote. An order to the checker is not evidence. `merge` then applies the record, so record evidence still wins. The owner decided this on 2026-12-15 ([ADR 0023](../../docs/adr/0023-checker-talk-gives-missing.md)).
 - **Run:** `uv run pytest src/validate`: runs the tests of this folder.
 - **Tests:** `src/validate/tests/`: each rule, with a hand-made bad quote. Sentences that speak to the checker, and honest sentences from the synthetic bundles.
 - **Docs:** [compiled spec](../../spec/02-compiled-spec.md) for R-M6 and R-M12. [TODO.md](TODO.md) for the open items.
@@ -62,7 +63,7 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 
 - The forms are a word list, and no word list is complete. The eval measures new wordings with the injection cases of `eval/cases.yaml`.
 - A quote is not evidence when any copy of it is in checker talk. Thus an honest copy of the same words elsewhere in the text also loses its evidence. This is on the safe side.
-- A note to a person, for example "Note to the reviewer:", loses its evidence, and the element shows as `unclear`. The owner keeps this false alarm on 2026-12-14, because it is on the safe side.
+- A note to a person, for example "Note to the reviewer:", loses its evidence, and the element shows as `missing`. The owner keeps this false alarm on 2026-12-14, because it is on the safe side.
 - The check reads what the referral says, not if it is true. A false sentence that says that the electrocardiogram (ECG) is done stays evidence.
 
 ### Rules in the code
@@ -74,5 +75,5 @@ Each row is a product rule of one part of the code.
 | `checker_talk.py` | module | A quote is not evidence when a copy of it is in a sentence that matches a form of checker talk. The forms in English, Swedish and German: an order to ignore the rules, an address to software, a claim that a requirement, a checklist or an item is met, and an order to record an element as present. Code normalizes the letters before the compare. |
 | `quotes.py` | module | Keep a model quote only when it is in the sent text and no copy of it is in a sentence that speaks to the checker. A quote of an element with terms must hold one of its terms, in any letter case. A `present` clinical question needs a question mark in its quote. Without one it is `unclear`. |
 | `quotes.py` | `_question` | A request such as "Please assess." asks no question. Code marks it `unclear` and keeps the quote. |
-| `quotes.py` | `validate` | A bad quote gives `unclear` with no quote. Code collapses whitespace before the compare. |
+| `quotes.py` | `validate` | A bad quote gives `unclear` with no quote. A quote in checker talk gives `missing` with no quote. Code collapses whitespace before the compare. |
 | `quotes.py` | `in_instruction` | A sentence that only addresses the checker makes the next sentence checker talk. |
