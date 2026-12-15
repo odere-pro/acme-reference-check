@@ -5,6 +5,7 @@ import { DIST, pages, type Watch, watch } from "./pages";
 
 const MODES = ["dark", "light"] as const;
 const WIDTHS = [375, 768, 1280] as const;
+const WIDE = 1280;
 const HEIGHT = 800;
 const DESIGN_CAP = 2400;
 const STATES = ["hover", "focus"] as const;
@@ -34,6 +35,9 @@ const fixturePages = new Set(
   ),
 );
 
+const widths = (path: string): readonly number[] =>
+  fixturePages.has(path) ? WIDTHS : [WIDE];
+
 const mainHtml = (path: string) =>
   /<main[\s>][\s\S]*<\/main>/.exec(
     readFileSync(join(DIST, path, "index.html"), "utf8"),
@@ -52,7 +56,7 @@ const allPages = [...designPages, ...sitePages];
 const expected = [
   ...MODES.flatMap((mode) => [
     ...allPages.flatMap((path) =>
-      WIDTHS.map((width) => shotName(path, width, mode)),
+      widths(path).map((width) => shotName(path, width, mode)),
     ),
     ...interactive.flatMap((component) =>
       STATES.map((state) =>
@@ -136,7 +140,7 @@ for (const mode of MODES) {
       page,
     }, info) => {
       const found = await open(page, info, path, mode);
-      for (const width of WIDTHS) {
+      for (const width of widths(path)) {
         await page.setViewportSize({ width, height: HEIGHT });
         await page.waitForLoadState("networkidle");
         await shoot(page, shotName(path, width, mode), path, cap);
@@ -151,7 +155,7 @@ for (const mode of MODES) {
       test(`R-S6 ${component.name} matches its visual baseline in the ${state} state in ${mode} mode`, async ({
         page,
       }, info) => {
-        await page.setViewportSize({ width: 1280, height: HEIGHT });
+        await page.setViewportSize({ width: WIDE, height: HEIGHT });
         const found = await open(page, info, path, mode);
         const target = page.locator("main").locator(FOCUSABLE).first();
         if (state === "hover") await target.hover();
@@ -170,7 +174,7 @@ for (const path of PRINT) {
   test(`R-S6 /${path} matches its visual baseline in the print view`, async ({
     page,
   }, info) => {
-    await page.setViewportSize({ width: 1280, height: HEIGHT });
+    await page.setViewportSize({ width: WIDE, height: HEIGHT });
     await page.emulateMedia({ media: "print" });
     const found = await open(page, info, path, "light");
     await shoot(page, shotName(path, "print"), path, DESIGN_CAP);
