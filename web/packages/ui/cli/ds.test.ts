@@ -135,6 +135,10 @@ describe("ds command", () => {
   });
 
   it("R-S6 finds each use of a component in the site, with the file and the line", () => {
+    put(
+      join(site, "lib", "types.ts"),
+      'import type { Badge } from "odere_ds";\nimport { type Badge as B } from "odere_ds";\n',
+    );
     const json = ds("--json", "usage", "Badge");
     expect(json.code).toBe(0);
     expect(JSON.parse(json.out)).toEqual({

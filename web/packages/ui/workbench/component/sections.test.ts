@@ -3,7 +3,9 @@ import { Window } from "happy-dom";
 import { describe, expect, it } from "vitest";
 import Badge from "../../components/Badge/Badge.astro";
 import type { RegistryEntry } from "../registry.ts";
+import Behaviour from "./Behaviour.astro";
 import PropsTable from "./PropsTable.astro";
+import SiteUse from "./SiteUse.astro";
 import States from "./States.astro";
 
 const container = await AstroContainer.create();
@@ -59,5 +61,56 @@ describe("workbench component sections", () => {
       "A layout makes a full page.",
     );
     expect(doc.body.textContent).not.toContain("LONG");
+  });
+
+  it("R-S6 shows the behaviour row and the keyboard table of a component", async () => {
+    const doc = parse(
+      await container.renderToString(Behaviour, {
+        props: { name: "ModeSwitch" },
+      }),
+    );
+    const cells = [...doc.querySelectorAll("#behaviour td")].map(
+      (cell) => cell.textContent,
+    );
+    expect(cells[0]).toBe("mode.ts");
+    expect(
+      [...doc.querySelectorAll("#keyboard tbody tr td:first-child")].map(
+        (cell) => cell.textContent,
+      ),
+    ).toEqual(["Enter, Space", "T"]);
+    expect(doc.querySelector("#keyboard caption")?.textContent).toBe(
+      "The keys that ModeSwitch handles",
+    );
+  });
+
+  it("R-S6 says that a component uses no behaviour and handles no key", async () => {
+    const doc = parse(
+      await container.renderToString(Behaviour, { props: { name: "Badge" } }),
+    );
+    expect(doc.querySelector("#behaviour p")?.textContent).toBe(
+      "Badge uses no behaviour.",
+    );
+    expect(doc.querySelector("#keyboard p")?.textContent).toBe(
+      "Badge handles no key of its own.",
+    );
+  });
+
+  it("R-S6 lists the site files that import a component, or says that none does", async () => {
+    const used = parse(
+      await container.renderToString(SiteUse, {
+        props: { name: "Badge", files: ["src/pages/index.astro"] },
+      }),
+    );
+    expect(used.querySelector("#site li")?.textContent).toBe(
+      "src/pages/index.astro",
+    );
+    const unused = parse(
+      await container.renderToString(SiteUse, {
+        props: { name: "Lead", files: [] },
+      }),
+    );
+    expect(unused.querySelector("#site p")?.textContent).toBe(
+      "No file of the site imports Lead.",
+    );
   });
 });

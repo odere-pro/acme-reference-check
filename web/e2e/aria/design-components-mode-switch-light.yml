@@ -36,6 +36,35 @@
         - cell "string"
         - cell "yes"
         - cell
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that ModeSwitch uses":
+    - caption: The behaviours that ModeSwitch uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "mode.ts Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key theme":
+        - cell "mode.ts"
+        - cell "Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key theme"
+  - heading "Keyboard" [level=2]
+  - table "The keys that ModeSwitch handles":
+    - caption: The keys that ModeSwitch handles
+    - rowgroup:
+      - row "Key What it does":
+        - columnheader "Key"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "Enter, Space Switches the mode on the focused button":
+        - cell "Enter, Space"
+        - cell "Switches the mode on the focused button"
+      - row "T Switches the mode from anywhere on the page. The shortcut prop can set another key":
+        - cell "T"
+        - cell "Switches the mode from anywhere on the page. The shortcut prop can set another key"
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/index.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

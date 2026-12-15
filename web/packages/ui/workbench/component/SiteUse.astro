@@ -1,0 +1,21 @@
+---
+import Section from "../../layouts/Section/Section.astro";
+
+type Props = { name: string; files: string[] };
+
+const { name, files } = Astro.props;
+---
+
+<Section id="site" title="Use on the site">
+  {files.length > 0 ? (
+    <ul>
+      {files.map((file) => (
+        <li>
+          <code>{file}</code>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p>No file of the site imports {name}.</p>
+  )}
+</Section>

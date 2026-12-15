@@ -21,6 +21,16 @@
         - cell "string"
         - cell "no"
         - cell "\"On this page\""
+  - heading "Behaviour" [level=2]
+  - paragraph: Frame uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Frame handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/docs/[...slug].astro
+    - listitem:
+      - code: src/pages/index.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

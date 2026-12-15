@@ -20,7 +20,10 @@ const setup = (integration: AstroIntegration) => {
     injectRoute: (route: Route) => routes.push(route),
     updateConfig: (config: { vite: { plugins: Plugin[] } }) =>
       plugins.push(...config.vite.plugins),
-    config: { markdown: { processor: { options: { hastPlugins } } } },
+    config: {
+      srcDir: new URL("file:///site/src/"),
+      markdown: { processor: { options: { hastPlugins } } },
+    },
   });
   return { routes, plugins, hastPlugins };
 };
@@ -97,6 +100,7 @@ describe("workbench integration", () => {
       pages: true,
       panel: false,
       csp: "default-src 'none'",
+      srcDir: "/site/src/",
     });
     expect(plugins[0]?.resolveId("other")).toBeUndefined();
     expect(plugins[0]?.load("other")).toBeUndefined();
@@ -105,5 +109,18 @@ describe("workbench integration", () => {
   it("R-S6 keeps the panel on and the CSP empty when the site gives no option", () => {
     const { plugins } = setup(workbench({ csp: undefined }));
     expect(settingsOf(plugins)).toMatchObject({ panel: true, csp: "" });
+  });
+
+  it("R-S6 gives no source folder when the setup has no configuration", () => {
+    const plugins: Plugin[] = [];
+    const hook = workbench().hooks["astro:config:setup"] as unknown as (
+      options: object,
+    ) => void;
+    hook({
+      injectRoute: () => undefined,
+      updateConfig: (config: { vite: { plugins: Plugin[] } }) =>
+        plugins.push(...config.vite.plugins),
+    });
+    expect(settingsOf(plugins)).toMatchObject({ srcDir: "" });
   });
 });

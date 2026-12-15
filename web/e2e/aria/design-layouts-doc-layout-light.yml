@@ -31,6 +31,12 @@
         - cell "string"
         - cell "yes"
         - cell "\"Docs\""
+  - heading "Behaviour" [level=2]
+  - paragraph: DocLayout uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: DocLayout handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - paragraph: No file of the site imports DocLayout.
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

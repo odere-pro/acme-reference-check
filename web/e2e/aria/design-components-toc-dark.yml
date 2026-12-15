@@ -26,6 +26,14 @@
         - 'cell "{ id: string; label: string }[]"'
         - cell "no"
         - 'cell "[{\"id\":\"setup\",\"label\":\"Set up\"},{\"id\"…"'
+  - heading "Behaviour" [level=2]
+  - paragraph: Toc uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Toc handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/index.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

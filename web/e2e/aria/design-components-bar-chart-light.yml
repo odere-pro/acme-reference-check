@@ -41,6 +41,23 @@
         - 'cell "{ budget: string; measured: string; target: string; measuredKey: string; }"'
         - cell "no"
         - 'cell "{\"budget\":\"Budget for each step\",\"meas…"'
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that BarChart uses":
+    - caption: The behaviours that BarChart uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - 'row "charts.ts The maths of the charts: the scale of a stacked bar and of a bullet bar, the percent with half to even, the first number of a text and the goal of a target"':
+        - cell "charts.ts"
+        - 'cell "The maths of the charts: the scale of a stacked bar and of a bullet bar, the percent with half to even, the first number of a text and the goal of a target"'
+  - heading "Keyboard" [level=2]
+  - paragraph: BarChart handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/architecture/Latency.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":
