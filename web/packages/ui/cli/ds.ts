@@ -82,6 +82,16 @@ export function patternNames(pkg: string): string[] {
     .sort((a, b) => a.localeCompare(b));
 }
 
+export function guidelinePages(pkg: string): string[] {
+  const dir = join(pkg, "docs");
+  const files = existsSync(dir) ? readdirSync(dir) : [];
+  const guides = files
+    .filter((file) => file.endsWith(".md") && file !== "AGENTS.md")
+    .sort((a, b) => a.localeCompare(b))
+    .map((file) => `guidelines/${file.slice(0, -".md".length)}/`);
+  return [...guides, "site/", "changes/"];
+}
+
 function siteFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -182,7 +192,7 @@ function usage(entry: RegistryEntry, site: string): Output {
 }
 
 function list(entries: RegistryEntry[], pkg: string): Output {
-  const all = workbench(entries, patternNames(pkg));
+  const all = workbench(entries, patternNames(pkg), guidelinePages(pkg));
   const components = all.components.map(({ name, kind, page }) => ({
     name,
     kind,

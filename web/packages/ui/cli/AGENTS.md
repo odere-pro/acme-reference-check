@@ -35,7 +35,8 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
   5. The endpoint writes a new temp file with a random name in Prettier form, with the Prettier configuration of the repo. Then it renames the temp file to `tokens/tokens.json`. When the write or the rename fails, it removes the temp file and the answer is 500. It writes no other file. Then it starts a build, and the event endpoint gives the result.
 - **Answers:** each answer of the save endpoint is a JSON object with a `result` code, for example `{"result":"saved"}`. An answer has no token value and no file content. The server does not check the `Host` header for a `GET`, because a static file needs no check.
 - **`ds` command:**
-  - `list` gives each component, layout and pattern with its page, and `--json` adds each page of `workbench.json`.
+  - `list` gives each component, layout and pattern with its page, and `--json` adds each page of `workbench.json`. The command reads the pattern names from `workbench/patterns/` and the guideline pages from `docs/`. A test compares its pages with the pages of `workbench.json`.
+  - The command runs under plain Node. It imports no file with `import.meta.glob`, and a test runs it with Node to prove this.
   - `show <Name>` gives the kind, the page, the folder, the fixture names, the props from `X.types.ts` and the Bottom line of the folder `AGENTS.md`.
   - `usage <Name>` reads each `.astro`, `.ts` and `.tsx` file of the site with the TypeScript compiler. It finds each import of the component from `odere_ds`, also with an alias or on more than one line. Then it finds each line with the tag of the local name. A component of the same name from another file does not count. Item "Use one scan" of [workbench/TODO.md](../workbench/TODO.md) moves this scan to card W23b.
   - The output has names, paths, line numbers and codes only. It has no fixture value and no file text.

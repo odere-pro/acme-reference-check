@@ -1,5 +1,4 @@
 import { FOUNDATIONS } from "./foundations/pages.ts";
-import { GUIDELINES } from "./guidelines/pages.ts";
 
 export type Kind = "component" | "layout";
 
@@ -105,6 +104,7 @@ export const pageOf = (entry: RegistryEntry) =>
 export const workbench = (
   entries: RegistryEntry[],
   patterns: string[] = [],
+  guidelines: string[] = [],
 ): WorkbenchData => {
   const components = entries.map((entry) => ({
     name: entry.name,
@@ -130,7 +130,7 @@ export const workbench = (
       ]),
       ...shown.map((pattern) => pattern.page),
       ...FOUNDATIONS.map((foundation) => foundation.page),
-      ...GUIDELINES.map((guideline) => guideline.page),
+      ...guidelines,
     ],
   };
 };

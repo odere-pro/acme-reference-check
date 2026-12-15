@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "./endpoint.ts";
+import { GUIDELINES } from "./guidelines/pages.ts";
 import { patterns } from "./patterns.ts";
 import { registry } from "./registry-files.ts";
 import { workbench } from "./registry.ts";
@@ -22,6 +23,7 @@ describe("workbench endpoint", () => {
       workbench(
         registry,
         patterns.map((pattern) => pattern.name),
+        GUIDELINES.map((guideline) => guideline.page),
       ),
     );
     expect(data.pages).toEqual(

@@ -1,8 +1,10 @@
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { registry } from "../workbench/registry-files.ts";
+import { data as endpoint } from "../workbench/endpoint.ts";
 import { patterns } from "../workbench/patterns.ts";
 import { collect } from "../workbench/registry.ts";
 import { patternNames, run, sources } from "./ds.ts";
@@ -99,6 +101,7 @@ describe("ds command", () => {
     expect(data.pages).toContain("components/badge/pass/");
     expect(data.pages).toContain("patterns/filtered-table/");
     expect(data.pages[0]).toBe("");
+    expect(data.pages.slice(-2)).toEqual(["site/", "changes/"]);
   });
 
   it("R-S6 shows the props, the fixtures, the page and the summary of a component", () => {
@@ -192,5 +195,25 @@ describe("ds command", () => {
       ]);
     expect(shape(collect(sources(real)))).toEqual(shape(registry));
     expect(patternNames(real)).toEqual(patterns.map((item) => item.name));
+    const listed = run(["list", "--json"], { pkg: real, site });
+    expect(JSON.parse(listed.out).pages).toEqual(endpoint.pages);
+  });
+
+  it("R-S6 runs under plain Node, with no Vite and no import.meta.glob", () => {
+    const real = join(import.meta.dirname, "..");
+    const result = spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, "cli-ds.ts"), "list", "--json"],
+      { cwd: join(real, "..", ".."), encoding: "utf8" },
+    );
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).pages).toEqual(endpoint.pages);
+    const bad = spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, "cli-ds.ts"), "paint"],
+      { encoding: "utf8" },
+    );
+    expect(bad.status).toBe(2);
   });
 });
