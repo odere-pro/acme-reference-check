@@ -73,6 +73,22 @@ export const siteData: Partial<SiteData> = {
     ],
   },
   make: [{ target: "check", help: "The gate <all>" }],
+  latency: [
+    { step: "Mask the text", budget_s: "0.1" },
+    { step: "Model call", budget_s: "1.5" },
+  ],
+  architecture: {
+    latency_target_s: 2,
+    nfr: {
+      table:
+        "| NFR | Target and measured |\n|---|---|\n| Latency | Target: 2 s or less. Measured: 1.6 s |",
+      sources: ["eval/cost.py", "docs/architecture.md"],
+    },
+    patterns: "| Pattern | Where |\n|---|---|\n| Gateway | `src/gateway` |",
+    pattern_why:
+      "| Pattern | Why | Decision |\n|---|---|---|\n| Gateway | One door | ADR |",
+    sidecar: "The kernel runs in the same process.",
+  },
   openapi: {
     openapi: "3.1.0",
     paths: {

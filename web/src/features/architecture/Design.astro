@@ -1,0 +1,16 @@
+---
+import { siteData } from "../../data";
+import Markdown from "../presentation/Markdown.astro";
+
+type Props = { part: "patterns" | "pattern_why" | "sidecar" };
+const { part } = Astro.props;
+const HEADING = {
+  patterns: "",
+  pattern_why: "Why each pattern",
+  sidecar: "The sidecar and the kernel",
+};
+const heading = HEADING[part];
+---
+
+{heading && <h3>{heading}</h3>}
+<Markdown markdown={siteData.architecture[part]} base="docs" />
