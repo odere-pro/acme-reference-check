@@ -14,7 +14,7 @@ A developer reads the design and the test plan before a change to the code. The 
 
 ## How
 
-The files in this folder and in `adr/` are living docs.
+The files in this folder and in `adr/` are living docs. The sub-folder `plan/` states work to do, not a fact of the code now.
 
 | File | What it holds |
 |---|---|

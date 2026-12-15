@@ -10,7 +10,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 ## Audience
 
-- Users: the interview panel reads the site. Future designers and other projects reuse `@refgap/ui`.
+- Users: the interview panel reads the site. Future designers and other projects reuse `odere_ds`.
 - Judges: the owner approves the plan and each merge.
 
 ## Lanes
@@ -37,7 +37,7 @@ timestamp: 2026-12-15T00:49:58Z
 | RL-1 | A built page loads no file from another host and has no inline code | `make web-verify` |
 | RL-2 | The build holds no PII-shaped string | `make pii-scan` |
 | RL-3 | A component uses no colour or size outside the tokens | `make web-lint` |
-| RL-4 | `@refgap/ui` imports nothing from `web/src/` and holds no project fact | `make web-lint` |
+| RL-4 | `odere_ds` imports nothing from `web/src/` and holds no project fact | `make web-lint` |
 | RL-5 | The code has no comments | `make lint-code` |
 | RL-6 | A page holds no number of its own. Each number comes from the export | `make check` |
 
