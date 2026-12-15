@@ -78,7 +78,7 @@ Count = Annotated[int, Field(ge=0)]
 
 
 AUDIT_RESULTS = (
-    frozenset({Code.OK, Code.INTERNAL_ERROR, Code.BAD_BUNDLE})
+    frozenset({Code.OK, Code.INTERNAL_ERROR, Code.BAD_BUNDLE, Code.UNSUPPORTED_MEDIA_TYPE, Code.BODY_TOO_LARGE})
     | MODEL_FAULTS
     | SETUP_FAULTS
     | frozenset({Code.BAD_CHECKLIST, Code.BAD_CONFIG, Code.MODEL_MISSING, Code.MODEL_NOT_EVALUATED})

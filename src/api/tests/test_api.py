@@ -260,7 +260,7 @@ def test_each_request_writes_one_audit_line(tmp_path: Path) -> None:
     post(api, raw(8), "text/plain")
     post(api, b" " * (MAX_BODY_BYTES + 1))
     lines = audit_lines(tmp_path)
-    assert [line["result"] for line in lines] == ["ok", "bad_bundle", "bad_bundle", "bad_bundle"]
+    assert [line["result"] for line in lines] == ["ok", "bad_bundle", "unsupported_media_type", "body_too_large"]
     assert all(tuple(line) == AUDIT_FIELDS for line in lines)
     assert {line["user"] for line in lines} == {"api-user"}
 

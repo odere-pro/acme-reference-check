@@ -79,7 +79,7 @@ def _fault(trail: Trail, started: float, error: CodedError | None) -> Outcome:
     if error is None:
         line = failure_line(Code.INTERNAL_ERROR, trail.key, trail.user, _ms(trail, started), trail.clock.now())
         return Outcome(line, Code.INTERNAL_ERROR)
-    logged = Code.BAD_BUNDLE if error.code in INPUT_FAULTS else error.code
+    logged = Code.BAD_BUNDLE if error.code in INPUT_FAULTS - AUDIT_RESULTS else error.code
     line = failure_line(logged, trail.key, trail.user, _ms(trail, started), trail.clock.now())
     outcome = Outcome(line, error.code, reason=error.reason)
     return Outcome(line, error.code, json.dumps(outcome.body()), error.reason)
