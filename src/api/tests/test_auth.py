@@ -26,7 +26,8 @@ def basic(user: str, password: str) -> dict[str, str]:
 
 
 def api_client(tmp_path: Path) -> TestClient:
-    app = create_app(FakeFactory(), env=ENV, models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock())
+    env = {**ENV, "REFGAP_API_DOCS": "on"}
+    app = create_app(FakeFactory(), env=env, models=MODELS, audit=tmp_path / "audit.jsonl", clock=FixedClock())
     return TestClient(app, raise_server_exceptions=False)
 
 

@@ -141,7 +141,7 @@ run: ## Check one bundle: make run BUNDLE=data/synthetic/bundle-08.json. Local m
 
 api: ## Start the local test API with Swagger on 127.0.0.1:8000 (local run with basic authentication: needs AUDIT_HMAC_KEY, AUDIT_HMAC_KEY_ID, REFGAP_API_USER, REFGAP_API_PASSWORD and Ollama; optional TLS pair REFGAP_TLS_CERT and REFGAP_TLS_KEY)
 	@test -n "$$REFGAP_API_USER" && test -n "$$REFGAP_API_PASSWORD" || { echo "api_auth_missing: set REFGAP_API_USER and REFGAP_API_PASSWORD" >&2; exit 2; }
-	REFGAP_AUTH_MODE=basic uv run refgap-api
+	REFGAP_AUTH_MODE=basic REFGAP_API_DOCS=on uv run refgap-api
 
 demo-check: ## Run the 5 demo steps with a fake model; exit 0 when all pass
 	bash scripts/demo_check.sh

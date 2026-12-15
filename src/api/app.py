@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from api.care import CARE_PATH, CareTable, load_care
+from api.docs import DOCS_PREFIXES, docs_on, mount_docs, openapi_url
 from api.examples import EXAMPLES_DIR, request_body
 from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
 from api.guard import refuse_remote, require_access
@@ -44,6 +45,7 @@ from resilience import Breakers, Slots
 from rules import CHECKLIST_PATH
 from secure import BasicAuth, BasicAuthMiddleware, Throttle
 from secure.bucket import RateLimitMiddleware, TokenBucket
+from secure.headers import SecurityHeadersMiddleware
 from secure.token import CLAIMS_KEY, BearerAuth, BearerMiddleware
 
 USER = "api-user"
@@ -229,11 +231,15 @@ def create_app(
     checker = Checker(deps, trail, load_care(care))
     feedback_sink = FileFeedbackSink(feedback)
     names = frozenset(deps.rules.names())
-    app = FastAPI(title=TITLE, summary=SUMMARY)
+    show_docs = docs_on(source)
+    app = FastAPI(title=TITLE, summary=SUMMARY, docs_url=None, redoc_url=None, openapi_url=openapi_url(show_docs))
+    if show_docs:
+        mount_docs(app)
     _codes_only(app, trail)
     bucket = TokenBucket(policy.rate_per_minute / 60, policy.burst, clock.monotonic)
     app.add_middleware(RateLimitMiddleware, bucket=bucket, on_refuse=limited, open_paths=OPEN_PATHS)
     _guard(app, auth, clock)
+    app.add_middleware(SecurityHeadersMiddleware, docs_prefixes=DOCS_PREFIXES)
 
     @app.get(HEALTH_PATH)
     def health() -> dict[str, str]:

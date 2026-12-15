@@ -227,6 +227,8 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
 - The API does not start with only one of `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY`, or with a TLS file that it cannot read (exit 2, `bad_tls_config`).
 - A caller over the rate limit of `src/api/server.yaml` gets 429. It writes one `rate_limited` log event and one counter, and no audit line.
+- `/docs` and `/openapi.json` are off. `REFGAP_API_DOCS=on` turns them on, and Swagger then loads only the local files of `src/api/swagger/`.
+- Each response has `X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`, `Referrer-Policy` and `Cache-Control: no-store`. The API has no cross-origin resource sharing (CORS) middleware, so a browser on another origin cannot read a response.
 - A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` and `/ready` need no credential.
 - Each request writes one audit line. The user is the `sub` of the access token, or `api-user` with basic authentication. A refused body writes its own result: `unsupported_media_type` for a 415, `body_too_large` for a 413 and `bad_bundle` for a 422. A patient with no care relationship writes `no_care_relationship`.
 

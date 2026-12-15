@@ -27,6 +27,8 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 | `care.yaml` | The synthetic care table: the claim name of the clinician ID and the patient IDs of each clinician |
 | `server.py` | `ServerPolicy` and `load_server`: the uvicorn limits, the rate limit and the warm-up retry time. A bad `server.yaml` gives `bad_config` |
 | `server.yaml` | `timeout_keep_alive_s`, `limit_concurrency`, `backlog`, `rate_per_minute`, `burst` and `ready_retry_s` |
+| `docs.py` | `docs_on`, `openapi_url` and `mount_docs`: Swagger at `/docs` and the schema at `/openapi.json`, only with `REFGAP_API_DOCS=on` |
+| `swagger/` | The vendored files of `swagger-ui-dist` 5.36.0 (Apache-2.0, with `LICENSE.txt` and `NOTICE.txt`), the page `docs.html` and the start script `init.js` |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000 with the limits of `server.yaml`, and with TLS when both TLS paths are set. A start fault prints one line `<code>: <message>` and no traceback |
 | `__main__.py` | `python -m api` runs `main.main` |
@@ -49,6 +51,8 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 - **Rules:** `create_app` copies `models.yaml` to a private file at start and checks that copy. An edit of `models.yaml` while the server runs has no effect. Restart the server to use it.
 - **Rules:** the handler reads the body in parts and stops at `MAX_BODY_BYTES`, also when the request has no `Content-Length`.
 - **Rules:** do not import `httpx` and do not write a URL in this folder. The one-door test scans for both.
+- **Swagger:** `/docs` and `/openapi.json` give 404 unless `REFGAP_API_DOCS=on`. `make api` sets it, and the page loads its script, style and icon from `/docs/static/`, not from a content delivery network (CDN). `test_docs.py` pins the SHA-256 of each vendored file. To update Swagger, replace the files and the hashes in one change. `devkit.toml` lets the personal data scan skip only `swagger-ui-bundle.js`, because its code holds a digit table and a placeholder e-mail address. A browser cannot send an access token, so use Swagger with `REFGAP_AUTH_MODE=basic`.
+- **Headers:** `secure.SecurityHeadersMiddleware` is the outermost middleware, so each response, also a 401 or a 429, has the security headers. The content security policy (CSP) of `/docs` allows only scripts from the server. The API adds no cross-origin resource sharing (CORS) middleware.
 - **Run:** `make api`, then open Swagger at `127.0.0.1:8000/docs`.
 - **Tests:** `src/api/tests/test_api.py` uses a fake model and `fastapi.testclient`. `make test` removes the 2 TLS variables of the shell, in `SAFE_ENV`.
 - **Docs:** [docs/usage.md](../../docs/usage.md), [TODO.md](TODO.md) for the open security items.
