@@ -25,6 +25,7 @@
     "components/",
     "layouts/",
     "workbench/",
+    "docs/",
     "!**/*.test.ts",
     "CHANGELOG.md"
   ],

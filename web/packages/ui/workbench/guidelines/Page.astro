@@ -1,0 +1,19 @@
+---
+import Frame from "../../layouts/Frame/Frame.astro";
+import Nav from "../Nav.astro";
+import Shell from "../Shell.astro";
+
+type Props = { title: string; page: string; description: string };
+
+const { title, page, description } = Astro.props;
+---
+
+<Shell title={`${title}: design system`}>
+  <meta slot="head" name="description" content={description} />
+  <Frame leftLabel="Design system" rightLabel="Parts">
+    <Nav slot="left" current={page} />
+    <div>
+      <slot />
+    </div>
+  </Frame>
+</Shell>

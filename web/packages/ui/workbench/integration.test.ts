@@ -12,6 +12,7 @@ type Plugin = {
 const setup = (integration: AstroIntegration) => {
   const routes: Route[] = [];
   const plugins: Plugin[] = [];
+  const hastPlugins: unknown[] = [];
   const hook = integration.hooks["astro:config:setup"] as unknown as (
     options: object,
   ) => void;
@@ -19,8 +20,9 @@ const setup = (integration: AstroIntegration) => {
     injectRoute: (route: Route) => routes.push(route),
     updateConfig: (config: { vite: { plugins: Plugin[] } }) =>
       plugins.push(...config.vite.plugins),
+    config: { markdown: { processor: { options: { hastPlugins } } } },
   });
-  return { routes, plugins };
+  return { routes, plugins, hastPlugins };
 };
 
 const settingsOf = (plugins: Plugin[]) => {
@@ -32,7 +34,7 @@ const settingsOf = (plugins: Plugin[]) => {
 };
 
 describe("workbench integration", () => {
-  it("R-S6 adds the index, the data, the component, the fixture, the pattern and the foundation pages under /design", () => {
+  it("R-S6 adds the index, the data, the component, the fixture, the pattern, the foundation, the guideline, the site and the changes pages under /design", () => {
     const { routes } = setup(workbench());
     expect(
       routes.map((route) => [
@@ -47,11 +49,25 @@ describe("workbench integration", () => {
       ["/design/[kind]/[name]/[fixture]", "pages/fixture.astro"],
       ["/design/foundations/colour", "foundations/colour.astro"],
       ["/design/foundations/colour/swatches.css", "foundations/swatches.ts"],
+      ["/design/guidelines/[guide]", "guidelines/guide.astro"],
+      ["/design/site", "guidelines/site.astro"],
+      ["/design/changes", "guidelines/changes.astro"],
     ]);
     for (const route of routes) {
       expect(route.prerender).toBe(true);
       expect(String(route.entrypoint)).toMatch(/^file:/);
     }
+  });
+
+  it("R-S6 adds one Markdown plugin that changes the links of the docs files of the package only", () => {
+    const { hastPlugins } = setup(workbench());
+    expect(hastPlugins).toHaveLength(1);
+    const plugin = hastPlugins[0] as (file: {
+      fileURL: URL | undefined;
+    }) => unknown;
+    const docs = new URL("../docs/", import.meta.url);
+    expect(plugin({ fileURL: new URL("principles.md", docs) })).not.toBeNull();
+    expect(plugin({ fileURL: new URL("../CHANGELOG.md", docs) })).toBeNull();
   });
 
   it("R-S6 adds the pages under the base path that the site chooses", () => {

@@ -1,0 +1,14 @@
+---
+import Page from "./Page.astro";
+import { CHANGES } from "./pages.ts";
+---
+
+<Page
+  title="Changes"
+  page="changes/"
+  description={CHANGES.map((file) => file.description).join(" ")}
+>
+  {CHANGES.map(({ Content }) => (
+    <Content />
+  ))}
+</Page>
