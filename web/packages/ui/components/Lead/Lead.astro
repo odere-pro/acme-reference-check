@@ -1,0 +1,16 @@
+---
+import type { Props } from "./Lead.types.ts";
+
+const { text } = Astro.props;
+---
+
+<p class="lead">{text}</p>
+
+<style>
+  .lead {
+    margin: 0;
+    font-size: var(--ui-size-heading-lead);
+    line-height: var(--ui-leading-body);
+    color: var(--ui-color-muted);
+  }
+</style>

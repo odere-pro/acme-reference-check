@@ -27,8 +27,8 @@
 <text x="965.0" y="131.0" text-anchor="middle" fill="#5c6166" font-size="12">CI green and a person approves</text>
 <rect x="800" y="176" width="330" height="86" rx="8" fill="#ffffff" stroke="#8aa3b8"/>
 <text x="965.0" y="205.0" text-anchor="middle" font-weight="600">pages workflow</text>
-<text x="965.0" y="223.0" text-anchor="middle" fill="#5c6166" font-size="12">runs ci again, then make site</text>
-<text x="965.0" y="241.0" text-anchor="middle" fill="#5c6166" font-size="12">and make pii-scan on the site</text>
+<text x="965.0" y="223.0" text-anchor="middle" fill="#5c6166" font-size="12">runs ci again, then</text>
+<text x="965.0" y="241.0" text-anchor="middle" fill="#5c6166" font-size="12">make web-verify on web/dist</text>
 <rect x="800" y="288" width="330" height="64" rx="8" fill="#ffffff" stroke="#c9d3dc"/>
 <text x="965.0" y="315.0" text-anchor="middle" font-weight="600">GitHub Pages</text>
 <text x="965.0" y="333.0" text-anchor="middle" fill="#5c6166" font-size="12">this site</text>

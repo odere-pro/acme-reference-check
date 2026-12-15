@@ -1,0 +1,65 @@
+---
+import type { Props } from "./Legend.types.ts";
+
+const { items } = Astro.props;
+---
+
+<p class="legend">
+  {items.map((item) => (
+    <span>
+      <i class="key" data-key={item.key} aria-hidden="true" />
+      {item.label}
+    </span>
+  ))}
+</p>
+
+<style>
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-gap-6) var(--ui-gap-20);
+    margin: var(--ui-gap-4) 0 var(--ui-space-3);
+    font: var(--ui-size-font-ui) var(--ui-font-mono);
+    color: var(--ui-color-muted);
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+  }
+
+  .key {
+    display: inline-block;
+    width: var(--ui-size-key);
+    height: var(--ui-size-key);
+    border-radius: var(--ui-radius-key);
+  }
+
+  [data-key="s1"] {
+    background: var(--ui-color-series-1);
+  }
+  [data-key="s2"] {
+    background: var(--ui-color-series-2);
+  }
+  [data-key="s3"] {
+    background: var(--ui-color-series-3);
+  }
+  [data-key="s4"] {
+    background: var(--ui-color-series-4);
+  }
+  [data-key="s5"] {
+    background: var(--ui-color-series-5);
+  }
+  [data-key="s6"] {
+    background: var(--ui-color-series-6);
+  }
+  [data-key="done"] {
+    background: var(--ui-color-done);
+  }
+
+  [data-key="target"] {
+    width: var(--ui-border-thick);
+    background: var(--ui-color-text);
+  }
+</style>

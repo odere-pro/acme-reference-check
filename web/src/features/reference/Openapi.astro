@@ -1,0 +1,16 @@
+---
+import { siteData } from "../../data";
+import { withBase } from "../../lib/url";
+import Markdown from "../presentation/Markdown.astro";
+import { tableMarkdown } from "./markdown";
+import { apiTable } from "./reference";
+
+const table = apiTable(siteData.openapi);
+const href = withBase(import.meta.env.BASE_URL, table.source);
+---
+
+<Markdown markdown={tableMarkdown(table)} />
+<p>
+  The table comes from the OpenAPI {table.openapi} schema of the code:
+  <a href={href}>{table.source}</a>.
+</p>

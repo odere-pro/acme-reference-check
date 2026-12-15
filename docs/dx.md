@@ -30,7 +30,7 @@ timestamp: 2026-12-10T13:00:00Z
 | Code before model | Code decides each fact. The model only finds text and gives an exact quote | ADR 0001, `src/validate/` |
 | One model door | Each model call goes through one gateway, so one place controls hosts, keys and time limits | Hard rule 2, `src/gateway/tests/test_one_door.py` |
 | No personal data to a model | The mask removes personal data before the gateway. The gateway refuses unmasked text | `src/privacy/mask.py`, `make pii-scan` |
-| A person owns each decision | Thresholds, labels, the intended purpose and the release stay with the owner | `site/pages/built.md`, "What I did not let AI do" |
+| A person owns each decision | Thresholds, labels, the intended purpose and the release stay with the owner | `web/src/content/parts/built.md`, "What I did not let AI do" |
 | Evidence, not claims | An agent pastes the command and its output. A number without a command does not go on a slide | `house-rules:verify` skill |
 | Feature folders with a small blast radius | One feature is one folder, as in a Unix tree. An agent reads and changes one folder, so a change cannot break the other features | Hard rule 11, `make lint-structure`, `src/AGENTS.md` |
 | A `TODO.md` in each folder | The next improvements of a folder stay next to its code, with their evidence. An agent finds them without a search | Hard rule 12, `src/api/TODO.md` |
@@ -81,7 +81,7 @@ The rules have 4 layers. Each layer stops a fault earlier and cheaper than the n
 | Is my change small enough? | `make slice-check BASE=main REPORT=1` |
 | Does the model still pass the thresholds? | `make eval` |
 | Can I try the API in a browser? | `make api`, then Swagger at `/docs` |
-| Can I see the presentation? | `make site` |
+| Can I see the presentation? | `make web-build`, then `npx astro preview` in `web/` |
 
 - Each error gives a code and the file and line, not free text. For example `ST-01 sentence has 26 words` names the rule and the place.
 - Each folder has an `AGENTS.md` that tells what the folder holds and how to change it.

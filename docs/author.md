@@ -6,7 +6,7 @@ timestamp: 2026-12-10T12:00:00Z
 
 # Author
 
-**Bottom line:** the site shows these 3 links on each page. The GitHub link is the repo of this project. Each file link of the site starts with it. Edit this table to change a link. `make site` reads it.
+**Bottom line:** the site shows these 3 links on each page. The GitHub link is the repo of this project. Each file link of the site starts with it. Edit this table to change a link. `make web-data` reads it.
 
 | Name | URL |
 |---|---|

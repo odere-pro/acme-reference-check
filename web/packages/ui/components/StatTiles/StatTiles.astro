@@ -1,0 +1,53 @@
+---
+import type { Props } from "./StatTiles.types.ts";
+
+const { tiles } = Astro.props;
+---
+
+<div class="tiles">
+  {tiles.map((tile) => (
+    <div class="tile">
+      <p class="name">{tile.name}</p>
+      <p class="value">{tile.value}</p>
+      <p class="detail">{tile.detail}</p>
+      <p class="base">{tile.base}</p>
+    </div>
+  ))}
+</div>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--ui-width-tile), 1fr));
+    gap: var(--ui-gap-32);
+    margin: var(--ui-gap-24) 0 var(--ui-space-1);
+  }
+
+  .tile p {
+    margin: 0;
+  }
+
+  .name {
+    font: var(--ui-size-font-label) var(--ui-font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-caps);
+    color: var(--ui-color-muted);
+  }
+
+  .value {
+    font-size: var(--ui-size-font-tile);
+    font-weight: var(--ui-font-weight-semibold);
+    letter-spacing: var(--ui-tracking-h1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detail {
+    font-size: var(--ui-size-font-detail);
+  }
+
+  .tile .base {
+    margin-top: var(--ui-gap-4);
+    font-size: var(--ui-size-font-sm);
+    color: var(--ui-color-muted);
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import type { Props } from "./Button.types.ts";
+
+const { label, variant = "plain", pressed, value } = Astro.props;
+---
+
+<button
+  type="button"
+  class="button"
+  data-variant={variant}
+  data-value={value}
+  aria-pressed={pressed === undefined ? undefined : pressed ? "true" : "false"}
+>
+  {label}
+</button>
+
+<style>
+  .button {
+    font-family: var(--ui-font-mono);
+    line-height: normal;
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-button);
+    background: var(--ui-color-raised);
+    transition:
+      border-color var(--ui-duration-fast),
+      background var(--ui-duration-fast),
+      color var(--ui-duration-fast);
+  }
+
+  .button[data-variant="plain"] {
+    padding: var(--ui-gap-2) var(--ui-gap-6);
+    font-size: var(--ui-size-font-xs);
+    color: var(--ui-color-muted);
+  }
+
+  .button[data-variant="chip"] {
+    padding: var(--ui-gap-6) var(--ui-gap-12);
+    border: var(--ui-border-thin) solid var(--ui-color-faint);
+    border-radius: var(--ui-radius-pill);
+    font-size: var(--ui-size-font-ui);
+    color: var(--ui-color-text);
+  }
+
+  .button:hover {
+    border-color: var(--ui-color-accent);
+    color: var(--ui-color-accent);
+  }
+
+  .button[aria-pressed="true"] {
+    background: var(--ui-color-accent);
+    border-color: var(--ui-color-accent);
+    color: var(--ui-color-surface);
+    font-weight: var(--ui-font-weight-medium);
+  }
+</style>

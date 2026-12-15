@@ -1,0 +1,87 @@
+---
+import type { Props } from "./PartNav.types.ts";
+
+const { label, counter, parts } = Astro.props;
+const first = counter
+  .replace("{part}", "1")
+  .replace("{total}", String(parts.length));
+---
+
+<nav class="parts" aria-label={label}>
+  <ol>
+    {parts.map((part) => (
+      <li>
+        <a href={`#${part.id}`} data-part-link={part.number}>
+          {part.label}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+<slot />
+<p class="counter" data-ui-counter data-text={counter}>
+  {first}
+</p>
+
+<script>
+  import { bindScrollspy } from "../../behaviours/scrollspy.ts";
+
+  bindScrollspy(document, window);
+</script>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    margin: 0 0 var(--ui-gap-4);
+  }
+
+  a,
+  .counter {
+    font-size: var(--ui-size-font-ui);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-caps);
+  }
+
+  a {
+    display: block;
+    padding: var(--ui-gap-4) 0;
+    color: var(--ui-color-muted);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a[aria-current] {
+    color: var(--ui-color-text);
+  }
+
+  a[aria-current] {
+    font-weight: var(--ui-font-weight-medium);
+  }
+
+  .counter {
+    margin: calc(var(--ui-gap-20) * -1) 0 0;
+  }
+
+  @media (width <= 767px) {
+    ol {
+      display: flex;
+      gap: var(--ui-gap-16);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    li {
+      flex: none;
+      margin: 0;
+    }
+
+    .counter {
+      display: none;
+    }
+  }
+</style>

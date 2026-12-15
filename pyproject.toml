@@ -82,7 +82,6 @@ max-complexity = 10
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
 "scripts/site_bundle.py" = ["S603", "S607"]
-"scripts/build_site.py" = ["S603", "S607"]
 "src/api/app.py" = ["BLE001"]
 "src/pipeline/service.py" = ["BLE001"]
 "src/resilience/limit.py" = ["BLE001"]
@@ -95,7 +94,7 @@ explicit_package_bases = true
 mypy_path = ["src", "scripts", "eval"]
 
 [[tool.mypy.overrides]]
-module = ["devkit_evals.*", "devkit_lints.*"]
+module = ["devkit_evals.*", "devkit_lints.*", "devkit_privacy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

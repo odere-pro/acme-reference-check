@@ -1,0 +1,45 @@
+{
+  "name": "odere_ds",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens, theme, components and layouts for Astro sites.",
+  "keywords": [
+    "astro-component",
+    "design-system"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./theme.css": "./theme/theme.css",
+    "./tokens.css": "./tokens/tokens.css",
+    "./tokens.json": "./tokens/tokens.json"
+  },
+  "files": [
+    "index.ts",
+    "catalogue.ts",
+    "tokens/*.ts",
+    "tokens/tokens.json",
+    "tokens/tokens.css",
+    "theme/",
+    "behaviours/",
+    "components/",
+    "layouts/",
+    "!**/*.test.ts",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "tokens": "node tokens/cli-build.ts",
+    "lint:tokens": "node tokens/cli-lint.ts",
+    "prepare": "node tokens/cli-build.ts",
+    "prepack": "node tokens/cli-build.ts",
+    "test": "vitest run",
+    "typecheck": "astro check"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "happy-dom": "21.0.4"
+  },
+  "peerDependencies": {
+    "astro": "^7.5.1"
+  }
+}

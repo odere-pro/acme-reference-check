@@ -1,0 +1,78 @@
+---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Figure } from "odere_ds";
+import { repoRoot } from "../../lib/repo-files";
+import Nodes from "../presentation/Nodes.astro";
+import { diagram } from "./diagrams";
+
+type Props = { arg: string };
+const { arg } = Astro.props;
+if (!/^[\w-]+$/.test(arg))
+  throw new Error(`the diagram widget needs a diagram name: ${arg}`);
+const file = join(repoRoot(), "docs", "diagrams", `${arg}.svg`);
+const { id, caption, nodes } = diagram(arg, readFileSync(file, "utf8"));
+---
+
+<div class="diagram" id={id}>
+  <Figure alt={caption} caption={caption}>
+    <Nodes nodes={nodes} />
+  </Figure>
+</div>
+
+<style>
+  .diagram :global(svg) {
+    font-family: var(--ui-font-sans);
+  }
+  .diagram :global([fill="#1d1f21"]) {
+    fill: var(--ui-color-text);
+  }
+  .diagram :global(:is([fill="#5c6166"], [fill="#4a5560"])) {
+    fill: var(--ui-color-muted);
+  }
+  .diagram :global([fill="#ffffff"]) {
+    fill: var(--ui-color-surface);
+  }
+  .diagram :global(:is([fill="#f3f6f9"], [fill="#f7f8f9"])) {
+    fill: var(--ui-color-raised);
+  }
+  .diagram :global([fill="#f6f1fb"]) {
+    fill: color-mix(
+      in srgb,
+      var(--ui-color-series-2) var(--ui-mix-tint),
+      var(--ui-color-surface)
+    );
+  }
+  .diagram :global([fill="#eef6f1"]) {
+    fill: color-mix(
+      in srgb,
+      var(--ui-color-pass) var(--ui-mix-tint),
+      var(--ui-color-surface)
+    );
+  }
+  .diagram :global([fill="#fff6f5"]) {
+    fill: color-mix(
+      in srgb,
+      var(--ui-color-fail) var(--ui-mix-tint),
+      var(--ui-color-surface)
+    );
+  }
+  .diagram :global([fill="#b3261e"]) {
+    fill: var(--ui-color-fail);
+  }
+  .diagram :global(:is([stroke="#4a5560"], [stroke="#8aa3b8"])) {
+    stroke: var(--ui-color-muted);
+  }
+  .diagram :global([stroke="#c9d3dc"]) {
+    stroke: var(--ui-color-faint);
+  }
+  .diagram :global(:is([stroke="#6fa784"], [stroke="#9cc9ad"])) {
+    stroke: var(--ui-color-pass);
+  }
+  .diagram :global([stroke="#b19cd0"]) {
+    stroke: var(--ui-color-series-2);
+  }
+  .diagram :global(:is([stroke="#b3261e"], [stroke="#d68b84"])) {
+    stroke: var(--ui-color-fail);
+  }
+</style>

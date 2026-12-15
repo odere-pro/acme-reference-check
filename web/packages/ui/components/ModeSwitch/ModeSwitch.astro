@@ -1,0 +1,47 @@
+---
+import type { Props } from "./ModeSwitch.types.ts";
+
+const { dark, light, toDark, toLight, shortcut = "t" } = Astro.props;
+---
+
+<button
+  type="button"
+  class="mode"
+  data-ui-mode
+  data-dark={dark}
+  data-light={light}
+  data-to-dark={toDark}
+  data-to-light={toLight}
+  data-shortcut={shortcut}
+  aria-keyshortcuts={shortcut.toUpperCase()}
+  aria-label={`${dark}: ${toLight}`}
+>
+  {dark}
+</button>
+
+<script>
+  import { bindAll, browserEnv } from "../../behaviours/mode.ts";
+
+  bindAll(document, browserEnv(window));
+</script>
+
+<style>
+  .mode {
+    align-self: flex-start;
+    padding: 0;
+    color: var(--ui-color-muted);
+    font: var(--ui-size-font-ui) / var(--ui-leading-side) var(--ui-font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-caps);
+  }
+
+  .mode:hover {
+    color: var(--ui-color-accent);
+  }
+
+  @media print {
+    .mode {
+      display: none;
+    }
+  }
+</style>

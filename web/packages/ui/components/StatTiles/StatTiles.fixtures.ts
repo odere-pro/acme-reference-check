@@ -1,0 +1,20 @@
+import type { Props } from "./StatTiles.types.ts";
+
+export const fixtures: Record<string, Props> = {
+  default: {
+    tiles: [
+      {
+        name: "First measure",
+        value: "95%",
+        detail: "The share of items that pass",
+        base: "Before: 0% · Goal: 95% or more",
+      },
+      {
+        name: "Second measure",
+        value: "4%",
+        detail: "1 of 25 items failed",
+        base: "Before: 0% · Goal: 10% or less",
+      },
+    ],
+  },
+};

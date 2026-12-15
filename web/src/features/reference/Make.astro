@@ -1,0 +1,8 @@
+---
+import { siteData } from "../../data";
+import Markdown from "../presentation/Markdown.astro";
+import { tableMarkdown } from "./markdown";
+import { makeTable } from "./reference";
+---
+
+<Markdown markdown={tableMarkdown(makeTable(siteData.make))} />

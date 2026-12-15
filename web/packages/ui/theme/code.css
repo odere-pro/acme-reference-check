@@ -1,0 +1,50 @@
+:not(pre) > code {
+  background: var(--ui-color-raised);
+  padding: var(--ui-gap-1) var(--ui-gap-5);
+  border-radius: var(--ui-radius-sm);
+}
+
+pre {
+  position: relative;
+  overflow-x: auto;
+  padding: var(--ui-gap-16);
+  background: var(--ui-color-raised);
+  border-radius: var(--ui-radius-sm);
+  line-height: var(--ui-leading-body);
+}
+
+pre code {
+  background: none;
+  padding: 0;
+}
+
+.tok-cmd {
+  color: var(--ui-color-link);
+  font-weight: var(--ui-font-weight-medium);
+}
+
+.tok-flag {
+  color: var(--ui-color-series-3);
+}
+
+.tok-string {
+  color: var(--ui-color-series-4);
+}
+
+.tok-var {
+  color: var(--ui-color-series-2);
+}
+
+.tok-op {
+  color: var(--ui-color-muted);
+}
+
+.tok-comment {
+  color: var(--ui-color-muted);
+  font-style: italic;
+}
+
+.terminal {
+  background: var(--ui-color-terminal-bg);
+  color: var(--ui-color-terminal-text);
+}

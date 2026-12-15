@@ -1,0 +1,9 @@
+---
+import { DataTable } from "odere_ds";
+import { csvOf } from "../../data/csv";
+import Source from "../presentation/Source.astro";
+import { RESULT_TONES } from "./tones";
+---
+
+<DataTable csv={csvOf("evals")} badges={RESULT_TONES} />
+<Source name="evals" />

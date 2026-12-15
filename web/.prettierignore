@@ -1,0 +1,9 @@
+dist/
+.astro/
+coverage/
+package-lock.json
+*.md
+packages/ui/tokens/tokens.css
+src/data/*.json
+test-results/
+playwright-report/

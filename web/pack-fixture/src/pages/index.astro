@@ -1,0 +1,25 @@
+---
+import { Badge, Frame, ModeSwitch, Section } from "odere_ds";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pack check</title>
+  </head>
+  <body>
+    <Frame leftLabel="Site" rightLabel="Page">
+      <ModeSwitch
+        slot="left"
+        dark="Dark"
+        light="Light"
+        toDark="Use dark"
+        toLight="Use light"
+      />
+      <Section id="one" title="One">
+        <Badge label="PASS" tone="pass" />
+      </Section>
+    </Frame>
+  </body>
+</html>

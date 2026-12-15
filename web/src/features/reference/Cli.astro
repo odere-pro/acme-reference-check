@@ -1,0 +1,14 @@
+---
+import { siteData } from "../../data";
+import Markdown from "../presentation/Markdown.astro";
+import { tableMarkdown } from "./markdown";
+import { cliTable, exitTable, variableTable } from "./reference";
+
+const options = tableMarkdown(cliTable(siteData.cli));
+const exits = `Exit codes of \`refgap check\`:\n\n${tableMarkdown(exitTable(siteData.cli))}`;
+const variables = tableMarkdown(variableTable(siteData.cli));
+---
+
+<Markdown markdown={options} />
+<Markdown markdown={exits} base="docs" />
+<Markdown markdown={variables} base="docs" />

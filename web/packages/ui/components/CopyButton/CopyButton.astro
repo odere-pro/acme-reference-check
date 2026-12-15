@@ -1,0 +1,58 @@
+---
+import type { Props } from "./CopyButton.types.ts";
+
+const { label, done, failed } = Astro.props;
+---
+
+<div class="copyable">
+  <slot />
+  <button
+    type="button"
+    class="copy"
+    data-ui-copy
+    data-label={label}
+    data-done={done}
+    data-failed={failed}
+  >
+    {label}
+  </button>
+</div>
+
+<script>
+  import { bindCopy } from "../../behaviours/copy.ts";
+
+  for (const button of document.querySelectorAll<HTMLElement>(
+    "[data-ui-copy]",
+  )) {
+    const source = button.parentElement?.querySelector("pre");
+    if (source) bindCopy(button, source, navigator.clipboard);
+  }
+</script>
+
+<style>
+  .copyable {
+    position: relative;
+  }
+
+  .copy {
+    position: absolute;
+    top: var(--ui-space-1);
+    right: var(--ui-space-1);
+    padding: var(--ui-gap-2) var(--ui-gap-6);
+    font: var(--ui-size-font-xs) var(--ui-font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-button);
+    color: var(--ui-color-muted);
+    background: var(--ui-color-raised);
+  }
+
+  .copy:hover {
+    color: var(--ui-color-accent);
+  }
+
+  @media print {
+    .copy {
+      display: none;
+    }
+  }
+</style>

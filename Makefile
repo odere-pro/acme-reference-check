@@ -16,7 +16,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
-        site bundle trace
+        bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check web-e2e
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -54,11 +54,12 @@ bench: ## p95 of the whole check through the local API with the real model (opt-
 probe: ## The daily probe: 5 golden cases through the gateway with the configured model (opt-in, uses the model). Exit 1 when a case does not give its label
 	PYTHONPATH=eval $(UV) python eval/probe.py
 
-check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure trace lint-context lint-layers type test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure trace lint-context lint-layers type test web-lint web-test pii-scan web-verify secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
-lint-code: ## Kit lint: no comments in Python code; no comment line other than the shebang in a tracked shell file
+lint-code: ## Kit lint: no comments in Python code and web code; no comment line other than the shebang in a tracked shell file
 	$(UV) python -m devkit_lints.lint_code
+	$(UV) python scripts/web_comments.py
 	@files="$$(git ls-files '*.sh')"; test -z "$$files" || awk 'FNR == 1 && /^#!/ { next } /^[[:space:]]*#/ { print FILENAME ":" FNR ": comment line in shell code"; found = 1 } END { exit found }' $$files
 
 lint-frontmatter: ## Kit lint: the front matter block of each Markdown file (hard rule 13). FM_BASE pins each timestamp
@@ -76,8 +77,9 @@ lint-structure: ## Structure lint: AGENTS.md files, tests folders, TODO.md files
 lint-layers: ## Import contracts of ADR 0003: the core does not import the boundary, only cli and api import pipeline
 	$(UV) lint-imports
 
-lint-tests: ## Kit lint: test determinism and requirement ids
+lint-tests: ## Kit lint: test determinism and requirement ids; each web test title starts with an R- ID
 	$(UV) python -m devkit_lints.lint_tests
+	$(UV) python scripts/web_trace.py
 
 lint-style: ## Kit lint: Simplified Technical English on every Markdown file
 	$(UV) python -m devkit_lints.lint_style
@@ -152,8 +154,30 @@ ai-inventory: ## Kit AI inventory: make ai-inventory WRITE=1
 diagrams: ## Write the SVG diagrams of docs/diagrams from scripts/diagrams.py
 	$(UV) python scripts/diagrams.py
 
-site: ## Build the presentation site into site/ from the repo files
-	$(UV) python scripts/build_site.py
-
-bundle: ## Zip the repo at REF (default HEAD) with the built site into out/bundle.zip: make bundle REF=v1.1.0
+bundle: web-build ## Zip the repo at REF (default HEAD) with the built site of web/dist into out/bundle.zip: make bundle REF=v1.1.0
 	$(UV) python scripts/site_bundle.py --ref $(or $(REF),HEAD)
+
+web-setup: ## Install the locked web tools from web/package-lock.json
+	npm --prefix web ci
+
+web-data: ## Write the site data as JSON and CSV into web/src/data
+	$(UV) python scripts/site_export.py
+
+web-build: web-data ## Build the Astro site into web/dist
+	npm --prefix web run build
+
+web-lint: ## ESLint, Stylelint, Prettier check and astro check of web/
+	npm --prefix web run lint
+
+web-test: ## Vitest of web/ with a coverage gate of 85 percent
+	npm --prefix web test
+
+web-verify: web-build pii-scan ## Build the site, scan the repo and web/dist for PII, then check the CSP and the inline code of each page
+	$(UV) python scripts/dist_pii.py
+	$(UV) python scripts/csp_check.py
+
+web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours and the JS budget of each page
+	npm --prefix web run e2e
+
+web-pack-check: ## Pack odere_ds and build a fixture app against the tarball only
+	bash scripts/web_pack_check.sh

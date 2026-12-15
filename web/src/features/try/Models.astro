@@ -1,0 +1,89 @@
+---
+import { Badge, type BadgeTone } from "odere_ds";
+import { siteData } from "../../data";
+import Markdown from "../presentation/Markdown.astro";
+import Source from "../presentation/Source.astro";
+import {
+  badgeOf,
+  FAILED_COLUMNS,
+  MODEL_COLUMNS,
+  modelLists,
+  type Badge as Result,
+} from "./models";
+
+const TONE: Record<Result, BadgeTone> = {
+  PASS: "pass",
+  FAIL: "fail",
+  REVIEW: "warn",
+  SKIP: "neutral",
+};
+const RETENTION =
+  "**Retention:** `zdr` is zero data retention. The provider keeps no copy of the prompt or the answer. `local` means that the data never leaves this computer.";
+const { passed, failed } = modelLists(siteData.models);
+const tables = [
+  { columns: MODEL_COLUMNS, models: passed },
+  { columns: FAILED_COLUMNS, models: failed },
+];
+---
+
+{tables.map(({ columns, models }, at) => (
+  <>
+    {at === 1 && (
+      <>
+        <Markdown markdown={RETENTION} />
+        <h3 id="models-that-do-not-pass">Models that do not pass</h3>
+      </>
+    )}
+    <table class="models" tabindex="0">
+      <thead>
+        <tr>
+          {columns.map((c) => (
+            <th class={c.kind || undefined}>{c.label}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {models.map((m) => (
+          <tr>
+            {columns.map((c) => (
+              <td class={c.kind || undefined}>
+                {c.kind === "name" ? (
+                  <code>{m.name}</code>
+                ) : c.key === "result" ? (
+                  <Badge label={m.result} tone={TONE[badgeOf(m.result)]} />
+                ) : (
+                  m[c.key]
+                )}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </>
+))}
+<Source name="models" />
+
+<style>
+  .models {
+    display: table;
+    width: 100%;
+    font-size: var(--ui-size-font-step-n1);
+  }
+  td.why {
+    min-width: var(--ui-width-cell-wide);
+    color: var(--ui-color-muted);
+  }
+  td.name {
+    min-width: var(--ui-width-cell-name);
+    overflow-wrap: anywhere;
+  }
+  td.name code {
+    padding: 0;
+    background: none;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

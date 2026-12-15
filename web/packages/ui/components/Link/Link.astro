@@ -1,0 +1,38 @@
+---
+import type { Props } from "./Link.types.ts";
+
+const {
+  href,
+  label,
+  variant = "default",
+  current = false,
+  external = false,
+} = Astro.props;
+---
+
+<a
+  class="link"
+  href={href}
+  data-variant={variant}
+  aria-current={current ? "page" : undefined}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener" : undefined}
+>
+  {label}
+</a>
+
+<style>
+  .link[data-variant="quiet"] {
+    color: var(--ui-color-muted);
+    text-decoration: none;
+  }
+
+  .link[data-variant="quiet"]:hover,
+  .link[data-variant="quiet"][aria-current] {
+    color: var(--ui-color-text);
+  }
+
+  .link[data-variant="quiet"][aria-current] {
+    font-weight: var(--ui-font-weight-medium);
+  }
+</style>

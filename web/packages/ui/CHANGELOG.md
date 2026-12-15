@@ -1,0 +1,27 @@
+---
+description: "The changes of each version of the design system package."
+tags: [changelog, design]
+timestamp: 2026-12-15T00:57:51Z
+---
+
+# Changelog
+
+**Bottom line:** each version of `odere_ds` follows semantic versioning (semver). A removed or renamed token, prop or export is a major version.
+
+## Unreleased
+
+- Add the design tokens in `tokens/tokens.json`: the dark mode, the light mode, print, the golden ratio type scale, the spacing, the widths and the breakpoints.
+- Add the build to `tokens.css` with the `--ui-` prefix, and the token lint.
+- Add the theme: the local fonts, the base styles, the type, the code classes and the print style.
+- Add the `mode.ts` behaviour and the `ModeSwitch` component.
+- Add the primitives `Badge`, `Figure`, `Kicker`, `Lead`, `Link` and `VisuallyHidden`.
+- Add the primitives `Button`, `ProgressBar` and `Table`, with the `progress.ts` behaviour.
+- Add the chart maths `charts.ts` and the `StatTiles` and `Legend` components.
+- Add the `BarChart` and `BulletChart` components.
+- Add `DataTable` and `CopyButton`, with the `csv-table.ts` and `copy.ts` behaviours.
+- Add `FilterBar`, with the `filters.ts` behaviour.
+- Add the layouts `Frame`, `Part`, `Section` and `DocLayout`.
+- Add `Toc` and `PartNav`, with the `scrollspy.ts` behaviour.
+- Give `Table` and `DataTable` a `tabindex` of 0, so the keyboard can scroll a wide table (axe rule `scrollable-region-focusable`).
+- Add the `catalogue` export, the procedure to apply a new design, and the `astro` peer dependency.
+- The label of `ModeSwitch` starts with its shown text, as Web Content Accessibility Guidelines (WCAG) 2.5.3 requires. A catalogue entry can give a `sample` for the slot.
