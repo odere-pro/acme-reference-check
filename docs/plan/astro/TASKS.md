@@ -41,4 +41,4 @@ timestamp: 2026-12-15T00:49:58Z
 - **Phase 2 and phase 3 in parallel:** W4 to W10 (the design system), and W11 to W15 (the data and the content).
 - **Phase 4:** W16, W17, W18, in this order.
 
-The design of each card is in architecture decision record (ADR) [0013](../../adr/0013-astro-site-and-design-system.md).
+The design of each card is in architecture decision record (ADR) [0025](../../adr/0025-astro-site-and-design-system.md).

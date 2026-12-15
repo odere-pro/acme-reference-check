@@ -174,7 +174,7 @@ describe("repo links plugin", () => {
     expect(Object.keys(pages)).toContain("faq.md");
     const faq = readFileSync(join(root, "docs", "faq.md"), "utf8");
     expect(html(toNodes(await real(faq, "docs")))).toContain(
-      "o/r/blob/main/docs/guardrails.md",
+      "o/r/blob/main/docs/usage.md",
     );
   });
 });

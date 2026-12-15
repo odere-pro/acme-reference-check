@@ -10,7 +10,7 @@ timestamp: 2026-12-15T01:38:54Z
 
 ## Why
 
-Architecture decision record (ADR) [0013](../../../../docs/adr/0013-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of the design system package.
+Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of the design system package.
 
 ## How
 

@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 # Team profile: the Astro site
 
-**Bottom line:** each role agent reads this file first. It takes each project fact from this file, from architecture decision record (ADR) 0013 and from `docs/plan/astro/TASKS.md`.
+**Bottom line:** each role agent reads this file first. It takes each project fact from this file, from architecture decision record (ADR) 0025 and from `docs/plan/astro/TASKS.md`.
 
 ## Audience
 
@@ -55,14 +55,14 @@ The strict CSP, the same look as the current site, and a design system package w
 ## Product sources
 
 spec/02-compiled-spec.md
-docs/adr/0013-astro-site-and-design-system.md
+docs/adr/0025-astro-site-and-design-system.md
 site/AGENTS.md
 
 ## Design sources
 
 AGENTS.md
 CONTRIBUTING.md
-docs/adr/0013-astro-site-and-design-system.md
+docs/adr/0025-astro-site-and-design-system.md
 docs/adr/0003-feature-packages.md
 site/style.css
 site/site.js

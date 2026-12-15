@@ -89,6 +89,9 @@ const good: Record<string, unknown> = {
   architecture: {
     latency_target_s: 2,
     nfr: { table: "| NFR | Target and measured |", sources: ["eval/cost.py"] },
+    patterns: "| Pattern | Where |",
+    pattern_why: "| Pattern | Why | Decision |",
+    sidecar: "The sidecar runs in the app process.",
   },
   data_review: { statuses: ["present"] },
   usage: { tests: "Run `make test`.", api: "Start the API." },

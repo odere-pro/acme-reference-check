@@ -47,13 +47,13 @@ describe("docs pages", () => {
 
   it("R-S4 gives each doc a slug, a link under the site base and a title", () => {
     const adr = docPage(
-      source("adr", "0013-astro", "../docs/adr/0013-astro.md"),
+      source("adr", "0025-astro", "../docs/adr/0025-astro.md"),
       "/site/",
     );
     expect(adr).toMatchObject({
-      slug: "adr/0013-astro",
-      href: "/site/docs/adr/0013-astro/",
-      title: "Title of 0013-astro",
+      slug: "adr/0025-astro",
+      href: "/site/docs/adr/0025-astro/",
+      title: "Title of 0025-astro",
       folder: "docs/adr",
     });
     expect(

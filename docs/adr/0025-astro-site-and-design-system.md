@@ -4,7 +4,7 @@ tags: [adr, docs, design]
 timestamp: 2026-12-15T00:49:58Z
 ---
 
-# ADR 0013: an Astro site, a design system package and a strict CSP
+# ADR 0025: an Astro site, a design system package and a strict CSP
 
 **Bottom line:** the presentation site will move from the Python generator to a static Astro build in `web/`. The design system will be the package `odere_ds` in `web/packages/ui`, with the current look and no project facts. Each page will have a strict Content Security Policy (CSP) meta tag with Trusted Types.
 

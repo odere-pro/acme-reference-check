@@ -4,7 +4,7 @@ tags: [todo, presentation]
 timestamp: 2026-12-15T01:38:54Z
 ---
 
-# TODO: web/src/features/architecture
+# TODO: architecture
 
 **Bottom line:** 1 open item. Remove an item when it is done.
 

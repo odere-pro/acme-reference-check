@@ -10,7 +10,7 @@ timestamp: 2026-12-15T00:55:08Z
 
 ## Why
 
-Architecture decision record (ADR) [0013](../../../docs/adr/0013-astro-site-and-design-system.md) keeps the design system apart from the site. Then other projects can use it, and the package can move to its own repo with no code change.
+Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-design-system.md) keeps the design system apart from the site. Then other projects can use it, and the package can move to its own repo with no code change.
 
 ## How
 

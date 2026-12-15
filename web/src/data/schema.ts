@@ -177,6 +177,9 @@ export const schemas = {
       table: text.min(1),
       sources: z.array(text.min(1)).min(1),
     }),
+    patterns: text.min(1),
+    pattern_why: text.min(1),
+    sidecar: text.min(1),
   }),
   data_review: z.strictObject({
     statuses: z.array(status).min(1),

@@ -114,7 +114,7 @@ def csp_problems(page: Page) -> list[str]:
     if not in_head:
         return ["the CSP meta tag is not in <head>"]
     if content != POLICY:
-        return ["the CSP meta tag differs from the policy of ADR 0013"]
+        return ["the CSP meta tag differs from the policy of ADR 0025"]
     if at != page.charset_at + 1:
         return ["the CSP meta tag is not the first element after the charset"]
     return []

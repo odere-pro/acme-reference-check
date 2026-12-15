@@ -136,6 +136,16 @@ def test_the_architecture_data_holds_the_latency_target_and_the_nfr_table(out: P
     assert arch["nfr"]["sources"] and all((ROOT / p).exists() for p in arch["nfr"]["sources"])
 
 
+def test_the_architecture_data_holds_the_patterns_and_the_sidecar(out: Path) -> None:
+    arch = load(out, "architecture")
+    assert isinstance(arch, dict)
+    patterns = (ROOT / "docs" / "patterns.md").read_text(encoding="utf-8")
+    design = (ROOT / "docs" / "system-design.md").read_text(encoding="utf-8")
+    assert arch["patterns"].startswith("|") and arch["patterns"].splitlines()[0] in patterns
+    assert arch["pattern_why"].startswith("| Pattern | Why | Decision |")
+    assert arch["sidecar"].strip() and arch["sidecar"].strip().splitlines()[0] in design
+
+
 def test_the_data_review_holds_the_statuses(out: Path) -> None:
     review = load(out, "data_review")
     assert isinstance(review, dict)

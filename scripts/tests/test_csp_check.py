@@ -14,8 +14,8 @@ def page(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
 
 
-def test_policy_is_the_one_of_adr_0013() -> None:
-    adr = (ROOT / "docs/adr/0013-astro-site-and-design-system.md").read_text(encoding="utf-8")
+def test_policy_is_the_one_of_adr_0025() -> None:
+    adr = (ROOT / "docs/adr/0025-astro-site-and-design-system.md").read_text(encoding="utf-8")
     assert f"`{csp_check.POLICY}`" in adr
 
 
@@ -27,7 +27,7 @@ def test_good_page_has_no_problem() -> None:
     ("name", "problem"),
     [
         ("no-csp.html", "no CSP meta tag"),
-        ("other-csp.html", "the CSP meta tag differs from the policy of ADR 0013"),
+        ("other-csp.html", "the CSP meta tag differs from the policy of ADR 0025"),
         ("late-csp.html", "the CSP meta tag is not the first element after the charset"),
         ("inline-script.html", "inline <script>"),
         ("inline-style.html", "inline <style>"),

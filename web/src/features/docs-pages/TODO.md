@@ -4,7 +4,7 @@ tags: [todo, docs]
 timestamp: 2026-12-15T02:02:03Z
 ---
 
-# TODO: web/src/features/docs-pages
+# TODO: docs-pages
 
 **Bottom line:** 2 open items. Remove an item when it is done.
 

@@ -4,7 +4,7 @@ tags: [todo, presentation]
 timestamp: 2026-12-15T01:47:57Z
 ---
 
-# TODO: web/src/features/faq
+# TODO: faq
 
 **Bottom line:** 1 open item. Remove an item when it is done.
 

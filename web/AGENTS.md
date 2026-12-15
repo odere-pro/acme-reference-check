@@ -10,7 +10,7 @@ timestamp: 2026-12-15T00:55:08Z
 
 ## Why
 
-Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design-system.md) moves the site to Astro. A static build gives pages with no inline code, so a strict Content Security Policy (CSP) can apply. A separate package lets other projects use the components.
+Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design-system.md) moves the site to Astro. A static build gives pages with no inline code, so a strict Content Security Policy (CSP) can apply. A separate package lets other projects use the components.
 
 ## How
 
@@ -25,7 +25,7 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 | `vitest.config.ts` | Vitest with v8 coverage and a gate of 85% |
 | `src/lib/url.ts` | `withBase`: joins the base path of the site and a page path |
 | `src/layouts/Frame.astro` | The frame of each page: the `head` with the Content Security Policy (CSP) meta tag as the first element after the charset, and the `body` |
-| `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0013 |
+| `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0025 |
 | `public/theme-init.js` | Sets the saved mode before the first paint. An external file, because the CSP allows no inline script |
 | `src/pages/index.astro` | The one page of the presentation |
 | `src/content.config.ts`, `src/pages/docs/[...slug].astro` | The collections of `docs/` and `docs/adr/`, and one page for each doc. See `src/features/docs-pages/AGENTS.md` |

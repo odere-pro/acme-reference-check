@@ -358,22 +358,33 @@ def faq() -> str:
     return "".join(out)
 
 
-def patterns() -> str:
+def patterns_md() -> str:
     part = part_of(read("docs/patterns.md"), "Patterns on the diagrams")
-    return md("\n".join(line for line in part.splitlines() if line.startswith("|")), "docs")
+    return "\n".join(line for line in part.splitlines() if line.startswith("|"))
 
 
-def pattern_why() -> str:
+def patterns() -> str:
+    return md(patterns_md(), "docs")
+
+
+def pattern_why_md() -> str:
     part = part_of(read("docs/patterns.md"), "Pattern map")
     rows = [line.strip("|").split(" | ") for line in part.splitlines() if line.startswith("| ")][1:]
     table = ["| Pattern | Why | Decision |", "|---|---|---|"]
     table += [f"| {r[0].strip()} | {r[1].strip()} | {r[3].strip()} |" for r in rows]
-    return "<h3>Why each pattern</h3>" + md("\n".join(table), "docs")
+    return "\n".join(table)
+
+
+def pattern_why() -> str:
+    return "<h3>Why each pattern</h3>" + md(pattern_why_md(), "docs")
+
+
+def sidecar_md() -> str:
+    return after_heading(part_of(read("docs/system-design.md"), "The sidecar and the kernel", "####"))
 
 
 def sidecar() -> str:
-    part = part_of(read("docs/system-design.md"), "The sidecar and the kernel", "####")
-    return "<h3>The sidecar and the kernel</h3>" + md(after_heading(part), "docs")
+    return "<h3>The sidecar and the kernel</h3>" + md(sidecar_md(), "docs")
 
 
 def legend() -> str:

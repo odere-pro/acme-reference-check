@@ -10,7 +10,6 @@ export type NoteView = {
 };
 export type Facets = { filters: string[] };
 
-
 export function noteView(id: string, note: Note): NoteView {
   const medications = note.medications.map((m) => `${m.text} (${m.status})`);
   const labs = note.labs.map((lab) => `${lab.code}, ${lab.effective}`);

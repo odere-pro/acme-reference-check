@@ -10,7 +10,7 @@ timestamp: 2026-12-15T02:02:03Z
 
 ## Why
 
-Architecture decision record (ADR) [0013](../../../../docs/adr/0013-astro-site-and-design-system.md) says that the docs pages read `docs/**/*.md` directly. Each doc stays in one place, and the site shows it with no copy.
+Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) says that the docs pages read `docs/**/*.md` directly. Each doc stays in one place, and the site shows it with no copy.
 
 ## How
 
