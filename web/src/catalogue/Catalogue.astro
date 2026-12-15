@@ -1,0 +1,55 @@
+---
+import { catalogue, Frame, Kicker, Link, Section } from "odere_ds";
+
+type View = (props: Record<string, unknown>) => unknown;
+
+const id = (name: string) => `ds-${name.toLowerCase()}`;
+---
+
+<Frame leftLabel="Components" rightLabel="Cases">
+  <nav slot="left" aria-label="Components">
+    <ol class="list">
+      {catalogue.map((entry) => (
+        <li>
+          <Link
+            href={`#${id(entry.name)}`}
+            label={entry.name}
+            variant="quiet"
+          />
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <div>
+    <h1>Design system</h1>
+    {catalogue.map((entry) => {
+      const Component = entry.component as unknown as View;
+      return (
+        <Section id={id(entry.name)} title={entry.name}>
+          {entry.page ? (
+            <p>A page layout. The site pages show it.</p>
+          ) : (
+            Object.entries(entry.fixtures).map(([name, props]) => (
+              <div class="case">
+                <Kicker text={name} />
+                <Component {...(props as Record<string, unknown>)} />
+              </div>
+            ))
+          )}
+        </Section>
+      );
+    })}
+  </div>
+</Frame>
+
+<style>
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .case {
+    margin: var(--ui-space-4) 0;
+  }
+</style>
