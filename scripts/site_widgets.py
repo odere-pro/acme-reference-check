@@ -235,6 +235,7 @@ TODO_GROUPS = (
         ),
     ),
     ("Data and eval", ("data", "eval")),
+    ("The site", ("web",)),
 )
 TODO_POINTED = ("src/api",)
 
