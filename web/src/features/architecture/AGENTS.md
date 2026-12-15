@@ -19,6 +19,11 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `diagrams.ts` | `diagram` gives each id of an SVG a prefix with the diagram name and takes the caption from its `title`. An element outside the SVG allow list of `web/src/lib/nodes.ts` stops the build |
 | `latency.ts` | `latencyProps`: the steps, the sum, the target from `docs/architecture.md` and the measured p95 |
 | `nfr.ts` | `markNfr` makes the words Target and Measured bold in each cell |
+| `Diagram.astro` | The `{{diagram: name}}` widget: the SVG of `docs/diagrams/<name>.svg` in a Figure, with its title as the caption. The style maps each colour of the SVG to a token, so the diagram follows the mode |
+| `Nfr.astro` | The `{{nfr}}` widget: the NFR table with the marks of `nfr.ts`, and the `Sources:` line |
+| `Latency.astro` | The `{{latency}}` widget: the BarChart of the latency budget, the target and the measured p95, and the CSV link |
+| `Design.astro`, `Patterns.astro`, `PatternWhy.astro`, `Sidecar.astro` | The `{{patterns}}`, `{{pattern_why}}` and `{{sidecar}}` widgets: the Markdown of the `architecture` site data, each with its heading |
+| `widgets.test.ts` | Each widget with the Astro Container API and the synthetic site data |
 | `architecture.test.ts` | The ids, the SVG attribute names, the latency props and the NFR marks |
 
 - **Check:** `npx vitest run src/features/architecture` in `web/`.

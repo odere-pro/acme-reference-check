@@ -1,4 +1,10 @@
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import Diagram from "../architecture/Diagram.astro";
+import Latency from "../architecture/Latency.astro";
+import Nfr from "../architecture/Nfr.astro";
+import PatternWhy from "../architecture/PatternWhy.astro";
+import Patterns from "../architecture/Patterns.astro";
+import Sidecar from "../architecture/Sidecar.astro";
 import Tiles from "../overview/Tiles.astro";
 import Api from "../reference/Api.astro";
 import Cli from "../reference/Cli.astro";
@@ -20,4 +26,10 @@ export const widgetComponents: Partial<
   make: Make,
   openapi: Openapi,
   api: Api,
+  diagram: Diagram,
+  nfr: Nfr,
+  patterns: Patterns,
+  pattern_why: PatternWhy,
+  sidecar: Sidecar,
+  latency: Latency,
 };
