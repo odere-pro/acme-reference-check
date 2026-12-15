@@ -151,5 +151,5 @@ On 2026-12-14 the owner put the rest of the 3 extras out of scope. Section 8 lis
 
 ## 9. Trace check
 
-- Each R- ID names one or more `B-` IDs of [01-requirements.md](01-requirements.md). Each R- ID from R-M1 to R-S3 comes from `decisions/2-requirements.md` in the input pack. R-S4 to R-S6 come from architecture decision record (ADR) 0025. The owner approved them with the plan on 2026-12-15. R-S7 comes from the CI plan in `docs/plan/ci/TASKS.md`. The owner approved it on 2026-12-15.
+- Each R- ID names one or more `B-` IDs of [01-requirements.md](01-requirements.md). Each R- ID from R-M1 to R-S3 comes from `decisions/2-requirements.md` in the input pack. R-S4 to R-S6 come from architecture decision record (ADR) 0025. The owner approved them with the plan on 2026-12-15. R-S7 comes from the CI plan of the owner. The owner approved it on 2026-12-15.
 - The PM accepts or rejects this file at the end of stage 2.
