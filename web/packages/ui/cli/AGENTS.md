@@ -17,6 +17,8 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 | File | What it holds |
 |---|---|
 | `serve.ts` | `serve`: the first build, the static server, the watch, the build after a change and the build events. `commandBuild` runs a build command and gives its time and its exit code. `fsWatch` watches a folder tree and skips `node_modules`, `dist`, `.astro`, `coverage` and the built `tokens/tokens.css` |
+| `ds.ts` | `run`: the subcommands `list`, `show <Name>` and `usage <Name>` of the `ds` command, each with `--json` |
+| `cli-ds.ts` | The command: the `bin` entry `ds` of `package.json` and `make ds ARGS="..."` run it. It uses `src/` in the current folder as the site |
 | `save.ts` | `saveTokens`: the route `POST /__ds/tokens`. It checks a new token set and writes `tokens/tokens.json` |
 | `cli-serve.ts` | The command: `make ds-serve` runs it. It reads the base path from `web/astro.config.mjs`. Each build runs `npm run tokens` in the package, then `npm run build` in `web/`. It adds the save route |
 
@@ -32,5 +34,12 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
   4. The token build, the token lint of the package and `web/src/`, and the contrast check must pass. Else the answer is 422 with the name of the check and the count of problems.
   5. The endpoint writes a new temp file with a random name in Prettier form, with the Prettier configuration of the repo. Then it renames the temp file to `tokens/tokens.json`. When the write or the rename fails, it removes the temp file and the answer is 500. It writes no other file. Then it starts a build, and the event endpoint gives the result.
 - **Answers:** each answer of the save endpoint is a JSON object with a `result` code, for example `{"result":"saved"}`. An answer has no token value and no file content. The server does not check the `Host` header for a `GET`, because a static file needs no check.
+- **`ds` command:**
+  - `list` gives each component, layout and pattern with its page, and `--json` adds each page of `workbench.json`.
+  - `show <Name>` gives the kind, the page, the folder, the fixture names, the props from `X.types.ts` and the Bottom line of the folder `AGENTS.md`.
+  - `usage <Name>` gives each file and line in the site that imports the component from `odere_ds` or uses its tag.
+  - The output has names, paths, line numbers and codes only. It has no fixture value and no file text.
+  - The exit code is 0 for a result and 2 for bad use, for example an unknown name. A failed check gives 1.
+  - Node does not strip the types of a file under `node_modules`. Thus the `bin` entry runs in this repo, where `odere_ds` is a link to the package folder. A packed copy needs a JavaScript build of the command first.
 - **Gate:** `make ds-serve ARGS="--once"` builds, serves, sends one request to the base path and stops. It fails when the build fails or the status is not 200.
 - **Tests:** each test title starts with `R-S6`. The tests use a temp folder, a temp copy of `tokens.json`, a fake build and a fake watch. They do not run `astro build`.

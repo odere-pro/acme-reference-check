@@ -22,6 +22,7 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 | `components/` | One folder for each component. See [components/AGENTS.md](components/AGENTS.md) |
 | `layouts/` | The page frame, the parts, the sections and the document page. See [layouts/AGENTS.md](layouts/AGENTS.md) |
 | `workbench/` | The Astro integration `odere_ds/workbench`: the design pages and the `workbench.json` data. See [workbench/AGENTS.md](workbench/AGENTS.md) |
+| `cli/` | The `ds` command and `ds serve`, for people and agents. See [cli/AGENTS.md](cli/AGENTS.md) |
 | `index.ts` | The public API. Another package imports only from this file and from the paths in `exports` of `package.json` |
 | `CHANGELOG.md` | The changes of each version. The version follows semantic versioning (semver) |
 

@@ -16,7 +16,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
-        bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check web-e2e ds-serve
+        bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check web-e2e ds-serve ds
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -181,6 +181,9 @@ web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the beha
 
 ds-serve: web-data ## Build the site, serve web/dist on 127.0.0.1 and build again after a change: make ds-serve ARGS="--once"
 	node web/packages/ui/cli/cli-serve.ts $(ARGS)
+
+ds: ## The ds command of odere_ds on web/src: make ds ARGS="list", ARGS="show Badge --json", ARGS="usage Badge"
+	@cd web && node packages/ui/cli/cli-ds.ts $(ARGS)
 
 web-pack-check: ## Pack odere_ds and build a fixture app against the tarball only
 	bash scripts/web_pack_check.sh
