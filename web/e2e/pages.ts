@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-export { watch } from "../packages/ui/cli/probe.ts";
+export { type Watch, watch } from "../packages/ui/cli/probe.ts";
 
 export const DIST = join(import.meta.dirname, "..", "dist");
 
