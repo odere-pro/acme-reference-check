@@ -1,3 +1,11 @@
+export { default as DocLayout } from "./layouts/DocLayout/DocLayout.astro";
+export type { Props as DocLayoutProps } from "./layouts/DocLayout/DocLayout.types.ts";
+export { default as Frame } from "./layouts/Frame/Frame.astro";
+export type { Props as FrameProps } from "./layouts/Frame/Frame.types.ts";
+export { default as Part } from "./layouts/Part/Part.astro";
+export type { Props as PartProps } from "./layouts/Part/Part.types.ts";
+export { default as Section } from "./layouts/Section/Section.astro";
+export type { Props as SectionProps } from "./layouts/Section/Section.types.ts";
 export { default as CopyButton } from "./components/CopyButton/CopyButton.astro";
 export type { Props as CopyButtonProps } from "./components/CopyButton/CopyButton.types.ts";
 export { default as DataTable } from "./components/DataTable/DataTable.astro";

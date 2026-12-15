@@ -1,0 +1,23 @@
+---
+import Kicker from "../../components/Kicker/Kicker.astro";
+import Frame from "../Frame/Frame.astro";
+import type { Props } from "./DocLayout.types.ts";
+
+const { title, kicker, leftLabel, rightLabel } = Astro.props;
+---
+
+<Frame leftLabel={leftLabel} rightLabel={rightLabel}>
+  <slot name="left" slot="left" />
+  <article class="doc">
+    {kicker && <Kicker text={kicker} />}
+    <h1>{title}</h1>
+    <slot />
+  </article>
+  <slot name="right" slot="right" />
+</Frame>
+
+<style>
+  .doc :global(:is(p, ul, ol, h2, h3, h4, blockquote, dl)) {
+    max-width: var(--ui-width-measure);
+  }
+</style>
