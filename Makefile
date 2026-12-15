@@ -16,7 +16,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
-        site bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check
+        site bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check web-e2e
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -177,6 +177,9 @@ web-test: ## Vitest of web/ with a coverage gate of 85 percent
 
 web-verify: web-build pii-scan ## Build the site, scan for PII, then check the CSP and the inline code of each page
 	$(UV) python scripts/csp_check.py
+
+web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours and the JS budget of each page
+	npm --prefix web run e2e
 
 web-pack-check: ## Pack odere_ds and build a fixture app against the tarball only
 	bash scripts/web_pack_check.sh

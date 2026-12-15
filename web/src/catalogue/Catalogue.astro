@@ -32,7 +32,9 @@ const id = (name: string) => `ds-${name.toLowerCase()}`;
             Object.entries(entry.fixtures).map(([name, props]) => (
               <div class="case">
                 <Kicker text={name} />
-                <Component {...(props as Record<string, unknown>)} />
+                <Component {...(props as Record<string, unknown>)}>
+                  {entry.sample && <pre>{entry.sample}</pre>}
+                </Component>
               </div>
             ))
           )}

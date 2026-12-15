@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { Frame as UiFrame } from "odere_ds";
 import { siteData } from "../../data";
 import {
   docNodes,
@@ -8,6 +9,7 @@ import {
   type DocPage,
   type NavGroup,
 } from "../../features/docs-pages/nav";
+import { diagramUrls, docImages } from "../../features/docs-pages/images";
 import Nodes from "../../features/presentation/Nodes.astro";
 import Frame from "../../layouts/Frame.astro";
 import { markdownRenderer } from "../../lib/markdown";
@@ -52,34 +54,43 @@ const render = markdownRenderer({
   branch: siteData.author.branch,
   kindOf: kindIn(repoRoot()),
 });
-const nodes = docNodes(
-  toNodes(await render(link.body, link.folder)),
-  link.slug,
+const diagrams = diagramUrls(
+  import.meta.glob<string>("../../../../docs/diagrams/*.svg", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+);
+const nodes = docImages(
+  docNodes(toNodes(await render(link.body, link.folder)), link.slug),
+  diagrams,
 );
 ---
 
 <Frame title={link.title}>
-  <nav aria-label="Docs">
-    {groups.map((group) => (
-      <section>
-        <h2>{group.folder}</h2>
-        <ul>
-          {group.links.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={item.slug === link.slug ? "page" : undefined}
-              >
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </nav>
-  <main>
-    <p>{link.description}</p>
-    <Nodes nodes={nodes} />
-  </main>
+  <UiFrame leftLabel="Docs" rightLabel="Outline">
+    <nav slot="left" aria-label="Docs">
+      {groups.map((group) => (
+        <section>
+          <h2>{group.folder}</h2>
+          <ul>
+            {group.links.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={item.slug === link.slug ? "page" : undefined}
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
+    <div>
+      <p>{link.description}</p>
+      <Nodes nodes={nodes} />
+    </div>
+  </UiFrame>
 </Frame>

@@ -23,3 +23,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Add the layouts `Frame`, `Part`, `Section` and `DocLayout`.
 - Add `Toc` and `PartNav`, with the `scrollspy.ts` behaviour.
 - Add the `catalogue` export, the procedure to apply a new design, and the `astro` peer dependency.
+- The label of `ModeSwitch` starts with its shown text, as Web Content Accessibility Guidelines (WCAG) 2.5.3 requires. A catalogue entry can give a `sample` for the slot.

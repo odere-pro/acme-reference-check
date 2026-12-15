@@ -48,10 +48,11 @@ export function bindModeSwitch(
     const dark = mode() === "dark";
     buttons.forEach((button) => {
       const data = button.dataset;
-      button.textContent = (dark ? data.dark : data.light) ?? "";
+      const shown = (dark ? data.dark : data.light) ?? "";
+      button.textContent = shown;
       button.setAttribute(
         "aria-label",
-        (dark ? data.toLight : data.toDark) ?? "",
+        `${shown}: ${(dark ? data.toLight : data.toDark) ?? ""}`,
       );
     });
   };

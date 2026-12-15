@@ -55,6 +55,11 @@ const { leftLabel, rightLabel } = Astro.props;
       var(--ui-size-tail);
   }
 
+  .side :global(li),
+  .outline :global(li) {
+    padding-block: var(--ui-gap-2);
+  }
+
   main > :global(*) {
     width: 100%;
     max-width: var(--ui-width-frame);
