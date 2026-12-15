@@ -14,3 +14,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Add the build to `tokens.css` with the `--ui-` prefix, and the token lint.
 - Add the theme: the local fonts, the base styles, the type, the code classes and the print style.
 - Add the `mode.ts` behaviour and the `ModeSwitch` component.
+- Add the primitives `Badge`, `Figure`, `Kicker`, `Lead`, `Link` and `VisuallyHidden`.
