@@ -47,7 +47,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/AGENTS.md`, `TODO.md` | The rules of `src/`, and the open items of `web/` |
 
 - **Install:** `make web-setup` runs `pnpm install --frozen-lockfile`. Use the Node.js version of `.nvmrc` and the pnpm version of `packageManager`. Run a tool of the site with `pnpm exec`, for example `pnpm exec vitest run src/lib`.
-- **No hidden dependency:** each package declares each package that its code imports. pnpm links only the declared packages into `node_modules/`. A package in a parent `node_modules/` can still resolve, so the reviewer checks the imports of a change against `package.json`.
+- **No hidden dependency:** each package declares each package that its code imports. pnpm links only the declared packages into `node_modules/`. A package in a parent `node_modules/` can still resolve, so `packages/ui/package.test.ts` and `src/lib/package.test.ts` check each import against `package.json` in `make web-test`.
 - **Pack check:** `make web-pack-check` packs `odere_ds` and builds `pack-fixture/` outside the repo. Thus the package needs nothing from `src/`.
 - **Build:** `make web-build` writes the site into `dist/`. `dist/`, `node_modules/` and `.astro/` are not in Git.
 - **Lint:** `make web-lint` runs ESLint, Stylelint, the Prettier check, `astro check` and the token lint of `src/`. `make check` runs it.
