@@ -28,6 +28,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0025 |
 | `public/theme-init.js` | Sets the saved mode before the first paint. An external file, because the CSP allows no inline script |
 | `src/pages/index.astro` | The one page of the presentation |
+| `src/pages/openapi.json.ts` | The OpenAPI schema of the code as a file of the site. The `{{openapi}}` widget links it |
 | `src/pages/data/[name].csv.ts` | One download file for each CSV file of the site data. A widget links it with `features/presentation/Source.astro` |
 | `src/content.config.ts`, `src/pages/docs/[...slug].astro` | The collections of `docs/` and `docs/adr/`, and one page for each doc. See `src/features/docs-pages/AGENTS.md` |
 | `src/data/` | `schema.ts` and `load.ts`: the Zod schemas of the site data. `index.ts` loads the data, and `pages/index.astro` imports it, so a missing file, an extra file or bad data stops the build. Each page that uses the site data imports it from `src/data`. Do not remove the import in `pages/index.astro`: it is the build gate. `scripts/site_export.py` writes the JSON and CSV files here. They are not in Git. `csv.ts` gives the text of each CSV file. `tests/fixtures/` holds a synthetic test personal identity number, which the schema must refuse, and the synthetic site data of the widget tests |
