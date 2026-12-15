@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from build_site import PAGES, PARTS
 from site_data import all_csv
 from site_export import DATASETS, cli_table, export, main
 from site_widgets import TODO_GROUPS
@@ -117,6 +118,13 @@ def test_the_author_data_names_the_repo_and_each_link(out: Path) -> None:
     assert isinstance(author, dict)
     assert author["repo"].startswith("https://github.com/") and author["branch"] == "main"
     assert [link["name"] for link in author["links"]] == ["LinkedIn", "Blog", "GitHub"]
+
+
+def test_the_parts_follow_the_page_order_and_each_has_a_file(out: Path) -> None:
+    parts = load(out, "parts")
+    assert isinstance(parts, list)
+    assert [p["name"] for p in parts] == [name for name, _ in PARTS]
+    assert all((ROOT / PAGES / f"{p['name']}.md").is_file() and p["minutes"] >= 1 for p in parts)
 
 
 def test_no_export_file_names_a_team_member(out: Path) -> None:

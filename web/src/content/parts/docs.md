@@ -48,33 +48,33 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 
 ### Idea
 
-- [The decision: rules decide, the model only extracts](../../docs/adr/0001-rules-decide-model-extracts.md)
-- [The eval results](../../eval/RESULTS.md)
-- [The compiled spec and the idea scores](../../spec/02-compiled-spec.md)
+- [The decision: rules decide, the model only extracts](../../../../docs/adr/0001-rules-decide-model-extracts.md)
+- [The eval results](../../../../eval/RESULTS.md)
+- [The compiled spec and the idea scores](../../../../spec/02-compiled-spec.md)
 
 ### Run and test
 
-- [The usage guide](../../docs/usage.md)
-- [Change the model and use the fallback](../../docs/guide-models.md)
-- [The test plan](../../docs/test-plan.md)
-- [The security items of the API](../../src/api/TODO.md)
-- [The saved demo output with the local model](../demo)
+- [The usage guide](../../../../docs/usage.md)
+- [Change the model and use the fallback](../../../../docs/guide-models.md)
+- [The test plan](../../../../docs/test-plan.md)
+- [The security items of the API](../../../../src/api/TODO.md)
+- [The saved demo output with the local model](../../../../site/demo)
 
 ### Architecture
 
-- [The architecture in full](../../docs/architecture.md)
-- [The system design](../../docs/system-design.md)
-- [ADR 0002: the hard limit of 10 s and the target of 2 s](../../docs/adr/0002-model-time-limit-10s.md)
-- [ADR 0007: the model choice and the local fallback](../../docs/adr/0007-model-choice-and-local-fallback.md)
+- [The architecture in full](../../../../docs/architecture.md)
+- [The system design](../../../../docs/system-design.md)
+- [ADR 0002: the hard limit of 10 s and the target of 2 s](../../../../docs/adr/0002-model-time-limit-10s.md)
+- [ADR 0007: the model choice and the local fallback](../../../../docs/adr/0007-model-choice-and-local-fallback.md)
 
 ### How I built it
 
-- [How a change flows](../../CONTRIBUTING.md)
-- [The changes of each release](../../CHANGELOG.md)
-- [The agent review of the validate diffs](../../docs/reviews/agent-review.md)
+- [How a change flows](../../../../CONTRIBUTING.md)
+- [The changes of each release](../../../../CHANGELOG.md)
+- [The agent review of the validate diffs](../../../../docs/reviews/agent-review.md)
 
 ### Practices
 
-- [The guardrails in full](../../docs/guardrails.md)
-- [The developer experience in full](../../docs/dx.md)
-- [The FAQ](../../docs/faq.md)
+- [The guardrails in full](../../../../docs/guardrails.md)
+- [The developer experience in full](../../../../docs/dx.md)
+- [The FAQ](../../../../docs/faq.md)

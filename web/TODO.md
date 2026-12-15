@@ -15,3 +15,4 @@ timestamp: 2026-12-15T00:55:08Z
 | Skip `it(` and `test(` inside a string in `scripts/web_trace.py` | `CALL` also matches the text `it(x)` in a string and reports a title that is not a string literal | owner |
 | Read `//` in plain text and in an unquoted `href` inside an Astro expression in `scripts/web_comments.py` | `expressions()` reads each `{…}` as code, so a URL or a `//` in text is a false comment | owner |
 | Match the braces and the closing tags of an Astro template in `scripts/web_comments.py` | `</` starts a regex skip that can hide a `//`. A brace in a string, like `{"{"}`, breaks the brace count | owner |
+| Check the heading ids against the section ids of the frame | `src/lib/markdown.ts` adds an id to each heading, and the old page did not (card W17) | owner |
