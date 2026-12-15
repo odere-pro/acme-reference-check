@@ -1,0 +1,26 @@
+---
+description: "The components of the package: one folder for each component, with its types, fixtures, test and props table."
+tags: [agents, design]
+timestamp: 2026-12-15T01:06:10Z
+---
+
+# components
+
+**Bottom line:** each component has one folder with 5 files: `X.astro`, `X.types.ts`, `X.fixtures.ts`, `X.test.ts` and `AGENTS.md`. Each file has 150 lines or less.
+
+## Why
+
+A component gets all its text and numbers through props and slots. Thus it holds no project fact, and the `/design` page can show each one from its fixtures.
+
+## How
+
+| Component | What it shows |
+|---|---|
+| [ModeSwitch](ModeSwitch/AGENTS.md) | The button that switches between the dark mode and the light mode |
+
+## Rules
+
+- **Types:** `X.types.ts` exports `Props`.
+- **Fixtures:** `X.fixtures.ts` exports `fixtures`, a record of named props.
+- **Styles:** scoped styles only, with the `--ui-` variables only. No `style` attribute and no inline handler.
+- **Tests:** `X.test.ts` renders the component with the Astro Container API.

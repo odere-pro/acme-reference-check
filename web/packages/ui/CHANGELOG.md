@@ -13,3 +13,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Add the design tokens in `tokens/tokens.json`: the dark mode, the light mode, print, the golden ratio type scale, the spacing, the widths and the breakpoints.
 - Add the build to `tokens.css` with the `--ui-` prefix, and the token lint.
 - Add the theme: the local fonts, the base styles, the type, the code classes and the print style.
+- Add the `mode.ts` behaviour and the `ModeSwitch` component.

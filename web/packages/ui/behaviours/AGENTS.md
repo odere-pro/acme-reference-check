@@ -1,0 +1,24 @@
+---
+description: "The headless behaviours of the package: pure functions and binders that use the Document Object Model (DOM) only."
+tags: [agents, design]
+timestamp: 2026-12-15T01:06:10Z
+---
+
+# behaviours
+
+**Bottom line:** each file holds the logic of one behaviour, with no style and no text of its own. A component calls the binder from its `<script>` module.
+
+## Why
+
+The logic is easy to test without a browser. The same logic can serve another component or another site.
+
+## How
+
+| File | What it does |
+|---|---|
+| `mode.ts` | Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key `theme` |
+
+## Rules
+
+- **Document Object Model (DOM) only:** build nodes with `createElement` and `textContent`. Do not use `innerHTML`. Do not set a `style` attribute.
+- **Binders:** a binder takes its window parts as an argument and returns a function that removes its listeners.
