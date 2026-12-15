@@ -28,6 +28,7 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 | `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0013 |
 | `public/theme-init.js` | Sets the saved mode before the first paint. An external file, because the CSP allows no inline script |
 | `src/pages/index.astro` | The one page of the presentation |
+| `src/data/` | `schema.ts` and `load.ts`: the Zod schemas of the site data. `scripts/site_export.py` writes the JSON and CSV files here. They are not in Git. Bad data stops the build |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 
 - **Install:** `make web-setup` runs `npm ci`. Use the Node.js version of `.nvmrc`.
