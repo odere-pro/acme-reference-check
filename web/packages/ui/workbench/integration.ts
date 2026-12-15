@@ -14,6 +14,7 @@ const ROUTES = [
   ["/workbench.json", "endpoint.ts"],
   ["/patterns/[pattern]", "pages/pattern.astro"],
   ["/[kind]/[name]", "pages/entry.astro"],
+  ["/[kind]/[name]/[fixture]", "pages/fixture.astro"],
 ] as const;
 
 export default function workbench(options: Options = {}): AstroIntegration {

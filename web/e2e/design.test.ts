@@ -27,10 +27,24 @@ test("R-S6 the site serves design/workbench.json", async ({ request }) => {
   );
 });
 
+test("R-S6 the site builds each page of design/workbench.json", async ({
+  request,
+}) => {
+  const response = await request.get("design/workbench.json");
+  const data = (await response.json()) as { pages: string[] };
+  expect(data.pages.length).toBeGreaterThan(1);
+  for (const path of data.pages)
+    expect(pages, path).toContain(`design/${path}`);
+});
+
 test("R-S6 each design link opens a built page and marks the current page", async ({
   page,
 }) => {
-  for (const path of ["design/", "design/components/badge/"]) {
+  for (const path of [
+    "design/",
+    "design/layouts/frame/",
+    "design/components/badge/",
+  ]) {
     await page.goto(path);
     const hrefs = await page
       .locator("nav a, main a")
@@ -44,4 +58,18 @@ test("R-S6 each design link opens a built page and marks the current page", asyn
   await expect(
     page.locator("nav").getByRole("link", { name: "Badge", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+});
+
+test("R-S6 a fixture page shows the fixture alone", async ({
+  page,
+  request,
+}) => {
+  await page.goto("design/components/badge/default/");
+  await expect(page.locator("nav")).toHaveCount(0);
+  await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator("main .badge")).toHaveCount(1);
+  await page.goto("design/layouts/frame/default/");
+  await expect(page.locator("main")).toHaveCount(1);
+  const missing = await request.get("design/components/badge/nope/");
+  expect(missing.status()).toBe(404);
 });

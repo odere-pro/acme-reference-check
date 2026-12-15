@@ -1,5 +1,6 @@
 ---
 import Kicker from "../../components/Kicker/Kicker.astro";
+import Link from "../../components/Link/Link.astro";
 import Frame from "../../layouts/Frame/Frame.astro";
 import Section from "../../layouts/Section/Section.astro";
 import Nav from "../Nav.astro";
@@ -26,6 +27,7 @@ const Component = entry.component as View;
       <h1>{entry.name}</h1>
       {Object.entries(entry.fixtures).map(([name, props]) => (
         <Section id={`fixture-${name}`} title={name}>
+          <Link href={`${name}/`} label={`Open ${name} alone`} />
           {entry.kind === "component" ? (
             <Component {...(props as Record<string, unknown>)} />
           ) : (

@@ -23,12 +23,14 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 | `Shell.astro` | The HTML document of each design page: the policy of the `csp` option, the theme and `mode-init.js` |
 | `mode-init.js` | A blocking script in the head. It sets the stored mode before the first paint, so no colour moves after the load |
 | `Nav.astro`, `links.ts` | The left menu of the design pages, with the mode switch. `fromPage` gives a relative link, so the pages work under each base path of a site |
-| `pages/` | The route files: `index.astro`, `entry.astro` (a component or a layout) and `pattern.astro`. Card W20b adds `fixture.astro`, the isolated page of one fixture |
+| `pages/` | The route files: `index.astro`, `entry.astro` (a component or a layout), `fixture.astro` (one fixture alone) and `pattern.astro` |
 
 - **Options:** `base` is the base path (default `design`). `pages: false` adds no page. `panel` turns the theme panel on or off (card W27 adds the panel). `csp` is the Content Security Policy (CSP) of the `meta` element of each page.
 - **No icon:** a design page has no icon link. The site gives its own icon at its root.
-- **Component page:** it shows each fixture of a component. A layout page names its fixtures only, because a layout makes a full page.
-- **Pages:** each path in `workbench.json` is relative to the base path of the workbench. `""` is the index, `components/<name>/` is a component page, and `components/<name>/<fixture>/` is the isolated page of a fixture (served from card W20b on, see `TODO.md`). A layout uses `layouts/`. A pattern page is `patterns/<name>/`. The name is in kebab case, for example `components/data-table/`.
+- **Component page:** it shows each fixture of a component, with a link to the isolated page of each fixture. A layout page links to its fixture pages only, because a layout makes a full page.
+- **Isolated page:** a fixture page shows only the component in a `main` element, with no menu. A layout shows alone, with no `main` element around it.
+- **Pack check:** `make web-pack-check` adds the integration to `web/pack-fixture/` and builds `/design/` from the packed file.
+- **Pages:** each path in `workbench.json` is relative to the base path of the workbench. `""` is the index, `components/<name>/` is a component page, and `components/<name>/<fixture>/` is the isolated page of a fixture. A layout uses `layouts/`. A pattern page is `patterns/<name>/`. The name of a component or a layout is in kebab case, for example `components/data-table/`. A fixture page keeps the key of the fixture, for example `components/button/chipOn/`.
 - **Component file:** only `X/X.astro` is the component of the folder `X`. Another `.astro` file in the folder is a part of it.
 - **Completeness:** the registry test fails when `gaps(registry)` is not empty. Each new folder needs a `Props` type, a `default` fixture and a `long` fixture. The `long` fixture has long text and many items, so the page shows the overflow and the wrap.
 - **Tests:** each test title starts with `R-S6`.
