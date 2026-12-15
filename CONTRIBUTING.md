@@ -47,16 +47,20 @@ A card that is too big goes back to its author. The `house-rules:slice-plan` ski
 | Target | What it checks |
 |---|---|
 | `lint` | `ruff check` and `ruff format --check` |
-| `lint-code` | No comments in Python code and no comment lines in tracked shell files |
-| `lint-tests` | Test determinism and the requirement ID of each test |
+| `lint-code` | No comments in Python code and web code, and no comment lines in tracked shell files |
+| `lint-tests` | Test determinism and the requirement ID of each test, also of each web test |
 | `lint-style` | STE in each Markdown file |
 | `lint-structure` | An `AGENTS.md` in each folder that needs one, the tests folders, `TODO.md` beside an `AGENTS.md`, one prompts folder and no old folders |
 | `type` | `mypy` in strict mode |
 | `test` | The offline tests, with a coverage gate of 85 percent |
+| `web-lint` | ESLint, Stylelint, the Prettier check and `astro check` of `web/` |
+| `web-test` | The Vitest tests of `web/`, with a coverage gate of 85 percent |
 | `pii-scan` | No PII-shaped strings outside synthetic data |
 | `secrets` | `gitleaks` over the working tree |
 | `docs` | The spec linter and the frontmatter check |
 | `regcheck` | The regulation checks of each declared regulation |
+
+`web-lint` and `web-test` need the web tools. Run `make web-setup` once, with the Node.js version of `web/.nvmrc`.
 
 ## The PR body
 

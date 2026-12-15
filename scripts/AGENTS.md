@@ -19,6 +19,8 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | `spec_lint.py` | Lints the ID, decision, source and slide tables of `spec/` and `docs/`. Run by `make docs`. |
 | `md_frontmatter.py` | `check`, `stamp` and `restore` for the frontmatter block of each Markdown file. `make check` runs `check`. |
 | `structure_lint.py` | Checks the folder rules: `AGENTS.md`, the tests folders, `TODO.md`, the prompts folder and the old folders. Run `uv run python scripts/structure_lint.py`. |
+| `web_comments.py` | Finds a comment in the web code: `web/**/*.{ts,tsx,mts,astro,css,mjs,js,jsx,cjs}`. Run by `make lint-code` |
+| `web_trace.py` | Checks that each Vitest test title in `web/` starts with an R- ID of `spec/02-compiled-spec.md`. Run by `make lint-tests` |
 | `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
 | `site_charts.py`, `site_widgets.py` | The charts and the parts of the site pages. `build_site.py` calls them |
 | `site_data.py` | The CSV data of the site: the models, the eval results, the cases, the latency budget and the signals |
