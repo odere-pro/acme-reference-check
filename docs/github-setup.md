@@ -81,3 +81,17 @@ The repo moved to `odere-pro/acme-reference-check` and is public. A public repo 
 - Each agent obeys the merge rule of `AGENTS.md`. From stage 5, each card is one PR. A squash merge needs a green `check` and `privacy`.
 - Do not push to `main` directly after stage 4.
 - When the plan changes or the repo becomes public, send the same `gh api -X PUT` request again. Then record the new exit code here.
+
+## Pages deploy and rollback
+
+- The `pages` workflow starts after a green `ci` run of a push to `main`. It deploys the `site-dist` artifact of that run. These are the same bytes that `ci` tested. It does not build the site again.
+- The `deploy` step makes a provenance attestation of the Pages tarball before the deploy.
+
+To deploy an older commit of `main`:
+
+1. Find the full commit SHA (40 hex characters): `git log --format=%H origin/main`.
+2. Run `gh workflow run pages.yml -f ref=<SHA>`.
+3. The workflow checks the SHA format. It checks that the commit is on `main`. Then it runs `make web-verify` at that commit and deploys the result.
+4. Do `gh run watch` and make sure that the run is green.
+
+To verify the provenance of a deploy, download the `github-pages` artifact of the `pages` run (`gh run download <run-id> -n github-pages`). Then run `gh attestation verify artifact.tar --repo odere-pro/acme-reference-check`. The command must exit 0.
