@@ -1,7 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { widgetComponents } from "./components";
 import { widgetNames, widgetOf } from "./registry";
+
+vi.mock(
+  "../../data",
+  async () => import("../../data/tests/fixtures/site-data.fixtures"),
+);
 
 const PARTS = new URL("../../content/parts/", import.meta.url);
 
