@@ -127,6 +127,15 @@ def test_the_parts_follow_the_page_order_and_each_has_a_file(out: Path) -> None:
     assert all((ROOT / PAGES / f"{p['name']}.md").is_file() and p["minutes"] >= 1 for p in parts)
 
 
+def test_the_architecture_data_holds_the_latency_target_and_the_nfr_table(out: Path) -> None:
+    arch = load(out, "architecture")
+    text = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+    assert isinstance(arch, dict)
+    assert f"Target {arch['latency_target_s']:g} s or less" in text
+    assert "| NFR | Target and measured |" in arch["nfr"]["table"] and arch["nfr"]["table"].strip() in text
+    assert arch["nfr"]["sources"] and all((ROOT / p).exists() for p in arch["nfr"]["sources"])
+
+
 def test_no_export_file_names_a_team_member(out: Path) -> None:
     for path in sorted(out.iterdir()):
         text = path.read_text(encoding="utf-8")

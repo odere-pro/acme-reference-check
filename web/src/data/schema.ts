@@ -166,6 +166,13 @@ export const schemas = {
       }),
     )
     .min(1),
+  architecture: z.strictObject({
+    latency_target_s: z.number().positive(),
+    nfr: z.strictObject({
+      table: text.min(1),
+      sources: z.array(text.min(1)).min(1),
+    }),
+  }),
   author: z.strictObject({
     repo: z.url(),
     branch: text.min(1),
