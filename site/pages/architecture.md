@@ -29,6 +29,10 @@ The table gives the label of each pattern on the diagrams.
 
 {{patterns}}
 
+{{pattern_why}}
+
+{{sidecar}}
+
 {{diagram: retry-timeline}}
 
 {{diagram: circuit-breaker}}

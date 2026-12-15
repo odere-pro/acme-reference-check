@@ -320,6 +320,19 @@ def patterns() -> str:
     return md("\n".join(line for line in part.splitlines() if line.startswith("|")), "docs")
 
 
+def pattern_why() -> str:
+    part = part_of(read("docs/patterns.md"), "Pattern map")
+    rows = [line.strip("|").split(" | ") for line in part.splitlines() if line.startswith("| ")][1:]
+    table = ["| Pattern | Why | Decision |", "|---|---|---|"]
+    table += [f"| {r[0].strip()} | {r[1].strip()} | {r[3].strip()} |" for r in rows]
+    return "<h3>Why each pattern</h3>" + md("\n".join(table), "docs")
+
+
+def sidecar() -> str:
+    part = part_of(read("docs/system-design.md"), "The sidecar and the kernel", "####")
+    return "<h3>The sidecar and the kernel</h3>" + md(after_heading(part), "docs")
+
+
 def legend() -> str:
     chips = "".join(f'<span class="status {s}">{s}</span>' for s in STATUSES)
     return f'<p class="legend status-legend">{chips}</p>'
@@ -348,5 +361,7 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "signals": lambda _: chart("signals", site_charts.bullets),
         "faq": lambda _: faq(),
         "patterns": lambda _: patterns(),
+        "pattern_why": lambda _: pattern_why(),
+        "sidecar": lambda _: sidecar(),
         "todos": lambda _: todos(),
     }

@@ -62,6 +62,14 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) gives th
 - Only `resilience` imports `threading`. A test in `test_architecture.py` checks it ([ADR 0014](adr/0014-resilience-policy.md)).
 - A different project can copy one module folder. The "Reuse in another project" part of the `AGENTS.md` of each module gives the steps.
 
+#### The sidecar and the kernel
+
+- **Why in the process:** ADR 0013 puts the sidecar in the app process. A sidecar process adds a process, a network call and a deployment. A later move to a sidecar process replaces a wrapper in `gateway` and `pipeline`, and changes no code of the core.
+- **No import in each direction:** `observe`, `secure` and `resilience` do not import `kernel`, and `kernel` does not import them.
+- **Codes:** each module has its own `codes.py`. `src/pipeline/tests/test_operations.py` proves that each code is a member of `kernel.Code`.
+- **Clock:** `resilience` has its own `Clock` protocol. The protocol is structural, so `kernel.SYSTEM_CLOCK` and `kernel.fakes.FixedClock` match it with no import. The same test file proves it.
+- **Glue:** `config` makes the policies from `models.yaml`. `pipeline/wiring.py` maps each `kernel.Code` fault to the retry (`RETRY_TABLE`) and to the breaker (`BREAKER_FAULTS`).
+
 ## Pipeline
 
 ![Data flow: a sequence from the electronic health record (EHR) to the findings card](diagrams/data-flow.svg)

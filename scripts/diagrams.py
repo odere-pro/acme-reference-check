@@ -344,7 +344,15 @@ def modules() -> str:
         paths(["M215 142V216", "M605 142V216", "M410 282V356", "M410 422V496"]),
         paths(["M780 110H818", "M780 250H818", "M779 390H818"], dash=True),
         labels([(784, 100, "use")]),
-        labels([(840, 540, "Imports no package of this app."), (840, 560, "A project can copy each folder.")], MUTED),
+        labels(
+            [
+                (840, 512, "Imports no package of this app."),
+                (840, 530, "A project can copy each folder."),
+                (840, 548, "Its codes are members of kernel.Code."),
+                (840, 566, "kernel clocks match its Clock protocol."),
+            ],
+            MUTED,
+        ),
     ]
     return frame(1170, 600, "Module layout: the features and the operations layer", "\n".join(checked(MODULES, body)))
 

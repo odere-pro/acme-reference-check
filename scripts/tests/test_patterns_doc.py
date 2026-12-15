@@ -107,3 +107,12 @@ def test_the_diagram_gate_finds_a_missing_row_and_a_wrong_label(tmp_path: Path) 
         '| A | `d` | "Gate" | z |\n'
     )
     assert diagram_problems(text, tmp_path) == ["B: no diagram row", 'A: "Gate" is not on `d`']
+
+
+def test_each_pattern_of_the_map_tells_why_it_was_chosen() -> None:
+    part = section(PATTERNS_DOC.read_text(encoding="utf-8"), "Pattern map")
+    header = next(line for line in part.splitlines() if line.startswith("| Pattern |"))
+    assert header == "| Pattern | Why | Code | Decision | Gate |"
+    rows = table_rows(part)
+    assert len(rows) == 14
+    assert [row[0] for row in rows if len(row) != 5 or len(row[1].split()) < 6] == []

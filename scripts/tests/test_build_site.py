@@ -346,3 +346,12 @@ def test_each_case_shows_its_masked_bundle_with_colours(site: Path) -> None:
     identity = load_bundle(ROOT / "data" / "synthetic" / "bundle-01.json").identity
     values = identity.names + identity.pnrs + identity.phones + identity.addresses
     assert [v for v in values if v in page] == []
+
+
+def test_the_architecture_part_tells_why_each_pattern_and_how_the_sidecar_meets_the_kernel(site: Path) -> None:
+    page = part(site, "architecture")
+    assert "<th>Why</th>" in page and "<td>Operations layer</td>" in page
+    assert ">The sidecar and the kernel</h3>" in page
+    assert "kernel.Code" in page and "ADR 0013" in page
+    layout = (ROOT / "docs" / "diagrams" / "module-layout.svg").read_text(encoding="utf-8")
+    assert "kernel.Code" in layout
