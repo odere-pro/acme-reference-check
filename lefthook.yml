@@ -1,0 +1,33 @@
+pre-commit:
+  parallel: true
+  commands:
+    ruff-check:
+      glob: "*.py"
+      run: uv run ruff check {staged_files}
+    ruff-format:
+      glob: "*.py"
+      run: uv run ruff format --check {staged_files}
+    lint-code:
+      glob: "*.py"
+      run: uv run python -m devkit_lints.lint_code
+    lint-frontmatter:
+      glob: "*.md"
+      run: uv run python -m devkit_lints.lint_frontmatter
+    lint-style:
+      glob: "*.md"
+      run: uv run python -m devkit_lints.lint_style
+    secrets:
+      run: >-
+        if command -v gitleaks >/dev/null 2>&1;
+        then gitleaks git --staged --no-banner --redact;
+        else echo "secrets: gitleaks is not installed, the hook skips the scan, CI still runs it";
+        fi
+
+pre-push:
+  commands:
+    verify:
+      run: >-
+        if make -n verify >/dev/null 2>&1; then make verify;
+        elif make -n plan >/dev/null 2>&1; then make plan;
+        else make lint;
+        fi
