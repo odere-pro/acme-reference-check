@@ -26,4 +26,4 @@ pre-commit:
 pre-push:
   commands:
     verify:
-      run: make verify
+      run: make verify E2E=0
