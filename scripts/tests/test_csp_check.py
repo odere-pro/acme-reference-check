@@ -37,6 +37,14 @@ def test_good_page_has_no_problem() -> None:
         ("other-host-link.html", "href to another host on <link>"),
         ("other-host-img.html", "src to another host on <img>"),
         ("js-url.html", "javascript: URL on <a>"),
+        ("tab-js-url.html", "javascript: URL on <a>"),
+        ("other-host-srcset.html", "srcset to another host on <img>"),
+        ("body-csp.html", "the CSP meta tag is not in <head>"),
+        ("meta-refresh.html", "meta refresh"),
+        ("backslash-host.html", "src to another host on <img>"),
+        ("other-host-object.html", "data to another host on <object>"),
+        ("srcdoc.html", "srcdoc attribute on <iframe>"),
+        ("other-scheme.html", "src to another host on <img>"),
     ],
 )
 def test_bad_page_is_a_problem(name: str, problem: str) -> None:

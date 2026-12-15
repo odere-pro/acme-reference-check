@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -10,8 +11,8 @@ POLICY = (
     "connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'"
 )
 DIST = "web/dist"
-URL_ATTRS = ("src", "href", "srcset", "poster", "action")
-OTHER_HOST = ("http:", "https:", "//")
+URL_ATTRS = ("src", "href", "srcset", "poster", "action", "data", "xlink:href", "formaction", "ping")
+SCHEME = re.compile(r"^([a-z][a-z0-9+.-]*):")
 
 
 class Page(HTMLParser):
@@ -19,16 +20,20 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.count = 0
         self.charset_at = -2
-        self.policies: list[tuple[int, str]] = []
+        self.in_head = False
+        self.policies: list[tuple[int, str, bool]] = []
         self.problems: list[str] = []
         self.script: tuple[bool, list[str]] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {name: value or "" for name, value in attrs}
+        self.in_head = self.in_head or tag == "head"
+        if tag == "meta" and values.get("http-equiv", "").lower() == "refresh":
+            self.problems.append("meta refresh")
         if tag == "meta" and "charset" in values:
             self.charset_at = self.count
         if tag == "meta" and values.get("http-equiv", "").lower() == "content-security-policy":
-            self.policies.append((self.count, values.get("content", "")))
+            self.policies.append((self.count, values.get("content", ""), self.in_head))
         self.count += 1
         if tag == "style":
             self.problems.append("inline <style>")
@@ -41,6 +46,7 @@ class Page(HTMLParser):
             self.script[1].append(data)
 
     def handle_endtag(self, tag: str) -> None:
+        self.in_head = self.in_head and tag != "head"
         if tag == "script" and self.script is not None:
             has_src, text = self.script
             if not has_src or "".join(text).strip():
@@ -48,17 +54,31 @@ class Page(HTMLParser):
             self.script = None
 
 
+def urls(name: str, value: str) -> list[str]:
+    clean = re.sub(r"[\t\n\r]", "", value).strip().lower().replace("\\", "/")
+    if name != "srcset":
+        return [clean]
+    return [part.split()[0] for part in clean.split(",") if part.strip()]
+
+
+def other_host(url: str) -> bool:
+    scheme = SCHEME.match(url)
+    return url.startswith("//") or bool(scheme and scheme.group(1) != "data")
+
+
 def attr_problems(tag: str, values: dict[str, str]) -> list[str]:
     out: list[str] = []
     for name, value in values.items():
-        url = value.strip().lower()
+        found = urls(name, value) if name in URL_ATTRS else []
         if name == "style":
             out.append(f"style attribute on <{tag}>")
         elif name.startswith("on"):
             out.append(f"{name} handler on <{tag}>")
-        elif name in URL_ATTRS and url.startswith("javascript:"):
+        elif name == "srcdoc":
+            out.append(f"srcdoc attribute on <{tag}>")
+        elif any(url.startswith("javascript:") for url in found):
             out.append(f"javascript: URL on <{tag}>")
-        elif name in URL_ATTRS and tag != "a" and url.startswith(OTHER_HOST):
+        elif tag != "a" and any(other_host(url) for url in found):
             out.append(f"{name} to another host on <{tag}>")
     return out
 
@@ -68,7 +88,9 @@ def csp_problems(page: Page) -> list[str]:
         return ["no CSP meta tag"]
     if len(page.policies) > 1:
         return [f"{len(page.policies)} CSP meta tags"]
-    at, content = page.policies[0]
+    at, content, in_head = page.policies[0]
+    if not in_head:
+        return ["the CSP meta tag is not in <head>"]
     if content != POLICY:
         return ["the CSP meta tag differs from the policy of ADR 0013"]
     if at != page.charset_at + 1:
