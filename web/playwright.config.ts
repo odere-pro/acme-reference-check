@@ -9,6 +9,12 @@ export default defineConfig({
   forbidOnly: !!process.env["CI"],
   retries: 0,
   snapshotPathTemplate: "{testDir}/aria/{arg}{ext}",
+  expect: {
+    toHaveScreenshot: {
+      pathTemplate: "{testDir}/__snapshots__/{arg}{ext}",
+      maxDiffPixelRatio: 0.01,
+    },
+  },
   updateSnapshots: process.env["CI"] ? "none" : "missing",
   reporter: process.env["CI"] ? "github" : "list",
   use: {
