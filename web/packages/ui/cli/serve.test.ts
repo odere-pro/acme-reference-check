@@ -19,6 +19,7 @@ const CSP =
 const PAGE = `<!doctype html><html><head>${CSP}</head><body>ok</body></html>`;
 const clock = () => 1000;
 
+let top: string;
 let root: string;
 let served: Served | undefined;
 
@@ -52,37 +53,52 @@ function send(
   });
 }
 
-function events(url: string, count: number): Promise<string[]> {
+interface Stream {
+  ready: Promise<void>;
+  next(): Promise<{ event: string; data: unknown }>;
+  stop(): void;
+}
+
+function events(url: string): Stream {
   const { port } = new URL(url);
-  return new Promise((resolve, reject) => {
-    const found: string[] = [];
-    const req = request(
-      { host: "127.0.0.1", port, path: "/__ds/events" },
-      (res) => {
-        let text = "";
-        res.setEncoding("utf8");
-        res.on("data", (chunk: string) => {
-          text += chunk;
-          const parts = text.split("\n\n");
-          text = parts.pop() ?? "";
-          for (const part of parts) {
-            const data = part
-              .split("\n")
-              .find((line) => line.startsWith("data: "));
-            if (data) found.push(data.slice(6));
-          }
-          if (found.length >= count) {
-            req.destroy();
-            resolve(found);
-          }
-        });
-      },
-    );
-    req.on("error", (error: NodeJS.ErrnoException) => {
-      if (error.code !== "ECONNRESET") reject(error);
+  const queue: { event: string; data: unknown }[] = [];
+  const waiting: ((item: { event: string; data: unknown }) => void)[] = [];
+  let opened: () => void = () => undefined;
+  const ready = new Promise<void>((resolve) => (opened = resolve));
+  const req = request({ host: "127.0.0.1", port, path: "/__ds/events" });
+  req.on("response", (res) => {
+    let text = "";
+    res.setEncoding("utf8");
+    res.on("data", (chunk: string) => {
+      text += chunk;
+      const parts = text.split("\n\n");
+      text = parts.pop() ?? "";
+      for (const part of parts) {
+        if (part === ": open") opened();
+        const lines = new Map(
+          part.split("\n").map((line) => [line.split(": ")[0], line]),
+        );
+        const event = lines.get("event")?.slice(7);
+        const data = lines.get("data")?.slice(6);
+        if (event === undefined || data === undefined) continue;
+        const item = { event, data: JSON.parse(data) as unknown };
+        const taker = waiting.shift();
+        if (taker) taker(item);
+        else queue.push(item);
+      }
     });
-    req.end();
   });
+  req.on("error", () => undefined);
+  req.end();
+  return {
+    ready,
+    next: () => {
+      const item = queue.shift();
+      if (item) return Promise.resolve(item);
+      return new Promise((resolve) => waiting.push(resolve));
+    },
+    stop: () => req.destroy(),
+  };
 }
 
 function fakeWatch(): { watch: Watch; fire: (file: string) => void } {
@@ -108,8 +124,11 @@ function fakeBuild(results: BuildResult[]): Build & { calls: number } {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "ds-serve-"));
-  mkdirSync(join(root, "design"));
+  top = mkdtempSync(join(tmpdir(), "ds-serve-"));
+  root = join(top, "dist");
+  mkdirSync(join(root, "design"), { recursive: true });
+  mkdirSync(join(root, "empty"));
+  writeFileSync(join(top, "secret.txt"), "secret");
   writeFileSync(join(root, "index.html"), PAGE);
   writeFileSync(join(root, "design", "index.html"), PAGE);
   writeFileSync(join(root, "404.html"), "missing");
@@ -120,7 +139,7 @@ beforeEach(() => {
 afterEach(async () => {
   await served?.close();
   served = undefined;
-  rmSync(root, { recursive: true, force: true });
+  rmSync(top, { recursive: true, force: true });
 });
 
 async function start(
@@ -149,6 +168,7 @@ describe("ds serve", () => {
     expect(page.status).toBe(200);
     expect(page.body).toBe(PAGE);
     expect(page.headers["content-type"]).toBe("text/html; charset=utf-8");
+    expect(page.headers["content-length"]).toBe(String(PAGE.length));
     expect(page.headers["cache-control"]).toBe("max-age=600");
     expect(page.headers["access-control-allow-origin"]).toBe("*");
     expect(page.headers["content-security-policy"]).toBeUndefined();
@@ -162,28 +182,44 @@ describe("ds serve", () => {
     expect(head.body).toBe("");
   });
 
-  it("R-S6 answers like GitHub Pages for a folder, a missing file, a path outside dist and a cached file", async () => {
+  it("R-S6 answers like GitHub Pages for a folder, a missing file and a cached file", async () => {
     const { url } = await start();
     const folder = await send(url, `${BASE}design`);
     expect(folder.status).toBe(301);
     expect(folder.headers.location).toBe(`${BASE}design/`);
+    const base = await send(url, BASE.slice(0, -1));
+    expect(base.status).toBe(301);
+    expect(base.headers.location).toBe(BASE);
     const missing = await send(url, `${BASE}nothing/`);
     expect(missing.status).toBe(404);
     expect(missing.body).toBe("missing");
-    expect((await send(url, `${BASE}%2e%2e/%2e%2e/etc/hosts`)).status).toBe(
-      404,
-    );
-    expect((await send(url, "/other/")).status).toBe(404);
+    expect((await send(url, `${BASE}empty/`)).status).toBe(404);
+    expect((await send(url, "/")).status).toBe(404);
     expect((await send(url, `${BASE}%zz`)).status).toBe(400);
-    const root = await send(url, "/");
-    expect(root.status).toBe(302);
-    expect(root.headers.location).toBe(BASE);
     const first = await send(url, BASE);
-    const again = await send(url, BASE, "GET", {
-      "if-none-match": String(first.headers.etag),
-    });
+    const etag = String(first.headers.etag);
+    const again = await send(url, BASE, "GET", { "if-none-match": etag });
     expect(again.status).toBe(304);
     expect(again.body).toBe("");
+    const page404 = await send(url, `${BASE}nothing/`);
+    const stale = await send(url, `${BASE}nothing/`, "GET", {
+      "if-none-match": String(page404.headers.etag),
+    });
+    expect(stale.status).toBe(404);
+  });
+
+  it("R-S6 never serves a file outside dist", async () => {
+    const { url } = await start();
+    for (const path of [
+      `${BASE}..%2fsecret.txt`,
+      `${BASE}design%2f..%2f..%2fsecret.txt`,
+      `${BASE}%2e%2e/secret.txt`,
+      `${BASE}..%5csecret.txt`,
+    ]) {
+      const reply = await send(url, path);
+      expect(reply.status).toBe(404);
+      expect(reply.body).not.toContain("secret");
+    }
   });
 
   it("R-S6 gives the 404 status with no body when dist has no 404 page", async () => {
@@ -201,10 +237,16 @@ describe("ds serve", () => {
           res.writeHead(204);
           res.end();
         },
+        "PUT /__ds/tokens": async () => {
+          throw new Error("refused");
+        },
       },
     });
-    expect((await send(url, BASE, "POST")).status).toBe(405);
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      expect((await send(url, BASE, method)).status).toBe(405);
+    }
     expect((await send(url, "/__ds/tokens", "POST")).status).toBe(204);
+    expect((await send(url, "/__ds/tokens", "PUT")).status).toBe(500);
     expect((await send(url, "/__ds/tokens")).status).toBe(404);
   });
 
@@ -220,28 +262,37 @@ describe("ds serve", () => {
       watchDirs: [root],
       debounceMs: 5,
     });
-    const listen = events(url, 2);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    const stream = events(url);
+    await stream.ready;
     fire("a.ts");
     fire("b.ts");
     fire("c.ts");
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(await stream.next()).toEqual({
+      event: "build",
+      data: { status: "ok", ms: 20 },
+    });
     fire("d.ts");
-    const received = await listen;
+    expect(await stream.next()).toEqual({
+      event: "build",
+      data: { status: "failed", code: 2, ms: 30 },
+    });
+    stream.stop();
     expect(build.calls).toBe(3);
-    expect(received.map((data) => JSON.parse(data))).toEqual([
-      { status: "ok", ms: 20 },
-      { status: "failed", code: 2, ms: 30 },
-    ]);
   });
 
-  it("R-S6 builds once more when a change comes during a build", async () => {
+  it("R-S6 builds once more when a change comes during a build, and goes on after a build that throws", async () => {
     const { watch, fire } = fakeWatch();
     let release: () => void = () => undefined;
+    let started: () => void = () => undefined;
+    const busy = new Promise<void>((resolve) => (started = resolve));
     let calls = 0;
     const build: Build = async () => {
       calls += 1;
-      if (calls === 2) await new Promise<void>((done) => (release = done));
+      if (calls === 2) {
+        started();
+        await new Promise<void>((done) => (release = done));
+      }
+      if (calls === 3) throw new Error("broken");
       return { ok: true, ms: calls };
     };
     const { url } = await start(build, {
@@ -249,16 +300,36 @@ describe("ds serve", () => {
       watchDirs: [root],
       debounceMs: 1,
     });
-    const listen = events(url, 2);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    const stream = events(url);
+    await stream.ready;
     fire("a.ts");
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await busy;
     fire("b.ts");
-    await new Promise((resolve) => setTimeout(resolve, 20));
     release();
-    const received = await listen;
-    expect(calls).toBe(3);
-    expect(received.map((data) => JSON.parse(data).ms)).toEqual([2, 3]);
+    expect((await stream.next()).data).toEqual({ status: "ok", ms: 2 });
+    expect((await stream.next()).data).toEqual({
+      status: "failed",
+      code: 1,
+      ms: 0,
+    });
+    fire("c.ts");
+    expect((await stream.next()).data).toEqual({ status: "ok", ms: 4 });
+    stream.stop();
+    expect(calls).toBe(4);
+  });
+
+  it("R-S6 starts no build after close", async () => {
+    const { watch, fire } = fakeWatch();
+    const build = fakeBuild([]);
+    const served = await start(build, {
+      watch,
+      watchDirs: [root],
+      debounceMs: 1,
+    });
+    fire("a.ts");
+    await served.close();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(build.calls).toBe(1);
   });
 });
 
@@ -289,10 +360,12 @@ describe("ds serve parts", () => {
       seen.push(file);
       if (file.endsWith("b.ts")) done();
     });
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    writeFileSync(join(root, "node_modules", "a.ts"), "x");
-    writeFileSync(join(root, "deep", "b.ts"), "x");
+    const touch = setInterval(() => {
+      writeFileSync(join(root, "node_modules", "a.ts"), "x");
+      writeFileSync(join(root, "deep", "b.ts"), "x");
+    }, 20);
     await changed;
+    clearInterval(touch);
     watcher.close();
     expect(seen.some((file) => file.includes("node_modules"))).toBe(false);
   });

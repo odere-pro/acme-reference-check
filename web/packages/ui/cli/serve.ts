@@ -90,6 +90,28 @@ function eventText(result: BuildResult): string {
   return `event: build\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
+function answer(
+  res: ServerResponse,
+  status: number,
+  headers: Record<string, string> = {},
+): void {
+  res.writeHead(status, headers);
+  res.end();
+}
+
+function guard(
+  res: ServerResponse,
+  status: number,
+  work: () => void | Promise<void>,
+): Promise<void> {
+  return Promise.resolve()
+    .then(work)
+    .catch(() => {
+      if (res.headersSent) res.destroy();
+      else answer(res, status);
+    });
+}
+
 function sendFile(
   req: IncomingMessage,
   res: ServerResponse,
@@ -106,16 +128,13 @@ function sendFile(
     ETag: tag,
   };
   if (status === 200 && req.headers["if-none-match"] === tag) {
-    res.writeHead(304, headers);
-    res.end();
-    return;
+    return answer(res, 304, headers);
   }
   res.writeHead(status, { ...headers, "Content-Length": info.size });
-  if (req.method === "HEAD") {
-    res.end();
-    return;
-  }
-  createReadStream(file).pipe(res);
+  if (req.method === "HEAD") return void res.end();
+  createReadStream(file)
+    .on("error", () => res.destroy())
+    .pipe(res);
 }
 
 function staticFiles(root: string, base: string): Route {
@@ -123,33 +142,24 @@ function staticFiles(root: string, base: string): Route {
   const missing = (req: IncomingMessage, res: ServerResponse) => {
     const page = join(top, "404.html");
     if (existsSync(page)) return sendFile(req, res, page, 404);
-    res.writeHead(404);
-    res.end();
+    answer(res, 404);
   };
   return (req, res) => {
     const path = new URL(req.url ?? "/", `http://${HOST}`).pathname;
-    if (path === "/") {
-      res.writeHead(302, { Location: base });
-      res.end();
-      return;
-    }
+    if (`${path}/` === base) return answer(res, 301, { Location: base });
     if (!path.startsWith(base)) return missing(req, res);
     let rest: string;
     try {
       rest = decodeURIComponent(path.slice(base.length));
     } catch {
-      res.writeHead(400);
-      res.end();
-      return;
+      return answer(res, 400);
     }
     const file = resolve(top, rest);
     if (file !== top && !file.startsWith(top + sep)) return missing(req, res);
     if (!existsSync(file)) return missing(req, res);
     if (statSync(file).isDirectory()) {
       if (!path.endsWith("/")) {
-        res.writeHead(301, { Location: `${path}/` });
-        res.end();
-        return;
+        return answer(res, 301, { Location: `${path}/` });
       }
       const index = join(file, "index.html");
       return existsSync(index)
@@ -166,6 +176,8 @@ export async function serve(options: ServeOptions): Promise<Served> {
   let building: Promise<void> | undefined;
   let again = false;
   let timer: NodeJS.Timeout | undefined;
+  const build = () =>
+    options.build().catch((): BuildResult => ({ ok: false, code: 1, ms: 0 }));
 
   const rebuild = async (): Promise<void> => {
     if (building) {
@@ -175,7 +187,7 @@ export async function serve(options: ServeOptions): Promise<Served> {
     building = (async () => {
       do {
         again = false;
-        const text = eventText(await options.build());
+        const text = eventText(await build());
         clients.forEach((client) => client.write(text));
       } while (again);
     })();
@@ -204,21 +216,15 @@ export async function serve(options: ServeOptions): Promise<Served> {
   const server = createServer((req, res) => {
     const path = new URL(req.url ?? "/", `http://${HOST}`).pathname;
     const route = routes[`${req.method} ${path}`];
-    if (route) return void route(req, res);
+    if (route) return void guard(res, 500, () => route(req, res));
     if (req.method !== "GET" && req.method !== "HEAD") {
-      res.writeHead(405, { Allow: "GET, HEAD" });
-      res.end();
-      return;
+      return answer(res, 405, { Allow: "GET, HEAD" });
     }
-    if (path.startsWith("/__ds/")) {
-      res.writeHead(404);
-      res.end();
-      return;
-    }
-    files(req, res);
+    if (path.startsWith("/__ds/")) return answer(res, 404);
+    void guard(res, 503, () => files(req, res));
   });
 
-  const first = await options.build();
+  const first = await build();
   await new Promise<void>((done) =>
     server.listen(options.port ?? 4322, HOST, done),
   );
