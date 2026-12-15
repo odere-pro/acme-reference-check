@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 # Tasks: the Astro site
 
-**Bottom line:** 23 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. The old site deploys until card W17 passes.
+**Bottom line:** 24 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. The old site deploys until card W17 passes.
 
 | id | title | files | requirement | acceptance commands | status |
 |---|---|---|---|---|---|
@@ -24,7 +24,8 @@ timestamp: 2026-12-15T00:49:58Z
 | W9 | Layouts: Frame, Part, Section, DocLayout, Toc, PartNav, `scrollspy.ts`, `progress.ts` | `web/packages/ui/layouts/`, `web/packages/ui/behaviours/` | R-S6 | `make web-test`; `make web-verify`; `make check` | open |
 | W9b | Layouts, part 2: the second half of the W9 layouts and behaviours, split by path | `web/packages/ui/layouts/`, `web/packages/ui/behaviours/` | R-S6 | `make web-test`; `make web-verify`; `make check` | open |
 | W10 | The `/design` catalogue from the fixtures, the procedure to apply a new design, the extraction check with `npm pack` | `web/src/catalogue/`, `web/src/pages/design.astro`, `web/packages/ui/AGENTS.md` | R-S6 | `make web-pack-check`; `make web-verify`; `make check` | open |
-| W11 | `scripts/site_export.py`: JSON and CSV from the functions of `site_data.py` and `site_widgets.py`, and the Zod schemas | `scripts/site_export.py`, `web/src/data/schema.ts` | R-S4 | `make web-build`; `make check` | open |
+| W11 | `scripts/site_export.py`: JSON and CSV from the functions of `site_data.py` and `site_widgets.py` | `scripts/site_export.py` | R-S4 | `make web-build`; `make check` | open |
+| W11b | The Zod schemas of the site data and a loader that stops the build on bad data | `web/src/data/` | R-S4 | `make web-build`; `make check` | open |
 | W12 | Move `site/pages/*.md` to `web/src/content/parts/`, the segment renderer and the widget registry | `web/src/content/`, `web/src/lib/`, `web/src/features/presentation/` | R-S4 | `make web-test`; `make check` | open |
 | W12b | The repo links rehype plugin, a port of `link()`, `code_link()` and `repo_path()` with the cases of `scripts/tests/test_build_site.py` | `web/src/lib/` | R-S4 | `make web-test`; `make check` | open |
 | W13 | Features: overview tiles, try (models, pulls), architecture (diagrams, latency, NFR) | `web/src/features/` | R-S4 | `make web-build`; `make web-verify`; `make check` | open |

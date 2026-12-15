@@ -46,14 +46,27 @@ def masked_json(node: Any, hide: Callable[[str], str]) -> Any:
     return hide(node) if isinstance(node, str) else node
 
 
-def masked_note(case_id: str, bundle: str) -> str:
+def note_parts(bundle: str) -> dict[str, Any]:
     from bundle.adapter import load_bundle
     from privacy.mask import mask
 
     referral = load_bundle(ROOT / bundle)
-    meds = "".join(f"<li>{html.escape(m.text)} ({m.status})</li>" for m in referral.medications) or "<li>None</li>"
-    labs = "".join(f"<li>{html.escape(x.code)}, {x.effective}</li>" for x in referral.labs) or "<li>None</li>"
-    text = html.escape(mask(referral.text, referral.identity).text)
+    return {
+        "text": str(mask(referral.text, referral.identity).text),
+        "medications": [{"text": m.text, "status": m.status} for m in referral.medications],
+        "labs": [{"code": x.code, "effective": x.effective.isoformat()} for x in referral.labs],
+    }
+
+
+def masked_note(case_id: str, bundle: str) -> str:
+    from bundle.adapter import load_bundle
+    from privacy.mask import mask
+
+    note = note_parts(bundle)
+    referral = load_bundle(ROOT / bundle)
+    meds = "".join(f"<li>{html.escape(m['text'])} ({m['status']})</li>" for m in note["medications"]) or "<li>None</li>"
+    labs = "".join(f"<li>{html.escape(x['code'])}, {x['effective']}</li>" for x in note["labs"]) or "<li>None</li>"
+    text = html.escape(note["text"])
     raw = json.loads((ROOT / bundle).read_text(encoding="utf-8"))
     shown = masked_json(raw, lambda value: str(mask(value, referral.identity).text))
     source = colour_json(json.dumps(shown, indent=2, ensure_ascii=False))
@@ -103,39 +116,61 @@ def openapi_part(schema: dict[str, Any]) -> str:
     return md("\n".join(lines) + "\n\n" + note)
 
 
-def cli_reference() -> str:
+def cli_rows() -> list[dict[str, str]]:
     from api.main import HOST, PORT
     from cli.main import _parser
 
     sub = next(a for a in _parser()._actions if isinstance(a, argparse._SubParsersAction))
-    lines = ["| Command | Option | Default | What it is |", "|---|---|---|---|"]
+    out = []
     for name, command in sub.choices.items():
         for action in (a for a in command._actions if a.dest != "help"):
             option = ", ".join(action.option_strings) or action.dest
             default = action.default if isinstance(action.default, str | Path) else ""
             shown = Path(default).relative_to(ROOT) if str(default).startswith(str(ROOT)) else default
-            lines.append(f"| `refgap {name}` | `{option}` | {f'`{shown}`' if shown else ''} | {action.help} |")
-    swagger = "Swagger is at `/docs` with `REFGAP_API_DOCS=on`"
-    lines.append(f"| `refgap-api` | none | `{HOST}:{PORT}` | Starts the test API. {swagger} |")
-    exits = [line for line in part_of(read("docs/usage.md"), "Use the CLI").splitlines() if line.startswith("|")]
-    return md("\n".join(lines)) + md("Exit codes of `refgap check`:\n\n" + "\n".join(exits), "docs")
+            out.append(
+                {"command": f"refgap {name}", "option": option, "default": str(shown), "help": action.help or ""}
+            )
+    api = "Starts the test API. Swagger is at `/docs` with `REFGAP_API_DOCS=on`"
+    return [*out, {"command": "refgap-api", "option": "none", "default": f"{HOST}:{PORT}", "help": api}]
+
+
+def cli_exit_lines() -> list[str]:
+    return [line for line in part_of(read("docs/usage.md"), "Use the CLI").splitlines() if line.startswith("|")]
+
+
+def cli_reference() -> str:
+    lines = ["| Command | Option | Default | What it is |", "|---|---|---|---|"]
+    for r in cli_rows():
+        option = r["option"] if r["option"] == "none" else f"`{r['option']}`"
+        default = f"`{r['default']}`" if r["default"] else ""
+        lines.append(f"| `{r['command']}` | {option} | {default} | {r['help']} |")
+    return md("\n".join(lines)) + md("Exit codes of `refgap check`:\n\n" + "\n".join(cli_exit_lines()), "docs")
+
+
+def make_rows() -> list[dict[str, str]]:
+    found = MAKE_TARGET.findall((ROOT / "Makefile").read_text(encoding="utf-8"))
+    return [{"target": t, "help": h} for t, h in found]
 
 
 def make_targets() -> str:
-    found = MAKE_TARGET.findall((ROOT / "Makefile").read_text(encoding="utf-8"))
     lines = ["| Target | What it does |", "|---|---|"] + [
-        f"| `make {t}` | {h.replace('|', '/').replace('<', chr(92) + '<')} |" for t, h in found
+        f"| `make {r['target']}` | {r['help'].replace('|', '/').replace('<', chr(92) + '<')} |" for r in make_rows()
     ]
     return md("\n".join(lines))
 
 
-def pulls() -> str:
+def pull_ids() -> dict[str, Any]:
     raw = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))
     local = [n for n, m in raw["models"].items() if m["route"] == "local"]
     primary = raw["routes"]["local"]["default_model"]
     ids = {n: raw["models"][n]["id"] for n in local}
-    others = "\n".join(f"ollama pull {ids[n]}" for n in local if n != primary)
-    return code(f"ollama pull {ids[primary]}") + md("The other local models of `models.yaml`:") + code(others)
+    return {"primary": ids[primary], "others": [ids[n] for n in local if n != primary]}
+
+
+def pulls() -> str:
+    found = pull_ids()
+    others = "\n".join(f"ollama pull {i}" for i in found["others"])
+    return code(f"ollama pull {found['primary']}") + md("The other local models of `models.yaml`:") + code(others)
 
 
 def figure(name: str) -> str:
@@ -246,6 +281,20 @@ def todo_rows(folder: str) -> list[tuple[str, str]]:
     return [(r[0].strip(), r[1].strip()) for r in rows[1:] if len(r) >= 2]
 
 
+def todo_groups() -> list[dict[str, Any]]:
+    return [
+        {
+            "title": title,
+            "items": [
+                {"folder": f or "root", "source": f"{f}/TODO.md" if f else "TODO.md", "base": f or ".", "item": i}
+                for f in folders
+                for i, _ in todo_rows(f)
+            ],
+        }
+        for title, folders in TODO_GROUPS
+    ]
+
+
 def todo_items(folder: str) -> str:
     source = f"{folder}/TODO.md" if folder else "TODO.md"
     label = html.escape(folder or "root")
@@ -264,18 +313,26 @@ def todos() -> str:
     )
 
 
-def faq() -> str:
+def faq_items() -> list[dict[str, Any]]:
     _, *groups = read("docs/faq.md").split("\n## ")
-    out, number = [], 0
+    items: list[dict[str, Any]] = []
     for group in groups:
         role, body = group.split("\n", 1)
-        out.append(f"<h2>{html.escape(role)}</h2>")
         for question, answer in QA.findall(body):
-            number += 1
-            out.append(
-                f'<div class="qa"><p class="q"><b>Q{number}:</b> {inline(question)}</p>'
-                f'<p class="a"><b>A{number}:</b> {inline(answer)}</p></div>'
-            )
+            items.append({"number": len(items) + 1, "role": role, "question": question, "answer": answer})
+    return items
+
+
+def faq() -> str:
+    out, role = [], ""
+    for i in faq_items():
+        if i["role"] != role:
+            role = i["role"]
+            out.append(f"<h2>{html.escape(role)}</h2>")
+        out.append(
+            f'<div class="qa"><p class="q"><b>Q{i["number"]}:</b> {inline(i["question"])}</p>'
+            f'<p class="a"><b>A{i["number"]}:</b> {inline(i["answer"])}</p></div>'
+        )
     return "".join(out)
 
 
