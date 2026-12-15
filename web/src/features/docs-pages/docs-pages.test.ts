@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { docFrontmatter } from "./frontmatter";
-import { diagramUrls, docImages } from "./images";
+import type { UiNode } from "../../lib/nodes";
+import { diagramNames, docImages, withoutDiagrams } from "./images";
 import { docFolder, docNodes, docPage, navGroups, type DocSource } from "./nav";
 
 const good = {
@@ -105,30 +106,77 @@ describe("docs pages", () => {
     ).toThrow("the doc holds a widget line of the parts: faq");
   });
 
-  it("R-S4 points each diagram image of a doc at its built file", () => {
-    const urls = diagramUrls({
-      "../../docs/diagrams/flow.svg": "/a/flow.1.svg",
-    });
+  it("R-S4 shows each diagram image of a doc as the diagram widget with the alt text as the caption", () => {
     const img = (src: string) => ({
       type: "element" as const,
       tag: "img",
-      attrs: { src, alt: "x" },
+      attrs: { src, alt: "Flow: the steps" },
       children: [],
     });
-    const page = [
+    const para = (...children: UiNode[]): UiNode => ({
+      type: "element",
+      tag: "p",
+      attrs: {},
+      children,
+    });
+    const names = new Set(["flow"]);
+    expect(docImages([para(img("diagrams/flow.svg"))], names)).toEqual([
       {
-        type: "element" as const,
-        tag: "p",
-        attrs: {},
-        children: [img("diagrams/flow.svg")],
+        type: "widget",
+        name: "diagram",
+        arg: "flow",
+        caption: "Flow: the steps",
       },
-    ];
-    expect(docImages(page, urls)).toEqual([
-      { ...page[0], children: [img("/a/flow.1.svg")] },
     ]);
-    expect(docImages([img("other.svg")], urls)).toEqual([img("other.svg")]);
-    expect(() => docImages([img("diagrams/none.svg")], urls)).toThrow(
+    expect(docImages([para(img("other.svg"))], names)).toEqual([
+      para(img("other.svg")),
+    ]);
+    expect(() => docImages([para(img("diagrams/none.svg"))], names)).toThrow(
       "missing diagram: none.svg",
+    );
+    expect(() =>
+      docImages(
+        [para({ type: "text", value: "a" }, img("diagrams/flow.svg"))],
+        names,
+      ),
+    ).toThrow("a diagram stands alone in its paragraph: flow.svg");
+    expect(() =>
+      docImages(
+        [para(img("diagrams/flow.svg")), para(img("diagrams/flow.svg"))],
+        names,
+      ),
+    ).toThrow("the doc shows a diagram 2 times: flow.svg");
+  });
+
+  it("R-S4 drops each diagram paragraph from a text that a part shows", () => {
+    const img: UiNode = {
+      type: "element",
+      tag: "img",
+      attrs: { src: "diagrams/flow.svg", alt: "a" },
+      children: [],
+    };
+    const text: UiNode = { type: "text", value: "t" };
+    const p = (...children: UiNode[]): UiNode => ({
+      type: "element",
+      tag: "p",
+      attrs: {},
+      children,
+    });
+    const section: UiNode = {
+      type: "element",
+      tag: "section",
+      attrs: {},
+      children: [p(img), p(text)],
+    };
+    expect(withoutDiagrams([p(img), section])).toEqual([
+      { ...section, children: [p(text)] },
+    ]);
+  });
+
+  it("R-S4 finds each diagram name of docs/diagrams", () => {
+    expect(diagramNames()).toContain("data-flow");
+    expect([...diagramNames()].every((name) => /^[\w-]+$/.test(name))).toBe(
+      true,
     );
   });
 });

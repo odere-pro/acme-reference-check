@@ -35,6 +35,14 @@ describe("architecture widgets", () => {
     );
   });
 
+  it("R-S4 shows the caption of a doc in place of the diagram title", async () => {
+    const html = await render(Diagram, {
+      arg: "data-flow",
+      caption: "Data flow: a sequence",
+    });
+    expect(html).toContain("<figcaption>Data flow: a sequence</figcaption>");
+  });
+
   it("R-S4 refuses a diagram argument that is not a name", async () => {
     await expect(render(Diagram, { arg: "../x" })).rejects.toThrow(
       "the diagram widget needs a diagram name: ../x",
