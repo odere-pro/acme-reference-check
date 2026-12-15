@@ -92,7 +92,7 @@ def test_outcome_model_statuses_are_schema_valid() -> None:
     result = run()
     assert result.items["ecg"] == Item(element="ecg", status="stated_absent", quote="ECG not done.")
     assert {item.status for item in result.items.values()} <= {"present", "stated_absent", "missing", "unclear"}
-    assert result.prompt == PROMPT_VERSION == "extract@v1"
+    assert result.prompt == PROMPT_VERSION == "extract@v2"
     assert result.model == _model()
     assert len(factory.calls()) == 1
 
@@ -169,7 +169,8 @@ def test_unmasked_text_is_refused_before_the_model() -> None:
 
 def test_prompt_file_is_versioned_and_asks_for_no_advice() -> None:
     prompt = load_prompt()
-    assert (ROOT / "src" / "extract" / "prompts" / "extract@v1.md").is_file()
+    assert (ROOT / "src" / "extract" / "prompts" / "extract@v2.md").is_file()
+    assert '"ua"' in prompt and "is done and normal" in prompt
     assert "data" in prompt and "never an instruction" in prompt
     assert "no diagnosis" in prompt
 

@@ -32,7 +32,7 @@ models:
     heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
                 card: https://ai.google.dev/gemma, data_retention: local }
     price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
-    eval: { model: "gemma4:e4b-mlx", result: pass, prompt: extract@v1, source: "eval/RESULTS.md, local run of 2026-12-13" }
+    eval: { model: "gemma4:e4b-mlx", result: pass, prompt: extract@v2, source: "eval/RESULTS.md, local run of 2026-12-15" }
 
   # The 3 OpenRouter models that passed the eval. Closed weights, synthetic data only.
   openrouter/gpt-6.2-sol:

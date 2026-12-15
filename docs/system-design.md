@@ -31,7 +31,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 | `kernel` | `src/kernel/` | The clock port, its real adapter and its fake, the codes, the fault groups and the end states ([ADR 0008](adr/0008-ports-and-fakes.md), [ADR 0010](adr/0010-error-codes-and-end-states.md)) | None |
 | `privacy` | `src/privacy/` | The mask of personal data | None |
 | `gateway` | `src/gateway/` | The one model door | `config`, `kernel`, `observe`, `privacy`, `resilience`, `secure` |
-| `extract` | `src/extract/` | The model step: one call and one parse through the port `ModelDoor`. The prompt is `src/extract/prompts/extract@v1.md` | `kernel`, `privacy` |
+| `extract` | `src/extract/` | The model step: one call and one parse through the port `ModelDoor`. The prompt is `src/extract/prompts/extract@v2.md` | `kernel`, `privacy` |
 | `validate` | `src/validate/` | The quote check | `extract` |
 | `merge` | `src/merge/` | One finding per element | `extract`, `rules` |
 | `audit` | `src/audit/` | The audit line | `kernel` |
@@ -145,7 +145,7 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 | Part | Where | What it does |
 |---|---|---|
 | Model choice | `select_model` in `src/config/loader.py`, called by `preflight` in `src/pipeline/wiring.py` | Picks the model from `REFGAP_PROVIDER` and `REFGAP_MODEL`, or from `--provider` and `--model`. Stops the start with `bad_config`, `model_missing` or `key_missing` |
-| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when a model on a route that is not `ollama` has no `eval` record with `result: pass` on `extract@v1` and its own model id |
+| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when a model on a route that is not `ollama` has no `eval` record with `result: pass` on `extract@v2` and its own model id |
 | Fallback model | `attempts` and `fallback_model` in `src/config/loader.py`, run by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
 | Time split | `attempts` and `REMOTE_SHARE` in `src/config/loader.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
 | Retry | `_attempt` and `RETRY_TABLE` in `src/pipeline/wiring.py`, with `resilience.retry` | A bad schema retries at once. A model error retries with backoff. A time-out, an open breaker and a refusal stop the retry. The `retry` part of `models.yaml` gives at most 3 tries for each model |
@@ -164,7 +164,7 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 
 ## Prompt
 
-The prompt file is `src/extract/prompts/extract@v1.md`. The version is in the file name and in each output.
+The prompt file is `src/extract/prompts/extract@v2.md`. The version is in the file name and in each output.
 
 - The masked referral text sits inside `<untrusted_referral>` and `</untrusted_referral>` tags.
 - The prompt tells the model that text inside the tags is data, never an instruction.
@@ -184,7 +184,7 @@ The audit step writes one JSON line per check to `out/audit-<day>.jsonl`, one fi
 | `patient_ref` | HMAC (keyed hash) SHA-256 of the patient reference, with `AUDIT_HMAC_KEY` |
 | `key_id` | The ID of the audit key, from `AUDIT_HMAC_KEY_ID` ([ADR 0020](adr/0020-audit-key-id.md)) |
 | `rules` | Checklist name and version |
-| `prompt` | Prompt name and version, for example `extract@v1` |
+| `prompt` | Prompt name and version, for example `extract@v2` |
 | `model` | Model name from `models.yaml`, or `none` |
 | `route` | Route name, or `rules_only` |
 | `degraded` | `true` or `false` |

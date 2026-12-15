@@ -76,7 +76,7 @@ The module layout shows the features and the operations layer. The model call sh
 | EHR to adapter | The FHIR bundle: referral text, patient, observations, medicines, conditions | Nothing is stored. The adapter reads one bundle per check | `src/bundle/adapter.py` |
 | Adapter to rules and record check | The record parts and the checklist elements | The record does not go to the model | `src/rules/` |
 | Mask to gateway | The referral text with placeholders for name, personnummer, phone and address | The 4 kinds of personal data. The gateway refuses text that still has them | `src/privacy/mask.py`, `src/gateway/door.py` |
-| Gateway to model | The masked text inside `<untrusted_referral>` tags and the prompt `extract@v1` | The record, the identity and the audit key. Hosts off the allowlist are refused | `src/gateway/door.py` |
+| Gateway to model | The masked text inside `<untrusted_referral>` tags and the prompt `extract@v2` | The record, the identity and the audit key. Hosts off the allowlist are refused | `src/gateway/door.py` |
 | Model to validate | Per element: a status and a quote | The model gets no tools. Code keeps a quote only when it is in the sent text | `src/validate/quotes.py` |
 | Merge to output | One finding per element: status, evidence, source, versions, `degraded` | No advice on diagnosis, tests, urgency or treatment | `src/merge/findings.py`, `src/pipeline/contract.py` |
 | Check to audit log | IDs, codes, counts, hashes and times | Referral text, record text, quotes and error messages | `src/audit/line.py` |
@@ -132,7 +132,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 |---|---|
 | Latency of the model call, p95 | `eval/RESULTS.md`, `eval/calls.jsonl` |
 | Latency of the whole check | expected |
-| Cost per call | `eval/cost.py`, `models.yaml`, `src/extract/prompts/extract@v1.md` |
+| Cost per call | `eval/cost.py`, `models.yaml`, `src/extract/prompts/extract@v2.md` |
 | Availability | expected |
 | Security | `src/gateway/door.py`, `src/gateway/tests/test_gateway.py` |
 | Access control | `src/cli/main.py` |
@@ -156,7 +156,7 @@ The output of the model is not deterministic. Thus code checks each answer, a fi
 
 ### Release
 
-- **Pinned versions.** The prompt file has its version in the name (`src/extract/prompts/extract@v1.md`). The model name comes from the models file. Each output and each audit line holds the versions of the rules, the prompt and the model. A new prompt or model is a new release with a new eval run.
+- **Pinned versions.** The prompt file has its version in the name (`src/extract/prompts/extract@v2.md`). The model name comes from the models file. Each output and each audit line holds the versions of the rules, the prompt and the model. A new prompt or model is a new release with a new eval run.
 - **Shadow mode.** The service runs next to the GP, and the GP does not see the findings. The team compares the findings with the referrals that come back.
 - **A canary at one clinic.** One clinic sees the findings card for 4 weeks `[Assumption]`. The other clinics stay in shadow mode.
 - **Approval.** QA/RA signs the intended purpose, the eval result and the risk file before each release to customers.

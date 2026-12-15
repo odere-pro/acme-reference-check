@@ -100,7 +100,7 @@ uv run refgap check data/synthetic/bundle-08.json
 | The route or the model is not in `models.yaml` | 2 | `{"error_code": "bad_config"}` |
 | No model is given, and the route has no default model | 2 | `{"error_code": "model_missing"}` |
 | The route key is empty | 2 | `{"error_code": "key_missing"}` |
-| The OpenRouter model has no passing eval on `extract@v1` | 2 | `{"error_code": "model_not_evaluated"}` |
+| The OpenRouter model has no passing eval on `extract@v2` | 2 | `{"error_code": "model_not_evaluated"}` |
 | `AUDIT_HMAC_KEY` or `AUDIT_HMAC_KEY_ID` is not set | 3 | `audit_key_missing` |
 | The audit line cannot be written | 4 | `audit_write_failed` on stderr, no result |
 
@@ -121,7 +121,7 @@ The start check stops the start at the first fault, in this order. Each stop giv
 2. No model is given, and the route has no `default_model`: `model_missing`.
 3. The model is not in the models file, or it is on another route: `bad_config`.
 4. The route has `key_env`, and that key is empty: `key_missing`.
-5. A model on a route that is not `ollama` has no passing `eval` record of its own id on the prompt version `extract@v1`: `model_not_evaluated`.
+5. A model on a route that is not `ollama` has no passing `eval` record of its own id on the prompt version `extract@v2`: `model_not_evaluated`.
 
 The route `openrouter` has no default model. Thus OpenRouter always needs `REFGAP_MODEL`. An OpenRouter model gets 6 s of the 10 s limit of the model step. After a fault, the local default model answers in the rest of the 10 s.
 

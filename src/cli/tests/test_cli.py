@@ -16,6 +16,7 @@ import yaml
 from audit import AUDIT_FIELDS, patient_ref_hash, sha256_text
 from cli import main
 from config import ModelEntry, Route
+from extract import PROMPT_VERSION
 from gateway import ModelClient
 from kernel import SYSTEM_CLOCK, Clock
 from kernel.fakes import FixedClock
@@ -126,7 +127,7 @@ def test_outcome_output_matches_contract() -> None:
     assert [f.element for f in parsed.findings] == NAMES
     assert set(output) == {"request_id", "degraded", "findings", "versions"}
     assert set(output["findings"][0]) == {"element", "status", "evidence", "source", "ehr_hint"}
-    assert output["versions"] == {"rules": "cardiology-v2", "prompt": "extract@v1", "model": "local/gemma4:e4b-mlx"}
+    assert output["versions"] == {"rules": "cardiology-v2", "prompt": "extract@v2", "model": "local/gemma4:e4b-mlx"}
     assert output["degraded"] is False
 
 
@@ -350,7 +351,7 @@ def test_audit_line_hashes_the_patient_and_the_texts() -> None:
     assert line["patient_ref"] == patient_ref_hash(KEY.encode("utf-8"), "Patient/pat-001")
     assert line["out_hash"] == sha256_text(json.dumps(output, indent=2))
     assert len(line["in_hash"]) == 64
-    assert line["prompt"] == "extract@v1"
+    assert line["prompt"] == "extract@v2"
     assert line["model"] == "local/gemma4:e4b-mlx"
 
 
@@ -624,6 +625,7 @@ def evaluated_models() -> Path:
     for entry in data["models"].values():
         if entry["route"] == "openrouter":
             entry["eval"]["digest"] = TEST_DIGEST
+            entry["eval"]["prompt"] = PROMPT_VERSION
     path = AUDIT["path"].parent.parent / "models.yaml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
     return path
@@ -764,7 +766,7 @@ def test_openrouter_model_without_a_passing_eval_stops_before_a_model_call(
     text = (ROOT / "models.yaml").read_text(encoding="utf-8")
     models = tmp_path / "models.yaml"
     models.write_text(
-        text.replace("result: pass, prompt: extract@v1", "result: fail, prompt: extract@v1"), encoding="utf-8"
+        text.replace("result: pass, prompt: extract@v2", "result: fail, prompt: extract@v2"), encoding="utf-8"
     )
     factory = FakeFactory()
     code, output, _factory = run(bundle(1), factory, *OPENROUTER, "--models", str(models))

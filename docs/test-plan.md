@@ -57,7 +57,7 @@ Each feature has its tests in its own `tests` folder. `uv run pytest --collect-o
 | `out_ok` | The 20 outputs with the model that answers |
 | `sent` | The 20 texts that the model gets |
 | `out_down` | The 20 degraded outputs |
-| `prompt_body` | The prompt file `src/extract/prompts/extract@v1.md` without its frontmatter. `src/extract/tests/test_extract.py::test_prompt_body_is_unchanged` checks it |
+| `prompt_body` | The prompt file `src/extract/prompts/extract@v2.md` without its frontmatter. `src/extract/tests/test_extract.py::test_prompt_body_is_unchanged` checks it |
 
 - Each digest is a SHA-256 value. A new digest means that the behaviour changed.
 - `test_prompt_loads_from_any_folder` in the same extract test file loads the prompt from another current folder and gets the same digest.

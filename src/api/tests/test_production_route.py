@@ -23,7 +23,7 @@ def served(entry: ModelEntry, route: Route) -> str | None:
 def _production(tmp_path: Path, result: str = "pass", host: str = "ai-gateway.acme.example") -> Path:
     data: dict[str, Any] = yaml.safe_load(PRODUCTION.read_text(encoding="utf-8"))
     entry = data["models"][MODEL]
-    entry["eval"] = {"model": entry["id"], "result": result, "prompt": "extract@v1", "source": "test", "digest": DIGEST}
+    entry["eval"] = {"model": entry["id"], "result": result, "prompt": "extract@v2", "source": "test", "digest": DIGEST}
     route = data["routes"]["ai_gateway"]
     route["base_url"] = route["base_url"].replace("ai-gateway.acme.example", host)
     path = tmp_path / "models.production.yaml"
