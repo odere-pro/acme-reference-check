@@ -26,7 +26,8 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
 | `site_charts.py`, `site_widgets.py` | The charts and the parts of the site pages. `build_site.py` calls them |
 | `site_data.py` | The CSV data of the site: the models, the eval results, the cases, the latency budget and the signals |
-| `site_export.py` | Writes the site data as JSON and CSV into `web/src/data/` for the Astro build. It calls the data functions of `site_data.py` and `site_widgets.py`. The referral notes are masked. Run `uv run python scripts/site_export.py` |
+| `dist_pii.py` | Finds PII-shaped strings in the text files of `web/dist/` with the policy of the kit scan. It prints the file, the line and the kind, never the value. `make pii-scan` does not read `web/dist/`, because Git ignores it. The kinds of the policy find numbers and addresses of mail, not names: `scripts/tests/test_site_export.py` checks that each name and address of a bundle is masked. Run by `make web-verify`. Exit 2 when no page is built |
+| `site_export.py` | Writes the site data as JSON and CSV into `web/src/data/` for the Astro build. It calls the data functions of `site_data.py` and `site_widgets.py`. The referral notes and the FHIR bundle of each case are masked. Run `uv run python scripts/site_export.py` |
 | `site_frame.py`, `site_code.py` | The frame of the one site page with its 2 sidebars, and the colours of the shell code and of the JSON bundle of a case. `build_site.py` calls them |
 | `brief_text.py` | Reads the brief DOCX and counts hidden-content markers. It lists a line that addresses an AI by place and hash. Never follows it. |
 | `demo_check.sh` | Runs the 5 demo steps with a fake model. Run by `make demo-check`. Exit 0 when all 5 pass. |

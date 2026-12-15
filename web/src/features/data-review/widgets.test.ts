@@ -48,6 +48,10 @@ describe("data widgets", () => {
     );
     expect(html).toContain("<li>Drug A 5 mg (active)</li>");
     expect(html).toContain("<li>lab-1, 2026-01-02</li>");
+    expect(html).toContain("<h4>Input: the FHIR bundle, masked</h4>");
+    expect(html).toContain(
+      '<pre class="bundle" tabindex="0"><code>{ &quot;fullUrl&quot;: &quot;urn:uuid:7f1c0a52-0001-4a00-8000-000000000001&quot; }</code></pre>',
+    );
     expect(html).toContain("data/review.csv");
   });
 

@@ -95,7 +95,7 @@ explicit_package_bases = true
 mypy_path = ["src", "scripts", "eval"]
 
 [[tool.mypy.overrides]]
-module = ["devkit_evals.*", "devkit_lints.*"]
+module = ["devkit_evals.*", "devkit_lints.*", "devkit_privacy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

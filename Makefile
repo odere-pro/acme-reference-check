@@ -175,7 +175,8 @@ web-lint: ## ESLint, Stylelint, Prettier check and astro check of web/
 web-test: ## Vitest of web/ with a coverage gate of 85 percent
 	npm --prefix web test
 
-web-verify: web-build pii-scan ## Build the site, scan for PII, then check the CSP and the inline code of each page
+web-verify: web-build pii-scan ## Build the site, scan the repo and web/dist for PII, then check the CSP and the inline code of each page
+	$(UV) python scripts/dist_pii.py
 	$(UV) python scripts/csp_check.py
 
 web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours and the JS budget of each page

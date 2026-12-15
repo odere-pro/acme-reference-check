@@ -17,6 +17,12 @@ const masked = text.refine(
   (value) => !pnr.test(value),
   "the text holds an unmasked personal identity number",
 );
+const uuid =
+  /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+const maskedJson = text.refine(
+  (value) => !pnr.test(value.replace(uuid, "")),
+  "the bundle holds an unmasked personal identity number",
+);
 const medicationStatus = z.enum([
   "active",
   "completed",
@@ -160,6 +166,7 @@ export const schemas = {
         z.strictObject({ text: masked, status: medicationStatus }),
       ),
       labs: z.array(z.strictObject({ code: text, effective: z.iso.date() })),
+      bundle: maskedJson.min(1),
     }),
   ),
   parts: z
