@@ -216,7 +216,7 @@ def inline(text: str) -> str:
 
 TODO_GROUPS = (
     ("The project", ("", "spec", "docs")),
-    ("The code", ("src", "src/api", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
+    ("The code", ("src", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
     (
         "More code",
         (
@@ -234,6 +234,7 @@ TODO_GROUPS = (
     ),
     ("Data and eval", ("data", "eval")),
 )
+TODO_POINTED = ("src/api",)
 
 
 def todo_rows(folder: str) -> list[tuple[str, str]]:

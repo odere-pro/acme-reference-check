@@ -273,7 +273,7 @@ def test_run_shows_the_server_swagger_and_curl(site: Path) -> None:
 
 
 def test_next_steps_collect_each_todo_file_and_each_item(site: Path) -> None:
-    from site_widgets import TODO_GROUPS, todo_rows
+    from site_widgets import TODO_GROUPS, TODO_POINTED, todo_rows
 
     folders = [folder for _, group in TODO_GROUPS for folder in group]
     tracked = subprocess.run(["git", "ls-files", "*TODO.md"], cwd=ROOT, capture_output=True, text=True, check=True)
@@ -281,7 +281,9 @@ def test_next_steps_collect_each_todo_file_and_each_item(site: Path) -> None:
         str(Path(line).parent).replace(".", "") if line == "TODO.md" else str(Path(line).parent)
         for line in tracked.stdout.split()
     ]
-    assert sorted(folders) == sorted(files)
+    assert sorted(folders + list(TODO_POINTED)) == sorted(files)
+    root = (ROOT / "TODO.md").read_text(encoding="utf-8")
+    assert [f for f in TODO_POINTED if f"]({f}/TODO.md)" not in root] == []
     rows = {folder: todo_rows(folder) for folder in folders}
     empty = [folder for folder, found in rows.items() if not found]
     closed = [
