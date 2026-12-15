@@ -1,0 +1,58 @@
+---
+description: "The cards of the design system workbench of odere_ds: the pages, the browser gate, the theme panel and the ds command."
+tags: [plan, docs, design]
+timestamp: 2026-12-15T09:48:04Z
+---
+
+# Tasks: the design system workbench
+
+**Bottom line:** 15 cards build the workbench in 4 phases. Each card is one branch and one PR into the integration branch `w19-workbench`, with 300 production lines or less and the requirement ID R-S6. The plan PR `w19-workbench-plan` also goes into `w19-workbench`.
+
+## Entry gate
+
+| Item | Proof |
+|---|---|
+| W4 to W18 are merged into `w0-astro-plan` | `git log origin/w0-astro-plan` shows each card |
+| PR #86 is merged to `main` with green CI | `gh pr view 86 --json state`; `gh pr checks 86` |
+| `w19-workbench` starts from `main` after PR #86 | `git merge-base --is-ancestor 6ac28e4 origin/w19-workbench` |
+| The gates pass on `w19-workbench` | `make check`; `make web-verify`; `make web-e2e`; `make web-pack-check` |
+
+## Cards
+
+| id | title | files | requirement | acceptance commands | status |
+|---|---|---|---|---|---|
+| W19 | Registry: `import.meta.glob` for the fixtures, the `Props` types and the `AGENTS.md` of the components and layouts, the completeness test in report mode, the `workbench.json` data. It replaces `catalogue.ts` | `web/packages/ui/workbench/registry.ts`, `web/packages/ui/catalogue.ts` | R-S6 | `make web-test`; `make web-build`; `make check` | open |
+| W19b | Fixture backfill: a `default` and a `long` fixture for each component and layout. The completeness test becomes strict | `web/packages/ui/components/`, `web/packages/ui/layouts/` | R-S6 | `make web-test`; `make check` | open |
+| W20 | Integration and pages: `odere_ds/workbench` with `injectRoute`, the index, the component pages, the isolated fixture pages, the pattern pages, the options `pages` and `panel`. Remove `web/src/catalogue/` and `design.astro`. The pack check builds `/design/` from the packed file | `web/packages/ui/workbench/`, `web/packages/ui/package.json`, `web/astro.config.mjs`, `web/pack-fixture/`, `scripts/web_pack_check.sh` | R-S6 | `make web-build`; `make web-verify`; `make web-pack-check`; `make check` | open |
+| W21 | Workbench browser gate: one Playwright test file over `workbench.json`. For each page in both modes: axe with no violation, no CSP violation, the accessible tree file compared with the stored file | `web/e2e/workbench.test.ts`, `web/e2e/aria/` | R-S6 | `make web-e2e`; `make check` | open |
+| W22 | Colour: each colour token in each mode as a swatch, the contrast pairs with PASS or FAIL at 4.5:1 from `tokens/contrast.ts`, the `swatches.css` endpoint with classes only | `web/packages/ui/workbench/foundations/` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
+| W22b | Type, space, radius, screens, the two modes side by side, print | `web/packages/ui/workbench/foundations/` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
+| W23 | How a component works: the `Props` reader with the TypeScript compiler API, the state groups, the behaviour row, the keyboard table, the use-on-site scan of `web/src/` | `web/packages/ui/workbench/component/` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
+| W24 | Guideline text: principles, accessibility, text style (STE), layout, motion, data display | `web/packages/ui/docs/` | R-S6 | `make docs`; `make lint-style`; `make check` | open |
+| W24b | Guideline pages, the `/design/site/` page with the baselines of W17, the changes page from `CHANGELOG.md` | `web/packages/ui/workbench/guidelines/` | R-S6 | `make web-verify`; `make web-e2e`; `make check` | open |
+| W25 | Visual baselines: each fixture and each design page at 375, 768 and 1280 px in both modes, the hover and focus states, the print view. Made and compared on Linux CI only, with a diff of 1% or less | `web/e2e/workbench-visual.test.ts`, `web/e2e/__snapshots__/`, `.github/workflows/ci.yml` | R-S6 | `make web-e2e`; `make check` | open |
+| W26 | `ds serve`: build, serve `dist/` on `127.0.0.1` with `node:http`, watch with `fs.watch`, build again, the event endpoint, the save endpoint with the same-origin check and the token build, lint and contrast check before a write, `make ds-serve`. The PR body gives the build time | `web/packages/ui/cli/serve.ts`, `Makefile` | R-S6 | `make web-test`; `make ds ARGS="serve --once"`; `make check` | open |
+| W27 | Theme panel: the loader (key `D`, `#design`), the panel module with a dynamic `import()`, nodes with `createElement` and `textContent` only, the live change with the CSS Object Model, save to `ds serve` or a `Blob` download, a new load on the build event | `web/packages/ui/workbench/theme-panel/`, `web/packages/ui/behaviours/theme-panel.ts` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
+| W28 | `ds` command, part 1: `list`, `show`, `token get`, `token set`, `usage`, `fixture add`, the JSON output, the `bin` entry, `make ds` | `web/packages/ui/cli/`, `Makefile` | R-S6 | `make web-test`; `make ds ARGS="list"`; `make check` | open |
+| W29 | `ds` command, part 2: `shot`, `diff` and `check` on `ds serve`, with Playwright | `web/packages/ui/cli/` | R-S6 | `make web-test`; `make ds ARGS="check"`; `make check` | open |
+| W30 | The procedure "Change the UI" in the package `AGENTS.md`, the skill file `.claude/skills/ui-change/SKILL.md`, rules for `web/src/` in the Stylelint config that exists, in report mode first | `web/packages/ui/AGENTS.md`, `.claude/skills/ui-change/`, `web/.stylelintrc.json` | R-S6 | `make web-lint`; `make lint-style`; `make docs`; `make check` | open |
+
+## Order
+
+- **Phase A, the base and the gate:** W19, W19b, W20, W21, in this order.
+- **Phase B, see:** W22, W22b, W23, W24b, then W25. W24 runs in the docs lane beside W22 to W23.
+- **Phase C, correct:** W26, then W27.
+- **Phase D, agent interface:** W28, W29, then W30.
+
+One code card runs at a time, because many cards touch `web/packages/ui/workbench/` and `index.ts`.
+
+## Rules for each card
+
+- Write the failing test first. The PR body names it.
+- Tests use a fixed clock, a fixed seed and no network. The `ds serve` tests use a temp copy of the package.
+- From W21 on, each new page is in `workbench.json`, so `make web-e2e` checks it.
+- From W25 on, a visual change needs a new baseline from Linux CI and a note from the reviewer.
+- Quote `gh pr checks <n>` before the card is ready. A pass on macOS is not enough.
+- A problem outside the card goes to the `TODO.md` of its folder, with its evidence.
+
+The design of each card is in architecture decision record (ADR) [0026](../../adr/0026-design-system-workbench.md).
