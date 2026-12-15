@@ -375,7 +375,14 @@ def test_a_models_edit_after_start_does_not_reach_a_remote_host(tmp_path: Path) 
 
 @pytest.mark.req("R-M8")
 def test_swagger_lists_the_check_with_examples(tmp_path: Path) -> None:
-    api = client(tmp_path)
+    app = create_app(
+        FakeFactory(),
+        env={**ENV, "REFGAP_API_DOCS": "on"},
+        models=MODELS,
+        audit=tmp_path / "audit.jsonl",
+        clock=FixedClock(),
+    )
+    api = TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
     schema = api.get("/openapi.json").json()
     content = schema["paths"]["/v1/check"]["post"]["requestBody"]["content"]
     assert {"bundle-08", "bundle-06", "bundle-19", "no-patient", "two-service-requests"} <= set(

@@ -171,7 +171,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
    make api
    ```
 
-2. Open Swagger at `127.0.0.1:8000/docs`. The browser asks for the user and the password.
+2. Open Swagger at `127.0.0.1:8000/docs`. The browser asks for the user and the password. `make api` sets `REFGAP_API_DOCS=on`. Without it, `/docs` and `/openapi.json` give 404.
 3. Open `POST /v1/check`, select "Try it out" and pick an example: 3 synthetic bundles and 2 corrupted bundles.
 4. Send a bundle file from a shell:
 
@@ -185,7 +185,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | `POST /v1/feedback` | One action of the GP on one finding: `{"request_id": "<X-Request-ID>", "element": "ecg", "action": "dismiss"}`. The action is `dismiss`, `send_anyway` or `accept`. It writes one line of tokens only to `out/feedback.jsonl`. Another field or a value that is not a token gives 422 |
 | `GET /health` | Tells that the server runs. It calls no model |
 | `GET /ready` | 200 with `status: ok` when the start warm-up call passed and the breaker of the model is closed. Else 503 with `model_not_ready`. It calls no model |
-| `GET /docs` | Swagger. `GET /openapi.json` gives the schema |
+| `GET /docs` | Swagger, only with `REFGAP_API_DOCS=on`. It loads only local files. `GET /openapi.json` gives the schema |
 
 | Status | Body |
 |---:|---|
