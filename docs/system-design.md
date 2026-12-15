@@ -225,7 +225,7 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
 - The API does not start with only one of `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` (exit 2, `bad_tls_config`).
 - A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` and `/ready` need no credential.
-- Each request writes one audit line with the user `api-user`. A refused request writes `result=bad_bundle`.
+- Each request writes one audit line with the user `api-user`. A refused request writes its own result: `unsupported_media_type` for a 415, `body_too_large` for a 413 and `bad_bundle` for a 422.
 
 ## Data rules
 

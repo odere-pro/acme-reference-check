@@ -46,7 +46,9 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 | `model_busy` | The cap of live model threads was full, so the check skipped the model |
 | `bad_schema` | The answer did not match the closed schema after the retries |
 | `host_refused` | A model host is not in the route list |
-| `bad_bundle` | The bundle is not a valid FHIR bundle, or the API refused the body |
+| `bad_bundle` | The bundle is not a valid FHIR bundle |
+| `unsupported_media_type` | The API refused the body because its content type is not JSON (415) |
+| `body_too_large` | The API refused the body because it is too large (413) |
 | `bad_checklist` | The checklist file is not valid |
 | `bad_config` | The models file is not valid, the route is unknown, or the model is not listed on its route |
 | `model_missing` | No model is given, and the route has no `default_model` |
