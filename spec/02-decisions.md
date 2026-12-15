@@ -6,7 +6,7 @@ timestamp: 2026-12-08T15:11:26Z
 
 # Decided values
 
-**Bottom line:** the 17 values to decide before the build now have a decision. Each row holds the question and the decision from the input pack, word for word. Each decision keeps its `[Assumption]` mark. The build uses these values and does not stop to ask. The owner decisions S23 to S30 close the open review answers for the synthetic prototype only. Real data needs a new decision.
+**Bottom line:** the 17 values to decide before the build now have a decision. Each row holds the question and the decision from the input pack, word for word. Each decision of S2 to S22 keeps its `[Assumption]` mark. The build uses these values and does not stop to ask. The owner decisions S23 to S30 close the open review answers for the synthetic prototype only. Real data needs a new decision.
 
 | Field | Value |
 |---|---|

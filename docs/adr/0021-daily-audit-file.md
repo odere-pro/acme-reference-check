@@ -6,7 +6,7 @@ timestamp: 2026-12-14T21:40:00Z
 
 # ADR 0021: one audit file for each day
 
-**Bottom line:** by default, the audit log is one file for each UTC day, `out/audit-<day>.jsonl`. An explicit `--audit` path, or the `audit` argument of `create_app`, still gives one file. The retention period and the store stay a decision of QA/RA (HSLF-05).
+**Bottom line:** by default, the audit log is one file for each UTC day, `out/audit-<day>.jsonl`. An explicit `--audit` path, or the `audit` argument of `create_app`, still gives one file. Decision S25 in `spec/02-decisions.md` sets the retention to 10 years for the synthetic prototype. The store and the retention for real data wait for a new decision (HSLF-05).
 
 | Field | Value |
 |---|---|
@@ -19,7 +19,7 @@ timestamp: 2026-12-14T21:40:00Z
 
 - `FileAuditSink` appends each line to one file, `out/audit.jsonl` (decision S10). The file grows with no limit.
 - `docs/architecture.md` says that a larger volume needs a rotation of the audit log and a store.
-- `docs/runbook.md` proposes a retention of 10 years `[Assumption]`. QA/RA must confirm it (HSLF-05). No code deletes or moves an audit file.
+- `docs/runbook.md` proposed a retention of 10 years `[Assumption]`. Decision S25 later set this value for the synthetic prototype (HSLF-05). No code deletes or moves an audit file.
 - The audit line holds its time `ts` in UTC.
 
 ## Options
