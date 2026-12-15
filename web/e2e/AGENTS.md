@@ -21,10 +21,13 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `csp.test.ts` | Each page loads, switches the mode and clicks each filter with no CSP or Trusted Types violation |
 | `home.test.ts` | A smoke test of the home page: the title, the CSP meta tag, the mode script and one `main` |
 | `design.test.ts` | The design pages of `odere_ds/workbench`: the CSP `meta` element of each page, the `design/workbench.json` file, and each menu link opens a built page |
+| `workbench.test.ts` | Each page of `dist/design/workbench.json`, in the dark mode and in the light mode: the page loads, axe with the WCAG 2.2 AA tags finds no violation of any impact, `watch` finds no problem, and the accessible tree of `main` is the same as its stored file in `aria/`. A page with no `main` element compares the tree of `body` |
+| `aria/` | One accessible tree file for each design page and each mode, for example `design-components-badge-dark.aria.yml`. `design-dark.aria.yml` is the index |
 | `behaviour.test.ts` | The `T` key and the mode button on `/design/`, the filters on `/design/patterns/filtered-table/` and Copy on `/design/patterns/code-copy/` |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
 - **Run:** `make web-e2e`. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.
 - **Browser:** install Chromium once with `npx playwright install chromium` in `web/`. CI installs it in the `web-e2e` task.
+- **Update the tree files:** after a change to a design page, run `make web-build`, then `npx playwright test e2e/workbench.test.ts --update-snapshots=changed` in `web/`. A new page needs `--update-snapshots=missing`. Read the diff of `aria/` before the commit: each change must come from the change to the page.
 - **Titles:** each test title starts with a requirement ID. `scripts/web_trace.py` checks the titles.
 - **Data:** the tests use the synthetic data of the export only, and no outside host.
