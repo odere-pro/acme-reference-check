@@ -1,0 +1,197 @@
+- main:
+  - heading "Data display" [level=1]
+  - paragraph:
+    - strong: "Bottom line:"
+    - text: choose the component from the question that the reader has. Each table has a caption, each chart has a name and a legend, and each state has a label. The build makes each table and each chart, so the data shows with no script.
+  - heading "Why" [level=2]
+  - paragraph: The reader must find the main number fast and compare values correctly. The same data must make sense in each mode, on paper and with a screen reader.
+  - heading "How" [level=2]
+  - heading "Choose a component" [level=3]
+  - table:
+    - rowgroup:
+      - row "Question of the reader Component":
+        - columnheader "Question of the reader"
+        - columnheader "Component"
+    - rowgroup:
+      - row "What are the main numbers? StatTiles":
+        - cell "What are the main numbers?"
+        - cell "StatTiles":
+          - code: StatTiles
+      - row "What are the values of each row? Table, with the rows in props":
+        - cell "What are the values of each row?"
+        - cell "Table, with the rows in props":
+          - code: Table
+          - text: ", with the rows in props"
+      - row "What are the rows of a large data file, and which rows have one state? DataTable from comma separated values (CSV), with FilterBar":
+        - cell "What are the rows of a large data file, and which rows have one state?"
+        - cell "DataTable from comma separated values (CSV), with FilterBar":
+          - code: DataTable
+          - text: from comma separated values (CSV), with
+          - code: FilterBar
+      - row "Do the parts add up to less than the target? BarChart":
+        - cell "Do the parts add up to less than the target?"
+        - cell "BarChart":
+          - code: BarChart
+      - row "Is each value inside its own target? BulletChart":
+        - cell "Is each value inside its own target?"
+        - cell "BulletChart":
+          - code: BulletChart
+      - row "What is the state of one item? Badge":
+        - cell "What is the state of one item?"
+        - cell "Badge":
+          - code: Badge
+      - row "How far did the reader or a task go? ProgressBar":
+        - cell "How far did the reader or a task go?"
+        - cell "ProgressBar":
+          - code: ProgressBar
+  - paragraph:
+    - text: Each component has an
+    - code: AGENTS.md
+    - text: file with its props. See components/AGENTS.md.
+  - heading "Tables" [level=3]
+  - list:
+    - listitem:
+      - text: Give each table a
+      - code: caption
+      - text: .
+    - listitem:
+      - text: List the number columns in the
+      - code: numeric
+      - text: prop of
+      - code: Table
+      - text: . These columns align to the right, so the digits line up.
+    - listitem: A wide table scrolls to the side in its own box, so the page does not get wider.
+    - listitem:
+      - code: DataTable
+      - text: shows a known cell value as a badge, from the
+      - code: badges
+      - text: prop. The
+      - code: tagColumns
+      - text: prop gives the tags for
+      - code: FilterBar
+      - text: .
+    - listitem:
+      - text: Give the
+      - code: DataTable
+      - text: an
+      - code: id
+      - text: ", and give the same value to the"
+      - code: target
+      - text: prop of
+      - code: FilterBar
+      - text: .
+    - listitem:
+      - text: The first chip of
+      - code: FilterBar
+      - text: shows all rows. Give it the value
+      - code: "\"\""
+      - text: .
+  - heading "Charts" [level=3]
+  - list:
+    - listitem:
+      - code: BarChart
+      - text: and
+      - code: BulletChart
+      - text: are inline scalable vector graphics (SVG) that the build makes. The maths is in
+      - code: behaviours/charts.ts
+      - text: .
+    - listitem:
+      - text: Give each chart a
+      - code: title
+      - text: for a screen reader. Give the unit of the numbers with the
+      - code: unit
+      - text: prop of
+      - code: BarChart
+      - text: and the
+      - code: unit
+      - text: field of each row of
+      - code: BulletChart
+      - text: .
+    - listitem:
+      - text: Use the series colours
+      - code: color.series.1
+      - text: and the next steps in their order. Do not choose a colour for its meaning.
+    - listitem:
+      - code: color.done
+      - text: shows a measured or finished value.
+      - code: color.on-bar
+      - text: is for text on a bar. No component uses it yet, but the contrast test checks it on
+      - code: color.done
+      - text: .
+    - listitem: A target is a dashed line or a dashed mark, so the reader does not need the colour to find it.
+    - listitem:
+      - code: BarChart
+      - text: and
+      - code: BulletChart
+      - text: draw their own
+      - code: Legend
+      - text: . Do not add a second one. Use
+      - code: Legend
+      - text: alone only for a chart that has no legend of its own.
+    - listitem:
+      - text: Put a chart in a
+      - code: Figure
+      - text: to give it a caption.
+    - listitem:
+      - text: The
+      - code: bar
+      - text: tokens set the height and the dot pattern of
+      - code: ProgressBar
+      - text: . In a chart,
+      - code: behaviours/charts.ts
+      - text: sets the length and the place of each bar, and the component sets the height.
+  - heading "Badges and states" [level=3]
+  - table:
+    - rowgroup:
+      - row "Tone of Badge Colour token Use":
+        - columnheader "Tone of Badge":
+          - text: Tone of
+          - code: Badge
+        - columnheader "Colour token"
+        - columnheader "Use"
+    - rowgroup:
+      - row "pass color.pass A check passed":
+        - cell "pass":
+          - code: pass
+        - cell "color.pass":
+          - code: color.pass
+        - cell "A check passed"
+      - row "fail color.fail A check failed":
+        - cell "fail":
+          - code: fail
+        - cell "color.fail":
+          - code: color.fail
+        - cell "A check failed"
+      - row "warn color.warn A check needs attention":
+        - cell "warn":
+          - code: warn
+        - cell "color.warn":
+          - code: color.warn
+        - cell "A check needs attention"
+      - row "neutral color.neutral No state or no data. The default":
+        - cell "neutral":
+          - code: neutral
+        - cell "color.neutral":
+          - code: color.neutral
+        - cell "No state or no data. The default"
+  - list:
+    - listitem: The label always says the state. The colour only adds to the label.
+    - listitem: Use the state colours only for a state. Do not use them for a series of a chart.
+  - heading "Numbers" [level=3]
+  - list:
+    - listitem:
+      - text: The site formats each value of
+      - code: StatTiles
+      - text: and
+      - code: Table
+      - text: before it gives the value to the component. The charts show a number with
+      - code: general
+      - text: from
+      - code: behaviours/charts.ts
+      - text: .
+    - listitem:
+      - text: Use
+      - code: percent
+      - text: from the package for a percent. It rounds half to even.
+    - listitem: Give the unit after each number.
+    - listitem: Show a missing value as a word in the label, for example “No data”. Do not show 0 for a missing value.

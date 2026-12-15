@@ -1,0 +1,208 @@
+- main:
+  - heading "Layout" [level=1]
+  - paragraph:
+    - strong: "Bottom line:"
+    - text: the
+    - code: Frame
+    - text: layout puts each page in place. The
+    - code: screen-
+    - text: sets of the tokens change the widths and the heading sizes for each screen. Use the
+    - code: space
+    - text: tokens for the space between blocks and the
+    - code: gap
+    - text: tokens for fine space inside a component.
+  - heading "Why" [level=2]
+  - paragraph:
+    - text: Each page has the same frame, the same text width and the same rhythm on each screen. A designer changes a width or a space in
+    - code: tokens/tokens.json
+    - text: only.
+  - heading "How" [level=2]
+  - heading "Frame" [level=3]
+  - list:
+    - listitem:
+      - code: Frame
+      - text: "has 3 columns: the left slot, the main slot and the right slot. See layouts/Frame/AGENTS.md."
+    - listitem:
+      - code: width.left
+      - text: and
+      - code: width.right
+      - text: set the side columns. The left and the right columns stay in place when the reader scrolls.
+    - listitem:
+      - code: width.frame
+      - text: sets the maximum width of the main content.
+      - code: width.measure
+      - text: sets the maximum width of a text block in
+      - code: Part
+      - text: and
+      - code: DocLayout
+      - text: .
+    - listitem:
+      - code: size.gutter
+      - text: sets the side space of the main slot, between two
+      - code: gap
+      - text: tokens.
+    - listitem:
+      - code: size.tail
+      - text: gives empty space after the last part, so the last section can scroll to the top.
+    - listitem:
+      - code: layer.sticky
+      - text: puts the left slot of
+      - code: Frame
+      - text: over the content on a mobile screen.
+  - heading "Screens" [level=3]
+  - paragraph:
+    - text: The
+    - code: breakpoint
+    - text: tokens name the screens. A
+    - code: screen-
+    - text: set changes some tokens below or from a breakpoint. See tokens/AGENTS.md.
+  - table:
+    - rowgroup:
+      - row "Set Where it applies What it changes":
+        - columnheader "Set"
+        - columnheader "Where it applies"
+        - columnheader "What it changes"
+    - rowgroup:
+      - row "screen-wide From breakpoint.wide Wider columns and a wider text":
+        - cell "screen-wide":
+          - code: screen-wide
+        - cell "From breakpoint.wide":
+          - text: From
+          - code: breakpoint.wide
+        - cell "Wider columns and a wider text"
+      - row "screen-laptop Below breakpoint.desktop Narrower columns and a narrower text":
+        - cell "screen-laptop":
+          - code: screen-laptop
+        - cell "Below breakpoint.desktop":
+          - text: Below
+          - code: breakpoint.desktop
+        - cell "Narrower columns and a narrower text"
+      - row "screen-narrow Below breakpoint.laptop A narrower left column":
+        - cell "screen-narrow":
+          - code: screen-narrow
+        - cell "Below breakpoint.laptop":
+          - text: Below
+          - code: breakpoint.laptop
+        - cell "A narrower left column"
+      - row "screen-mobile Below breakpoint.mobile Smaller headings":
+        - cell "screen-mobile":
+          - code: screen-mobile
+        - cell "Below breakpoint.mobile":
+          - text: Below
+          - code: breakpoint.mobile
+        - cell "Smaller headings"
+  - list:
+    - listitem:
+      - text: Below
+      - code: breakpoint.laptop
+      - text: ","
+      - code: Frame
+      - text: hides the right column.
+    - listitem:
+      - text: Below
+      - code: breakpoint.mobile
+      - text: ","
+      - code: Frame
+      - text: shows one column. The left slot stays at the top.
+    - listitem:
+      - text: On paper,
+      - code: Frame
+      - text: shows one column and hides the side columns.
+      - code: theme/print.css
+      - text: removes the padding of the page.
+    - listitem:
+      - text: A CSS
+      - code: "@media"
+      - text: rule cannot read a CSS variable. The build writes the breakpoint values into the
+      - code: "@media"
+      - text: rules of
+      - code: tokens/tokens.css
+      - text: . A component that needs a
+      - code: "@media"
+      - text: rule uses the same widths.
+  - heading "Space" [level=3]
+  - table:
+    - rowgroup:
+      - row "Token group Use":
+        - columnheader "Token group"
+        - columnheader "Use"
+    - rowgroup:
+      - row "space.1 to the last space step The space between blocks, parts and sections. The steps grow by the golden ratio":
+        - cell "space.1 to the last space step":
+          - code: space.1
+          - text: to the last
+          - code: space
+          - text: step
+        - cell "The space between blocks, parts and sections. The steps grow by the golden ratio"
+      - row "gap The fine space inside a component. The name gives the value in pixels. Do not change a gap value":
+        - cell "gap":
+          - code: gap
+        - cell "The fine space inside a component. The name gives the value in pixels. Do not change a gap value":
+          - text: The fine space inside a component. The name gives the value in pixels. Do not change a
+          - code: gap
+          - text: value
+      - 'row "border The width of a line: border.thin, border.thick and border.chart"':
+        - cell "border":
+          - code: border
+        - 'cell "The width of a line: border.thin, border.thick and border.chart"':
+          - text: "The width of a line:"
+          - code: border.thin
+          - text: ","
+          - code: border.thick
+          - text: and
+          - code: border.chart
+      - 'row "radius The corners: radius.sm, radius.key and radius.pill"':
+        - cell "radius":
+          - code: radius
+        - 'cell "The corners: radius.sm, radius.key and radius.pill"':
+          - text: "The corners:"
+          - code: radius.sm
+          - text: ","
+          - code: radius.key
+          - text: and
+          - code: radius.pill
+  - list:
+    - listitem: To change the space of a component, point the component at another token.
+    - listitem:
+      - text: A component sets its own outer space with a
+      - code: space
+      - text: or a
+      - code: gap
+      - text: token. Keep the same token for the same kind of block.
+  - heading "Type" [level=3]
+  - list:
+    - listitem:
+      - text: The
+      - code: size.font.step-
+      - text: tokens are the type scale.
+      - code: step-0
+      - text: is the body text. Each step is a fixed value, not a calculation.
+    - listitem:
+      - code: size.heading.1
+      - text: ","
+      - code: size.heading.2
+      - text: and
+      - code: size.heading.lead
+      - text: point at the steps.
+      - code: screen-mobile
+      - text: makes them smaller.
+    - listitem:
+      - text: The
+      - code: size.font.
+      - text: tokens with a name, for example
+      - code: size.font.table
+      - text: and
+      - code: size.font.sm
+      - text: ", are fixed sizes outside the scale. Some are for one part, and some are shared."
+    - listitem:
+      - code: leading.text
+      - text: sets the line height of the body text, from
+      - code: ratio.phi
+      - text: . The other
+      - code: leading
+      - text: tokens set the line height of headings, the lead, code, side columns, labels and badges.
+    - listitem:
+      - code: font.sans
+      - text: is the body font.
+      - code: font.mono
+      - text: is the font of code, labels, badges and the side columns.
