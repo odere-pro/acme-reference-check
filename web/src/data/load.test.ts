@@ -151,6 +151,17 @@ describe("site data loader", () => {
     );
   });
 
+  it("R-S4 fails the build when the evidence or the usage text holds an unmasked personal identity number", () => {
+    const [entry] = Object.values(unmaskedNote);
+    const bad = entry?.text ?? "";
+    expect(() =>
+      parseDataset("data_review", { statuses: ["present"], evidence: bad }),
+    ).toThrow("unmasked personal identity number");
+    expect(() => parseDataset("usage", { tests: "t", api: bad })).toThrow(
+      "unmasked personal identity number",
+    );
+  });
+
   it("R-S4 fails the build when a row has an extra field", () => {
     expect(() =>
       parseDataset("make", [{ target: "check", help: "h", extra: "x" }]),

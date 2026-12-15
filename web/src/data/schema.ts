@@ -15,7 +15,7 @@ const caseId = z.string().regex(/^case-\d\d$/);
 const pnr = /\b(\d{2})?\d{6}[-+ ]?\d{4}\b/;
 const masked = text.refine(
   (value) => !pnr.test(value),
-  "the note holds an unmasked personal identity number",
+  "the text holds an unmasked personal identity number",
 );
 const medicationStatus = z.enum([
   "active",
@@ -100,7 +100,12 @@ export const schemas = {
       text,
       z.record(
         text,
-        z.looseObject({ responses: z.record(text, z.unknown()).optional() }),
+        z.looseObject({
+          requestBody: z
+            .looseObject({ content: z.record(text, z.unknown()).optional() })
+            .optional(),
+          responses: z.record(text, z.unknown()).optional(),
+        }),
       ),
     ),
   }),
@@ -175,9 +180,9 @@ export const schemas = {
   }),
   data_review: z.strictObject({
     statuses: z.array(status).min(1),
-    evidence: text.min(1),
+    evidence: masked.min(1),
   }),
-  usage: z.strictObject({ tests: text.min(1), api: text.min(1) }),
+  usage: z.strictObject({ tests: masked.min(1), api: masked.min(1) }),
   author: z.strictObject({
     repo: z.url(),
     branch: text.min(1),

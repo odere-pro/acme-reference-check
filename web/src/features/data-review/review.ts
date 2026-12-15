@@ -8,7 +8,7 @@ export type NoteView = {
   medications: string[];
   labs: string[];
 };
-export type Facets = { split: string[]; tags: string[]; result: string[] };
+export type Facets = { filters: string[] };
 
 export const BOTTOM_LINE = /^\s*\*\*Bottom line:\*\* /;
 
@@ -36,12 +36,8 @@ export function reviewNotes(
 }
 
 export function facets(rows: ReviewRow[]): Facets {
-  const sorted = (values: string[]): string[] => [...new Set(values)].sort();
-  return {
-    split: sorted(rows.map((row) => row.split)),
-    tags: sorted(rows.flatMap((row) => row.tags.split(" ").filter(Boolean))),
-    result: sorted(rows.map((row) => row.result)),
-  };
+  const tags = rows.flatMap((row) => row.tags.split(" ").filter(Boolean));
+  return { filters: ["All", "PASS", "FAIL", ...new Set(tags)] };
 }
 
 export function evidenceMarkdown(evidence: string): string {

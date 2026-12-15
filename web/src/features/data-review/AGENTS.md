@@ -16,7 +16,7 @@ Architecture decision record (ADR) [0013](../../../../docs/adr/0013-astro-site-a
 
 | File | What it holds |
 |---|---|
-| `review.ts` | `reviewNotes` gives one masked note for each case and stops when a note is missing. `facets` lists the filter values. `evidenceMarkdown` drops the Bottom line label |
+| `review.ts` | `reviewNotes` gives one masked note for each case and stops when a note is missing. `facets` lists the filter values in the order of the old page: All, PASS, FAIL, then each tag as it first comes. `evidenceMarkdown` drops the Bottom line label |
 | `verdicts.ts` | `markVerdicts` gives a cell such as `0.950 PASS` the class `good` or `bad` and a badge |
 | `review.test.ts` | The notes, the filters, the label and the verdict marks |
 

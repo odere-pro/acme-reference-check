@@ -58,9 +58,7 @@ describe("data review", () => {
       row("case-02", "dev", "complete", "PASS"),
     ];
     expect(facets(rows)).toEqual({
-      split: ["dev", "test"],
-      tags: ["complete", "injection", "missing"],
-      result: ["FAIL", "PASS"],
+      filters: ["All", "PASS", "FAIL", "missing", "injection", "complete"],
     });
   });
 

@@ -1,17 +1,23 @@
 import type { Dataset } from "../../data/schema";
 
-export type Cell = { text: string; code: boolean };
-export type Table = { head: string[]; rows: Cell[][] };
+export type Cell = { text: string; kind: "text" | "code" | "markdown" };
+export type Table = {
+  head: string[];
+  align: ("left" | "right")[];
+  rows: Cell[][];
+};
+export type ApiTable = Table & { openapi: string; source: string };
 
-const plain = (text: string): Cell => ({ text, code: false });
-const code = (text: string): Cell => ({ text, code: true });
+const plain = (text: string): Cell => ({ text, kind: "text" });
+const code = (text: string): Cell => ({ text, kind: "code" });
+const markdown = (text: string): Cell => ({ text, kind: "markdown" });
+const left = (head: string[]): Table["align"] => head.map(() => "left");
 
-export function apiTable(schema: Dataset<"openapi">): Table {
+export function apiTable(schema: Dataset<"openapi">): ApiTable {
+  const head = ["Method", "Path", "Body media types", "Status codes"];
   const rows = Object.entries(schema.paths).flatMap(([path, methods]) =>
     Object.entries(methods).map(([method, op]) => {
-      const body = op["requestBody"] as
-        { content?: Record<string, unknown> } | undefined;
-      const media = Object.keys(body?.content ?? {});
+      const media = Object.keys(op.requestBody?.content ?? {});
       return [
         plain(method.toUpperCase()),
         code(path),
@@ -21,19 +27,24 @@ export function apiTable(schema: Dataset<"openapi">): Table {
     }),
   );
   return {
-    head: ["Method", "Path", "Body media types", "Status codes"],
+    head,
+    align: left(head),
     rows,
+    openapi: schema.openapi,
+    source: "openapi.json",
   };
 }
 
 export function cliTable(cli: Dataset<"cli">): Table {
+  const head = ["Command", "Option", "Default", "What it is"];
   return {
-    head: ["Command", "Option", "Default", "What it is"],
+    head,
+    align: left(head),
     rows: cli.options.map((row) => [
       code(row.command),
       row.option === "none" ? plain("none") : code(row.option),
       row.default ? code(row.default) : plain(""),
-      plain(row.help),
+      markdown(row.help),
     ]),
   };
 }
@@ -41,17 +52,31 @@ export function cliTable(cli: Dataset<"cli">): Table {
 export function exitTable(cli: Dataset<"cli">): Table {
   return {
     head: ["Case", "Exit code", "Output"],
+    align: ["left", "right", "left"],
     rows: cli.exits.map((row) => [
-      plain(row.case),
-      code(row.code),
-      plain(row.output),
+      markdown(row.case),
+      plain(row.code),
+      markdown(row.output),
     ]),
   };
 }
 
-export function makeTable(make: Dataset<"make">): Table {
+export function variableTable(cli: Dataset<"cli">): Table {
+  const head = ["Variable", "CLI option", "Value when empty"];
   return {
-    head: ["Target", "What it does"],
+    head,
+    align: left(head),
+    rows: cli.variables.map((row) =>
+      [row.variable, row.option, row.empty].map(markdown),
+    ),
+  };
+}
+
+export function makeTable(make: Dataset<"make">): Table {
+  const head = ["Target", "What it does"];
+  return {
+    head,
+    align: left(head),
     rows: make.map((row) => [code(`make ${row.target}`), plain(row.help)]),
   };
 }

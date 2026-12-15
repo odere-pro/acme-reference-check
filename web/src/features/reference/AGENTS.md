@@ -16,7 +16,7 @@ Architecture decision record (ADR) [0013](../../../../docs/adr/0013-astro-site-a
 
 | File | What it holds |
 |---|---|
-| `reference.ts` | `apiTable`, `cliTable`, `exitTable` and `makeTable` give the head and the cells of each table. A cell tells if it shows as code |
+| `reference.ts` | `apiTable`, `cliTable`, `exitTable`, `variableTable` and `makeTable` give the head, the alignment and the cells of each table. A cell shows as text, as code or as inline Markdown. `apiTable` also gives the OpenAPI version and the schema file for the note under the table |
 | `reference.test.ts` | The map of each table |
 
 - **Check:** `npx vitest run src/features/reference` in `web/`.
