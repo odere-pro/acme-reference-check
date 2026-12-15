@@ -15,6 +15,8 @@ const ROUTES = [
   ["/patterns/[pattern]", "pages/pattern.astro"],
   ["/[kind]/[name]", "pages/entry.astro"],
   ["/[kind]/[name]/[fixture]", "pages/fixture.astro"],
+  ["/foundations/colour", "foundations/colour.astro"],
+  ["/foundations/colour/swatches.css", "foundations/swatches.ts"],
 ] as const;
 
 export default function workbench(options: Options = {}): AstroIntegration {
