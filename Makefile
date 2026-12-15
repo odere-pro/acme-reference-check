@@ -16,7 +16,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
-        site bundle trace web-setup web-build web-lint web-test
+        site bundle trace web-setup web-build web-lint web-test web-verify
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -54,7 +54,7 @@ bench: ## p95 of the whole check through the local API with the real model (opt-
 probe: ## The daily probe: 5 golden cases through the gateway with the configured model (opt-in, uses the model). Exit 1 when a case does not give its label
 	PYTHONPATH=eval $(UV) python eval/probe.py
 
-check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure trace lint-context lint-layers type test web-lint web-test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-frontmatter lint-structure trace lint-context lint-layers type test web-lint web-test pii-scan web-verify secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
 lint-code: ## Kit lint: no comments in Python code and web code; no comment line other than the shebang in a tracked shell file
@@ -171,3 +171,6 @@ web-lint: ## ESLint, Stylelint, Prettier check and astro check of web/
 
 web-test: ## Vitest of web/ with a coverage gate of 85 percent
 	npm --prefix web test
+
+web-verify: web-build pii-scan ## Build the site, scan for PII, then check the CSP and the inline code of each page
+	$(UV) python scripts/csp_check.py
