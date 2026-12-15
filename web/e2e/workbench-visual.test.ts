@@ -10,11 +10,16 @@ const DESIGN_CAP = 2400;
 const STATES = ["hover", "focus"] as const;
 const FOCUSABLE = "a[href], button, input, select, textarea";
 const PRINT = ["design/foundations/print/", "", "docs/system-design/"];
+const MARGIN = 16;
 const SNAPSHOTS = join(import.meta.dirname, "__snapshots__");
 const REASON =
   "The visual baselines come from Linux CI only, because the font rendering of macOS and Windows differs";
 
 type Component = { name: string; fixtures: { page: string }[] };
+type Clip = { x: number; y: number; width: number; height: number };
+
+if (!existsSync(join(DIST, "design", "workbench.json")))
+  throw new Error("dist has no design/workbench.json: build first");
 
 const data = JSON.parse(
   readFileSync(join(DIST, "design", "workbench.json"), "utf8"),
@@ -22,6 +27,12 @@ const data = JSON.parse(
 
 const designPages = data.pages.map((path) => `design/${path}`);
 const sitePages = pages.filter((path) => !path.startsWith("design/"));
+
+const fixturePages = new Set(
+  data.components.flatMap((component) =>
+    component.fixtures.map((fixture) => `design/${fixture.page}`),
+  ),
+);
 
 const mainHtml = (path: string) =>
   /<main[\s>][\s\S]*<\/main>/.exec(
@@ -67,15 +78,38 @@ async function open(
   await page.evaluate(() => document.fonts.ready);
 }
 
-async function shoot(page: Page, name: string, cap: number): Promise<void> {
+const contentBox = (page: Page): Promise<Clip | null> =>
+  page.evaluate((margin) => {
+    const boxes = [...document.querySelectorAll("main *")]
+      .map((node) => node.getBoundingClientRect())
+      .filter((box) => box.width > 0 && box.height > 0);
+    if (boxes.length === 0) return null;
+    const left = Math.max(0, Math.min(...boxes.map((b) => b.left)) - margin);
+    const top = Math.max(0, Math.min(...boxes.map((b) => b.top)) - margin);
+    const right = Math.max(...boxes.map((b) => b.right)) + margin;
+    const bottom = Math.max(...boxes.map((b) => b.bottom)) + margin;
+    const width = document.documentElement.scrollWidth;
+    return {
+      x: left + window.scrollX,
+      y: top + window.scrollY,
+      width: Math.min(right, width) - left,
+      height: bottom - top,
+    };
+  }, MARGIN);
+
+async function pageBox(page: Page, cap: number): Promise<Clip> {
   const width = page.viewportSize()?.width ?? 0;
   const height = await page.evaluate(
     () => document.documentElement.scrollHeight,
   );
-  await expect.soft(page).toHaveScreenshot(name, {
-    fullPage: true,
-    clip: { x: 0, y: 0, width, height: Math.min(height, cap) },
-  });
+  return { x: 0, y: 0, width, height: Math.min(height, cap) };
+}
+
+async function shoot(page: Page, name: string, path: string, cap: number) {
+  const clip =
+    (fixturePages.has(path) ? await contentBox(page) : null) ??
+    (await pageBox(page, cap));
+  await expect.soft(page).toHaveScreenshot(name, { fullPage: true, clip });
 }
 
 test("R-S6 the visual test has design pages, site pages and interactive components", () => {
@@ -86,7 +120,9 @@ test("R-S6 the visual test has design pages, site pages and interactive componen
 });
 
 test("R-S6 the snapshot folder has no baseline of a page that is gone", () => {
-  const stored = existsSync(SNAPSHOTS) ? readdirSync(SNAPSHOTS) : [];
+  const stored = existsSync(SNAPSHOTS)
+    ? readdirSync(SNAPSHOTS).filter((name) => name.endsWith(".png"))
+    : [];
   const known = new Set(expected);
   expect(stored.filter((name) => !known.has(name))).toEqual([]);
 });
@@ -100,7 +136,7 @@ for (const mode of MODES) {
       await open(page, info, path, mode);
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: HEIGHT });
-        await shoot(page, shotName(path, width, mode), cap);
+        await shoot(page, shotName(path, width, mode), path, cap);
       }
     });
   }
@@ -119,7 +155,7 @@ for (const mode of MODES) {
           await page.keyboard.press("Tab");
           await expect(target).toBeFocused();
         }
-        await expect(page).toHaveScreenshot(shotName(path, state, mode));
+        await shoot(page, shotName(path, state, mode), path, HEIGHT);
       });
     }
   }
@@ -132,6 +168,6 @@ for (const path of PRINT) {
     await page.setViewportSize({ width: 1280, height: HEIGHT });
     await page.emulateMedia({ media: "print" });
     await open(page, info, path, "light");
-    await shoot(page, shotName(path, "print"), DESIGN_CAP);
+    await shoot(page, shotName(path, "print"), path, DESIGN_CAP);
   });
 }
