@@ -78,6 +78,7 @@ def test_a_token_without_kid_uses_the_one_key() -> None:
         ("Basic abc", "no_credential"),
         ("Bearer not-a-jwt", "bad_token"),
         ("Bearer " + token(exp=int(NOW) - 1), "expired_token"),
+        ("Bearer " + token(exp=int(NOW) + 3601), "long_lifetime"),
         ("Bearer " + token(nbf=int(NOW) + 60), "expired_token"),
         ("Bearer " + token(iss="other-test-issuer"), "bad_issuer"),
         ("Bearer " + token(aud="other-api"), "bad_audience"),
@@ -107,7 +108,6 @@ def test_a_bad_sign_on_config_is_refused_at_build(changes: dict[str, Any]) -> No
 
 def test_repr_shows_no_key() -> None:
     assert jwks()["keys"][0]["n"] not in repr(auth())
-    assert private_key() is private_key()
 
 
 async def _call(middleware: BearerMiddleware, scope: MutableMapping[str, Any]) -> list[dict[str, Any]]:

@@ -8,6 +8,7 @@ from typing import Any
 import jwt
 
 from secure.auth import NO_CREDENTIAL, POLICY_VIOLATION, REFUSED_BODY, App, Receive, Scope, Send
+from secure.auth import _header as read_header
 from secure.errors import BadSecureConfig
 
 ALGORITHM = "RS256"
@@ -23,6 +24,8 @@ BAD_ISSUER = "bad_issuer"
 BAD_AUDIENCE = "bad_audience"
 EXPIRED = "expired_token"
 UNKNOWN_KEY = "unknown_key"
+LONG_LIFETIME = "long_lifetime"
+MAX_LIFETIME_S = 3600.0
 REASONS: dict[type[jwt.PyJWTError], str] = {
     jwt.InvalidSignatureError: BAD_SIGNATURE,
     jwt.InvalidIssuerError: BAD_ISSUER,
@@ -64,6 +67,7 @@ class BearerAuth:
     jwks: Mapping[str, Any] = field(repr=False)
     now: Callable[[], float] = time.time
     leeway_s: float = 0.0
+    max_lifetime_s: float = MAX_LIFETIME_S
     _keys: dict[str, Any] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -105,18 +109,13 @@ class BearerAuth:
         now = self.now()
         if not isinstance(claims["exp"], int | float) or now > claims["exp"] + self.leeway_s:
             return Verdict(EXPIRED)
+        if claims["exp"] - now > self.max_lifetime_s:
+            return Verdict(LONG_LIFETIME)
         if isinstance(claims.get("nbf"), int | float) and now + self.leeway_s < claims["nbf"]:
             return Verdict(EXPIRED)
         if not isinstance(claims["sub"], str) or not claims["sub"].strip():
             return Verdict(MALFORMED)
         return Verdict(claims=claims)
-
-
-def _header(scope: Scope) -> str | None:
-    for name, value in scope.get("headers", []):
-        if name.lower() == b"authorization":
-            return bytes(value).decode("latin-1")
-    return None
 
 
 async def _refuse(scope: Scope, send: Send) -> None:
@@ -145,7 +144,7 @@ class BearerMiddleware:
         if scope["type"] not in ("http", "websocket") or scope.get("path") in self.open_paths:
             await self.app(scope, receive, send)
             return
-        verdict = self.auth.verify(_header(scope))
+        verdict = self.auth.verify(read_header(scope))
         if verdict.ok:
             scope.setdefault("state", {})[CLAIMS_KEY] = dict(verdict.claims)
             await self.app(scope, receive, send)

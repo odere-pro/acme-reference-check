@@ -37,9 +37,9 @@ Option 3. The code obeys these rules:
 - `secure.BearerAuth` checks the token with PyJWT. It accepts only the algorithm RS256. A token with `none`, HS256 or another algorithm gets `bad_algorithm`.
 - The token must have `exp`, `iss`, `aud` and `sub`. The issuer and the audience must be equal to `REFGAP_OIDC_ISSUER` and `REFGAP_OIDC_AUDIENCE`.
 - The keys come from a JSON Web Key Set (JWKS) file at `REFGAP_OIDC_JWKS`. The API reads the file one time at the start. The API does not get keys from the network.
-- `secure.BearerAuth` checks `exp` and `nbf` with the clock of the app, so a test uses a fixed clock.
+- `secure.BearerAuth` checks `exp` and `nbf` with the clock of the app, so a test uses a fixed clock. A token with an `exp` more than 1 h after now gets `long_lifetime`, so each token is short-lived.
 - A missing setting or a bad key file stops the start with `api_auth_missing` and exit 2.
-- A refused request gives 401 `unauthorized` and `WWW-Authenticate: Bearer`. The log event has the reason code only: `no_credential`, `bad_token`, `bad_algorithm`, `bad_signature`, `bad_issuer`, `bad_audience`, `expired_token` or `unknown_key`. The log never holds the token.
+- A refused request gives 401 `unauthorized` and `WWW-Authenticate: Bearer`. The log event has the reason code only: `no_credential`, `bad_token`, `bad_algorithm`, `bad_signature`, `bad_issuer`, `bad_audience`, `expired_token`, `long_lifetime` or `unknown_key`. The log never holds the token.
 - A good token puts its claims in the request state. No check runs and no audit line is written for a refusal.
 - `REFGAP_AUTH_MODE=basic` turns on basic authentication of ADR 0015 with its throttle of [ADR 0022](0022-throttle-after-the-credential-check.md). Each other value gives OIDC.
 

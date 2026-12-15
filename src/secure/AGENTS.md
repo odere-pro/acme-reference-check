@@ -33,7 +33,8 @@ The local API sends referral text only to a model on this computer (architecture
 - **Body:** `media_type_ok` reads the media type before the first `;` and ignores the case. `size_ok` is true for a size up to `BodyPolicy.max_bytes`.
 - **Basic authentication:** `check` compares the user and the password with `hmac.compare_digest`. An empty user or a password with fewer than `MIN_PASSWORD_CHARS` (16) characters raises `BadSecureConfig`. `repr` shows no credential.
 - **Middleware:** each path except an open path needs the credential. The default open path is `/health` only. `api.create_app` opens `/health` and `/ready` (`OPEN_PATHS` in `src/api/app.py`). A refusal gives 401 with `{"error_code":"unauthorized"}` and calls `on_refuse(reason)` with `no_credential` or `bad_credential`. The caller writes the log event.
-- **Access token:** `BearerAuth.verify` accepts only an RS256 JSON Web Token (JWT) with a key of the JSON Web Key Set (JWKS) mapping. The token must have the given issuer and audience, a `sub`, and an `exp` that is not past by the clock `now`. A refusal gives a `Verdict` with one reason code. `BearerMiddleware` puts the claims in `scope["state"]["claims"]` ([ADR 0024](../../docs/adr/0024-oidc-access-tokens.md)).
+- **Access token:** `BearerAuth.verify` accepts only an RS256 JSON Web Token (JWT) with a key of the JSON Web Key Set (JWKS) mapping. The token must have the given issuer and audience, a `sub`, and an `exp` that is not past by the clock `now`. A refusal gives a `Verdict` with one reason code. A token that lives longer than `MAX_LIFETIME_S` (1 h) gets `long_lifetime`. `BearerMiddleware` puts the claims in `scope["state"]["claims"]` ([ADR 0024](../../docs/adr/0024-oidc-access-tokens.md)).
+- **Test keys:** the tests make their signing keys at test time with no seed. `cryptography` takes no seed, and a committed private key fails the secret scan. The results do not depend on the key.
 - **Slow-down:** `Throttle` counts the wrong credentials of each client host. After 3 wrong tries, each new wrong try blocks the host for 1 s, then 2 s, 4 s and up to 60 s. The middleware checks the credential first, so a correct credential always passes and clears the count ([ADR 0022](../../docs/adr/0022-throttle-after-the-credential-check.md)). A wrong credential from a blocked host gets 401 and `on_refuse("too_many_tries")`. A request with no credential does not count.
 - **Slow-down clock:** `Throttle` takes the clock function `monotonic`, so a test uses a fake time and no `sleep`. The refusal event has no source, because an address is personal data.
 - **TLS:** `TlsConfig(cert, key)` takes 2 file paths or none. One path alone raises `BadTlsConfig` with the code `bad_tls_config`. `enabled` is true when both paths are set. `secure` does not open the files.
@@ -51,13 +52,14 @@ The local API sends referral text only to a model on this computer (architecture
 
 Copy the folder `src/secure/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.
 
-1. Copy the 6 `.py` files and the folder `tests/`. Leave out `AGENTS.md` and `TODO.md`, or write new ones.
+1. Copy the 7 `.py` files and the folder `tests/`. Leave out `AGENTS.md` and `TODO.md`, or write new ones.
 2. Add `pyjwt[crypto]`. The other files use only the standard library. The tests use `pytest`.
 3. Register the test mark `req` in the `pytest` configuration, or remove the marks.
 4. Build the policies from a mapping: `BodyPolicy.from_mapping({"max_bytes": 1048576, "media_types": [...]})`, `LocalRoutePolicy.from_mapping({"kind": "ollama", "hosts": [...]})` and `TlsConfig.from_mapping({"cert": ..., "key": ...})`.
 5. Read the user and the password from the secret store of the host app. Give them to `BasicAuth(user, password)`. Do not give a default value.
-6. Wrap the web app: `BasicAuthMiddleware(app, auth, on_refuse, open_paths, throttle)`. `on_refuse(reason)` writes the log event of the host app.
-7. Map each code of `codes.py` to a code of the host app: `bad_config`, `unauthorized` and `bad_tls_config`.
+6. For an access token, read the JWKS file in the host app and give its mapping to `BearerAuth(issuer, audience, jwks, now)`. Wrap the web app with `BearerMiddleware(app, auth, on_refuse, open_paths)`.
+7. Or wrap the web app: `BasicAuthMiddleware(app, auth, on_refuse, open_paths, throttle)`. `on_refuse(reason)` writes the log event of the host app.
+8. Map each code of `codes.py` to a code of the host app: `bad_config`, `unauthorized` and `bad_tls_config`.
 
 - **Ports:** `secure` has no port. Each check takes values and returns `True` or `False`.
 - **Files:** `secure` does not open the TLS files. The host app gives the 2 paths to its server.
