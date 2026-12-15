@@ -8,6 +8,9 @@
     "design-system"
   ],
   "type": "module",
+  "bin": {
+    "ds": "./cli/cli-ds.ts"
+  },
   "exports": {
     ".": "./index.ts",
     "./theme.css": "./theme/theme.css",

@@ -1,8 +1,8 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GUIDELINES } from "./guidelines/pages.ts";
-import { collect, gaps, registry, workbench } from "./registry.ts";
+import { registry } from "./registry-files.ts";
+import { collect, gaps, workbench } from "./registry.ts";
 
 const folders = (dir: string) =>
   readdirSync(join(import.meta.dirname, "..", dir), { withFileTypes: true })
@@ -104,7 +104,9 @@ describe("registry", () => {
   });
 
   it("R-S6 writes the workbench data: each component, each fixture and each page", () => {
-    expect(workbench(collect(sources), ["CodeCopy"])).toEqual({
+    expect(
+      workbench(collect(sources), ["CodeCopy"], ["guidelines/motion/"]),
+    ).toEqual({
       components: [
         {
           name: "Chip",
@@ -132,7 +134,7 @@ describe("registry", () => {
         "foundations/screens/",
         "foundations/modes/",
         "foundations/print/",
-        ...GUIDELINES.map((link) => link.page),
+        "guidelines/motion/",
       ],
     });
   });

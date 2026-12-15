@@ -4,7 +4,8 @@ import Frame from "../../layouts/Frame/Frame.astro";
 import PropsTable from "../component/PropsTable.astro";
 import States from "../component/States.astro";
 import Nav from "../Nav.astro";
-import { pageOf, registry, slug, type RegistryEntry } from "../registry.ts";
+import { registry } from "../registry-files.ts";
+import { pageOf, slug, type RegistryEntry } from "../registry.ts";
 import Shell from "../Shell.astro";
 
 export const getStaticPaths = () =>

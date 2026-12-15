@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { experimental_AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import { workbench } from "../registry.ts";
+import { data } from "../endpoint.ts";
 import { guideHref } from "./links.ts";
 import { CHANGES, GUIDELINES, GUIDES } from "./pages.ts";
 
@@ -30,7 +30,7 @@ describe("guideline pages", () => {
   it("R-S6 adds the guideline, site and changes pages to the menu and to workbench.json", () => {
     const pages = [...GUIDES.map((guide) => guide.page), "site/", "changes/"];
     expect(GUIDELINES.map((link) => link.page)).toEqual(pages);
-    expect(workbench([]).pages).toEqual(expect.arrayContaining(pages));
+    expect(data.pages).toEqual(expect.arrayContaining(pages));
   });
 
   it("R-S6 renders each guideline and the changes with no script, no style attribute and no event handler", async () => {

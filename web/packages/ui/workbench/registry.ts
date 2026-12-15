@@ -1,5 +1,4 @@
 import { FOUNDATIONS } from "./foundations/pages.ts";
-import { GUIDELINES } from "./guidelines/pages.ts";
 
 export type Kind = "component" | "layout";
 
@@ -105,6 +104,7 @@ export const pageOf = (entry: RegistryEntry) =>
 export const workbench = (
   entries: RegistryEntry[],
   patterns: string[] = [],
+  guidelines: string[] = [],
 ): WorkbenchData => {
   const components = entries.map((entry) => ({
     name: entry.name,
@@ -130,26 +130,7 @@ export const workbench = (
       ]),
       ...shown.map((pattern) => pattern.page),
       ...FOUNDATIONS.map((foundation) => foundation.page),
-      ...GUIDELINES.map((guideline) => guideline.page),
+      ...guidelines,
     ],
   };
 };
-
-export const registry = collect({
-  components: import.meta.glob(
-    ["../components/*/*.astro", "../layouts/*/*.astro"],
-    { eager: true, import: "default" },
-  ),
-  fixtures: import.meta.glob(
-    ["../components/*/*.fixtures.ts", "../layouts/*/*.fixtures.ts"],
-    { eager: true },
-  ),
-  types: import.meta.glob(
-    ["../components/*/*.types.ts", "../layouts/*/*.types.ts"],
-    { eager: true, query: "?raw", import: "default" },
-  ),
-  docs: import.meta.glob(
-    ["../components/*/AGENTS.md", "../layouts/*/AGENTS.md"],
-    { eager: true, query: "?raw", import: "default" },
-  ),
-});
