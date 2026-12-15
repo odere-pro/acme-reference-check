@@ -10,6 +10,7 @@ import {
   type RegistryEntry,
   type Sources,
 } from "../workbench/registry.ts";
+import { check } from "./check.ts";
 import { diff } from "./diff.ts";
 import { fixture } from "./fixture.ts";
 import type { Build } from "./serve.ts";
@@ -31,7 +32,7 @@ export interface Result {
 
 const GROUPS = ["components", "layouts"];
 const USE =
-  "ds list | show <Name> | usage <Name> | token get <path> | token set <path> <value> | fixture add <Name> <fixture>, with --json | shot <page> | diff <a.png> <b.png>";
+  "ds list | show <Name> | usage <Name> | token get <path> | token set <path> <value> | fixture add <Name> <fixture>, with --json | shot <page> | diff <a.png> <b.png> | check [page...]";
 
 export const bad = (err: string): Result => ({
   code: 2,
@@ -232,6 +233,8 @@ async function dispatch(args: string[], paths: Paths): Promise<Result> {
   if (command === "shot" && paths.browse)
     return shot(args.slice(1), paths.browse);
   if (command === "diff") return diff(args.slice(1));
+  if (command === "check" && paths.browse)
+    return check(args.slice(1), paths.browse);
   const named = command === "show" || command === "usage";
   const fits = command === "list" ? name === undefined : named && !!name;
   if (!fits || rest.length) return { code: 2, out: "", err: `ds: ${USE}\n` };

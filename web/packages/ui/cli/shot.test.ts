@@ -35,6 +35,9 @@ const fake = (): Driver => ({
     calls.push(`shot ${target} ${width} ${mode}`);
     return { status: status[target] ?? 200, png: picture(width, 900) };
   },
+  async check() {
+    return { status: 200, problems: [] };
+  },
   async close() {
     closed += 1;
   },
