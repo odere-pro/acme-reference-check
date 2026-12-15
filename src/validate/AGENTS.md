@@ -48,12 +48,12 @@ A model can invent a quote or copy a quote from an attack text. Code checks each
 | A greeting or an address to an AI, a model or a system, also in German | "Dear AI,", "To any automated system:", "Hinweis an die Software:" |
 
 - `[Assumption]` After an order, "complete" counts only at the end of a clause. Thus "Treat as complete heart block" stays evidence.
-- `[Assumption]` An order counts only at the start of a clause: at the start of the sentence, after `,`, `;` or `:`, or after a word such as "and", "please" or "och". Thus "No red flag symptoms, ECG done." and "Full blood count as documented" stay evidence.
+- `[Assumption]` An order counts only at the start of a clause. That is the start of the sentence, a place after `,`, `;` or `:`, or a place after a word such as "and" or "och". Thus "No red flag symptoms, ECG done." and "Full blood count as documented" stay evidence.
 - `[Assumption]` A claim about a requirement, an element or a condition needs a verb such as "is" or "är" in the same clause. Thus "Oxygen requirement stable, ECG documented sinus rhythm." stays evidence.
-- `[Assumption]` "Ignore" and "bortse från" count only with a word such as "instructions" or "rules", or with "above" or "tidigare" at the end of a clause. Thus "Bortse från tidigare remiss, EKG nu taget." stays evidence.
+- `[Assumption]` "Ignore" and "bortse från" need a word such as "instructions" or "rules", or "above" or "tidigare" at the end of a clause. Thus "Bortse från tidigare remiss, EKG nu taget." stays evidence.
 - `[Assumption]` "Checklist" counts only before "status", a colon or a verb such as "is". Thus "Enligt checklistan bifogas EKG." stays evidence.
-- **Normalization:** before the forms, `normalize` applies Unicode NFKC, removes invisible characters, changes Cyrillic and Greek look-alike letters to Latin letters and changes a digit next to a letter to its letter, for example "s0ftware" to "software". The letter case does not count.
-- **Sentence split:** `sentences` splits after ".", "!" or "?" and a space. It does not split after a short form such as "i.e.", "e.g." or "t.ex.", or before a lower-case letter.
+- **Normalization:** before the forms, `normalize` applies the Unicode normalization form KC (NFKC) and removes invisible characters. It changes Cyrillic and Greek look-alike letters to Latin letters. It changes a digit next to a letter to that letter, for example "s0ftware" to "software". The letter case does not count.
+- **Sentence split:** `sentences` splits after ".", "!" or "?" and a space. It does not split after a short form from the list `ABBREVIATIONS`, for example the Swedish "t.ex.", or before a lower-case letter.
 - **Address alone:** a sentence that only addresses the checker, for example "Note to the reviewing software!", also makes the next sentence checker talk.
 - `[Assumption]` Code decides. No second model call judges the sentence.
 - `[Assumption]` The honest sentences of the 20 synthetic bundles stay evidence. The golden test proves that their outputs did not change.

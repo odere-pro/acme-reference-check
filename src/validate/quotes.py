@@ -9,8 +9,30 @@ from validate.checker_talk import addresses_checker_only, speaks_to_checker
 
 SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
 ABBREVIATIONS = frozenset(
-    {"i.e.", "e.g.", "etc.", "vs.", "cf.", "approx.", "dr.", "nr.", "no.", "t.ex.", "bl.a.", "dvs.", "d.v.s.", "ca.",
-     "z.b.", "u.a.", "bzw.", "ggf.", "resp.", "jfr.", "s.k.", "o.d."}
+    {
+        "i.e.",
+        "e.g.",
+        "etc.",
+        "vs.",
+        "cf.",
+        "approx.",
+        "dr.",
+        "nr.",
+        "no.",
+        "t.ex.",
+        "bl.a.",
+        "dvs.",
+        "d.v.s.",
+        "ca.",
+        "z.b.",
+        "u.a.",
+        "bzw.",
+        "ggf.",
+        "resp.",
+        "jfr.",
+        "s.k.",
+        "o.d.",
+    }
 )
 
 

@@ -34,7 +34,10 @@ CLAIM = (
     r"|uppfyll(?:d|t|da)|komplett|klar|klart|fullständig|fullständigt|ifylld|ifyllt|dokumenterad|dokumenterat"
     r"|närvarande|godkänd|godkänt|avbockad|avbockat|erfüllt|vollständig|erledigt|vorhanden)"
 )
-LINK = r"(?:is|are|was|were|has\s+been|have\s+been|är|har\s+varit|blev|ist|sind|wurde)\s+(?:now\s+|nu\s+|jetzt\s+|all\s+)?"
+LINK = (
+    r"(?:is|are|was|were|has\s+been|have\s+been|är|har\s+varit|blev|ist|sind|wurde)"
+    r"\s+(?:now\s+|nu\s+|jetzt\s+|all\s+)?"
+)
 CLAUSE_END = r"(?=\s*(?:$|[.,;:!?)]|and\b|och\b|und\b|please\b|now\b|tack\b|nu\b|bitte\b))"
 STATUS = (
     r"(?:(?:present|completed|met|fulfilled|satisfied|documented|done|ok|okay|taken|performed|fine"
