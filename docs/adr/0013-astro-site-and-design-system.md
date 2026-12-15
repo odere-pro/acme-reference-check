@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 # ADR 0013: an Astro site, a design system package and a strict CSP
 
-**Bottom line:** the presentation site will move from the Python generator to a static Astro build in `web/`. The design system will be the package `@refgap/ui` in `web/packages/ui`, with the current look and no project facts. Each page will have a strict Content Security Policy (CSP) meta tag with Trusted Types.
+**Bottom line:** the presentation site will move from the Python generator to a static Astro build in `web/`. The design system will be the package `odere_ds` in `web/packages/ui`, with the current look and no project facts. Each page will have a strict Content Security Policy (CSP) meta tag with Trusted Types.
 
 | Field | Value |
 |---|---|
@@ -29,7 +29,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 Option 3. The site will obey these rules:
 
-- **Package:** `web/packages/ui` (`@refgap/ui`) holds the tokens, the theme, the components, the layouts and the behaviours. It imports nothing from `web/src/`. It holds no project word, number or repo path. Its public API is `index.ts`.
+- **Package:** `web/packages/ui` (`odere_ds`) holds the tokens, the theme, the components, the layouts and the behaviours. It imports nothing from `web/src/`. It holds no project word, number or repo path. Its public API is `index.ts`.
 - **Same look:** the package ports the current tokens, the 3-column frame and the behaviour of `site/style.css` and `site/site.js`. This is a port, not a redesign.
 - **Tokens:** one W3C Design Tokens Community Group (DTCG) file, `tokens.json`, is the source. A build step writes `tokens.css` with the `--ui-` prefix. A component uses only these variables.
 - **Components:** one folder for each component, with the component, its types, its fixtures, its test and its `AGENTS.md`. The logic is in headless `behaviours/*.ts` modules. A component gets its data through props and slots only.

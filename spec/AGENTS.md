@@ -10,7 +10,7 @@ timestamp: 2026-12-08T15:23:51Z
 
 ## Why
 
-Code, tests and docs trace to one requirement ID here (R-M1 to R-M12, R-S1 to R-S3). The regulation files tell the kit which checks apply.
+Code, tests and docs trace to one requirement ID here (R-M1 to R-M12, R-S1 to R-S6). The regulation files tell the kit which checks apply.
 
 ## How
 
