@@ -49,5 +49,14 @@ def main() -> None:
     ) as error:
         print(f"{error.code}: {MESSAGES.get(Code(error.code), START_FAILED)}", file=sys.stderr)
         raise SystemExit(START_EXIT[Code(error.code)]) from None
-    files = {"ssl_certfile": tls.cert or None, "ssl_keyfile": tls.key or None}
-    uvicorn.run(app, host=HOST, port=PORT, **files, **policy.uvicorn())
+    limits = policy.uvicorn()
+    uvicorn.run(
+        app,
+        host=HOST,
+        port=PORT,
+        ssl_certfile=tls.cert or None,
+        ssl_keyfile=tls.key or None,
+        timeout_keep_alive=limits["timeout_keep_alive"],
+        limit_concurrency=limits["limit_concurrency"],
+        backlog=limits["backlog"],
+    )

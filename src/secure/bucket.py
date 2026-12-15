@@ -45,8 +45,9 @@ class TokenBucket:
 
 def caller(scope: Scope) -> str:
     claims = (scope.get("state") or {}).get(CLAIMS_KEY)
-    if isinstance(claims, dict) and isinstance(claims.get("sub"), str):
-        return "sub:" + claims["sub"]
+    sub = claims.get("sub") if isinstance(claims, dict) else None
+    if isinstance(sub, str):
+        return "sub:" + sub
     client = scope.get("client")
     return "addr:" + str(client[0]) if client else NO_CALLER
 
