@@ -1,0 +1,31 @@
+---
+import { registry, slug, type RegistryEntry } from "../registry.ts";
+import Shell from "../Shell.astro";
+
+type View = (props: Record<string, unknown>) => unknown;
+
+export const getStaticPaths = () =>
+  registry.flatMap((entry) =>
+    Object.entries(entry.fixtures).map(([fixture, props]) => ({
+      params: { kind: `${entry.kind}s`, name: slug(entry.name), fixture },
+      props: { entry, fixture, props },
+    })),
+  );
+
+const { entry, fixture, props } = Astro.props as {
+  entry: RegistryEntry;
+  fixture: string;
+  props: Record<string, unknown>;
+};
+const Component = entry.component as View;
+---
+
+<Shell title={`${entry.name}: ${fixture}`}>
+  {entry.kind === "layout" ? (
+    <Component {...props} />
+  ) : (
+    <main>
+      <Component {...props} />
+    </main>
+  )}
+</Shell>

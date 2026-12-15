@@ -27,4 +27,5 @@ timestamp: 2026-12-15T00:57:51Z
 - The label of `ModeSwitch` starts with its shown text, as Web Content Accessibility Guidelines (WCAG) 2.5.3 requires. A catalogue entry can give a `sample` for the slot.
 - Add the workbench registry: the `registry`, `gaps` and `workbench` exports and the `workbench.json` data.
 - Add the Astro integration `odere_ds/workbench`, with the options `base`, `pages`, `panel` and `csp`. It adds the index page, one page for each component and layout, the pattern pages and `workbench.json`.
+- Add one isolated page for each fixture, at `components/<name>/<fixture>/` and `layouts/<name>/<fixture>/`.
 - Remove the `catalogue` export and the temporary `workbenchFile` export. The workbench pages replace the `/design` page of a site.

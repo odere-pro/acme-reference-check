@@ -32,7 +32,7 @@ const settingsOf = (plugins: Plugin[]) => {
 };
 
 describe("workbench integration", () => {
-  it("R-S6 adds the index, the data, the component and the pattern pages under /design", () => {
+  it("R-S6 adds the index, the data, the component, the fixture and the pattern pages under /design", () => {
     const { routes } = setup(workbench());
     expect(
       routes.map((route) => [
@@ -44,6 +44,7 @@ describe("workbench integration", () => {
       ["/design/workbench.json", "endpoint.ts"],
       ["/design/patterns/[pattern]", "pages/pattern.astro"],
       ["/design/[kind]/[name]", "pages/entry.astro"],
+      ["/design/[kind]/[name]/[fixture]", "pages/fixture.astro"],
     ]);
     for (const route of routes) {
       expect(route.prerender).toBe(true);

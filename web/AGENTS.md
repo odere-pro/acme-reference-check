@@ -42,7 +42,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `vitest.config.ts` | Vitest with the Vite config of Astro (`getViteConfig`), so a test can render an `.astro` file with the Container API. A `*.dom.test.ts` file runs in happy-dom |
 | `astro.config.mjs` | The site config. The integration `odere_ds/workbench` adds the `/design/` pages and `design/workbench.json`, with the CSP of `src/lib/csp.ts` |
 | `playwright.config.ts`, `e2e/` | The browser tests of each built page. See `e2e/AGENTS.md` |
-| `pack-fixture/` | A small Astro app. `make web-pack-check` builds it from the packed file of `odere_ds` only |
+| `pack-fixture/` | A small Astro app with the integration `odere_ds/workbench`. `make web-pack-check` builds it, with `/design/`, from the packed file of `odere_ds` only |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 
 - **Install:** `make web-setup` runs `npm ci`. Use the Node.js version of `.nvmrc`.

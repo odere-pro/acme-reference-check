@@ -13,4 +13,8 @@ npm install --no-fund --no-audit --no-save "$tarball" "astro@$astro" >/dev/null
 npx astro build >/dev/null
 grep -q 'data-tone="pass"' dist/index.html
 grep -q 'data-ui-mode' dist/index.html
-echo "web-pack-check: the fixture app builds from $(basename "$tarball")"
+grep -q 'components/badge/' dist/design/index.html
+grep -q '"layouts/frame/"' dist/design/workbench.json
+test -f dist/design/components/badge/pass/index.html
+test -f dist/design/patterns/filtered-table/index.html
+echo "web-pack-check: the fixture app builds / and /design/ from $(basename "$tarball")"
