@@ -6,12 +6,13 @@ import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
-SUFFIXES = (".ts", ".astro", ".css", ".mjs", ".js")
+SUFFIXES = (".ts", ".tsx", ".mts", ".astro", ".css", ".mjs", ".js", ".jsx", ".cjs")
 SKIPPED = ("node_modules", "dist", ".astro", "coverage")
 REGEX_AFTER = frozenset("(,=:[!&|?{};+-*%<>~^")
-FRONTMATTER = re.compile(r"\A---\n(.*?\n)---\n", re.S)
+FRONTMATTER = re.compile(r"\A---\r?\n(.*?\n)---\r?\n", re.S)
 BLOCK = re.compile(r"<(script|style)\b[^>]*>(.*?)</\1>", re.S | re.I)
-TEMPLATE_COMMENT = re.compile(r"<!--|\{\s*/[/*]")
+HTML_COMMENT = re.compile(r"<!--")
+KEYWORD_END = re.compile(r"(?<![\w$])(?:return|typeof|case|yield|await|in|of|void|delete|instanceof|new|else|do)\s*\Z")
 
 
 def skip_literal(text: str, start: int) -> int:
@@ -41,6 +42,22 @@ def comment_end(text: str, start: int) -> int:
     return end if line else end + 2
 
 
+def regex_start(text: str, at: int, previous: str) -> bool:
+    return not previous or previous in REGEX_AFTER or bool(KEYWORD_END.search(text[max(0, at - 12) : at]))
+
+
+def expressions(template: str) -> Iterator[tuple[int, str]]:
+    depth = start = 0
+    for i, char in enumerate(template):
+        if char == "{":
+            start = i + 1 if depth == 0 else start
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+            if depth == 0:
+                yield start, template[start:i]
+
+
 def code_comments(text: str, css: bool = False) -> list[int]:
     found: list[int] = []
     previous = ""
@@ -50,7 +67,7 @@ def code_comments(text: str, css: bool = False) -> list[int]:
         if text.startswith("/*", i) or (not css and text.startswith("//", i)):
             found.append(i)
             i = comment_end(text, i)
-        elif char in "'\"`" or (char == "/" and not css and (not previous or previous in REGEX_AFTER)):
+        elif char in "'\"`" or (char == "/" and not css and regex_start(text, i, previous)):
             i = skip_literal(text, i)
             previous = char
         else:
@@ -59,34 +76,25 @@ def code_comments(text: str, css: bool = False) -> list[int]:
     return found
 
 
-def js_comments(text: str) -> list[int]:
-    return code_comments(text)
-
-
-def css_comments(text: str) -> list[int]:
-    return code_comments(text, css=True)
-
-
 def astro_comments(text: str) -> list[int]:
     found: list[int] = []
     head = FRONTMATTER.match(text)
     offset = head.end() if head else 0
     if head:
-        found.extend(head.start(1) + at for at in js_comments(head.group(1)))
+        found.extend(head.start(1) + at for at in code_comments(head.group(1)))
     body = text[offset:]
     for block in BLOCK.finditer(body):
-        scan_block = css_comments if block.group(1).lower() == "style" else js_comments
-        found.extend(offset + block.start(2) + at for at in scan_block(block.group(2)))
+        css = block.group(1).lower() == "style"
+        found.extend(offset + block.start(2) + at for at in code_comments(block.group(2), css))
     template = BLOCK.sub(lambda block: " " * len(block.group(0)), body)
-    found.extend(offset + hit.start() for hit in TEMPLATE_COMMENT.finditer(template))
+    found.extend(offset + hit.start() for hit in HTML_COMMENT.finditer(template))
+    found.extend(offset + at + hit for at, code in expressions(template) for hit in code_comments(code))
     return found
 
 
 SCANNERS: dict[str, Callable[[str], list[int]]] = {
-    ".ts": js_comments,
-    ".mjs": js_comments,
-    ".js": js_comments,
-    ".css": css_comments,
+    **dict.fromkeys(SUFFIXES, code_comments),
+    ".css": lambda text: code_comments(text, css=True),
     ".astro": astro_comments,
 }
 

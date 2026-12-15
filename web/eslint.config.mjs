@@ -8,7 +8,8 @@ import tseslint from "typescript-eslint";
 
 const NO_HTML = [
   {
-    selector: "MemberExpression[property.name=/^(innerHTML|outerHTML)$/]",
+    selector:
+      "MemberExpression:matches([property.name=/^(inner|outer)HTML$/], [property.value=/^(inner|outer)HTML$/])",
     message: "Do not use innerHTML or outerHTML. Build DOM nodes.",
   },
   {

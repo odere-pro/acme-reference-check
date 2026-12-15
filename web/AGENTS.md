@@ -32,6 +32,6 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 - **Build:** `make web-build` writes the site into `dist/`. `dist/`, `node_modules/` and `.astro/` are not in Git.
 - **Lint:** `make web-lint` runs ESLint, Stylelint, the Prettier check and `astro check`. `make check` runs it.
 - **Test:** `make web-test` runs Vitest with coverage. A test file is `*.test.ts` beside its module. Each test title starts with a requirement ID, for example `R-S4 joins the parts`. `scripts/web_trace.py` checks the titles in `make lint-tests`.
-- **No comments:** `scripts/web_comments.py` finds a comment in a `.ts`, `.astro`, `.css`, `.mjs` or `.js` file. `make lint-code` runs it.
+- **No comments:** `scripts/web_comments.py` finds a comment in a `.ts`, `.tsx`, `.mts`, `.astro`, `.css`, `.mjs`, `.js`, `.jsx` or `.cjs` file. `make lint-code` runs it.
 - **Versions:** each version in `package.json` is exact. Change a version only with its lock file.
 - **Rules:** the code has no comments. `packages/ui` imports nothing from `src/`. A page holds no number of its own.

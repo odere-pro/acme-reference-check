@@ -64,7 +64,9 @@ def test_scan_reads_test_files_only(repo: Path) -> None:
     put(repo, "web/src/a.ts", 'it("no id", () => {});\n')
     put(repo, "web/packages/ui/b.test.ts", GOOD)
     put(repo, "web/node_modules/x/c.test.ts", 'it("no id", () => {});\n')
-    assert web_trace.scan(repo) == ["web/src/a.test.ts:1: the test title does not start with an R- ID"]
+    assert web_trace.scan(repo, {"R-M1", "R-S4"}) == [
+        "web/src/a.test.ts:1: the test title does not start with an R- ID"
+    ]
 
 
 def test_main_exit_codes(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:

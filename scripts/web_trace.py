@@ -39,15 +39,13 @@ def title_problems(text: str, known: set[str]) -> list[str]:
     return out
 
 
-def scan(root: Path, known: set[str] | None = None) -> list[str]:
-    ids = known if known is not None else spec_ids((root / SPEC).read_text(encoding="utf-8"))
-    out: list[str] = []
-    for path in sorted((root / "web").rglob("*.test.ts")):
-        rel = path.relative_to(root)
-        if any(part in SKIPPED for part in rel.parts):
-            continue
-        out.extend(f"{rel.as_posix()}:{problem}" for problem in title_problems(path.read_text(encoding="utf-8"), ids))
-    return out
+def scan(root: Path, known: set[str]) -> list[str]:
+    return [
+        f"{path.relative_to(root).as_posix()}:{problem}"
+        for path in sorted((root / "web").rglob("*.test.ts"))
+        if not any(part in SKIPPED for part in path.relative_to(root).parts)
+        for problem in title_problems(path.read_text(encoding="utf-8"), known)
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,8 +59,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{SPEC}: cannot read")
         return 2
     problems = scan(root, known)
-    for line in problems:
-        print(line)
+    print("\n".join(problems), end="\n" if problems else "")
     return 1 if problems else 0
 
 

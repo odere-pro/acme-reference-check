@@ -12,6 +12,9 @@ const half = total / 2 / count;
 const tail = path.replace(/\\/+$/, "");
 const tpl = `a // b ${url}`;
 const cls = /[/*]/;
+function f() {
+  return /[/*]/.test(typeof /a\\//);
+}
 """
 
 GOOD_ASTRO = """---
@@ -19,6 +22,7 @@ const href = "https://example.org/";
 ---
 
 <a href={href}>https://example.org/ and a // b</a>
+<ul>{items.map((item) => { return <li>{item ? "a//b" : '/*'}</li>; })}</ul>
 <script>
   const x = "//";
 </script>
@@ -51,9 +55,14 @@ def test_good_code_has_no_comment() -> None:
         ("---\nconst a = 1; // note\n---\n<p>{a}</p>\n", ".astro", [2]),
         ("---\n---\n<p>x</p>\n<!-- note -->\n", ".astro", [4]),
         ("<p>x</p>\n{/* note */}\n", ".astro", [2]),
+        ("<p>x</p>\n{a /* note */}\n", ".astro", [2]),
+        ("<ul>\n{xs.map((x) => {\n  return x; // note\n})}\n</ul>\n", ".astro", [3]),
         ("<p>x</p>\n<script>\n  // note\n</script>\n", ".astro", [3]),
         ("<p>x</p>\n<style is:global>\n  a { color: red; }\n  /* note */\n</style>\n", ".astro", [4]),
         ("const a = 'x';\n// one\n// two\n", ".js", [2, 3]),
+        ("---\r\nconst a = 1; // note\r\n---\r\n<p>{a}</p>\r\n", ".astro", [2]),
+        ("export const a = 1;\n// note\n", ".tsx", [2]),
+        ("module.exports = 1;\n/* note */\n", ".cjs", [2]),
     ],
 )
 def test_comment_is_found(text: str, suffix: str, lines: list[int]) -> None:
