@@ -17,6 +17,22 @@ const { leftLabel, rightLabel } = Astro.props;
   </aside>
 </div>
 
+<script>
+  import panel from "virtual:odere_ds/panel";
+  import { bindThemePanel } from "../../behaviours/theme-panel.ts";
+
+  if (panel)
+    bindThemePanel({
+      doc: document,
+      win: window,
+      location: window.location,
+      open: (onClose) =>
+        import("../../workbench/theme-panel/panel.ts").then((module) =>
+          module.openPanel(document, panel, onClose),
+        ),
+    });
+</script>
+
 <style>
   .frame {
     display: grid;

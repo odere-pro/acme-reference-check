@@ -22,6 +22,7 @@ The logic is easy to test without a browser. The same logic can serve another co
 | `progress.ts` | Finds the percent of the page that the reader passed, and sets the `value` of each progress bar and its text |
 | `scrollspy.ts` | Finds the part and the section in view, marks their links, shows the section list of the part and updates the counter and the address |
 | `filters.ts` | Shows the rows that have the tag of the pressed chip, and writes the count |
+| `theme-panel.ts` | The loader of the theme panel. It opens the panel on the key `D` (with no Alt, Ctrl or Meta, and not in a field) or on the address part `#design`, and closes it on the next `D` when the focus is not in a field. The panel also closes on Escape and on its Close button. The `Frame` layout binds it when the `panel` option of the workbench is on. The panel itself loads with a dynamic `import()` |
 | `mode.ts` | Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key `theme` |
 
 ## Rules
