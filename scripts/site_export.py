@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from build_site import BRANCH, PAGES, PARTS, ROOT, TALK_MINUTES, author_rows, read, read_minutes, repo_url
 from site_data import SEPARATOR, all_csv, table_rows
+from site_source import BRANCH, PAGES, PARTS, ROOT, TALK_MINUTES, author_rows, read, read_minutes, repo_url
 from site_widgets import (
     STATUSES,
     cli_exit_lines,

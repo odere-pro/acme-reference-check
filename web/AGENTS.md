@@ -43,7 +43,6 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/catalogue/` | The catalogue of the design system, from the fixtures of `odere_ds` |
 | `src/pages/design.astro` | The `/design` page: each component in each fixture |
 | `playwright.config.ts`, `e2e/` | The browser tests of each built page. See `e2e/AGENTS.md` |
-| `playwright.parity.config.ts`, `parity/` | The parity tests of the home page against the old page of `site/`. See `parity/AGENTS.md` |
 | `pack-fixture/` | A small Astro app. `make web-pack-check` builds it from the packed file of `odere_ds` only |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 

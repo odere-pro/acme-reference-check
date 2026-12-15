@@ -81,7 +81,7 @@ The rules have 4 layers. Each layer stops a fault earlier and cheaper than the n
 | Is my change small enough? | `make slice-check BASE=main REPORT=1` |
 | Does the model still pass the thresholds? | `make eval` |
 | Can I try the API in a browser? | `make api`, then Swagger at `/docs` |
-| Can I see the presentation? | `make site` |
+| Can I see the presentation? | `make web-build`, then `npx astro preview` in `web/` |
 
 - Each error gives a code and the file and line, not free text. For example `ST-01 sentence has 26 words` names the rule and the place.
 - Each folder has an `AGENTS.md` that tells what the folder holds and how to change it.
