@@ -90,6 +90,7 @@ const good: Record<string, unknown> = {
     latency_target_s: 2,
     nfr: { table: "| NFR | Target and measured |", sources: ["eval/cost.py"] },
   },
+  data_review: { statuses: ["present"], evidence: "**Bottom line:** run." },
   author: {
     repo: "https://github.com/o/r",
     branch: "main",

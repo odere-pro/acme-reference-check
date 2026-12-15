@@ -265,10 +265,14 @@ def mark_verdicts(rendered: str) -> str:
     return VERDICT_CELL.sub(cell, rendered)
 
 
-def eval_evidence() -> str:
+def eval_evidence_md() -> str:
     text = without_sections(body_of(read("eval/evidence.md")), EVAL_CUT)
     text = re.sub(r"\nBy split, in run 2:.*?(?=\n## |\Z)", "\n", text, flags=re.S)
-    return mark_verdicts(md(one_level_down(text), "eval"))
+    return one_level_down(text)
+
+
+def eval_evidence() -> str:
+    return mark_verdicts(md(eval_evidence_md(), "eval"))
 
 
 TODO_GROUPS = (
@@ -296,6 +300,8 @@ TODO_GROUPS = (
             "web/src/features/overview",
             "web/src/features/try",
             "web/src/features/architecture",
+            "web/src/features/practices",
+            "web/src/features/data-review",
         ),
     ),
 )

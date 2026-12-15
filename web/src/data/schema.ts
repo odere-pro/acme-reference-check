@@ -173,6 +173,10 @@ export const schemas = {
       sources: z.array(text.min(1)).min(1),
     }),
   }),
+  data_review: z.strictObject({
+    statuses: z.array(status).min(1),
+    evidence: text.min(1),
+  }),
   author: z.strictObject({
     repo: z.url(),
     branch: text.min(1),
