@@ -134,6 +134,7 @@ TODO_GROUPS = (
         "The site",
         (
             "web",
+            "web/src",
             "web/src/features/presentation",
             "web/src/features/overview",
             "web/src/features/try",

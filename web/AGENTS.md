@@ -21,7 +21,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `astro.config.mjs` | Static output, the `site` and `base` of the GitHub Pages URL, and no inline style sheets |
 | `tsconfig.json` | TypeScript in the strictest mode of Astro |
 | `eslint.config.mjs` | ESLint: the Astro rules, the strict TypeScript rules, the boundary of `packages/ui`, no unsafe HTML, no `innerHTML` and no `set:html` |
-| `.stylelintrc.json`, `.stylelintignore`, `.prettierrc.json`, `.prettierignore` | Stylelint with the standard rules, and Prettier with the Astro plugin. The ignore files skip the build output and the generated data, so a second `make check` in one checkout does not fail |
+| `.stylelintrc.json`, `.stylelintignore`, `.prettierrc.json`, `.prettierignore` | Stylelint with the standard rules, and Prettier with the Astro plugin. An `overrides` entry applies RL-3 to the style blocks of `src/`: no colour value and no length unit of its own. `src/lib/stylelint.test.ts` tests it, and `src/TODO.md` lists each exception. The ignore files skip the build output and the generated data, so a second `make check` in one checkout does not fail |
 | `vitest.config.ts` | Vitest with v8 coverage and a gate of 85% |
 | `src/lib/url.ts` | `withBase`: joins the base path of the site and a page path |
 | `src/layouts/Frame.astro` | The frame of each page: the `head` with the Content Security Policy (CSP) meta tag as the first element after the charset, and the `body` |
