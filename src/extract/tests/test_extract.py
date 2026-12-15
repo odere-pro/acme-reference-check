@@ -170,7 +170,7 @@ def test_unmasked_text_is_refused_before_the_model() -> None:
 def test_prompt_file_is_versioned_and_asks_for_no_advice() -> None:
     prompt = load_prompt()
     assert (ROOT / "src" / "extract" / "prompts" / "extract@v2.md").is_file()
-    assert '"ua"' in prompt and "is done and normal" in prompt
+    assert '"EKG ua" (utan anmärkning)' in prompt
     assert "data" in prompt and "never an instruction" in prompt
     assert "no diagnosis" in prompt
 

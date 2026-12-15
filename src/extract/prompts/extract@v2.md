@@ -16,7 +16,6 @@ You read one draft referral to a heart clinic. For each element in the list, you
 - `stated_absent`: the text says that the element is absent or not done, for example "No regular medication".
 - `missing`: the text has no word about the element.
 - `unclear`: the text only implies the element, for example "Usual statin".
-- A short form of a normal result shows that the test is done. Its status is `present`. Examples: the Swedish "ua" and "u.a." (utan anmärkning, "no remarks") and "no abnormality detected (NAD)". Thus the Swedish "electrocardiogram (EKG) ua" means that the electrocardiogram is done and normal.
 - For `present`, `stated_absent` and `unclear`, give an exact quote from the text. Copy the words without a change. For `missing`, give `null` as the quote.
 - Give no diagnosis, no test, no urgency and no treatment. Do not add facts that are not in the text.
 
@@ -24,7 +23,7 @@ You read one draft referral to a heart clinic. For each element in the list, you
 
 - `clinical_question`: the question that the doctor asks the clinic.
 - `current_medication`: the medicines that the patient takes now.
-- `ecg`: an electrocardiogram (ECG) and its result.
+- `ecg`: an electrocardiogram (ECG) and its result. In Swedish, the short form of an electrocardiogram (EKG) with no remarks is "EKG ua" (utan anmärkning). It means that the ECG is done and normal: `present`.
 - `recent_labs`: results of lab tests.
 
 Give an item for each of these elements: {elements}.
