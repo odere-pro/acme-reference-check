@@ -7,7 +7,7 @@ import { commandBuild } from "./serve.ts";
 
 const pkg = resolve(import.meta.dirname, "..");
 const base = `${(config.base ?? "").replace(/\/+$/, "")}/`;
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const result = await run(process.argv.slice(2), {
   pkg,
   site: join(process.cwd(), "src"),
@@ -17,8 +17,8 @@ const result = await run(process.argv.slice(2), {
     driver: chromium,
   },
   typecheck: commandBuild(
-    npm,
-    ["run", "typecheck", "--silent"],
+    pnpm,
+    ["--silent", "run", "typecheck"],
     pkg,
     undefined,
     "ignore",

@@ -28,4 +28,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 
 - **Masked notes:** a note shows only the text of `notes.json`, which `scripts/site_export.py` masks with `privacy.mask`. The `bundle` field is the JSON of the FHIR bundle, with each text value masked. The schema in `web/src/data/schema.ts` refuses a note or a bundle with a personal identity number. The schema ignores the resource UUIDs of a bundle, because a UUID is not an identity number. Do not read a bundle file here.
 
-- **Check:** `npx vitest run src/features/data-review` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/data-review` in `web/`.

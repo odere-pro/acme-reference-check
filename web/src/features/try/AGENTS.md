@@ -24,4 +24,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `models.test.ts` | The order of the results, the badges, the columns and the pull commands |
 
 - **Model table style:** `.models` sets `display: table`. Its scoped selector is more specific than `.prose :global(table)` of `presentation/Prose.astro`, so the model tables fill the width.
-- **Check:** `npx vitest run src/features/try` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/try` in `web/`.

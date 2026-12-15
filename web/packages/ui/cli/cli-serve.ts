@@ -14,13 +14,9 @@ const { values } = parseArgs({
 const pkg = resolve(import.meta.dirname, "..");
 const web = resolve(pkg, "../..");
 const base = `${(config.base ?? "").replace(/\/+$/, "")}/`;
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const tokens = commandBuild(
-  npm,
-  ["-w", "odere_ds", "run", "tokens", "--silent"],
-  web,
-);
-const astro = commandBuild(npm, ["run", "build", "--silent"], web);
+const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+const tokens = commandBuild(pnpm, ["--silent", "run", "tokens"], pkg);
+const astro = commandBuild(pnpm, ["--silent", "run", "build"], web);
 
 const build: Build = async () => {
   const first = await tokens();

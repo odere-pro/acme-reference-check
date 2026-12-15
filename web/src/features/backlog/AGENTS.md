@@ -22,4 +22,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `widget.test.ts` | The backlog widget with the Astro Container API and the synthetic site data |
 | `backlog.test.ts` | The map of the groups and the count |
 
-- **Check:** `npx vitest run src/features/backlog` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/backlog` in `web/`.

@@ -17,7 +17,7 @@ const WIDTHS = ["375", "768", "1280"];
 const USE =
   "ds shot <page> [--width 375|768|1280] [--mode dark|light] [--out file]";
 const NO_BROWSER =
-  "ds: no browser, run npm ci and npx playwright install chromium in web/";
+  "ds: no browser, run make web-setup in the repo, then pnpm exec playwright install chromium in web/";
 
 export const fail = (err: string, code = 2): Result => ({
   code,

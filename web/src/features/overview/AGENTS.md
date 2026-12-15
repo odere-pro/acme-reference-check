@@ -21,4 +21,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `widget.test.ts` | Renders the widget with the Astro Container API and the synthetic site data |
 | `tiles.test.ts` | The order, the words and the percent of each tile |
 
-- **Check:** `npx vitest run src/features/overview` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/overview` in `web/`.

@@ -159,7 +159,7 @@
     - listitem:
       - text: Add the props table and the state groups to each component page and layout page. Add
       - code: typescript
-      - text: 6.0.3 as a dependency, because the props reader runs in the build of the site.
+      - text: as a peer dependency, because the props reader runs in the build of the site.
     - listitem:
       - text: Add the workbench pages
       - code: guidelines/<name>/

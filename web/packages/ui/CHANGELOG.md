@@ -29,7 +29,7 @@ timestamp: 2026-12-15T00:57:51Z
 - Add the Astro integration `odere_ds/workbench`, with the options `base`, `pages`, `panel` and `csp`. It adds the index page, one page for each component and layout, the pattern pages and `workbench.json`.
 - Add one isolated page for each fixture, at `components/<name>/<fixture>/` and `layouts/<name>/<fixture>/`.
 - Remove the `catalogue` export and the temporary `workbenchFile` export. The workbench pages replace the `/design` page of a site.
-- Add the props table and the state groups to each component page and layout page. Add `typescript` 6.0.3 as a dependency, because the props reader runs in the build of the site.
+- Add the props table and the state groups to each component page and layout page. Add `typescript` as a peer dependency, because the props reader runs in the build of the site.
 - Add the workbench pages `guidelines/<name>/`, `site/` and `changes/`. The package ships `docs/`.
 - Add the behaviour row, the keyboard table and the use on the site to each component page and layout page. The behaviours `copy.ts`, `filters.ts` and `mode.ts` export `keyboard`, and `mode.ts` exports `SHORTCUT`.
 - Add the foundation pages: colour with the contrast pairs, type, space, radius, screens, modes and print.

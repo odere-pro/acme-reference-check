@@ -1,7 +1,7 @@
 dist/
 .astro/
 coverage/
-package-lock.json
+pnpm-lock.yaml
 *.md
 packages/ui/tokens/tokens.css
 src/data/*.json

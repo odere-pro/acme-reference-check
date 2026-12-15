@@ -27,4 +27,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `widgets.test.ts` | Each widget with the Astro Container API and the synthetic site data |
 | `architecture.test.ts` | The ids, the SVG attribute names, the latency props and the NFR marks |
 
-- **Check:** `npx vitest run src/features/architecture` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/architecture` in `web/`.
