@@ -126,6 +126,12 @@ describe("registry", () => {
         "layouts/shell/",
         "patterns/code-copy/",
         "foundations/colour/",
+        "foundations/type/",
+        "foundations/space/",
+        "foundations/radius/",
+        "foundations/screens/",
+        "foundations/modes/",
+        "foundations/print/",
         ...GUIDELINES.map((link) => link.page),
       ],
     });
@@ -138,5 +144,6 @@ describe("registry", () => {
     expect(pages).toContain("components/data-table/");
     expect(pages).toContain("layouts/doc-layout/");
     expect(pages).toContain("foundations/colour/");
+    expect(pages).toContain("foundations/print/");
   });
 });

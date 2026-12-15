@@ -1,0 +1,52 @@
+- main:
+  - heading "Print" [level=1]
+  - heading "Print colours" [level=2]
+  - region "print theme":
+    - paragraph: print theme
+    - paragraph: The check reads the referral and gives a result.
+    - paragraph: A muted line gives more detail.
+    - paragraph: PASS FAIL WARN
+    - button "Run the check"
+  - table "The print set changes these tokens on paper.":
+    - caption: The print set changes these tokens on paper.
+    - rowgroup:
+      - row "Token Value":
+        - columnheader "Token"
+        - columnheader "Value"
+    - rowgroup:
+      - 'row "--ui-color-bg #fff"':
+        - cell "--ui-color-bg"
+        - cell "#fff"
+      - 'row "--ui-color-surface #fff"':
+        - cell "--ui-color-surface"
+        - cell "#fff"
+      - 'row "--ui-color-raised #f3f3f2"':
+        - cell "--ui-color-raised"
+        - cell "#f3f3f2"
+      - 'row "--ui-color-line #e5e5e5"':
+        - cell "--ui-color-line"
+        - cell "#e5e5e5"
+      - 'row "--ui-color-text #171717"':
+        - cell "--ui-color-text"
+        - cell "#171717"
+      - 'row "--ui-color-muted #5f5f5f"':
+        - cell "--ui-color-muted"
+        - cell "#5f5f5f"
+      - 'row "--ui-color-faint #b8b8b8"':
+        - cell "--ui-color-faint"
+        - cell "#b8b8b8"
+      - 'row "--ui-color-accent #a84d2b"':
+        - cell "--ui-color-accent"
+        - cell "#a84d2b"
+      - 'row "--ui-color-link #2459d6"':
+        - cell "--ui-color-link"
+        - cell "#2459d6"
+      - 'row "--ui-color-pass #187444"':
+        - cell "--ui-color-pass"
+        - cell "#187444"
+      - 'row "--ui-color-fail #c23a32"':
+        - cell "--ui-color-fail"
+        - cell "#c23a32"
+      - 'row "--ui-color-warn #8a6400"':
+        - cell "--ui-color-warn"
+        - cell "#8a6400"

@@ -55,21 +55,25 @@ const media = (query: string, lines: string[]): string[] => [
   "}",
 ];
 
-export function buildCss(tokens: Tree): string {
-  const set = (name: string): Declarations =>
-    flatten((tokens[name] ?? {}) as Tree);
-  const has = (name: string): boolean => name in tokens;
-  const core = new Map(set("core"));
+export function screenQueries(tokens: Tree): [string, string][] {
+  const core = new Map(flatten((tokens.core ?? {}) as Tree));
   const point = (key: string): number =>
     Number.parseFloat(core.get(cssName(`breakpoint.${key}`)) ?? "0");
   const below = (key: string): string => `(width <= ${point(key) - 1}px)`;
-  const light = set("mode-light");
-  const screens: [string, string][] = [
+  return [
     ["screen-laptop", below("desktop")],
     ["screen-wide", `(width >= ${point("wide")}px)`],
     ["screen-narrow", below("laptop")],
     ["screen-mobile", below("mobile")],
   ];
+}
+
+export function buildCss(tokens: Tree): string {
+  const set = (name: string): Declarations =>
+    flatten((tokens[name] ?? {}) as Tree);
+  const has = (name: string): boolean => name in tokens;
+  const light = set("mode-light");
+  const screens = screenQueries(tokens);
   const lightQuery = "(prefers-color-scheme: light)";
   const blocks = [
     block(":root", set("core")),

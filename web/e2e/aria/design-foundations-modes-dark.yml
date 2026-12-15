@@ -1,0 +1,14 @@
+- main:
+  - heading "Modes" [level=1]
+  - region "dark mode":
+    - paragraph: dark mode
+    - paragraph: The check reads the referral and gives a result.
+    - paragraph: A muted line gives more detail.
+    - paragraph: PASS FAIL WARN
+    - button "Run the check"
+  - region "light mode":
+    - paragraph: light mode
+    - paragraph: The check reads the referral and gives a result.
+    - paragraph: A muted line gives more detail.
+    - paragraph: PASS FAIL WARN
+    - button "Run the check"
