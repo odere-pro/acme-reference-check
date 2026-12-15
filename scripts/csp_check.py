@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import argparse
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+POLICY = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+    "connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'"
+)
+DIST = "web/dist"
+URL_ATTRS = ("src", "href", "srcset", "poster", "action")
+OTHER_HOST = ("http:", "https:", "//")
+
+
+class Page(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.count = 0
+        self.charset_at = -2
+        self.policies: list[tuple[int, str]] = []
+        self.problems: list[str] = []
+        self.script: tuple[bool, list[str]] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name: value or "" for name, value in attrs}
+        if tag == "meta" and "charset" in values:
+            self.charset_at = self.count
+        if tag == "meta" and values.get("http-equiv", "").lower() == "content-security-policy":
+            self.policies.append((self.count, values.get("content", "")))
+        self.count += 1
+        if tag == "style":
+            self.problems.append("inline <style>")
+        if tag == "script":
+            self.script = ("src" in values, [])
+        self.problems.extend(attr_problems(tag, values))
+
+    def handle_data(self, data: str) -> None:
+        if self.script is not None:
+            self.script[1].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script" and self.script is not None:
+            has_src, text = self.script
+            if not has_src or "".join(text).strip():
+                self.problems.append("inline <script>")
+            self.script = None
+
+
+def attr_problems(tag: str, values: dict[str, str]) -> list[str]:
+    out: list[str] = []
+    for name, value in values.items():
+        url = value.strip().lower()
+        if name == "style":
+            out.append(f"style attribute on <{tag}>")
+        elif name.startswith("on"):
+            out.append(f"{name} handler on <{tag}>")
+        elif name in URL_ATTRS and url.startswith("javascript:"):
+            out.append(f"javascript: URL on <{tag}>")
+        elif name in URL_ATTRS and tag != "a" and url.startswith(OTHER_HOST):
+            out.append(f"{name} to another host on <{tag}>")
+    return out
+
+
+def csp_problems(page: Page) -> list[str]:
+    if not page.policies:
+        return ["no CSP meta tag"]
+    if len(page.policies) > 1:
+        return [f"{len(page.policies)} CSP meta tags"]
+    at, content = page.policies[0]
+    if content != POLICY:
+        return ["the CSP meta tag differs from the policy of ADR 0013"]
+    if at != page.charset_at + 1:
+        return ["the CSP meta tag is not the first element after the charset"]
+    return []
+
+
+def page_problems(text: str) -> list[str]:
+    page = Page()
+    page.feed(text)
+    page.close()
+    return csp_problems(page) + page.problems
+
+
+def pages(root: Path) -> list[Path]:
+    return sorted((root / DIST).rglob("*.html"))
+
+
+def scan(root: Path) -> list[str]:
+    return [
+        f"{path.relative_to(root).as_posix()}: {problem}"
+        for path in pages(root)
+        for problem in page_problems(path.read_text(encoding="utf-8"))
+    ]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check the CSP meta tag and the inline code of each built page.")
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    found = pages(root)
+    if not found:
+        print(f"{DIST}: no HTML page. Run make web-build first")
+        return 2
+    problems = scan(root)
+    for line in problems:
+        print(line)
+    print(f"csp-check: {len(found)} pages, {len(problems)} problems")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -13,7 +13,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-fast test-model check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify eval label-check test-hash ai-inventory demo-check api run \
-        site bundle web-setup web-build web-lint web-test
+        site bundle web-setup web-build web-lint web-test web-verify
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -41,7 +41,7 @@ test-fast: ## Offline tests, stop at the first failure, no coverage
 test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
 
-check: lint lint-code lint-tests lint-style lint-structure lint-layers type test web-lint web-test pii-scan secrets docs ai-inventory ## The one gate before every commit and in CI
+check: lint lint-code lint-tests lint-style lint-structure lint-layers type test web-lint web-test pii-scan web-verify secrets docs ai-inventory ## The one gate before every commit and in CI
 	@$(MAKE) --no-print-directory regcheck REG=all
 
 lint-code: ## Kit lint: no comments in Python code and web code; no comment line other than the shebang in a tracked shell file
@@ -150,3 +150,6 @@ web-lint: ## ESLint, Stylelint, Prettier check and astro check of web/
 
 web-test: ## Vitest of web/ with a coverage gate of 85 percent
 	npm --prefix web test
+
+web-verify: web-build pii-scan ## Build the site, scan for PII, then check the CSP and the inline code of each page
+	$(UV) python scripts/csp_check.py

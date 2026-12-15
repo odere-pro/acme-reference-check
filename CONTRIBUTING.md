@@ -55,6 +55,7 @@ A card that is too big goes back to its author. The `house-rules:slice-plan` ski
 | `test` | The offline tests, with a coverage gate of 85 percent |
 | `web-lint` | ESLint, Stylelint, the Prettier check and `astro check` of `web/` |
 | `web-test` | The Vitest tests of `web/`, with a coverage gate of 85 percent |
+| `web-verify` | The site build, the Content Security Policy (CSP) tag and no inline code on each page |
 | `pii-scan` | No PII-shaped strings outside synthetic data |
 | `secrets` | `gitleaks` over the working tree |
 | `docs` | The spec linter and the frontmatter check |

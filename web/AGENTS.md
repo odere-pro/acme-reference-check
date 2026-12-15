@@ -24,7 +24,9 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 | `.stylelintrc.json`, `.prettierrc.json`, `.prettierignore` | Stylelint with the standard rules, and Prettier with the Astro plugin |
 | `vitest.config.ts` | Vitest with v8 coverage and a gate of 85% |
 | `src/lib/url.ts` | `withBase`: joins the base path of the site and a page path |
-| `src/layouts/Frame.astro` | The frame of each page: the `head` and the `body` |
+| `src/layouts/Frame.astro` | The frame of each page: the `head` with the Content Security Policy (CSP) meta tag as the first element after the charset, and the `body` |
+| `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0013 |
+| `public/theme-init.js` | Sets the saved mode before the first paint. An external file, because the CSP allows no inline script |
 | `src/pages/index.astro` | The one page of the presentation |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 
@@ -34,4 +36,5 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 - **Test:** `make web-test` runs Vitest with coverage. A test file is `*.test.ts` beside its module. Each test title starts with a requirement ID, for example `R-S4 joins the parts`. `scripts/web_trace.py` checks the titles in `make lint-tests`.
 - **No comments:** `scripts/web_comments.py` finds a comment in a `.ts`, `.tsx`, `.mts`, `.astro`, `.css`, `.mjs`, `.js`, `.jsx` or `.cjs` file. `make lint-code` runs it.
 - **Versions:** each version in `package.json` is exact. Change a version only with its lock file.
+- **CSP:** `make web-verify` builds the site, runs `make pii-scan` and runs `scripts/csp_check.py` on each page of `dist/`. A page fails on a missing or different CSP meta tag. It also fails on an inline script, an inline style, a `style` attribute, an `on*` handler or a file from another host. Only an `<a>` can link to another host. `make check` runs it.
 - **Rules:** the code has no comments. `packages/ui` imports nothing from `src/`. A page holds no number of its own.
