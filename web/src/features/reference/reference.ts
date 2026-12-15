@@ -21,7 +21,9 @@ export function apiTable(schema: Dataset<"openapi">): ApiTable {
       return [
         plain(method.toUpperCase()),
         code(path),
-        media.length > 0 ? code(media.join(", ")) : plain("none"),
+        media.length > 0
+          ? markdown(media.map((m) => `\`${m}\``).join(", "))
+          : plain("none"),
         plain(Object.keys(op.responses ?? {}).join(", ")),
       ];
     }),
@@ -77,6 +79,9 @@ export function makeTable(make: Dataset<"make">): Table {
   return {
     head,
     align: left(head),
-    rows: make.map((row) => [code(`make ${row.target}`), plain(row.help)]),
+    rows: make.map((row) => [
+      code(`make ${row.target}`),
+      plain(row.help.replaceAll("|", "/")),
+    ]),
   };
 }
