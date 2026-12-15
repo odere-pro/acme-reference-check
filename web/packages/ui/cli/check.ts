@@ -18,6 +18,7 @@ export async function check(args: string[], browse: Browse): Promise<Result> {
   if ("code" in known) return known;
   const listed = parsed.positionals.length ? parsed.positionals : known.known;
   const pages = [...new Set(listed.map(known.path))];
+  if (!pages.length) return fail("ds: no pages to check");
   const jobs = pages.flatMap((page) => MODES.map((mode) => ({ page, mode })));
   return drive(browse, async (driver) => {
     const found: Finding[][] = [];
@@ -26,9 +27,15 @@ export async function check(args: string[], browse: Browse): Promise<Result> {
       while (next < jobs.length) {
         const index = next++;
         const { page, mode } = jobs[index] as { page: string; mode: Mode };
-        const visit = await driver.check(`${browse.url}${page.slice(1)}`, mode);
-        const codes = visit.problems.map((problem) => problem.code);
-        if (visit.status !== 200) codes.unshift(`status-${visit.status}`);
+        const codes = await driver
+          .check(`${browse.url}${page.slice(1)}`, mode)
+          .then(
+            (visit) =>
+              visit.status === 200
+                ? visit.problems.map((problem) => problem.code)
+                : [`status-${visit.status}`],
+            () => ["load-failed"],
+          );
         const counts = new Map<string, number>();
         for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1);
         found[index] = [...counts].map(([code, count]) => ({

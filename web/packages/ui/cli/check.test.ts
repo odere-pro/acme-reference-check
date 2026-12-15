@@ -44,6 +44,14 @@ beforeEach(async () => {
   found = {};
   status = {};
   server = createServer((req, res) => {
+    if (req.url === "/empty/design/workbench.json") {
+      res.end(JSON.stringify({ pages: [] }));
+      return;
+    }
+    if (req.url === "/text/design/workbench.json") {
+      res.end("SECRET-TEXT");
+      return;
+    }
     if (req.url !== "/base/design/workbench.json") {
       res.writeHead(404).end();
       return;
@@ -130,18 +138,82 @@ describe("ds check", () => {
     await new Promise((done) => spare.close(done));
     const gone = browse({ url: `http://127.0.0.1:${port}/base/` });
     expect((await check([], gone)).code).toBe(2);
+    const none = browse({ driver: () => Promise.reject(new Error("x")) });
+    expect((await check([], none)).err).toContain("ds: no browser");
+    for (const base of ["/empty/", "/text/"]) {
+      const empty = browse({ url: url.replace("/base/", base) });
+      expect(await check([], empty)).toEqual({
+        code: 2,
+        out: "",
+        err: "ds: no pages to check\n",
+      });
+    }
+  });
+
+  it("R-S6 gives the finding load-failed for a page that fails, and goes on with the other pages", async () => {
+    const page = `${url}design/components/badge/`;
     const broken = browse({
       driver: async () => ({
         ...fake(),
-        check: () => Promise.reject(new Error("SECRET-TEXT")),
+        check: (target, mode) =>
+          target === page && mode === "dark"
+            ? Promise.reject(new Error("SECRET-TEXT"))
+            : fake().check(target, mode),
       }),
     });
-    expect(await check([], broken)).toEqual({
-      code: 2,
-      out: "",
-      err: "ds: the browser failed\n",
+    const result = await check([], broken);
+    expect(result).toEqual({
+      code: 1,
+      out: "/design/components/badge/ dark load-failed 1\nds check: 3 pages, 1 findings\n",
+      err: "",
     });
+    expect(calls).toHaveLength(5);
     expect(closed).toBe(1);
+  });
+
+  it("R-S6 gives one finding for a page that does not load, and one page for each path", async () => {
+    status[`${url}missing/`] = 404;
+    found[`${url}missing/ dark`] = [
+      { code: "http-404", detail: "/missing/" },
+      { code: "console-error", detail: "SECRET-TEXT" },
+    ];
+    const result = await check(
+      [
+        "/missing",
+        "/missing/",
+        "components/badge/",
+        "/design/components/badge",
+      ],
+      browse(),
+    );
+    expect(result.out).toBe(
+      [
+        "/missing/ dark status-404 1",
+        "/missing/ light status-404 1",
+        "ds check: 2 pages, 2 findings",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("R-S6 keeps the order of the pages when the checks end in another order", async () => {
+    const wait = [30, 0, 20, 5, 10, 0];
+    let index = 0;
+    const slow = browse({
+      driver: async () => ({
+        ...fake(),
+        check: async () => {
+          await new Promise((done) => setTimeout(done, wait[index++] ?? 0));
+          return { status: 0, problems: [] };
+        },
+      }),
+    });
+    const lines = (await check([], slow)).out.split("\n");
+    expect(lines.slice(0, 6)).toEqual(
+      PAGES.flatMap((page) =>
+        ["dark", "light"].map((mode) => `/design/${page} ${mode} status-0 1`),
+      ),
+    );
   });
 
   it("R-S6 the ds command runs check with its browse option", async () => {

@@ -27,8 +27,13 @@ export const HEIGHT = 800;
 const HOST = "127.0.0.1";
 
 export function consoleCode(type: string, text: string): string {
-  if (/Trusted ?(Type|HTML|Script)/i.test(text)) return "trusted-types";
-  if (/Content Security Policy/i.test(text)) return "csp";
+  if (
+    /requires 'Trusted(HTML|Script|ScriptURL)'|TrustedTypePolicy|"(require-)?trusted-types/.test(
+      text,
+    )
+  )
+    return "trusted-types";
+  if (/violates the following Content Security Policy/.test(text)) return "csp";
   return `console-${type}`;
 }
 

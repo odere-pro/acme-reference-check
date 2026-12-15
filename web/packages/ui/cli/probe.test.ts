@@ -32,13 +32,29 @@ describe("probe", () => {
     expect(
       consoleCode(
         "error",
-        "Refused to run the script: it violates the Content Security Policy",
+        "Refused to run the inline script because it violates the following Content Security Policy directive: \"script-src 'self'\".",
       ),
     ).toBe("csp");
     expect(
       consoleCode("error", "This document requires 'TrustedHTML' assignment."),
     ).toBe("trusted-types");
+    expect(
+      consoleCode(
+        "error",
+        `Refused to create a TrustedTypePolicy named 'x' because it violates the following Content Security Policy directive: "trusted-types a".`,
+      ),
+    ).toBe("trusted-types");
+    expect(
+      consoleCode(
+        "error",
+        `Refused to load the script 'x' because it violates the following Content Security Policy directive: "script-src 'self'".`,
+      ),
+    ).toBe("csp");
     expect(consoleCode("warning", "x")).toBe("console-warning");
+    expect(consoleCode("error", "Content Security Policy loaded OK")).toBe(
+      "console-error",
+    );
+    expect(consoleCode("log", "Trusted HTML editor ready")).toBe("console-log");
   });
 
   it("R-S6 watch records a code and a detail for each problem, and stops a request to another host", async () => {

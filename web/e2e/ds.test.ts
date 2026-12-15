@@ -47,12 +47,14 @@ test("R-S6 ds shot, ds diff and ds check work with a real browser on the built s
     expect(found.code).toBe(0);
     const missing = await check(["--json", "/missing/"], browse);
     expect(missing.code).toBe(1);
-    expect(JSON.parse(missing.out).findings).toContainEqual({
-      page: "/missing/",
-      mode: "dark",
-      code: "status-404",
-      count: 1,
-    });
+    expect(JSON.parse(missing.out).findings).toEqual(
+      ["dark", "light"].map((mode) => ({
+        page: "/missing/",
+        mode,
+        code: "status-404",
+        count: 1,
+      })),
+    );
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
