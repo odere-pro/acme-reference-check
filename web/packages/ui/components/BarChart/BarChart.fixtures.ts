@@ -17,4 +17,20 @@ export const fixtures: Record<string, Props> = {
       measuredKey: "Measured",
     },
   },
+  long: {
+    title: "Time budget of each step of a long run against the target time",
+    steps: Array.from({ length: 6 }, (_, i) => ({
+      label: `Step ${i + 1} with a long label that wraps`,
+      value: 0.25 * (i + 1),
+    })),
+    target: 6,
+    measured: 5.25,
+    unit: "s",
+    texts: {
+      budget: "Budget for each step of the run",
+      measured: "Last step, measured over the target",
+      target: "Target time for the full run",
+      measuredKey: "Measured time",
+    },
+  },
 };

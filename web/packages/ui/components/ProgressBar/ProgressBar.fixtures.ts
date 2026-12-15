@@ -8,4 +8,11 @@ export const fixtures: Record<string, Props> = {
     template: "{percent}%",
   },
   full: { value: 100, label: "Read so far", text: "100%" },
+  long: {
+    value: 7,
+    max: 9,
+    label: "Parts of the long document that you read so far",
+    text: "78% of the long document",
+    template: "{percent}% of the long document",
+  },
 };

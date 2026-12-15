@@ -17,4 +17,12 @@ export const fixtures: Record<string, Props> = {
       },
     ],
   },
+  long: {
+    tiles: Array.from({ length: 6 }, (_, i) => ({
+      name: `Measure ${i + 1} with a long name that wraps`,
+      value: `${90 + i}.95%`,
+      detail: "The share of the items that pass each check of the full batch",
+      base: "Before: 0% · Goal: 95% or more · Last run: 90%",
+    })),
+  },
 };

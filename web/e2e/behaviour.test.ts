@@ -42,7 +42,7 @@ test("R-S6 a filter shows only the rows with its tag and counts them", async ({
   page,
 }) => {
   await page.goto("design/");
-  const bar = page.locator("[data-ui-filters]");
+  const bar = page.locator('[data-ui-filters][data-target="runs"]');
   const rows = page.locator("#runs tbody tr");
   await bar.getByRole("button", { name: "Fail" }).click();
   await expect(rows.and(page.locator(":visible"))).toHaveCount(1);
@@ -63,7 +63,7 @@ test("R-S6 Copy puts the code on the clipboard and says so", async ({
   await page.clock.install({ time: new Date("2026-12-15T00:00:00Z") });
   await page.goto("design/");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  const button = page.locator("[data-ui-copy]");
+  const button = page.locator('[data-ui-copy][data-done="Copied"]');
   await button.click();
   await expect(button).toHaveText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(

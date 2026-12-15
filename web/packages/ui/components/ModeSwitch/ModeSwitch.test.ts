@@ -31,9 +31,9 @@ describe("ModeSwitch", () => {
   });
 
   it("R-S6 writes no style attribute and no inline handler", async () => {
-    const html = await container.renderToString(ModeSwitch, {
-      props: fixtures.default ?? {},
-    });
-    expect(html).not.toMatch(/\sstyle=|\son[a-z]+=/);
+    for (const props of Object.values(fixtures)) {
+      const html = await container.renderToString(ModeSwitch, { props });
+      expect(html).not.toMatch(/\sstyle=|\son[a-z]+=/);
+    }
   });
 });

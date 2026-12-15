@@ -21,5 +21,5 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 
 - **Pages:** each path in `workbench.json` is relative to the base path of the workbench. `""` is the index, `components/<name>/` is a component page, and `components/<name>/<fixture>/` is the isolated page of a fixture. A layout uses `layouts/`. The name is in kebab case, for example `components/data-table/`.
 - **Component file:** only `X/X.astro` is the component of the folder `X`. Another `.astro` file in the folder is a part of it.
-- **Report mode:** the registry test lists the gaps and does not fail. Card W19b adds the missing fixtures and makes the test strict. See [TODO.md](TODO.md).
+- **Completeness:** the registry test fails when `gaps(registry)` is not empty. Each new folder needs a `Props` type, a `default` fixture and a `long` fixture. The `long` fixture has long text and many items, so the page shows the overflow and the wrap.
 - **Tests:** each test title starts with `R-S6`.
