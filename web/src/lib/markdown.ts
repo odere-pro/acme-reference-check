@@ -1,5 +1,9 @@
-import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import {
+  createMarkdownProcessor,
+  type MarkdownRenderer,
+} from "@astrojs/markdown-remark";
 import type { Root } from "hast";
+import { rehypeRepoLinks, type RepoLinks } from "./repo-links";
 
 export type Render = (markdown: string, base: string) => Promise<Root>;
 type Sink = Map<number, Root>;
@@ -14,17 +18,25 @@ function rehypeKeep(sink: Sink) {
   };
 }
 
-export function markdownRenderer(): Render {
+export function markdownRenderer(links: Omit<RepoLinks, "base">): Render {
+  const processors = new Map<string, Promise<MarkdownRenderer>>();
   const sink: Sink = new Map();
-  const processor = createMarkdownProcessor({
-    syntaxHighlight: false,
-    smartypants: false,
-    gfm: true,
-    remarkRehype: { allowDangerousHtml: false },
-    rehypePlugins: [[rehypeKeep, sink]],
-  });
   let next = 0;
-  return async (markdown) => {
+  return async (markdown, base) => {
+    let processor = processors.get(base);
+    if (processor === undefined) {
+      processor = createMarkdownProcessor({
+        syntaxHighlight: false,
+        smartypants: false,
+        gfm: true,
+        remarkRehype: { allowDangerousHtml: false },
+        rehypePlugins: [
+          [rehypeRepoLinks, { ...links, base }],
+          [rehypeKeep, sink],
+        ],
+      });
+      processors.set(base, processor);
+    }
     const renderKey = next++;
     await (await processor).render(markdown, { frontmatter: { renderKey } });
     const tree = sink.get(renderKey);

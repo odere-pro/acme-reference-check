@@ -57,7 +57,11 @@ describe("part segments", () => {
   });
 
   it("R-S4 renders a part, and a widget stays in its list item", async () => {
-    const render = markdownRenderer();
+    const render = markdownRenderer({
+      repo: "https://github.com/o/r",
+      branch: "main",
+      kindOf: () => null,
+    });
     const part = await renderPart(SOURCE, (markdown) => render(markdown, "."));
     expect(widgetsIn(part.nodes)).toEqual([
       { name: "tiles", arg: "" },
