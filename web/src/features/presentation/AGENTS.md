@@ -25,6 +25,9 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `Prose.astro` | The block around the part text. It styles the tables, the badges and the verdict cells that the Markdown gives, with the tokens of `odere_ds` |
 | `Source.astro` | The "Download CSV" link of one CSV file of the site data |
 | `markdown.test.ts` | The repo links, the inline text, the prose block and the CSV link |
+| `home.ts` | `homeParts` reads the 9 parts in the order of the `parts` site data. It gives the kicker, the title, the lead, the text before the first `h2`, and one section for each `h2`. It expands `{{faq}}`, `{{todos}}` and `{{sidecar}}` to nodes first, because their `h2` headings are sections. It gives each part, section, `h3` and `h4` a unique id, as the old page did |
+| `home.test.ts` | The ids, the sections and the parts of `home.ts` |
+| `page.test.ts` | Renders `web/src/pages/index.astro` with the Astro Container API and the synthetic site data |
 | `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, code blocks, escaped text and a widget with no component |
 | `registry.test.ts` | Each name of each part page is in the registry, each registry name is on a page, and each name has a component |
 
