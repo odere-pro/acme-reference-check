@@ -41,7 +41,7 @@ test("R-S6 the T key does nothing in a text field", async ({ page }) => {
 test("R-S6 a filter shows only the rows with its tag and counts them", async ({
   page,
 }) => {
-  await page.goto("design/");
+  await page.goto("design/patterns/filtered-table/");
   const bar = page.locator('[data-ui-filters][data-target="runs"]');
   const rows = page.locator("#runs tbody tr");
   await bar.getByRole("button", { name: "Fail" }).click();
@@ -61,7 +61,7 @@ test("R-S6 Copy puts the code on the clipboard and says so", async ({
 }) => {
   const found = await watch(page);
   await page.clock.install({ time: new Date("2026-12-15T00:00:00Z") });
-  await page.goto("design/");
+  await page.goto("design/patterns/code-copy/");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const button = page.locator('[data-ui-copy][data-done="Copied"]');
   await button.click();

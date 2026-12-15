@@ -1,0 +1,28 @@
+---
+import Frame from "../../layouts/Frame/Frame.astro";
+import Nav from "../Nav.astro";
+import { patterns, type Pattern } from "../patterns.ts";
+import { slug } from "../registry.ts";
+import Shell from "../Shell.astro";
+
+type View = (props: Record<string, unknown>) => unknown;
+
+export const getStaticPaths = () =>
+  patterns.map((pattern) => ({
+    params: { pattern: slug(pattern.name) },
+    props: { pattern },
+  }));
+
+const { pattern } = Astro.props as { pattern: Pattern };
+const Component = pattern.component as View;
+---
+
+<Shell title={`${pattern.name}: design system`}>
+  <Frame leftLabel="Design system" rightLabel="Parts">
+    <Nav slot="left" current={`patterns/${slug(pattern.name)}/`} />
+    <div>
+      <h1>{pattern.name}</h1>
+      <Component />
+    </div>
+  </Frame>
+</Shell>

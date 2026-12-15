@@ -25,6 +25,7 @@ export type WorkbenchData = {
     page: string;
     fixtures: { name: string; page: string }[];
   }[];
+  patterns: { name: string; page: string }[];
   pages: string[];
 };
 
@@ -92,12 +93,16 @@ export const gaps = (entries: RegistryEntry[]): Gap[] =>
     }))
     .filter((gap) => gap.missing.length > 0);
 
-const slug = (name: string) =>
+export const slug = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
-const pageOf = (entry: RegistryEntry) => `${entry.kind}s/${slug(entry.name)}/`;
+export const pageOf = (entry: RegistryEntry) =>
+  `${entry.kind}s/${slug(entry.name)}/`;
 
-export const workbench = (entries: RegistryEntry[]): WorkbenchData => {
+export const workbench = (
+  entries: RegistryEntry[],
+  patterns: string[] = [],
+): WorkbenchData => {
   const components = entries.map((entry) => ({
     name: entry.name,
     kind: entry.kind,
@@ -107,14 +112,20 @@ export const workbench = (entries: RegistryEntry[]): WorkbenchData => {
       page: `${pageOf(entry)}${name}/`,
     })),
   }));
+  const shown = patterns.map((name) => ({
+    name,
+    page: `patterns/${slug(name)}/`,
+  }));
   return {
     components,
+    patterns: shown,
     pages: [
       "",
       ...components.flatMap((component) => [
         component.page,
         ...component.fixtures.map((fixture) => fixture.page),
       ]),
+      ...shown.map((pattern) => pattern.page),
     ],
   };
 };
