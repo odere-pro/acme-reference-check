@@ -36,6 +36,9 @@
     "test": "vitest run",
     "typecheck": "astro check"
   },
+  "dependencies": {
+    "typescript": "6.0.3"
+  },
   "devDependencies": {
     "@types/node": "22.20.8",
     "happy-dom": "21.0.4"
