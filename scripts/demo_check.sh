@@ -10,6 +10,7 @@ export DEMO_ROOT="${DEMO_ROOT:-$repo}"
 export DEMO_AUDIT="${DEMO_AUDIT:-$work/audit.jsonl}"
 export AUDIT_HMAC_KEY="${AUDIT_HMAC_KEY:-demo-key-not-a-secret}"
 export AUDIT_HMAC_KEY_ID="${AUDIT_HMAC_KEY_ID:-k-demo}"
+export REFGAP_AUTH_MODE="${REFGAP_AUTH_MODE:-basic}"
 export REFGAP_API_USER="${REFGAP_API_USER:-demo-user}"
 export REFGAP_API_PASSWORD="${REFGAP_API_PASSWORD:-demo-password-not-a-secret}"
 unset ANTHROPIC_API_KEY OPENAI_API_KEY OPENROUTER_API_KEY ROUTER_API_KEY

@@ -33,6 +33,7 @@ API_PASSWORD = "test-password-not-a-secret"
 ENV = {
     "AUDIT_HMAC_KEY": KEY,
     "AUDIT_HMAC_KEY_ID": "k-test",
+    "REFGAP_AUTH_MODE": "basic",
     "REFGAP_API_USER": API_USER,
     "REFGAP_API_PASSWORD": API_PASSWORD,
 }

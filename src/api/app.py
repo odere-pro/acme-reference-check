@@ -14,7 +14,7 @@ from starlette.exceptions import HTTPException
 
 from api.examples import EXAMPLES_DIR, request_body
 from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
-from api.guard import refuse_remote, require_credential
+from api.guard import refuse_remote, require_access
 from api.intake import check_length, check_media_type, check_size, decode, read
 from api.status import HTTP_STATUS
 from audit import AuditLine, audit_key, audit_sink
@@ -39,7 +39,8 @@ from pipeline.service import (
 )
 from resilience import Breakers, Slots
 from rules import CHECKLIST_PATH
-from secure import BasicAuthMiddleware, Throttle
+from secure import BasicAuth, BasicAuthMiddleware, Throttle
+from secure.token import BearerAuth, BearerMiddleware
 
 USER = "api-user"
 HEALTH_PATH = "/health"
@@ -115,6 +116,14 @@ def refused(reason: str) -> None:
     event(Code.UNAUTHORIZED, logging.WARNING, reason=reason)
 
 
+def _guard(app: FastAPI, auth: BasicAuth | BearerAuth, clock: Clock) -> None:
+    if isinstance(auth, BearerAuth):
+        app.add_middleware(BearerMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS)
+        return
+    throttle = Throttle(clock.monotonic)
+    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=throttle)
+
+
 def _codes_only(app: FastAPI, trail: Trail) -> None:
     async def http_error(request: Request, exc: Exception) -> Response:
         status = exc.status_code if isinstance(exc, HTTPException) else HTTP_STATUS[Code.HTTP_ERROR]
@@ -144,9 +153,10 @@ def create_app(
     settings: Settings | None = None,
     digests: DigestSource | None = None,
 ) -> FastAPI:
-    settings = settings or Settings.from_env(os.environ if env is None else env)
+    source = os.environ if env is None else env
+    settings = settings or Settings.from_env(source)
     key = audit_key(settings.audit_key, settings.audit_key_id)
-    auth = require_credential(settings)
+    auth = require_access(settings, source, lambda: clock.now().timestamp())
     config = load_models(models)
     run = resolve(config, settings)
     refuse_remote(config, run.model)
@@ -173,9 +183,7 @@ def create_app(
     names = frozenset(deps.rules.names())
     app = FastAPI(title=TITLE, summary=SUMMARY)
     _codes_only(app, trail)
-    app.add_middleware(
-        BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=Throttle(clock.monotonic)
-    )
+    _guard(app, auth, clock)
 
     @app.get(HEALTH_PATH)
     def health() -> dict[str, str]:

@@ -6,13 +6,13 @@ timestamp: 2026-12-14T10:42:00Z
 
 # secure
 
-**Bottom line:** `secure` gives 5 checks that return `True` or `False`: `has_local_route`, `has_gateway_route`, `allowed_host`, `media_type_ok` and `size_ok`. It also gives `BasicAuth`, a pure Asynchronous Server Gateway Interface (ASGI) middleware and `TlsConfig`. The caller raises its own error, so the module knows no code of this app.
+**Bottom line:** `secure` gives 5 checks that return `True` or `False`: `has_local_route`, `has_gateway_route`, `allowed_host`, `media_type_ok` and `size_ok`. It also gives `BasicAuth`, `BearerAuth`, 2 pure Asynchronous Server Gateway Interface (ASGI) middlewares and `TlsConfig`. The caller raises its own error, so the module knows no code of this app.
 
 ## Why
 
 The local API sends referral text only to a model on this computer (architecture decision record (ADR) [0004](../../docs/adr/0004-local-http-api.md)). The gateway calls only a host of the allowlist. The API reads one JSON body of at most 1 MiB. This feature serves R-M10.
 
-`secure` is a module of the operations layer of ADR [0013](../../docs/adr/0013-operations-layer.md). It imports only the standard library, and no package of this app. Thus a different project can copy this folder and give it a mapping.
+`secure` is a module of the operations layer of ADR [0013](../../docs/adr/0013-operations-layer.md). It imports the standard library and PyJWT, and no package of this app. Thus a different project can copy this folder and give it a mapping.
 
 ## How
 
@@ -20,11 +20,12 @@ The local API sends referral text only to a model on this computer (architecture
 |---|---|
 | `checks.py` | `has_local_route(kind, host, policy)`, `has_gateway_route(kind, host, policy)`, `allowed_host(host, allowed)`, `media_type_ok(content_type, policy)` and `size_ok(size, policy)` |
 | `auth.py` | `BasicAuth(user, password)` with `check(header)`, `Throttle`, and `BasicAuthMiddleware`: a pure ASGI middleware with no web framework import |
+| `token.py` | `BearerAuth(issuer, audience, jwks, now)` with `verify(header)`, which gives a `Verdict`, and `BearerMiddleware` |
 | `config.py` | `BodyPolicy`, `LocalRoutePolicy`, `GatewayRoutePolicy` and `TlsConfig`: frozen dataclasses with `from_mapping(mapping)` and their checks |
 | `codes.py` | The code strings of `secure` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
-| `__init__.py` | The public names. Import from `secure` |
-| `tests/` | The tests of the checks, the configuration, the TLS pair, the middleware and the throttle (`test_auth.py`) |
+| `__init__.py` | The public names. Import from `secure`. Import `token` and the modules that came after it from their own module, so the eval code hash of `gateway` does not change |
+| `tests/` | The tests of the checks, the configuration, the TLS pair, the middleware, the throttle (`test_auth.py`) and the access token (`test_token.py`, with synthetic keys made at test time) |
 
 - **Local route:** `has_local_route` is true only for the kind `ollama` on `localhost`, `127.0.0.1` or `::1`. A `LocalRoutePolicy` changes the kind and the hosts.
 - **Gateway route:** `has_gateway_route` is true only for the kind `openai_compatible` on an allowed AI Gateway host. The default host is `ai-gateway.acme.example`. A `GatewayRoutePolicy` changes the kind and the hosts ([ADR 0019](../../docs/adr/0019-production-route-in-the-api.md)).
@@ -32,6 +33,7 @@ The local API sends referral text only to a model on this computer (architecture
 - **Body:** `media_type_ok` reads the media type before the first `;` and ignores the case. `size_ok` is true for a size up to `BodyPolicy.max_bytes`.
 - **Basic authentication:** `check` compares the user and the password with `hmac.compare_digest`. An empty user or a password with fewer than `MIN_PASSWORD_CHARS` (16) characters raises `BadSecureConfig`. `repr` shows no credential.
 - **Middleware:** each path except an open path needs the credential. The default open path is `/health` only. `api.create_app` opens `/health` and `/ready` (`OPEN_PATHS` in `src/api/app.py`). A refusal gives 401 with `{"error_code":"unauthorized"}` and calls `on_refuse(reason)` with `no_credential` or `bad_credential`. The caller writes the log event.
+- **Access token:** `BearerAuth.verify` accepts only an RS256 JSON Web Token (JWT) with a key of the JSON Web Key Set (JWKS) mapping. The token must have the given issuer and audience, a `sub`, and an `exp` that is not past by the clock `now`. A refusal gives a `Verdict` with one reason code. `BearerMiddleware` puts the claims in `scope["state"]["claims"]` ([ADR 0024](../../docs/adr/0024-oidc-access-tokens.md)).
 - **Slow-down:** `Throttle` counts the wrong credentials of each client host. After 3 wrong tries, each new wrong try blocks the host for 1 s, then 2 s, 4 s and up to 60 s. The middleware checks the credential first, so a correct credential always passes and clears the count ([ADR 0022](../../docs/adr/0022-throttle-after-the-credential-check.md)). A wrong credential from a blocked host gets 401 and `on_refuse("too_many_tries")`. A request with no credential does not count.
 - **Slow-down clock:** `Throttle` takes the clock function `monotonic`, so a test uses a fake time and no `sleep`. The refusal event has no source, because an address is personal data.
 - **TLS:** `TlsConfig(cert, key)` takes 2 file paths or none. One path alone raises `BadTlsConfig` with the code `bad_tls_config`. `enabled` is true when both paths are set. `secure` does not open the files.
@@ -50,7 +52,7 @@ The local API sends referral text only to a model on this computer (architecture
 Copy the folder `src/secure/` to the source root of the other project. Card D1 proved that the copy imports and passes its tests with no other package of this app on the path.
 
 1. Copy the 6 `.py` files and the folder `tests/`. Leave out `AGENTS.md` and `TODO.md`, or write new ones.
-2. Add no third-party library. The module uses only the standard library. The tests use `pytest`.
+2. Add `pyjwt[crypto]`. The other files use only the standard library. The tests use `pytest`.
 3. Register the test mark `req` in the `pytest` configuration, or remove the marks.
 4. Build the policies from a mapping: `BodyPolicy.from_mapping({"max_bytes": 1048576, "media_types": [...]})`, `LocalRoutePolicy.from_mapping({"kind": "ollama", "hosts": [...]})` and `TlsConfig.from_mapping({"cert": ..., "key": ...})`.
 5. Read the user and the password from the secret store of the host app. Give them to `BasicAuth(user, password)`. Do not give a default value.

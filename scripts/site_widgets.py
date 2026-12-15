@@ -85,6 +85,7 @@ def openapi_schema() -> dict[str, Any]:
         env = {
             "AUDIT_HMAC_KEY": "site-build-only-key",
             "AUDIT_HMAC_KEY_ID": "k-site",
+            "REFGAP_AUTH_MODE": "basic",
             "REFGAP_API_USER": "site",
             "REFGAP_API_PASSWORD": "site-build-only-password",
         }

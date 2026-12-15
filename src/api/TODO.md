@@ -12,7 +12,6 @@ Each one blocks a deployment and a test with real data.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Replace basic authentication with a sign-on | The API has one shared user and password (ADR 0015). Use the sign-on of the EHR (OIDC) or mutual TLS before a deployment | owner |
 | Check the care relationship | No code checks that the user may read this patient (PDL 4 kap 1 §, HSLF-FS 2016:40). The EHR or the service must check it before the check runs | owner |
 | Take the audit user from the token | `USER = "api-user"` in `src/api/app.py` is a constant. The audit line cannot tell who asked | owner |
 | Give a coded exit for a missing TLS file | `require_tls` in `src/api/guard.py` refuses 1 path without the other, but no code checks that the files exist (`src/secure/AGENTS.md`: `secure` does not open the files). A path to a missing file stops `main` in `src/api/main.py` with a traceback, not with `bad_tls_config`. No test covers a missing file | owner |
