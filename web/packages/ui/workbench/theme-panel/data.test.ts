@@ -15,6 +15,7 @@ describe("theme panel data", () => {
     expect(data.space["--ui-space-1"]).toBe("8px");
     expect(Object.keys(data.space)).toHaveLength(7);
     expect(data.radius["--ui-radius-pill"]).toBe("999px");
+    expect(data.tokens).toBe(tree);
     expect(Object.keys(data.radius)).toEqual([
       "--ui-radius-key",
       "--ui-radius-sm",
@@ -27,6 +28,7 @@ describe("theme panel data", () => {
       modes: { dark: {}, light: {} },
       space: {},
       radius: {},
+      tokens: {},
     });
   });
 

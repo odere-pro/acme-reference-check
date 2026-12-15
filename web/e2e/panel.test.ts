@@ -59,3 +59,27 @@ test("R-S6 the mode switch closes the theme panel and removes the colour changes
     "rgb(18, 52, 86)",
   );
 });
+
+test("R-S6 the Save button gives tokens.json as a download when no ds serve runs", async ({
+  page,
+}) => {
+  const found = await watch(page);
+  await page.goto("design/#design");
+  const panel = page.getByRole("dialog", { name: "Theme panel" });
+  await panel.getByLabel("--ui-space-3", { exact: true }).fill("30px");
+  const file = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Save tokens" }).click();
+  const saved = await file;
+  expect(saved.suggestedFilename()).toBe("tokens.json");
+  await expect(panel.getByRole("status")).toContainText(
+    "Downloaded tokens.json",
+  );
+  expect(found.problems).toEqual([
+    { code: "http-404", detail: "/__ds/events" },
+    {
+      code: "console-error",
+      detail:
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    },
+  ]);
+});

@@ -184,3 +184,11 @@
       - text: exports
       - code: SHORTCUT
       - text: .
+    - listitem:
+      - text: Add the save of the theme panel. Through
+      - code: ds serve
+      - text: it writes
+      - code: tokens/tokens.json
+      - text: and loads the page again after a good build. On a static host it gives
+      - code: tokens.json
+      - text: as a download.
