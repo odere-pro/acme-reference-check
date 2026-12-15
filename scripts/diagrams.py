@@ -236,7 +236,7 @@ FLOW = (
     Message(1, 2, "record, checklist"),
     Message(1, 3, "referral text"),
     Message(3, 4, "masked text only"),
-    Message(4, 5, "text + extract@v1"),
+    Message(4, 5, "text + extract@v2"),
     Message(5, 4, "status + quote"),
     Message(4, 6, "proposals"),
     Note(6, "Validate", ("each quote is in the sent text",)),

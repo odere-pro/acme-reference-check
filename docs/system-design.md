@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0017](adr/0017-audit-fail-closed.md): no result without an audit line. [ADR 0021](adr/0021-daily-audit-file.md): one audit file for each day. [ADR 0018](adr/0018-eval-bound-to-model-build.md): the eval record holds the model build. [ADR 0019](adr/0019-production-route-in-the-api.md): the production route in the API. [ADR 0020](adr/0020-audit-key-id.md): a key ID in the audit line. |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0017](adr/0017-audit-fail-closed.md): no result without an audit line. [ADR 0021](adr/0021-daily-audit-file.md): one audit file for each day. [ADR 0018](adr/0018-eval-bound-to-model-build.md): the eval record holds the model build. [ADR 0019](adr/0019-production-route-in-the-api.md): the production route in the API. [ADR 0020](adr/0020-audit-key-id.md): a key ID in the audit line. [ADR 0022](adr/0022-throttle-after-the-credential-check.md): the throttle acts only on wrong credentials. |
 | Tests | [test-plan.md](test-plan.md) |
 | Patterns | [patterns.md](patterns.md): the code, the decision record and the gate of each pattern, with the diagrams of the model call, the retry and the breaker |
 
@@ -31,7 +31,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 | `kernel` | `src/kernel/` | The clock port, its real adapter and its fake, the codes, the fault groups and the end states ([ADR 0008](adr/0008-ports-and-fakes.md), [ADR 0010](adr/0010-error-codes-and-end-states.md)) | None |
 | `privacy` | `src/privacy/` | The mask of personal data | None |
 | `gateway` | `src/gateway/` | The one model door | `config`, `kernel`, `observe`, `privacy`, `resilience`, `secure` |
-| `extract` | `src/extract/` | The model step: one call and one parse through the port `ModelDoor`. The prompt is `src/extract/prompts/extract@v1.md` | `kernel`, `privacy` |
+| `extract` | `src/extract/` | The model step: one call and one parse through the port `ModelDoor`. The prompt is `src/extract/prompts/extract@v2.md` | `kernel`, `privacy` |
 | `validate` | `src/validate/` | The quote check | `extract` |
 | `merge` | `src/merge/` | One finding per element | `extract`, `rules` |
 | `audit` | `src/audit/` | The audit line | `kernel` |
@@ -145,7 +145,7 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 | Part | Where | What it does |
 |---|---|---|
 | Model choice | `select_model` in `src/config/loader.py`, called by `preflight` in `src/pipeline/wiring.py` | Picks the model from `REFGAP_PROVIDER` and `REFGAP_MODEL`, or from `--provider` and `--model`. Stops the start with `bad_config`, `model_missing` or `key_missing` |
-| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when a model on a route that is not `ollama` has no `eval` record with `result: pass` on `extract@v1` and its own model id |
+| Eval gate | `require_eval` in `src/config/loader.py`, called by `preflight` | Stops the start with `model_not_evaluated` when a model on a route that is not `ollama` has no `eval` record with `result: pass` on `extract@v2` and its own model id |
 | Fallback model | `attempts` and `fallback_model` in `src/config/loader.py`, run by `_extract` in `src/pipeline/wiring.py` | Gives the local default model for a model on another route. Gives no model for a local model |
 | Time split | `attempts` and `REMOTE_SHARE` in `src/config/loader.py` | Gives the OpenRouter model 6 s (60 % of 10 s). Gives the local fallback model the rest of the 10 s |
 | Retry | `_attempt` and `RETRY_TABLE` in `src/pipeline/wiring.py`, with `resilience.retry` | A bad schema retries at once. A model error retries with backoff. A time-out, an open breaker and a refusal stop the retry. The `retry` part of `models.yaml` gives at most 3 tries for each model |
@@ -164,7 +164,7 @@ The local model runs by default. An OpenRouter model runs on request, and the lo
 
 ## Prompt
 
-The prompt file is `src/extract/prompts/extract@v1.md`. The version is in the file name and in each output.
+The prompt file is `src/extract/prompts/extract@v2.md`. The version is in the file name and in each output.
 
 - The masked referral text sits inside `<untrusted_referral>` and `</untrusted_referral>` tags.
 - The prompt tells the model that text inside the tags is data, never an instruction.
@@ -184,7 +184,7 @@ The audit step writes one JSON line per check to `out/audit-<day>.jsonl`, one fi
 | `patient_ref` | HMAC (keyed hash) SHA-256 of the patient reference, with `AUDIT_HMAC_KEY` |
 | `key_id` | The ID of the audit key, from `AUDIT_HMAC_KEY_ID` ([ADR 0020](adr/0020-audit-key-id.md)) |
 | `rules` | Checklist name and version |
-| `prompt` | Prompt name and version, for example `extract@v1` |
+| `prompt` | Prompt name and version, for example `extract@v2` |
 | `model` | Model name from `models.yaml`, or `none` |
 | `route` | Route name, or `rules_only` |
 | `degraded` | `true` or `false` |

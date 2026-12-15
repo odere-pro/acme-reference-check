@@ -42,7 +42,7 @@ The budget sums to 1.98 s, under the target of 2 s. Each value is an estimate, e
 | Sign hook to the service | 0.05 | `[Estimate]` one call in the same network |
 | FHIR reads, 6 resource types in parallel | 0.30 | `[Estimate]` |
 | Rules, record check and mask | 0.02 | `[Estimate]` code only, no network |
-| AI Gateway and model call | 1.50 | Measured p95 on the local model, warm: 1.778 s on 2026-12-13 (`eval/RESULTS.md`), 0.28 s over this budget. Earlier runs: 0.857 s in run 2 and 1.746 s in run 4. The gateway hop adds `[Estimate]` |
+| AI Gateway and model call | 1.50 | The measured p95 of the warm local model is `p95_latency_s` in `eval/RESULTS.md`. The gateway hop adds `[Estimate]` |
 | Quote check and merge | 0.01 | `[Estimate]` code only |
 | Findings card to the EHR | 0.10 | `[Estimate]` |
 | **Sum** | **1.98** | Target 2 s or less |
@@ -76,7 +76,7 @@ The module layout shows the features and the operations layer. The model call sh
 | EHR to adapter | The FHIR bundle: referral text, patient, observations, medicines, conditions | Nothing is stored. The adapter reads one bundle per check | `src/bundle/adapter.py` |
 | Adapter to rules and record check | The record parts and the checklist elements | The record does not go to the model | `src/rules/` |
 | Mask to gateway | The referral text with placeholders for name, personnummer, phone and address | The 4 kinds of personal data. The gateway refuses text that still has them | `src/privacy/mask.py`, `src/gateway/door.py` |
-| Gateway to model | The masked text inside `<untrusted_referral>` tags and the prompt `extract@v1` | The record, the identity and the audit key. Hosts off the allowlist are refused | `src/gateway/door.py` |
+| Gateway to model | The masked text inside `<untrusted_referral>` tags and the prompt `extract@v2` | The record, the identity and the audit key. Hosts off the allowlist are refused | `src/gateway/door.py` |
 | Model to validate | Per element: a status and a quote | The model gets no tools. Code keeps a quote only when it is in the sent text | `src/validate/quotes.py` |
 | Merge to output | One finding per element: status, evidence, source, versions, `degraded` | No advice on diagnosis, tests, urgency or treatment | `src/merge/findings.py`, `src/pipeline/contract.py` |
 | Check to audit log | IDs, codes, counts, hashes and times | Referral text, record text, quotes and error messages | `src/audit/line.py` |
@@ -132,7 +132,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 |---|---|
 | Latency of the model call, p95 | `eval/RESULTS.md`, `eval/calls.jsonl` |
 | Latency of the whole check | expected |
-| Cost per call | `eval/cost.py`, `models.yaml`, `src/extract/prompts/extract@v1.md` |
+| Cost per call | `eval/cost.py`, `models.yaml`, `src/extract/prompts/extract@v2.md` |
 | Availability | expected |
 | Security | `src/gateway/door.py`, `src/gateway/tests/test_gateway.py` |
 | Access control | `src/cli/main.py` |
@@ -149,14 +149,14 @@ The output of the model is not deterministic. Thus code checks each answer, a fi
 ### Test
 
 - **CI with the fake model.** `make check` runs each offline test with a fake model. No test uses the network. A failed test stops the merge.
-- **The eval.** `make eval` runs 20 labelled cases 5 times each on the real model. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. Run 3 passes each overall threshold, and the dev split fails `pass_k` with 0.933 (`eval/evidence.md`).
+- **The eval.** `make eval` runs the labelled cases of `eval/cases.yaml` 5 times each on the real model. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. `eval/RESULTS.md` holds the result of the last run.
 - **The injection case is a hard gate.** Case-19 has an order to the checker in the referral text. Each run must still list each gap (`injection_gaps_listed`).
 - **What 20 cases can show.** The Wilson lower bound for 20 of 20 is 0.839. Command: `uv run python -c "from devkit_evals.metrics import wilson; print(wilson(20, 20))"`. Thus 20 cases cannot show a rate of 0.95 or more with 95 % confidence.
 - **Proposed gate.** A lower bound of 0.90 or more on 35 or more cases `[Assumption]`. 35 of 35 gives 0.901 with the same function.
 
 ### Release
 
-- **Pinned versions.** The prompt file has its version in the name (`src/extract/prompts/extract@v1.md`). The model name comes from the models file. Each output and each audit line holds the versions of the rules, the prompt and the model. A new prompt or model is a new release with a new eval run.
+- **Pinned versions.** The prompt file has its version in the name (`src/extract/prompts/extract@v2.md`). The model name comes from the models file. Each output and each audit line holds the versions of the rules, the prompt and the model. A new prompt or model is a new release with a new eval run.
 - **Shadow mode.** The service runs next to the GP, and the GP does not see the findings. The team compares the findings with the referrals that come back.
 - **A canary at one clinic.** One clinic sees the findings card for 4 weeks `[Assumption]`. The other clinics stay in shadow mode.
 - **Approval.** QA/RA signs the intended purpose, the eval result and the risk file before each release to customers.

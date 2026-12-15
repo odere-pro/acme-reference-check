@@ -6,6 +6,7 @@ import yaml
 
 from config import ConfigError, ModelEntry, Route, RunConfig, load_models
 from config.files import load_prompt, load_rules
+from extract import PROMPT_VERSION
 from pipeline import Deps, preflight
 from pipeline.tests.test_retry import FlakyFactory
 
@@ -20,6 +21,7 @@ def _deps(tmp_path: Path, served: str | None, factory: FlakyFactory | None = Non
     data: dict[str, Any] = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))
     name = "openrouter/gpt-6.2-sol"
     data["models"][name]["eval"]["digest"] = DIGEST
+    data["models"][name]["eval"]["prompt"] = PROMPT_VERSION
     path = tmp_path / "models.yaml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
 

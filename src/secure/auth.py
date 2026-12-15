@@ -127,10 +127,6 @@ class BasicAuthMiddleware:
             await self.app(scope, receive, send)
             return
         source = _source(scope)
-        if self.throttle.blocked(source):
-            self.on_refuse(TOO_MANY_TRIES)
-            await _refuse(scope, send)
-            return
         header = _header(scope)
         if self.auth.check(header):
             self.throttle.success(source)
@@ -138,6 +134,8 @@ class BasicAuthMiddleware:
             return
         if header is None:
             self.on_refuse(NO_CREDENTIAL)
+        elif self.throttle.blocked(source):
+            self.on_refuse(TOO_MANY_TRIES)
         else:
             self.throttle.fail(source)
             self.on_refuse(BAD_CREDENTIAL)

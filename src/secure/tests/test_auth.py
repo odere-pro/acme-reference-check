@@ -139,14 +139,29 @@ def test_repeated_wrong_passwords_wait_longer_each_time() -> None:
     throttle = Throttle(time, free_tries=2, base_s=1.0, cap_s=4.0)
     reasons = [run("http", "/v1/check", basic(USER, "wrong"), throttle)[2][0] for _ in range(3)]
     assert reasons == ["bad_credential", "bad_credential", "too_many_tries"]
-    sent, inner, refused = run("http", "/v1/check", basic(USER, PASSWORD), throttle)
-    assert (inner.calls, refused, sent[0]["status"]) == (0, ["too_many_tries"], 401)
     time.now = 1.0
     assert run("http", "/v1/check", basic(USER, "wrong"), throttle)[2] == ["bad_credential"]
-    assert run("http", "/v1/check", basic(USER, PASSWORD), throttle)[2] == ["too_many_tries"]
+    assert run("http", "/v1/check", basic(USER, "wrong"), throttle)[2] == ["too_many_tries"]
     time.now = 3.0
-    assert run("http", "/v1/check", basic(USER, PASSWORD), throttle)[1].calls == 1
     assert run("http", "/v1/check", basic(USER, "wrong"), throttle)[2] == ["bad_credential"]
+
+
+def test_a_correct_credential_passes_while_the_shared_address_is_blocked() -> None:
+    time = FakeTime()
+    throttle = Throttle(time, free_tries=2, base_s=1.0, cap_s=60.0)
+    for _ in range(10):
+        run("http", "/v1/check", basic(USER, "wrong"), throttle)
+    assert throttle.blocked("127.0.0.1") is True
+    sent, inner, refused = run("http", "/v1/check", basic(USER, PASSWORD), throttle)
+    assert (inner.calls, refused, sent[0]["status"]) == (1, [], 200)
+    assert throttle.blocked("127.0.0.1") is False
+
+
+def test_a_request_without_a_credential_on_a_blocked_address_is_no_credential() -> None:
+    throttle = Throttle(FakeTime(), free_tries=0, base_s=5.0, cap_s=5.0)
+    run("http", "/v1/check", basic(USER, "wrong"), throttle)
+    assert run("http", "/v1/check", None, throttle)[2] == ["no_credential"]
+    assert run("http", "/v1/check", basic(USER, "wrong"), throttle)[2] == ["too_many_tries"]
 
 
 def test_the_wait_has_a_cap_and_each_source_has_its_own_count() -> None:

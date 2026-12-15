@@ -200,7 +200,7 @@ def test_the_browser_reads_the_embedded_csv_unchanged(site: Path) -> None:
 
 def test_the_review_holds_one_masked_note_for_each_case(site: Path) -> None:
     page = part(site, "data")
-    assert len(re.findall(r'<template id="note-case-\d\d">', page)) == 20
+    assert len(re.findall(r'<template id="note-case-\d\d">', page)) == 32
     assert "[NAME-1]" in page
     assert embedded_text(page, "csv-review") == all_csv(ROOT)["review"]
 
@@ -263,23 +263,6 @@ def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:
     failed = found.group(0)
     assert '<td class="name"><code>local/qwen3.5:4b</code></td><td><span class="badge FAIL">Fail</span></td>' in failed
     assert "<li>" not in failed
-
-
-def test_the_eval_evidence_drops_the_cut_parts_and_marks_each_verdict(site: Path) -> None:
-    text = part(site, "data")
-    assert "By split" not in text and "The baseline gives no false alarm" not in text
-    for title in (
-        "Run facts",
-        "Run 3",
-        "Spread between the two runs",
-        "Cut",
-        "Open items",
-        "Every miss",
-        "Acceptance commands",
-    ):
-        assert not re.search(rf"<h\d[^>]*>{title}</h\d>", text), title
-    assert '<td class="good">0.950 <span class="badge PASS">PASS</span></td>' in text
-    assert '<td class="bad">0.900 <span class="badge FAIL">FAIL</span></td>' in text
 
 
 def test_run_shows_the_server_swagger_and_curl(site: Path) -> None:

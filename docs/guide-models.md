@@ -38,7 +38,7 @@ The start check stops the start at the first fault, in this order. Each stop giv
 | 2 | No model is given, and the route has no `default_model` | `model_missing` |
 | 3 | The model is not in the models file, or it is on another route | `bad_config` |
 | 4 | The route has `key_env`, and that key is empty | `key_missing` |
-| 5 | A model on a route that is not `ollama` has no `eval` record with `result: pass` on the prompt version of the code (`extract@v1`), or its record names another model id | `model_not_evaluated` |
+| 5 | A model on a route that is not `ollama` has no `eval` record with `result: pass` on the prompt version of the code (`extract@v2`), or its record names another model id | `model_not_evaluated` |
 
 - OpenRouter has no default model. Thus OpenRouter always needs `REFGAP_MODEL` or `--model`.
 - The app never uses a default key.
@@ -77,7 +77,7 @@ Do not send real patient data to OpenRouter. The OpenRouter route is for the eva
 - Each OpenRouter model keeps zero data retention, `data_collection: deny` and one pinned provider.
 - Without the model, the check stops with `{"error_code": "model_missing"}` and exit code 2.
 - Without the key, the check stops with `{"error_code": "key_missing"}` and exit code 2.
-- Without an `eval` record with `result: pass` on `extract@v1`, the check stops with `{"error_code": "model_not_evaluated"}` and exit code 2.
+- Without an `eval` record with `result: pass` on `extract@v2`, the check stops with `{"error_code": "model_not_evaluated"}` and exit code 2.
 - Warm the local model first. The local fallback model has 4 s or more, and a cold local call takes about 8 s.
 
 ## Use the production route

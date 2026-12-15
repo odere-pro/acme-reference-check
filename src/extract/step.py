@@ -12,8 +12,8 @@ from extract.ports import ModelDoor
 from kernel import Code, CodedError
 from privacy import Identity, MaskedText, insert
 
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "extract@v1.md"
-PROMPT_VERSION = "extract@v1"
+PROMPT_VERSION = "extract@v2"
+PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / f"{PROMPT_VERSION}.md"
 BAD_SCHEMA = Code.BAD_SCHEMA
 TEXT_SLOT = "{text}"
 FENCE = f"<untrusted_referral>\n{TEXT_SLOT}\n</untrusted_referral>"

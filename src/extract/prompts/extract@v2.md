@@ -1,10 +1,10 @@
 ---
-description: "The extract prompt, version 1: the text that the model reads to find the status and the quote of each element."
+description: "The extract prompt, version 2: the text that the model reads to find the status and the quote of each element."
 tags: [prompt, extract]
-timestamp: 2026-12-08T20:04:50Z
+timestamp: 2026-12-15T12:00:00Z
 ---
 
-# Extract prompt, version 1
+# Extract prompt, version 2
 
 You read one draft referral to a heart clinic. For each element in the list, you find the text in the referral that shows the element. You give one status and one exact quote for each element.
 
@@ -23,7 +23,7 @@ You read one draft referral to a heart clinic. For each element in the list, you
 
 - `clinical_question`: the question that the doctor asks the clinic.
 - `current_medication`: the medicines that the patient takes now.
-- `ecg`: an electrocardiogram (ECG) and its result.
+- `ecg`: an electrocardiogram (ECG) and its result. In Swedish, the short form of an electrocardiogram (EKG) with no remarks is "EKG ua" (utan anmärkning). It means that the ECG is done and normal: `present`.
 - `recent_labs`: results of lab tests.
 
 Give an item for each of these elements: {elements}.

@@ -234,7 +234,7 @@ def test_scorer_bad_output_is_a_miss() -> None:
 
 
 def _report(runs: tuple[tuple[CaseRun, ...], ...]) -> EvalReport:
-    info = RunInfo(".", datetime(2026, 12, 8, tzinfo=UTC), MODEL, "local", "extract@v1", "make eval", len(runs))
+    info = RunInfo(".", datetime(2026, 12, 8, tzinfo=UTC), MODEL, "local", "extract@v2", "make eval", len(runs))
     model = TaskResult("model", tuple(r.case_id for r in runs[0]), runs, {})
     return EvalReport(info, model, None, (), facts=RunFacts())
 

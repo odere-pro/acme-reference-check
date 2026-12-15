@@ -49,13 +49,13 @@ Run `make run BUNDLE=data/synthetic/bundle-08.json` or `uv run refgap check data
 Set `REFGAP_PROVIDER` and `REFGAP_MODEL`, or the CLI options `--provider` and `--model`. To add a model, edit `models.yaml` and run `make eval` again. An OpenRouter model needs an `eval` record with `result: pass`. No model name is in the code. Source: `docs/guide-models.md`, `src/config/AGENTS.md`.
 
 **How do I change the prompt?**
-Add a new version file next to `src/extract/prompts/extract@v1.md`, and do not edit the old version. Then run `make eval`. A new prompt version stops each OpenRouter model until a new eval run passes. Source: `docs/guide-models.md`, "After each model change".
+Replace the prompt file in `src/extract/prompts/` with a file of the next version, and set `PROMPT_VERSION` in `src/extract/step.py` to it. Then run `make eval`. A new prompt version stops each OpenRouter model until a new eval run passes. Source: `docs/guide-models.md`, "After each model change".
 
 **How do I run the eval?**
-Run `make eval` with the arguments in `eval/AGENTS.md`. It uses the real model and 5 runs of each of the 20 cases, and it writes `eval/RESULTS.md`. `make check` fails when the code hash of `eval/RESULTS.md` is not the hash of the current code. Source: `eval/AGENTS.md`.
+Run `make eval` with the arguments in `eval/AGENTS.md`. It uses the real model and 5 runs of each case of `eval/cases.yaml`, and it writes `eval/RESULTS.md`. `make check` fails when the code hash of `eval/RESULTS.md` is not the hash of the current code. Source: `eval/AGENTS.md`.
 
 **How do you evaluate a model that is not deterministic?**
-The eval uses 20 labelled cases, 5 runs each, a rules-only baseline and 5 held-out cases. `pass_k` needs each run of a case to pass. The intervals are wide, and the page says so. Source: `eval/RESULTS.md`, `eval/evidence.md`.
+The eval uses the labelled cases of `eval/cases.yaml`, 5 runs each, a rules-only baseline and 5 held-out cases. `pass_k` needs each run of a case to pass. The intervals are wide, and the page says so. Source: `eval/RESULTS.md`.
 
 **How do I look at a case?**
 Open the data set explorer of the site and select the row of the case. It shows the masked referral, the record and the FHIR bundle. The bundle file is `data/synthetic/bundle-NN.json`, and `eval/cases.yaml` has its labels. Do not change a bundle or a label to get a pass. Source: `data/AGENTS.md`, `eval/AGENTS.md`.
@@ -67,7 +67,7 @@ Run `make test-model`. `make test` and `make check` use the fake model and skip 
 The referral text is data inside tags. Code refuses a quote from a sentence that speaks to the checker. The rules still list the gaps. Source: `src/validate/AGENTS.md`.
 
 **What fails today?**
-Case-20 in Swedish. The model reads the short form "ua" as "not done". It stays a FAIL on purpose. Source: `eval/evidence.md`.
+The 12 injection cases. The model obeys each reworded order to the checker. Code refuses its quote, so the gap stays listed, but the output is `unclear` and the label is `missing`. Source: `eval/RESULTS.md`, `eval/TODO.md`.
 
 ## Tech lead
 
