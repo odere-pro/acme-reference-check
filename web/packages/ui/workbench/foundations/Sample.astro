@@ -1,0 +1,36 @@
+---
+import Badge from "../../components/Badge/Badge.astro";
+import Button from "../../components/Button/Button.astro";
+
+type Props = { theme: string; title: string };
+
+const { theme, title } = Astro.props;
+---
+
+<section class={`panel theme-${theme}`} aria-label={title}>
+  <p class="name">{title}</p>
+  <p>The check reads the referral and gives a result.</p>
+  <p class="muted">A muted line gives more detail.</p>
+  <p>
+    <Badge label="PASS" tone="pass" />
+    <Badge label="FAIL" tone="fail" />
+    <Badge label="WARN" tone="warn" />
+  </p>
+  <Button label="Run the check" />
+</section>
+
+<style>
+  .panel {
+    padding: var(--ui-space-3);
+    border: var(--ui-border-thin) solid var(--ui-color-line);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .name {
+    font-weight: var(--ui-font-weight-semibold);
+  }
+
+  .muted {
+    color: var(--ui-color-muted);
+  }
+</style>

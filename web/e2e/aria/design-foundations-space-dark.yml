@@ -1,0 +1,81 @@
+- main:
+  - heading "Space" [level=1]
+  - list:
+    - listitem:
+      - code: "--ui-space-1"
+      - text: 8px
+    - listitem:
+      - code: "--ui-space-2"
+      - text: 13px
+    - listitem:
+      - code: "--ui-space-3"
+      - text: 21px
+    - listitem:
+      - code: "--ui-space-4"
+      - text: 34px
+    - listitem:
+      - code: "--ui-space-5"
+      - text: 55px
+    - listitem:
+      - code: "--ui-space-6"
+      - text: 89px
+    - listitem:
+      - code: "--ui-space-7"
+      - text: 144px
+    - listitem:
+      - code: "--ui-gap-1"
+      - text: 1px
+    - listitem:
+      - code: "--ui-gap-2"
+      - text: 2px
+    - listitem:
+      - code: "--ui-gap-3"
+      - text: 3px
+    - listitem:
+      - code: "--ui-gap-4"
+      - text: 4px
+    - listitem:
+      - code: "--ui-gap-5"
+      - text: 5px
+    - listitem:
+      - code: "--ui-gap-6"
+      - text: 6px
+    - listitem:
+      - code: "--ui-gap-10"
+      - text: 10px
+    - listitem:
+      - code: "--ui-gap-12"
+      - text: 12px
+    - listitem:
+      - code: "--ui-gap-16"
+      - text: 16px
+    - listitem:
+      - code: "--ui-gap-20"
+      - text: 20px
+    - listitem:
+      - code: "--ui-gap-22"
+      - text: 22px
+    - listitem:
+      - code: "--ui-gap-24"
+      - text: 24px
+    - listitem:
+      - code: "--ui-gap-32"
+      - text: 32px
+    - listitem:
+      - code: "--ui-gap-40"
+      - text: 40px
+    - listitem:
+      - code: "--ui-gap-56"
+      - text: 56px
+    - listitem:
+      - code: "--ui-gap-64"
+      - text: 64px
+    - listitem:
+      - code: "--ui-gap-80"
+      - text: 80px
+    - listitem:
+      - code: "--ui-gap-112"
+      - text: 112px
+    - listitem:
+      - code: "--ui-gap-140"
+      - text: 140px

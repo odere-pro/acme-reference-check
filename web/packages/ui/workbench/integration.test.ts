@@ -52,6 +52,8 @@ describe("workbench integration", () => {
       ["/design/guidelines/[guide]", "guidelines/guide.astro"],
       ["/design/site", "guidelines/site.astro"],
       ["/design/changes", "guidelines/changes.astro"],
+      ["/design/foundations/[foundation]", "foundations/foundation.astro"],
+      ["/design/foundations/scales.css", "foundations/scales-css.ts"],
     ]);
     for (const route of routes) {
       expect(route.prerender).toBe(true);
