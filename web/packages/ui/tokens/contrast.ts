@@ -35,3 +35,30 @@ export function modeColours(
     ]),
   );
 }
+
+const TEXT = [
+  "text",
+  "muted",
+  "accent",
+  "link",
+  "pass",
+  "fail",
+  "warn",
+  "neutral",
+];
+const GROUNDS = ["bg", "surface", "raised"];
+const PAIRS = [
+  ...TEXT.flatMap((text) => GROUNDS.map((ground) => [text, ground])),
+  ["on-bar", "done"],
+  ["surface", "accent"],
+];
+
+export function contrastFailures(tokens: Tree): string[] {
+  return ["mode-dark", "mode-light"].flatMap((mode) => {
+    const colours = modeColours(tokens, mode);
+    return PAIRS.filter(
+      ([a = "", b = ""]) =>
+        !(contrast(colours[a] ?? "", colours[b] ?? "") >= 4.5),
+    ).map(([a, b]) => `${mode}: ${a} on ${b}`);
+  });
+}

@@ -16,14 +16,21 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 
 | File | What it holds |
 |---|---|
-| `serve.ts` | `serve`: the first build, the static server, the watch, the build after a change and the build events. `commandBuild` runs a build command and gives its time and its exit code. `fsWatch` watches a folder tree and skips `node_modules`, `dist`, `.astro` and `coverage` |
-| `cli-serve.ts` | The command: `make ds-serve` runs it. It reads the base path from `web/astro.config.mjs` and runs `npm run build` in `web/` |
+| `serve.ts` | `serve`: the first build, the static server, the watch, the build after a change and the build events. `commandBuild` runs a build command and gives its time and its exit code. `fsWatch` watches a folder tree and skips `node_modules`, `dist`, `.astro`, `coverage` and the built `tokens.css` |
+| `save.ts` | `saveTokens`: the route `POST /__ds/tokens`. It checks a new token set and writes `tokens/tokens.json` |
+| `cli-serve.ts` | The command: `make ds-serve` runs it. It reads the base path from `web/astro.config.mjs`. Each build runs `npm run tokens` in the package, then `npm run build` in `web/`. It adds the save route |
 
 - **Server:** only `127.0.0.1`, with `node:http`. Only the paths under the base path. The base path or a folder path with no `/` gets a 301 to the path with `/`. A missing file or a path out of `web/dist/` gets the status 404 and `404.html`. A file that the build removes during a request gets the status 503.
 - **Headers:** the same as GitHub Pages: `Content-Type`, `Cache-Control: max-age=600`, `Access-Control-Allow-Origin: *`, `Last-Modified` and `ETag`.
 - **Build again:** `fs.watch` watches the package and `web/src/`. A burst of changes in 300 ms gives one build. A change during a build gives one more build after it. A build that throws gives a failed event with the code 1, and the next change starts a new build.
 - **Events:** `GET /__ds/events` sends one server-sent event for each build: `{"status":"ok","ms":N}` or `{"status":"failed","code":N,"ms":N}`. An event has no file content and no build output.
-- **Routes:** the option `routes` adds a handler for a method and a path, for example `"POST /__ds/tokens"`. Card W26b adds the save endpoint in `save.ts` through this option. A route that throws gives the status 500. The server sends the status 405 for each other method that is not `GET` or `HEAD`.
-- **Save endpoint:** the server does not check the `Host` header. A `GET` of a static file needs no check. The save endpoint of W26b must check the `Host` and the `Origin` headers.
+- **Routes:** the option `routes` adds a handler for a method and a path, for example `"POST /__ds/tokens"`. A route gets `changed()`, which starts a build after the debounce. A route that throws gives the status 500. The server sends the status 405 for each other method that is not `GET` or `HEAD`.
+- **Save endpoint:** `POST /__ds/tokens` takes the full token set as one JSON object. It obeys red line RL-7 of `docs/plan/workbench/PROFILE.md`:
+  1. The `Host` header must be `127.0.0.1` with the port of the server, and the `Origin` header must be `http://` with the same host. Else the answer is 403.
+  2. The `Content-Type` must be `application/json`. Else the answer is 415.
+  3. The body must be 256 KiB or less. Else the answer is 413. The body must be a JSON object. Else the answer is 400.
+  4. The token build, the token lint of the package and `web/src/`, and the contrast check must pass. Else the answer is 422 with the name of the check and the count of problems.
+  5. The endpoint writes a temp file in Prettier form, then renames it to `tokens/tokens.json`. It writes no other file. Then it starts a build, and the event endpoint gives the result.
+- **Answers:** each answer of the save endpoint is a JSON object with a `result` code, for example `{"result":"saved"}`. An answer has no token value and no file content. The server does not check the `Host` header for a `GET`, because a static file needs no check.
 - **Gate:** `make ds-serve ARGS="--once"` builds, serves, sends one request to the base path and stops. It fails when the build fails or the status is not 200.
-- **Tests:** each test title starts with `R-S6`. The tests use a temp folder, a fake build and a fake watch. They do not run `astro build`.
+- **Tests:** each test title starts with `R-S6`. The tests use a temp folder, a temp copy of `tokens.json`, a fake build and a fake watch. They do not run `astro build`.

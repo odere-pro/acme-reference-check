@@ -350,7 +350,7 @@ describe("ds serve parts", () => {
     expect(await absent()).toEqual({ ok: false, code: 127, ms: 0 });
   });
 
-  it("R-S6 watches a folder tree and skips the build output folders", async () => {
+  it("R-S6 watches a folder tree and skips the build output folders and tokens.css", async () => {
     mkdirSync(join(root, "node_modules"));
     mkdirSync(join(root, "deep"));
     const seen: string[] = [];
@@ -362,11 +362,13 @@ describe("ds serve parts", () => {
     });
     const touch = setInterval(() => {
       writeFileSync(join(root, "node_modules", "a.ts"), "x");
+      writeFileSync(join(root, "deep", "tokens.css"), "x");
       writeFileSync(join(root, "deep", "b.ts"), "x");
     }, 20);
     await changed;
     clearInterval(touch);
     watcher.close();
     expect(seen.some((file) => file.includes("node_modules"))).toBe(false);
+    expect(seen.some((file) => file.endsWith("tokens.css"))).toBe(false);
   });
 });

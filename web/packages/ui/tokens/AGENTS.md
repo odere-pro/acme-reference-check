@@ -38,5 +38,5 @@ One file holds the full look. Figma Tokens Studio reads and writes this file, so
 
 - **Fine gaps:** the `gap` group is a fixed scale of the small sizes of the old style sheet. Its names give the value, as in a numeric scale. Do not change a `gap` value. To change the space of a component, point the component at another token.
 - **Print theme:** in Tokens Studio, the print theme shows on the light set. On a page, the print colours sit on the current mode.
-- **Contrast:** each text colour has a contrast of 4.5:1 or more on its ground, in each mode.
+- **Contrast:** each text colour has a contrast of 4.5:1 or more on its ground, in each mode. `contrastFailures` in `contrast.ts` names each pair below 4.5:1. The contrast test and the save endpoint of `ds serve` use it.
 - **Change:** a new token or a new value is a minor version in `CHANGELOG.md`. A removed or renamed token is a major version.

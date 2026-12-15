@@ -15,9 +15,13 @@ export type Watch = (
   dir: string,
   onChange: (file: string) => void,
 ) => { close(): void };
+export interface RouteContext {
+  changed(): void;
+}
 export type Route = (
   req: IncomingMessage,
   res: ServerResponse,
+  context: RouteContext,
 ) => void | Promise<void>;
 
 export interface ServeOptions {
@@ -39,7 +43,13 @@ export interface Served {
 
 const HOST = "127.0.0.1";
 const EVENTS = "/__ds/events";
-const SKIP = new Set(["node_modules", "dist", ".astro", "coverage"]);
+const SKIP = new Set([
+  "node_modules",
+  "dist",
+  ".astro",
+  "coverage",
+  "tokens.css",
+]);
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -137,7 +147,10 @@ function sendFile(
     .pipe(res);
 }
 
-function staticFiles(root: string, base: string): Route {
+function staticFiles(
+  root: string,
+  base: string,
+): (req: IncomingMessage, res: ServerResponse) => void {
   const top = resolve(root);
   const missing = (req: IncomingMessage, res: ServerResponse) => {
     const page = join(top, "404.html");
@@ -216,7 +229,8 @@ export async function serve(options: ServeOptions): Promise<Served> {
   const server = createServer((req, res) => {
     const path = new URL(req.url ?? "/", `http://${HOST}`).pathname;
     const route = routes[`${req.method} ${path}`];
-    if (route) return void guard(res, 500, () => route(req, res));
+    if (route)
+      return void guard(res, 500, () => route(req, res, { changed: schedule }));
     if (req.method !== "GET" && req.method !== "HEAD") {
       return answer(res, 405, { Allow: "GET, HEAD" });
     }
