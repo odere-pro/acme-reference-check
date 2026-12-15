@@ -22,7 +22,7 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `Widget.astro` | Renders the component of one widget node, with its argument |
 | `markdown.ts` | `markdownNodes` renders Markdown to nodes with the repo links of `web/src/lib/markdown.ts`. `inlineNodes` removes the one paragraph around a short text |
 | `Markdown.astro` | Renders a Markdown text of the site data as nodes, with no `set:html` |
-| `Prose.astro` | The block around the part text. It styles the tables, the badges and the verdict cells that the Markdown gives, with the tokens of `odere_ds` |
+| `Prose.astro` | The block around the part text. It styles the tables, the badges and the verdict cells that the Markdown gives, and the questions and answers of the FAQ, with the tokens of `odere_ds` |
 | `Source.astro` | The "Download CSV" link of one CSV file of the site data |
 | `markdown.test.ts` | The repo links, the inline text, the prose block and the CSV link |
 | `home.ts` | `homeParts` reads each part in the order of the `parts` site data. It gives the kicker, the title, the lead, the text before the first `h2`, and one section for each `h2`. It expands `{{faq}}`, `{{todos}}` and `{{sidecar}}` to nodes first, because their `h2` headings are sections. It gives each part, section, `h3` and `h4` a unique id, as the old page did |

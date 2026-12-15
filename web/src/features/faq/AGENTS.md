@@ -18,7 +18,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 |---|---|
 | `faq.ts` | `faqGroups` gives each role with its questions and answers. It stops when the numbers are not in order |
 | `nodes.ts` | `faqNodes`: a heading for each role, then each question and answer with its number, as nodes. The page splits the part at these headings, so each role is a section |
-| `Faq.astro` | The `{{faq}}` widget: renders `faqNodes` |
+| `Faq.astro` | The `{{faq}}` widget: renders `faqNodes`. `presentation/Prose.astro` styles the questions and the answers, because the page renders `faqNodes` directly |
 | `widget.test.ts` | The FAQ widget with the Astro Container API and the synthetic site data |
 | `faq.test.ts` | The groups and the stop on a gap |
 

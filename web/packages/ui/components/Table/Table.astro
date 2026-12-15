@@ -5,7 +5,7 @@ const { head, rows, caption, numeric = [] } = Astro.props;
 const num = (index: number) => (numeric.includes(index) ? "" : undefined);
 ---
 
-<table class="table">
+<table class="table" tabindex="0">
   {caption && <caption>{caption}</caption>}
   <thead>
     <tr>

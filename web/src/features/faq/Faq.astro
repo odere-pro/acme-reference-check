@@ -3,23 +3,4 @@ import Nodes from "../presentation/Nodes.astro";
 import { faqNodes } from "./nodes";
 ---
 
-<div class="faq">
-  <Nodes nodes={await faqNodes()} />
-</div>
-
-<style>
-  .faq :global(.qa) {
-    max-width: var(--ui-width-measure);
-    margin: 0 0 var(--ui-gap-24);
-  }
-  .faq :global(.qa p) {
-    margin: 0;
-  }
-  .faq :global(.q) {
-    font-weight: var(--ui-font-weight-semibold);
-  }
-  .faq :global(.a) {
-    margin-top: var(--ui-gap-4);
-    color: var(--ui-color-muted);
-  }
-</style>
+<Nodes nodes={await faqNodes()} />
