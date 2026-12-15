@@ -6,7 +6,7 @@ timestamp: 2026-12-08T15:12:17Z
 
 # Compiled spec: referral check
 
-**Bottom line:** this build makes the referral completeness check (idea 1 of the brief). The check reads a draft referral and the record, and lists the missing elements. Code decides the facts. The model only finds text and gives an exact quote. This file holds the choice, the intended purpose, the riskiest assumption, the 12 Musts, the 3 extras and the "Not now" list. It has no open value: the 17 decided values are in [02-decisions.md](02-decisions.md).
+**Bottom line:** this build makes the referral completeness check (idea 1 of the brief). The check reads a draft referral and the record, and lists the missing elements. Code decides the facts. The model only finds text and gives an exact quote. This file holds the choice, the intended purpose, the riskiest assumption, the 12 Musts, the 6 extras and the "Not now" list. It has no open value: the 17 decided values are in [02-decisions.md](02-decisions.md).
 
 | Field | Value |
 |---|---|
@@ -117,6 +117,9 @@ Each extra has a cut tag. When the scope must be smaller, the runner cuts the ex
 | R-S1 | Web page: findings, evidence, dismiss, send anyway | `page` | B-S2, B-M44 | test |
 | R-S2 | Model ladder: hosted models (Mistral Small, gpt-oss-120b) against the local model | `model-ladder` | B-M31, B-S7 | eval |
 | R-S3 | Second specialty checklist | `second-specialty` | B-M23 | test |
+| R-S4 | Presentation site on Astro: a static build on GitHub Pages, docs pages from `docs/`, page data only from the repo export, and the web gates in `make check` and CI (ADR 0013) | `astro-site` | B-M40, B-M13 | test |
+| R-S5 | A strict CSP meta tag with Trusted Types on each site page, and no inline code (ADR 0013) | `site-csp` | B-M40 | check |
+| R-S6 | Design system package `@refgap/ui`: one token source, the current look, WCAG 2.2 AA, and a move to its own repo with no code change (ADR 0013) | `design-system` | B-M40 | test |
 
 ## 8. Not now
 
@@ -129,5 +132,5 @@ Each extra has a cut tag. When the scope must be smaller, the runner cuts the ex
 
 ## 9. Trace check
 
-- Each R- ID names one or more `B-` IDs of [01-requirements.md](01-requirements.md). Each R- ID comes from `decisions/2-requirements.md` in the input pack. This file adds no requirement.
+- Each R- ID names one or more `B-` IDs of [01-requirements.md](01-requirements.md). Each R- ID from R-M1 to R-S3 comes from `decisions/2-requirements.md` in the input pack. R-S4 to R-S6 come from architecture decision record (ADR) 0013.
 - The PM accepts or rejects this file at the end of stage 2.
