@@ -1,0 +1,32 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import { diff } from "../packages/ui/cli/diff.ts";
+import { chromium } from "../packages/ui/cli/probe.ts";
+import { shot } from "../packages/ui/cli/shot.ts";
+
+test("R-S6 ds shot and ds diff work with a real browser on the built site", async ({
+  baseURL,
+}) => {
+  const cwd = mkdtempSync(join(tmpdir(), "ds-e2e-"));
+  const browse = { url: baseURL ?? "", cwd, driver: chromium };
+  try {
+    const one = await shot(
+      ["components/badge/", "--width", "375", "--out", "a.png"],
+      browse,
+    );
+    expect(one.err).toBe("");
+    expect(one.out).toMatch(/a\.png 375x\d+\n$/);
+    const two = await shot(
+      ["components/badge/", "--width", "375", "--out", "b.png"],
+      browse,
+    );
+    expect(two.code).toBe(0);
+    const same = diff([join(cwd, "a.png"), join(cwd, "b.png")]);
+    expect(same.out).toMatch(/^changed \d+ of \d+ pixels/);
+    expect(same.code).toBe(0);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
