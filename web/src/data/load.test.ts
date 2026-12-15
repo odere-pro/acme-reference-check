@@ -85,6 +85,7 @@ const good: Record<string, unknown> = {
   ],
   faq: [{ number: 1, role: "PM", question: "Q?", answer: "A." }],
   notes: { "case-01": note },
+  parts: [{ name: "index", label: "Idea", minutes: 3 }],
   author: {
     repo: "https://github.com/o/r",
     branch: "main",

@@ -17,7 +17,7 @@ from site_data import all_csv
 from site_frame import Page, site_page
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-PAGES, DIAGRAMS = "site/pages", ROOT / "docs" / "diagrams"
+PAGES, DIAGRAMS = "web/src/content/parts", ROOT / "docs" / "diagrams"
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 COMMENT = re.compile(r"<!--.*?-->\n?", re.DOTALL)
 TITLE = re.compile(r"\A\s*# (.+?)\n+(.+?)\n\n", re.DOTALL)

@@ -123,7 +123,7 @@ def test_the_page_links_the_icon_and_the_local_font(site: Path) -> None:
 
 def test_each_page_has_450_words_of_prose_or_less() -> None:
     for name, _ in PARTS:
-        words = len(re.findall(r"[A-Za-z][\w'-]*", prose(read(f"site/pages/{name}.md"))))
+        words = len(re.findall(r"[A-Za-z][\w'-]*", prose(read(f"web/src/content/parts/{name}.md"))))
         assert words <= 450, f"{name}: {words} words"
 
 

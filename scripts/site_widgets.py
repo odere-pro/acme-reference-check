@@ -281,7 +281,7 @@ TODO_GROUPS = (
         ),
     ),
     ("Data and eval", ("data", "eval")),
-    ("The site", ("web",)),
+    ("The site", ("web", "web/src/features/presentation")),
 )
 
 

@@ -30,7 +30,7 @@ timestamp: 2026-12-10T13:00:00Z
 | Code before model | Code decides each fact. The model only finds text and gives an exact quote | ADR 0001, `src/validate/` |
 | One model door | Each model call goes through one gateway, so one place controls hosts, keys and time limits | Hard rule 2, `src/gateway/tests/test_one_door.py` |
 | No personal data to a model | The mask removes personal data before the gateway. The gateway refuses unmasked text | `src/privacy/mask.py`, `make pii-scan` |
-| A person owns each decision | Thresholds, labels, the intended purpose and the release stay with the owner | `site/pages/built.md`, "What I did not let AI do" |
+| A person owns each decision | Thresholds, labels, the intended purpose and the release stay with the owner | `web/src/content/parts/built.md`, "What I did not let AI do" |
 | Evidence, not claims | An agent pastes the command and its output. A number without a command does not go on a slide | `house-rules:verify` skill |
 | Feature folders with a small blast radius | One feature is one folder, as in a Unix tree. An agent reads and changes one folder, so a change cannot break the other features | Hard rule 11, `make lint-structure`, `src/AGENTS.md` |
 | A `TODO.md` in each folder | The next improvements of a folder stay next to its code, with their evidence. An agent finds them without a search | Hard rule 12, `src/api/TODO.md` |

@@ -157,6 +157,15 @@ export const schemas = {
       labs: z.array(z.strictObject({ code: text, effective: z.iso.date() })),
     }),
   ),
+  parts: z
+    .array(
+      z.strictObject({
+        name: text.regex(/^[\w-]+$/),
+        label: text.min(1),
+        minutes: z.number().int().positive(),
+      }),
+    )
+    .min(1),
   author: z.strictObject({
     repo: z.url(),
     branch: text.min(1),
