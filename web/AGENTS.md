@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:55:08Z
 
 # web
 
-**Bottom line:** `web/` holds the static Astro build of the presentation site. `packages/ui` holds the design system package `odere_ds`. The old site in `site/` deploys until card W17 passes.
+**Bottom line:** `web/` holds the static Astro build of the presentation site. `packages/ui` holds the design system package `odere_ds`. GitHub Pages deploys `web/dist`.
 
 ## Why
 
@@ -54,5 +54,5 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 - **Browser tests:** `make web-e2e` runs Playwright on the built site: axe, the CSP check, the behaviours and the JavaScript (JS) budget of 30 kilobytes (KB) gzip. CI runs it in the `web-e2e` task.
 - **No comments:** `scripts/web_comments.py` finds a comment in a `.ts`, `.tsx`, `.mts`, `.astro`, `.css`, `.mjs`, `.js`, `.jsx` or `.cjs` file. `make lint-code` runs it.
 - **Versions:** each version in `package.json` is exact. Change a version only with its lock file.
-- **CSP:** `make web-verify` builds the site, runs `make pii-scan` and runs `scripts/csp_check.py` on each page of `dist/`. A page fails on a missing or different CSP meta tag, or on one outside `<head>`. It also fails on inline code, a `style` attribute, an `on*` handler, a `srcdoc` attribute, a meta refresh or a repeated attribute. Only the `href` of an `<a>` can link to another host, and only an `<img>` can use a `data:` URL. `make check` runs it.
+- **CSP:** `make web-verify` builds the site, runs `make pii-scan`, runs `scripts/dist_pii.py` on `dist/` and runs `scripts/csp_check.py` on each page of `dist/`. A page fails on a missing or different CSP meta tag, or on one outside `<head>`. It also fails on inline code, a `style` attribute, an `on*` handler, a `srcdoc` attribute, a meta refresh or a repeated attribute. Only the `href` of an `<a>` can link to another host, and only an `<img>` can use a `data:` URL. `make check` runs it.
 - **Rules:** the code has no comments. `packages/ui` imports nothing from `src/`. A page holds no number of its own.

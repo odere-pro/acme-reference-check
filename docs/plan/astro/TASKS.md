@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 # Tasks: the Astro site
 
-**Bottom line:** 29 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. The old site deploys until card W17 passes.
+**Bottom line:** 29 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. Since card W17, GitHub Pages deploys `web/dist`. Card W18 removed the old generator.
 
 | id | title | files | requirement | acceptance commands | status |
 |---|---|---|---|---|---|

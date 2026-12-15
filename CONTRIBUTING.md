@@ -56,13 +56,13 @@ A card that is too big goes back to its author. The `house-rules:slice-plan` ski
 | `test` | The offline tests, with a coverage gate of 85 percent |
 | `web-lint` | ESLint, Stylelint, the Prettier check and `astro check` of `web/` |
 | `web-test` | The Vitest tests of `web/`, with a coverage gate of 85 percent |
-| `web-verify` | The site build, the Content Security Policy (CSP) tag and no inline code on each page |
+| `web-verify` | The site build, no PII-shaped strings in `web/dist`, the Content Security Policy (CSP) tag and no inline code on each page |
 | `pii-scan` | No PII-shaped strings outside synthetic data |
 | `secrets` | `gitleaks` over the working tree |
 | `docs` | The spec linter and the frontmatter check |
 | `regcheck` | The regulation checks of each declared regulation |
 
-`web-lint` and `web-test` need the web tools. Run `make web-setup` once, with the Node.js version of `web/.nvmrc`.
+`web-lint` and `web-test` need the web tools. Run `make web-setup` once, with the Node.js version of `web/.nvmrc`. The browser tests are not in `make check`: run `make web-e2e`, as the `web-e2e` task of CI does.
 
 ## The PR body
 

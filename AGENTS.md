@@ -55,7 +55,8 @@ Each agent reads only the layers that its task needs. Start at L0 and stop at th
 | `spec/` | The requirements, the decisions, the regulations and the models |
 | `docs/` | The design, the test plan and the decision records |
 | `ops/` | The Prometheus alert rules of the runbook alarms |
-| `scripts/` | The tools that check the docs and the folder structure, and the tools that build the site |
+| `scripts/` | The tools that check the docs and the folder structure, and the tools that write the site data |
+| `web/` | The Astro site and the design system package `odere_ds`. [web/AGENTS.md](web/AGENTS.md) has the layout. GitHub Pages deploys `web/dist` |
 
 ### Kit parts
 
