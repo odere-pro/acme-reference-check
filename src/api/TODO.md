@@ -6,14 +6,12 @@ timestamp: 2026-12-09T22:43:07Z
 
 # TODO: api
 
-**Bottom line:** 14 open items. Remove an item when it is done.
+**Bottom line:** 12 open items. Remove an item when it is done.
 
 Each one blocks a deployment and a test with real data.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Check the care relationship | No code checks that the user may read this patient (PDL 4 kap 1 §, HSLF-FS 2016:40). The EHR or the service must check it before the check runs | owner |
-| Take the audit user from the token | `USER = "api-user"` in `src/api/app.py` is a constant. The audit line cannot tell who asked | owner |
 | Give a coded exit for a missing TLS file | `require_tls` in `src/api/guard.py` refuses 1 path without the other, but no code checks that the files exist (`src/secure/AGENTS.md`: `secure` does not open the files). A path to a missing file stops `main` in `src/api/main.py` with a traceback, not with `bad_tls_config`. No test covers a missing file | owner |
 | Limit the rate and the parallel calls | `Slots` in `create_app` (`src/api/app.py`) caps the model calls at the `limit.threads` of `models.yaml` and gives `model_busy` when all are in use. No limit on the request rate per caller exists (OWASP-06, NIS2). `Throttle` in `src/secure/auth.py` slows only wrong passwords. Ollama runs one call at a time, so 8 queued calls can pass the 10 s limit | owner |
 | Turn off Swagger outside tests | `/docs` and `/openapi.json` are always on (the `FastAPI` app of `create_app` in `src/api/app.py`). Since ADR 0015 they need the login, but they show the API to each user | owner |

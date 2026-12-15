@@ -23,6 +23,8 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 | `fakes.py` | `MemoryFeedbackSink`, the fake for tests. With `broken=True` it raises `FeedbackWriteFailed` |
 | `status.py` | `HTTP_STATUS`: the one table from each `Code` to its HTTP status. `START_EXIT`: the exit code of each start fault |
 | `guard.py` | `refuse_remote`: the extract model must be on a local `ollama` route, or on the AI Gateway route with a passing eval record ([ADR 0019](../../docs/adr/0019-production-route-in-the-api.md)). `secure.has_local_route` and `secure.has_gateway_route` do the checks. `require_access`: the sign-on settings and the key file must be good, or with `REFGAP_AUTH_MODE=basic` the API user and password must be set, else `api_auth_missing`. `require_tls`: the TLS certificate and key are both set or both empty, else `bad_tls_config` |
+| `care.py` | `CareTable` and `load_care`: the care relationship of each clinician ID to the patient IDs. `NoCareRelationship` gives `no_care_relationship` |
+| `care.yaml` | The synthetic care table: the claim name of the clinician ID and the patient IDs of each clinician |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000, with TLS when both TLS paths are set |
 | `__main__.py` | `python -m api` runs `main.main` |
@@ -31,7 +33,9 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 - **Credential:** the server does not start without `REFGAP_OIDC_ISSUER`, `REFGAP_OIDC_AUDIENCE` or a readable key file at `REFGAP_OIDC_JWKS` (exit 2, `api_auth_missing`). With `REFGAP_AUTH_MODE=basic`, it needs `REFGAP_API_USER` and `REFGAP_API_PASSWORD` in place of them.
 - **TLS:** `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` are optional as a pair. Both paths go to uvicorn as `ssl_certfile` and `ssl_keyfile`. One path alone stops the start (exit 2, `bad_tls_config`). No paths give plain HTTP. The start checks the TLS pair before it builds the app, so one TLS path alone gives exit 2 also when `AUDIT_HMAC_KEY` is missing. The server binds only 127.0.0.1 ([ADR 0015](../../docs/adr/0015-api-access.md)).
 - **Access:** `secure.BearerMiddleware` checks the access token of each request except `/health` and `/ready` ([ADR 0024](../../docs/adr/0024-oidc-access-tokens.md)). With `REFGAP_AUTH_MODE=basic`, `secure.BasicAuthMiddleware` checks it ([ADR 0015](../../docs/adr/0015-api-access.md)). A refusal gives 401 `unauthorized`, one log event with a reason code and one counter. No check runs and no audit line is written.
-- **Status codes:** 200 for a result, also with `degraded: true`. 401 `unauthorized`. 413 `body_too_large`, 415 `unsupported_media_type`, 422 `bad_bundle` with a `reason`, 500 `error`. `/ready` gives 503 `model_not_ready`.
+- **Audit user:** with an access token, the audit line and the feedback line hold the token `sub`. With basic authentication, they hold `api-user`.
+- **Care relationship:** with an access token, the check reads the clinician ID from the claim of `care.yaml`. The patient of the bundle must be in the list of that clinician (PDL 4 kap 1 §). Else the API gives 403 `no_care_relationship` before a model call, and writes one audit line with `result=no_care_relationship`. A bad `care.yaml` stops the start (exit 2, `bad_config`). Basic authentication has no clinician ID, so it skips the check, for local runs only.
+- **Status codes:** 200 for a result, also with `degraded: true`. 401 `unauthorized`. 403 `no_care_relationship`. 413 `body_too_large`, 415 `unsupported_media_type`, 422 `bad_bundle` with a `reason`, 500 `error`. `/ready` gives 503 `model_not_ready`.
 - **Readiness:** at start, `create_app` sends one synthetic text to the model through `pipeline.warm_up` and writes no audit line. `/ready` gives 200 when the warm-up passed and the breaker of the model is closed. `/health` stays static. Both need no credential, because a probe cannot send one and the answer holds a code only.
 - **Feedback:** `POST /v1/feedback` takes `request_id` (a token), `element` (a name of the checklist) and `action` (`dismiss`, `send_anyway` or `accept`). It writes one line of tokens only to `out/feedback.jsonl`, and no audit line. Another field, a value that is not a token, an unknown element or an unknown action gives 422 `bad_request`. A failed write gives 503 `feedback_write_failed`. It needs the credential.
 - **Reasons:** `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient`, `no_authored_on`.
@@ -52,6 +56,7 @@ Each row is a product rule of one part of the code.
 | File | Part | Rule |
 |---|---|---|
 | `app.py` | module | The local API runs one check per request and writes one audit line. An error holds no request text. |
+| `care.py` | module | A clinician reads only the patients of the care table. |
 | `app.py` | `internal` | An error outside the check logs its class name and writes one audit line. The response holds the code only. |
 | `app.py` | `__call__` | The response goes out only after its audit line is written. A failed audit write gives 503. |
 | `feedback.py` | module | A feedback line holds tokens only: no free text of the GP and no referral text. The action is one of a closed list. |

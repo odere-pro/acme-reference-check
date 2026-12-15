@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -16,6 +17,7 @@ SCHEME = "bearer"
 REALM = b'Bearer realm="api"'
 OPEN_PATHS = frozenset({"/health"})
 CLAIMS_KEY = "claims"
+SUBJECT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
 REQUIRED = ("exp", "iss", "aud", "sub")
 MALFORMED = "bad_token"
 BAD_ALGORITHM = "bad_algorithm"
@@ -113,7 +115,7 @@ class BearerAuth:
             return Verdict(LONG_LIFETIME)
         if isinstance(claims.get("nbf"), int | float) and now + self.leeway_s < claims["nbf"]:
             return Verdict(EXPIRED)
-        if not isinstance(claims["sub"], str) or not claims["sub"].strip():
+        if not isinstance(claims["sub"], str) or not SUBJECT_RE.fullmatch(claims["sub"]):
             return Verdict(MALFORMED)
         return Verdict(claims=claims)
 

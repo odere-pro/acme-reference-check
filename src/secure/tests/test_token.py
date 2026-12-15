@@ -34,7 +34,14 @@ def jwks(name: str = "good", kid: str = KID) -> dict[str, Any]:
 
 
 def claims(**changes: Any) -> dict[str, Any]:
-    base = {"iss": ISSUER, "aud": AUDIENCE, "sub": SUBJECT, "exp": int(NOW) + 300, "iat": int(NOW)}
+    base = {
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "sub": SUBJECT,
+        "exp": int(NOW) + 300,
+        "iat": int(NOW),
+        "clinician_id": SUBJECT,
+    }
     return {key: value for key, value in {**base, **changes}.items() if value is not None}
 
 
@@ -86,6 +93,7 @@ def test_a_token_without_kid_uses_the_one_key() -> None:
         ("Bearer " + token(kid="other-kid"), "unknown_key"),
         ("Bearer " + token(sub=None), "bad_token"),
         ("Bearer " + token(sub=" "), "bad_token"),
+        ("Bearer " + token(sub="has space"), "bad_token"),
         ("Bearer " + unsigned("none"), "bad_algorithm"),
         ("Bearer " + jwt.encode({"sub": SUBJECT}, "k" * 32, algorithm="HS256"), "bad_algorithm"),
     ],
