@@ -27,6 +27,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/layouts/Frame.astro` | The frame of each page: the `head` with the Content Security Policy (CSP) meta tag as the first element after the charset, and the `body` |
 | `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0025 |
 | `public/theme-init.js` | Sets the saved mode before the first paint. An external file, because the CSP allows no inline script |
+| `public/favicon.svg`, `public/favicon.ico` | The icon of the site. `layouts/Frame.astro` links both |
 | `src/pages/index.astro` | The one page of the presentation: the Frame of `odere_ds` with the PartNav, the ProgressBar, the author links and the ModeSwitch on the left, each part of `features/presentation/home.ts` in the main column, and one Toc for each part on the right. The title stays "Referral completeness check", because `e2e/home.test.ts` checks it. `features/presentation/page.test.ts` tests the page |
 | `src/pages/openapi.json.ts` | The OpenAPI schema of the code as a file of the site. The `{{openapi}}` widget links it |
 | `src/pages/diagrams/[name].svg.ts` | Each SVG of `docs/diagrams/` as a file of the site. The Markdown of `docs/system-design.md` shows a diagram as an image at `diagrams/<name>.svg`. `features/presentation/diagrams.test.ts` tests it |
@@ -42,6 +43,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/catalogue/` | The catalogue of the design system, from the fixtures of `odere_ds` |
 | `src/pages/design.astro` | The `/design` page: each component in each fixture |
 | `playwright.config.ts`, `e2e/` | The browser tests of each built page. See `e2e/AGENTS.md` |
+| `playwright.parity.config.ts`, `parity/` | The parity tests of the home page against the old page of `site/`. See `parity/AGENTS.md` |
 | `pack-fixture/` | A small Astro app. `make web-pack-check` builds it from the packed file of `odere_ds` only |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 

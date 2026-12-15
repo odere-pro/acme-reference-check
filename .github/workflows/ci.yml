@@ -63,6 +63,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: make web-e2e (axe, CSP, behaviours, JS budget)
         run: make web-e2e
+      - name: make web-parity (the home page against the old page)
+        run: make web-parity
 
   privacy:
     runs-on: ubuntu-latest

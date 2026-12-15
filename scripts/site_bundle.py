@@ -8,10 +8,9 @@ import sys
 import zipfile
 from pathlib import Path
 
-from build_site import build
-
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 EXCLUDED = (".env", "out/", ".claude/worktrees/")
+DIST = "web/dist"
 REF = re.compile(r"^[\w][\w./-]*$")
 
 
@@ -26,10 +25,11 @@ def is_excluded(name: str) -> bool:
     return any(name == part.rstrip("/") or name.startswith(part) or f"/{part}" in f"/{name}" for part in EXCLUDED)
 
 
-def bundle(ref: str, out: Path, root: Path = ROOT) -> list[str]:
-    site = root / "site"
-    build(site)
-    pages = sorted(p for p in site.rglob("*") if p.is_file())
+def bundle(ref: str, out: Path, root: Path = ROOT, dist: Path | None = None) -> list[str]:
+    dist = dist or root / DIST
+    if not (dist / "index.html").is_file():
+        raise FileNotFoundError("the dist folder has no index.html: run make web-build first", str(dist))
+    pages = sorted(p for p in dist.rglob("*") if p.is_file())
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(tracked_zip(ref, root))) as source, zipfile.ZipFile(out, "w") as target:
         for item in source.infolist():
@@ -37,7 +37,7 @@ def bundle(ref: str, out: Path, root: Path = ROOT) -> list[str]:
                 target.writestr(item, source.read(item))
         names = set(target.namelist())
         for page in pages:
-            name = page.relative_to(root).as_posix()
+            name = f"{DIST}/{page.relative_to(dist).as_posix()}"
             if name not in names:
                 target.write(page, name)
         return sorted(target.namelist())
