@@ -17,11 +17,14 @@ A component gets all its text and numbers through props and slots. Thus it holds
 | Component | What it shows |
 |---|---|
 | [Badge](Badge/AGENTS.md) | A short state label in the colour of its tone |
+| [Button](Button/AGENTS.md) | A button with a plain look or a chip look |
 | [Figure](Figure/AGENTS.md) | An image or a drawing with a caption |
 | [Kicker](Kicker/AGENTS.md) | A short label above a heading |
 | [Lead](Lead/AGENTS.md) | The opening sentence of a part |
 | [Link](Link/AGENTS.md) | A link with a default look or a quiet look |
 | [ModeSwitch](ModeSwitch/AGENTS.md) | The button that switches between the dark mode and the light mode |
+| [ProgressBar](ProgressBar/AGENTS.md) | A native progress bar with the dotted look |
+| [Table](Table/AGENTS.md) | A data table with a caption and number columns |
 | [VisuallyHidden](VisuallyHidden/AGENTS.md) | Text for a screen reader only |
 
 ## Rules

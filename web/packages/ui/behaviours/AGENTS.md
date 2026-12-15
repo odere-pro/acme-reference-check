@@ -16,6 +16,7 @@ The logic is easy to test without a browser. The same logic can serve another co
 
 | File | What it does |
 |---|---|
+| `progress.ts` | Finds the percent of the page that the reader passed, and sets the `value` of each progress bar and its text |
 | `mode.ts` | Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key `theme` |
 
 ## Rules
