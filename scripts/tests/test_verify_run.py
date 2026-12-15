@@ -45,7 +45,10 @@ def test_python_selection(plan: dict[str, object] | None, expected: str) -> None
         (None, "full"),
         ({"full": True}, "full"),
         ({"full": False, "vitest": False}, "skip"),
-        ({"full": False, "vitest": True}, "run"),
+        ({"full": False, "vitest": True}, "all"),
+        ({"full": False, "vitest": True, "reasons": ["x"]}, "all"),
+        ({"full": False, "vitest": True, "reasons": [{"path": "docs/a.md", "selects": ["vitest"]}]}, "all"),
+        ({"full": False, "vitest": True, "reasons": [{"path": "web/src/a.ts", "selects": ["vitest"]}]}, "changed"),
     ],
 )
 def test_vitest_selection(plan: dict[str, object] | None, expected: str) -> None:

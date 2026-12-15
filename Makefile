@@ -233,11 +233,12 @@ test-changed: ## pytest on the python list of out/plan.json; on a subset diff-co
 	  if [ $$rc -eq 5 ]; then echo "no Python test collected"; exit 0; fi; \
 	  test $$rc -eq 0 && $(UV) diff-cover coverage.xml --compare-branch=$(CHANGED_BASE) --fail-under=$(COV_MIN); fi
 
-web-test-changed: ## Vitest on the web files that changed since BASE: skip when the plan selects no Vitest test, make web-test when it is full
+web-test-changed: ## Vitest on the web files that changed since BASE; all of Vitest when a file outside web/ selects it; skip when none; make web-test when the plan is full
 	@$(MAKE) --no-print-directory plan $(PLAN_ARGS) >/dev/null
 	@sel="$$($(UV) python scripts/verify_run.py vitest)"; \
 	if [ "$$sel" = "full" ]; then $(MAKE) --no-print-directory web-test; \
 	elif [ "$$sel" = "skip" ]; then echo "no Vitest test selected"; \
+	elif [ "$$sel" = "all" ]; then echo "a file outside web/ selects Vitest: run all, no coverage gate"; pnpm --dir web exec vitest run; \
 	else pnpm --dir web exec vitest run --changed $(CHANGED_BASE) --passWithNoTests; fi
 
 why: ## Print which tests one file selects and the rule why: make why FILE=src/validate/core.py

@@ -56,7 +56,13 @@ def python_selection(plan: dict[str, Any] | None) -> str:
 def vitest_selection(plan: dict[str, Any] | None) -> str:
     if plan is None or plan.get("full") is not False:
         return "full"
-    return "skip" if plan.get("vitest") is False else "run"
+    if plan.get("vitest") is False:
+        return "skip"
+    reasons = plan.get("reasons")
+    if not isinstance(reasons, list) or not all(isinstance(r, dict) for r in reasons):
+        return "all"
+    outside = [r for r in reasons if "vitest" in r.get("selects", []) and not str(r.get("path", "")).startswith("web/")]
+    return "all" if outside else "changed"
 
 
 def why(
