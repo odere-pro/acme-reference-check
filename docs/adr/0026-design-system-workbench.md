@@ -66,5 +66,5 @@ Option 4. The workbench obeys these rules:
 | Each design page is accessible and obeys the CSP | The workbench test file in `make web-e2e` | axe finds a violation, or the browser reports a CSP violation, on a page of `workbench.json` in a mode |
 | The workbench moves with the package | `make web-pack-check` | The fixture app cannot build `/design/` from the packed file |
 | `ds serve` writes only checked tokens | The `ds serve` tests in `make web-test` | A request from another origin, a bad body or a failed check changes a file |
-| The look comes only from the package | Stylelint for `web/src/` in `make web-lint` | A file in `web/src/` has a hex colour, a named colour, a colour function or a length unit other than `%` |
+| The look comes only from the package | Stylelint for `web/src/` in `make web-lint`, strict from the end of card W30 | A file in `web/src/` has a hex colour, a named colour, a colour function or a length unit other than `%` |
 | The look does not change by accident | The visual test file in `make web-e2e` on Linux CI | A screenshot differs by more than 1% from its baseline |

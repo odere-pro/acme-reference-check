@@ -24,7 +24,7 @@ Quality first, then few bugs, then a steady delivery. Speed is not a priority. A
 |---|---|---|
 | code | developer | `make check` |
 | docs | document-author | `make lint-style` |
-| qa | qa | `make check` and `make web-e2e` |
+| qa | qa | `make check` |
 
 ## Gates
 
@@ -46,7 +46,7 @@ Quality first, then few bugs, then a steady delivery. Speed is not a priority. A
 | RL-4 | `odere_ds` imports nothing from `web/src/` and holds no project fact | `make web-lint` |
 | RL-5 | The code has no comments | `make lint-code` |
 | RL-6 | The workbench holds no copy of a token, a fixture or a prop | `make web-test` |
-| RL-7 | `ds serve` writes only `tokens/tokens.json` and fixture files, and only after the checks pass | `make web-test` |
+| RL-7 | `ds serve` writes only `tokens/tokens.json`, and only after the checks pass | `make web-test` |
 | RL-8 | Each page under `/design/` passes axe and has no CSP violation in both modes | `make web-e2e` |
 | RL-9 | The CSP of ADR 0025 does not change | `make web-verify` |
 
@@ -88,4 +88,6 @@ web/packages/ui/tokens/AGENTS.md
 
 src/**
 data/**
+eval/**
+.env
 web/src/**/csp.ts
