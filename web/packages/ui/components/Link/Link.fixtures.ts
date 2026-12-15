@@ -13,4 +13,9 @@ export const fixtures: Record<string, Props> = {
     label: "Example site",
     external: true,
   },
+  long: {
+    href: "#part-1",
+    label:
+      "Read the full part about each step of the check and the result of each step",
+  },
 };

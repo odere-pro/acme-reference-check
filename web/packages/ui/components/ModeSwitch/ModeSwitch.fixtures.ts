@@ -14,4 +14,10 @@ export const fixtures: Record<string, Props> = {
     toLight: "Use light",
     shortcut: "m",
   },
+  long: {
+    dark: "◐ Use the dark mode",
+    light: "◑ Use the light mode",
+    toDark: "Switch the full site to the dark mode",
+    toLight: "Switch the full site to the light mode",
+  },
 };

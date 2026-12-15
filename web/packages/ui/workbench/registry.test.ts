@@ -98,16 +98,8 @@ describe("registry", () => {
     );
   });
 
-  it("R-S6 reports the gaps of the package and does not fail yet (report mode until W19b)", () => {
-    const report = gaps(registry);
-    const names = new Set(registry.map((entry) => entry.name));
-    for (const gap of report) {
-      expect(names.has(gap.name)).toBe(true);
-      expect(gap.missing.length).toBeGreaterThan(0);
-    }
-    console.info(
-      `workbench gaps: ${report.map((gap) => `${gap.name} (${gap.missing.join(", ")})`).join("; ") || "none"}`,
-    );
+  it("R-S6 gives each folder of the package a Props type, a default fixture and a long fixture", () => {
+    expect(gaps(registry)).toEqual([]);
   });
 
   it("R-S6 writes the workbench data: each component, each fixture and each page", () => {
