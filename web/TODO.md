@@ -10,5 +10,5 @@ timestamp: 2026-12-15T00:55:08Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Add the ESLint, Stylelint, Prettier and Vitest gates (card W2) | `make check` runs no target of `web/` | owner |
+| Lint the `<style>` blocks of the `.astro` files with Stylelint | `package.json` runs Stylelint on `**/*.css` only. A component style goes into an `.astro` file from card W5 | owner |
 | Add the Content Security Policy (CSP) meta tag and `scripts/csp_check.py` (card W3) | `src/layouts/Frame.astro` has no CSP meta tag | owner |

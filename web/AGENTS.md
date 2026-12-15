@@ -20,11 +20,18 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 | `package.json`, `package-lock.json` | The exact versions of the tools and the npm workspaces |
 | `astro.config.mjs` | Static output, the `site` and `base` of the GitHub Pages URL, and no inline style sheets |
 | `tsconfig.json` | TypeScript in the strictest mode of Astro |
+| `eslint.config.mjs` | ESLint: the Astro rules, the strict TypeScript rules, the boundary of `packages/ui`, no unsafe HTML, no `innerHTML` and no `set:html` |
+| `.stylelintrc.json`, `.prettierrc.json`, `.prettierignore` | Stylelint with the standard rules, and Prettier with the Astro plugin |
+| `vitest.config.ts` | Vitest with v8 coverage and a gate of 85% |
+| `src/lib/url.ts` | `withBase`: joins the base path of the site and a page path |
 | `src/layouts/Frame.astro` | The frame of each page: the `head` and the `body` |
 | `src/pages/index.astro` | The one page of the presentation |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 
 - **Install:** `make web-setup` runs `npm ci`. Use the Node.js version of `.nvmrc`.
 - **Build:** `make web-build` writes the site into `dist/`. `dist/`, `node_modules/` and `.astro/` are not in Git.
+- **Lint:** `make web-lint` runs ESLint, Stylelint, the Prettier check and `astro check`. `make check` runs it.
+- **Test:** `make web-test` runs Vitest with coverage. A test file is `*.test.ts` beside its module. Each test title starts with a requirement ID, for example `R-S4 joins the parts`. `scripts/web_trace.py` checks the titles in `make lint-tests`.
+- **No comments:** `scripts/web_comments.py` finds a comment in a `.ts`, `.astro`, `.css`, `.mjs` or `.js` file. `make lint-code` runs it.
 - **Versions:** each version in `package.json` is exact. Change a version only with its lock file.
 - **Rules:** the code has no comments. `packages/ui` imports nothing from `src/`. A page holds no number of its own.
