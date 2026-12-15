@@ -16,6 +16,12 @@
         - cell "string"
         - cell "no"
         - cell "\"One sentence that tells the reader wh…"
+  - heading "Behaviour" [level=2]
+  - paragraph: Lead uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Lead handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - paragraph: No file of the site imports Lead.
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

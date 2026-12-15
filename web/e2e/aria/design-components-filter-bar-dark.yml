@@ -31,6 +31,32 @@
         - 'cell "{ value: string; label: string }[]"'
         - cell "no"
         - 'cell "[{\"value\":\"\",\"label\":\"All\"},{\"value\":\"…"'
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that FilterBar uses":
+    - caption: The behaviours that FilterBar uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "filters.ts Shows the rows that have the tag of the pressed chip, and writes the count":
+        - cell "filters.ts"
+        - cell "Shows the rows that have the tag of the pressed chip, and writes the count"
+  - heading "Keyboard" [level=2]
+  - table "The keys that FilterBar handles":
+    - caption: The keys that FilterBar handles
+    - rowgroup:
+      - row "Key What it does":
+        - columnheader "Key"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "Enter, Space Presses the focused chip and shows its rows":
+        - cell "Enter, Space"
+        - cell "Presses the focused chip and shows its rows"
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/data-review/Review.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

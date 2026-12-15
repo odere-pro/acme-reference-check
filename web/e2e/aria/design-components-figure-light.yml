@@ -26,6 +26,14 @@
         - cell "string"
         - cell "yes"
         - 'cell "\"Figure 1: the flow.\""'
+  - heading "Behaviour" [level=2]
+  - paragraph: Figure uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Figure handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/architecture/Diagram.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

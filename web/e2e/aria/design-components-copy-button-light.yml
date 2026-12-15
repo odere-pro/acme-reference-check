@@ -26,6 +26,32 @@
         - cell "string"
         - cell "no"
         - cell "\"Select the text\""
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that CopyButton uses":
+    - caption: The behaviours that CopyButton uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "copy.ts Copies the text of a code block and shows the done text or the failed text, then the label again":
+        - cell "copy.ts"
+        - cell "Copies the text of a code block and shows the done text or the failed text, then the label again"
+  - heading "Keyboard" [level=2]
+  - table "The keys that CopyButton handles":
+    - caption: The keys that CopyButton handles
+    - rowgroup:
+      - row "Key What it does":
+        - columnheader "Key"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "Enter, Space Copies the text of the code block":
+        - cell "Enter, Space"
+        - cell "Copies the text of the code block"
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/try/Pulls.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

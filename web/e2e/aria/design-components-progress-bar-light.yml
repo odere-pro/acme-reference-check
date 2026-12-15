@@ -36,6 +36,23 @@
         - cell "string"
         - cell "yes"
         - 'cell "\"{percent}%\""'
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that ProgressBar uses":
+    - caption: The behaviours that ProgressBar uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "progress.ts Finds the percent of the page that the reader passed, and sets the value of each progress bar and its text":
+        - cell "progress.ts"
+        - cell "Finds the percent of the page that the reader passed, and sets the value of each progress bar and its text"
+  - heading "Keyboard" [level=2]
+  - paragraph: ProgressBar handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/index.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

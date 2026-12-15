@@ -36,6 +36,25 @@
         - cell "string[]"
         - cell "yes"
         - cell "[\"result\",\"tags\"]"
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that DataTable uses":
+    - caption: The behaviours that DataTable uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "csv-table.ts Reads comma separated values (CSV) into rows and records. A doubled quote is one quote":
+        - cell "csv-table.ts"
+        - cell "Reads comma separated values (CSV) into rows and records. A doubled quote is one quote"
+  - heading "Keyboard" [level=2]
+  - paragraph: DataTable handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/data-review/Evals.astro
+    - listitem:
+      - code: src/features/data-review/Review.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

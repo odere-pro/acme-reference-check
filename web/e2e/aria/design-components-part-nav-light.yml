@@ -26,6 +26,23 @@
         - 'cell "{ id: string; number: string; label: string }[]"'
         - cell "no"
         - 'cell "[{\"id\":\"overview\",\"number\":\"1\",\"label\"…"'
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that PartNav uses":
+    - caption: The behaviours that PartNav uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "scrollspy.ts Finds the part and the section in view, marks their links, shows the section list of the part and updates the counter and the address":
+        - cell "scrollspy.ts"
+        - cell "Finds the part and the section in view, marks their links, shows the section list of the part and updates the counter and the address"
+  - heading "Keyboard" [level=2]
+  - paragraph: PartNav handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/index.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

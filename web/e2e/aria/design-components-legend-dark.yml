@@ -16,6 +16,12 @@
         - 'cell "{ key: Key; label: string }[]"'
         - cell "no"
         - 'cell "[{\"key\":\"s1\",\"label\":\"First step\"},{\"k…"'
+  - heading "Behaviour" [level=2]
+  - paragraph: Legend uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Legend handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - paragraph: No file of the site imports Legend.
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

@@ -21,6 +21,14 @@
         - cell "Tone"
         - cell "yes"
         - cell "\"pass\""
+  - heading "Behaviour" [level=2]
+  - paragraph: Badge uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: Badge handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/try/Models.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":

@@ -26,6 +26,23 @@
         - 'cell "{ scale: string; value: string; valueKey: string; targetKey: string }"'
         - cell "no"
         - 'cell "{\"scale\":\"Scale 0 to\",\"value\":\"Value n…"'
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that BulletChart uses":
+    - caption: The behaviours that BulletChart uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - 'row "charts.ts The maths of the charts: the scale of a stacked bar and of a bullet bar, the percent with half to even, the first number of a text and the goal of a target"':
+        - cell "charts.ts"
+        - 'cell "The maths of the charts: the scale of a stacked bar and of a bullet bar, the percent with half to even, the first number of a text and the goal of a target"'
+  - heading "Keyboard" [level=2]
+  - paragraph: BulletChart handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/practices/Signals.astro
   - heading "Default" [level=2]
   - heading "default" [level=3]
   - link "Open default alone":
