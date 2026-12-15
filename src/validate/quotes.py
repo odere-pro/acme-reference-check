@@ -82,9 +82,11 @@ def _check(item: Item, body: str, terms: Sequence[str]) -> Item:
     if item.status == "missing":
         return item.model_copy(update={"quote": None})
     quote = collapse(item.quote or "")
-    if quote and quote in body and names_element(quote, terms) and not in_instruction(quote, body):
-        return item
-    return Item(element=item.element, status="unclear", quote=None)
+    if not (quote and quote in body and names_element(quote, terms)):
+        return Item(element=item.element, status="unclear", quote=None)
+    if in_instruction(quote, body):
+        return Item(element=item.element, status="missing", quote=None)
+    return item
 
 
 def _question(item: Item) -> Item:
