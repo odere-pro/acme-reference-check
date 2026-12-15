@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
+    "./theme.css": "./theme/theme.css",
     "./tokens.css": "./tokens/tokens.css",
     "./tokens.json": "./tokens/tokens.json"
   },
@@ -14,6 +15,7 @@
     "tokens/*.ts",
     "tokens/tokens.json",
     "tokens/tokens.css",
+    "theme/",
     "!**/*.test.ts",
     "CHANGELOG.md"
   ],
@@ -23,7 +25,7 @@
     "prepare": "node tokens/cli-build.ts",
     "prepack": "node tokens/cli-build.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "astro check"
   },
   "devDependencies": {
     "@types/node": "22.20.8"
