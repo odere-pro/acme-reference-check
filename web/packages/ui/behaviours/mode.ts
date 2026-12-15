@@ -2,6 +2,16 @@ export type Mode = "dark" | "light";
 
 export const MODE_KEY = "theme";
 
+export const SHORTCUT = "t";
+
+export const keyboard = [
+  { key: "Enter, Space", does: "Switches the mode on the focused button" },
+  {
+    key: SHORTCUT.toUpperCase(),
+    does: "Switches the mode from anywhere on the page. The shortcut prop can set another key",
+  },
+];
+
 export type ModeEnv = {
   root: HTMLElement;
   doc: Document;
@@ -42,7 +52,7 @@ export function bindModeSwitch(
   buttons: readonly HTMLElement[],
   env: ModeEnv,
 ): () => void {
-  const shortcut = buttons[0]?.dataset.shortcut ?? "t";
+  const shortcut = buttons[0]?.dataset.shortcut ?? SHORTCUT;
   const mode = (): Mode => currentMode(env.root, env.query.matches);
   const paint = (): void => {
     const dark = mode() === "dark";

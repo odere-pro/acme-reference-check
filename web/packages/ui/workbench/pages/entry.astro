@@ -1,20 +1,32 @@
 ---
 import Kicker from "../../components/Kicker/Kicker.astro";
 import Frame from "../../layouts/Frame/Frame.astro";
+import settings from "virtual:odere_ds/workbench";
+import Behaviour from "../component/Behaviour.astro";
 import PropsTable from "../component/PropsTable.astro";
+import SiteUse from "../component/SiteUse.astro";
+import { readSite, siteUses } from "../component/site-uses.ts";
 import States from "../component/States.astro";
 import Nav from "../Nav.astro";
 import { registry } from "../registry-files.ts";
 import { pageOf, slug, type RegistryEntry } from "../registry.ts";
 import Shell from "../Shell.astro";
 
-export const getStaticPaths = () =>
-  registry.map((entry) => ({
+export const getStaticPaths = () => {
+  const uses = siteUses(
+    readSite(settings.srcDir),
+    registry.map((entry) => entry.name),
+  );
+  return registry.map((entry) => ({
     params: { kind: `${entry.kind}s`, name: slug(entry.name) },
-    props: { entry },
+    props: { entry, files: uses[entry.name] ?? [] },
   }));
+};
 
-const { entry } = Astro.props as { entry: RegistryEntry };
+const { entry, files } = Astro.props as {
+  entry: RegistryEntry;
+  files: string[];
+};
 ---
 
 <Shell title={`${entry.name}: design system`}>
@@ -24,6 +36,8 @@ const { entry } = Astro.props as { entry: RegistryEntry };
       <Kicker text={entry.kind} />
       <h1>{entry.name}</h1>
       <PropsTable entry={entry} />
+      <Behaviour name={entry.name} />
+      <SiteUse name={entry.name} files={files} />
       <States entry={entry} />
     </div>
   </Frame>

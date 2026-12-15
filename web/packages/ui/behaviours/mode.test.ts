@@ -5,7 +5,9 @@ import {
   browserEnv,
   currentMode,
   isShortcut,
+  keyboard,
   nextMode,
+  SHORTCUT,
   type ModeEnv,
 } from "./mode.ts";
 
@@ -145,5 +147,15 @@ describe("mode", () => {
     expect(env.root).toBe(document.documentElement);
     expect(typeof env.query.matches).toBe("boolean");
     expect(env.storage).toBe(window.localStorage);
+  });
+
+  it("R-S6 lists the default shortcut in its keyboard data, and the key switches the mode", () => {
+    expect(keyboard.map((entry) => entry.key)).toContain(
+      SHORTCUT.toUpperCase(),
+    );
+    const { env } = fakeEnv();
+    bind(button(), env);
+    press(SHORTCUT);
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 });

@@ -37,6 +37,7 @@ export default function workbench(options: Options = {}): AstroIntegration {
     pages: options.pages ?? true,
     panel: options.panel ?? true,
     csp: options.csp ?? "",
+    srcDir: "",
   };
   const plugin = {
     name: "odere_ds/workbench",
@@ -50,6 +51,7 @@ export default function workbench(options: Options = {}): AstroIntegration {
     name: "odere_ds/workbench",
     hooks: {
       "astro:config:setup": ({ config, injectRoute, updateConfig }) => {
+        if (config) settings.srcDir = fileURLToPath(config.srcDir);
         updateConfig({ vite: { plugins: [plugin] } });
         const markdown = config?.markdown.processor.options as Markdown;
         markdown?.hastPlugins?.push(guideLinks(DOCS));

@@ -27,4 +27,5 @@ The logic is easy to test without a browser. The same logic can serve another co
 ## Rules
 
 - **Document Object Model (DOM) only:** build nodes with `createElement` and `textContent`. Do not use `innerHTML`. Do not set a `style` attribute.
+- **Keyboard:** a behaviour that handles a key exports `keyboard`, a list of `{ key, does }`. The component page of the workbench shows it as the keyboard table. Change the list when a binder handles a new key.
 - **Binders:** a binder takes its window parts as an argument and returns a function that removes its listeners.

@@ -31,3 +31,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Remove the `catalogue` export and the temporary `workbenchFile` export. The workbench pages replace the `/design` page of a site.
 - Add the props table and the state groups to each component page and layout page. Add `typescript` 6.0.3 as a dependency, because the props reader runs in the build of the site.
 - Add the workbench pages `guidelines/<name>/`, `site/` and `changes/`. The package ships `docs/`.
+- Add the behaviour row, the keyboard table and the use on the site to each component page and layout page. The behaviours `copy.ts`, `filters.ts` and `mode.ts` export `keyboard`, and `mode.ts` exports `SHORTCUT`.

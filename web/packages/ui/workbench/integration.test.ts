@@ -20,7 +20,10 @@ const setup = (integration: AstroIntegration) => {
     injectRoute: (route: Route) => routes.push(route),
     updateConfig: (config: { vite: { plugins: Plugin[] } }) =>
       plugins.push(...config.vite.plugins),
-    config: { markdown: { processor: { options: { hastPlugins } } } },
+    config: {
+      srcDir: new URL("file:///site/src/"),
+      markdown: { processor: { options: { hastPlugins } } },
+    },
   });
   return { routes, plugins, hastPlugins };
 };
@@ -97,6 +100,7 @@ describe("workbench integration", () => {
       pages: true,
       panel: false,
       csp: "default-src 'none'",
+      srcDir: "/site/src/",
     });
     expect(plugins[0]?.resolveId("other")).toBeUndefined();
     expect(plugins[0]?.load("other")).toBeUndefined();
