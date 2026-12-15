@@ -2,8 +2,30 @@
   "name": "odere_ds",
   "version": "0.0.0",
   "private": true,
+  "description": "Design tokens, theme, components and layouts for Astro sites.",
   "type": "module",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./tokens.css": "./tokens/tokens.css",
+    "./tokens.json": "./tokens/tokens.json"
+  },
+  "files": [
+    "index.ts",
+    "tokens/*.ts",
+    "tokens/tokens.json",
+    "tokens/tokens.css",
+    "!**/*.test.ts",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "tokens": "node tokens/cli-build.ts",
+    "lint:tokens": "node tokens/cli-lint.ts",
+    "prepare": "node tokens/cli-build.ts",
+    "prepack": "node tokens/cli-build.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8"
   }
 }

@@ -3,3 +3,5 @@ dist/
 coverage/
 package-lock.json
 *.md
+packages/ui/tokens/tokens.css
+src/data/*.json
