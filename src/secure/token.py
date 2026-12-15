@@ -17,7 +17,7 @@ SCHEME = "bearer"
 REALM = b'Bearer realm="api"'
 OPEN_PATHS = frozenset({"/health"})
 CLAIMS_KEY = "claims"
-SUBJECT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@/+-]{0,99}")
+SUBJECT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/+-]{0,99}")
 REQUIRED = ("exp", "iss", "aud", "sub")
 MALFORMED = "bad_token"
 BAD_ALGORITHM = "bad_algorithm"

@@ -94,6 +94,7 @@ def test_a_token_without_kid_uses_the_one_key() -> None:
         ("Bearer " + token(sub=None), "bad_token"),
         ("Bearer " + token(sub=" "), "bad_token"),
         ("Bearer " + token(sub="has space"), "bad_token"),
+        ("Bearer " + token(sub="user@host"), "bad_token"),
         ("Bearer " + unsigned("none"), "bad_algorithm"),
         ("Bearer " + jwt.encode({"sub": SUBJECT}, "k" * 32, algorithm="HS256"), "bad_algorithm"),
     ],
