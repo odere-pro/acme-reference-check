@@ -12,7 +12,7 @@ describe("home page", () => {
   it("R-S4 shows each part with its navigation, its sections and the mode switch", async () => {
     const container = await AstroContainer.create();
     const html = withoutScope(await container.renderToString(Index));
-    expect(html).toContain("<title>Referral gap check</title>");
+    expect(html).toContain("<title>Referral completeness check</title>");
     expect(html).toContain('<a href="#part-idea">Referral gap check</a>');
     expect(html).toContain('data-part-link="2"');
     expect(html).toContain('data-text="Part {part} of {total}"');

@@ -14,12 +14,13 @@ import Nodes from "../features/presentation/Nodes.astro";
 import Prose from "../features/presentation/Prose.astro";
 import Frame from "../layouts/Frame.astro";
 
+const TITLE = "Referral completeness check";
 const BRAND = "Referral gap check";
 const parts = await homeParts();
 const first = parts[0]?.id ?? "";
 ---
 
-<Frame title={BRAND}>
+<Frame title={TITLE}>
   <UiFrame leftLabel="Parts" rightLabel="Sections of this part">
     <Fragment slot="left">
       <div class="brand">

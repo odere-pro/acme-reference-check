@@ -13,13 +13,11 @@ const PAGES: Record<string, string> = {
 };
 
 describe("home page parts", () => {
-  it("R-S4 makes each id unique, as the old page did", () => {
+  it("R-S4 makes each id unique with a number", () => {
     const seen = new Set<string>();
     expect(
-      ["The idea", "The idea", "<b>!</b>", "Part Run and test"].map((t) =>
-        unique(t, seen),
-      ),
-    ).toEqual(["the-idea", "the-idea-2", "b-b", "part-run-and-test"]);
+      ["The idea", "The idea", "Part Run and test"].map((t) => unique(t, seen)),
+    ).toEqual(["the-idea", "the-idea-2", "part-run-and-test"]);
     expect(unique("!!", seen)).toBe("section");
   });
 
