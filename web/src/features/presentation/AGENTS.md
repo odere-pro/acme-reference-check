@@ -20,8 +20,14 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `components.ts` | The component of each widget name. A widget with no component stops the build |
 | `Nodes.astro` | Renders the nodes of `web/src/lib/nodes.ts` as HTML elements, with no `set:html` |
 | `Widget.astro` | Renders the component of one widget node, with its argument |
-| `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, code blocks and escaped text |
+| `markdown.ts` | `markdownNodes` renders Markdown to nodes with the repo links of `web/src/lib/markdown.ts`. `inlineNodes` removes the one paragraph around a short text |
+| `Markdown.astro` | Renders a Markdown text of the site data as nodes, with no `set:html` |
+| `Prose.astro` | The block around the part text. It styles the tables, the badges and the verdict cells that the Markdown gives, with the tokens of `odere_ds` |
+| `Source.astro` | The "Download CSV" link of one CSV file of the site data |
+| `markdown.test.ts` | The repo links, the inline text, the prose block and the CSV link |
+| `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, code blocks, escaped text and a widget with no component |
 | `registry.test.ts` | Each name of each part page is in the registry, and each registry name is on a page |
 
 - **Add a widget:** add its name to `widgetNames`, then add its component to `widgetComponents`.
+- **Tests:** a widget test mocks `web/src/data` with `web/src/data/tests/fixtures/site-data.fixtures.ts`, because `make check` runs the tests before `make web-data` writes the site data.
 - **Check:** `npx vitest run src/features/presentation` in `web/`.

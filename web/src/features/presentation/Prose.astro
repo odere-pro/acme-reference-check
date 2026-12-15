@@ -1,0 +1,69 @@
+<div class="prose">
+  <slot />
+</div>
+
+<style>
+  .prose :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: var(--ui-gap-16) 0 var(--ui-gap-24);
+    border-collapse: collapse;
+    font-size: var(--ui-size-font-table);
+  }
+  .prose :global(th) {
+    color: var(--ui-color-muted);
+    font: var(--ui-font-weight-medium) var(--ui-size-font-label) /
+      var(--ui-leading-label) var(--ui-font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-caps);
+    border-bottom: var(--ui-border-thin) solid var(--ui-color-faint);
+  }
+  .prose :global(:is(th, td)) {
+    padding: var(--ui-space-1) var(--ui-gap-16) var(--ui-space-1) 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose :global(td) {
+    border-bottom: var(--ui-border-thin) solid var(--ui-color-line);
+  }
+  .prose :global(.badge) {
+    display: inline-block;
+    padding: 0 var(--ui-gap-6);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-color-raised);
+    font: var(--ui-font-weight-medium) var(--ui-size-font-label) /
+      var(--ui-leading-badge) var(--ui-font-mono);
+    letter-spacing: var(--ui-tracking-badge);
+    color: var(--ui-color-neutral);
+  }
+  .prose :global(.badge.PASS) {
+    color: var(--ui-color-pass);
+  }
+  .prose :global(.badge.FAIL) {
+    color: var(--ui-color-fail);
+  }
+  .prose :global(.badge.REVIEW) {
+    color: var(--ui-color-warn);
+  }
+  .prose :global(td.good) {
+    color: var(--ui-color-pass);
+    background: color-mix(
+      in srgb,
+      var(--ui-color-pass) var(--ui-mix-cell),
+      transparent
+    );
+  }
+  .prose :global(td.bad) {
+    color: var(--ui-color-fail);
+    background: color-mix(
+      in srgb,
+      var(--ui-color-fail) var(--ui-mix-cell),
+      transparent
+    );
+  }
+  .prose :global(td:is(.good, .bad) .badge) {
+    padding: 0;
+    background: none;
+  }
+</style>
