@@ -121,6 +121,7 @@ Each extra has a cut tag. When the scope must be smaller, the runner cuts the ex
 | R-S4 | Presentation site on Astro: a static build on GitHub Pages, docs pages from `docs/`, page data only from the repo export, and the web gates in `make check` and CI (ADR 0025) | `astro-site` | B-M40, B-M13 | test |
 | R-S5 | A strict CSP meta tag with Trusted Types on each site page, and no inline code (ADR 0025) | `site-csp` | B-M40 | test |
 | R-S6 | Design system package `odere_ds`: one token source, the current look, WCAG 2.2 AA, and a move to its own repo with no code change (ADR 0025) | `design-system` | B-M40 | test |
+| R-S7 | Delivery pipeline: CI runs the tests that a change can reach and names the reason for each, the full suite runs on a push to `main`, on the `ci:full` label and on a manual run, and no eval runs in CI | `ci-scope` | B-M29 | test |
 
 On 2026-12-14 the owner put the rest of the 3 extras out of scope. Section 8 lists each item.
 
@@ -150,5 +151,5 @@ On 2026-12-14 the owner put the rest of the 3 extras out of scope. Section 8 lis
 
 ## 9. Trace check
 
-- Each R- ID names one or more `B-` IDs of [01-requirements.md](01-requirements.md). Each R- ID from R-M1 to R-S3 comes from `decisions/2-requirements.md` in the input pack. R-S4 to R-S6 come from architecture decision record (ADR) 0025. The owner approved them with the plan on 2026-12-15.
+- Each R- ID names one or more `B-` IDs of [01-requirements.md](01-requirements.md). Each R- ID from R-M1 to R-S3 comes from `decisions/2-requirements.md` in the input pack. R-S4 to R-S6 come from architecture decision record (ADR) 0025. The owner approved them with the plan on 2026-12-15. R-S7 comes from the CI plan of the owner. The owner approved it on 2026-12-15.
 - The PM accepts or rejects this file at the end of stage 2.

@@ -182,6 +182,68 @@ R-M11 and R-M12 trace to the eval, not to a unit test. The values come from `eva
 | `validate.quotes.x_validate__mutmut_12` | `terms.get(name, None)` replaces `terms.get(name, ())`. `names_element` tests `not terms`, which is true for `None` and for `()`. |
 | `validate.quotes.x_validate__mutmut_14` | `terms.get(name)` gives `None`. The reason is the same as for `x_validate__mutmut_12`. |
 
+## Change-scoped tests (R-S7)
+
+`make check` is still the full local gate. CI and the pre-push hook run only the tests that a change can reach. `scripts/select_tests.py` makes this choice. When the selector is not sure, it selects the full suite.
+
+### How the selector maps a change to tests
+
+The selector reads the files that changed between `BASE` and the working tree. It applies these steps to each file, in this order. The first step that matches decides.
+
+| Step | Changed file | Selected tests |
+|---|---|---|
+| 1 | A global file of `full` in `[select]` of `devkit.toml`, for example `pyproject.toml`, `uv.lock`, a `conftest.py`, the `Makefile` or `.github/**` | The full suite |
+| 2 | A file in `web/` | The Vitest tests and the e2e tags of the file: `@ds:<Name>` for a component or a layout of `web/packages/ui/`, `@page:home` for the home page, all e2e tests for other web files |
+| 3 | A file in a tests folder | That test file. Another file in the folder selects the full folder. A test with the pytest mark `eval` and a file in `eval/tests/` select no test |
+| 4 | A Python module in `src/` or `scripts/` | Each tests folder that imports the module or a module that imports it. The import graph of `src/` comes from `grimp` |
+| 5 | A path of `rules` in `[select]` of `devkit.toml` | The tests, the Vitest flag and the e2e tags of the first rule that matches. The `modules` of a rule go through the import graph of step 4 |
+| 6 | A path that no step matches | The full suite |
+
+- An error of the selector also selects the full suite.
+- A change in `eval/` selects no test. The reason of the file tells you to run `make eval-check`.
+- To add a new kind of file, add a rule to `[select]` of `devkit.toml`. Without a rule, the file selects the full suite.
+
+### How to read `out/plan.json`
+
+`make plan` writes `out/plan.json`. Git ignores the `out/` folder.
+
+| Key | What it holds |
+|---|---|
+| `full` | `true` when the full suite runs |
+| `python` | The pytest paths: tests folders or test files. When `full` is `true`, it lists each tests folder except `eval/tests` |
+| `vitest` | `true` when the Vitest tests of `web/` run |
+| `e2e` | The Playwright tags `@page:<slug>` and `@ds:<Name>`, `["all"]` for all e2e tests, or `[]` for no e2e test |
+| `reasons` | One row for each changed file: `path`, `rule` (the step that matched) and `selects` (what the file selected) |
+| `base` | The git reference of the compare |
+
+`scripts/e2e_grep.py` reads the `e2e` key and gives the Playwright `--grep` value. Each e2e test title has its tags. `web/e2e/tags.ts` makes the tags.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `make plan [BASE=origin/main] [FULL=1]` | Writes `out/plan.json` and prints one reason line for each changed file |
+| `make why FILE=<path>` (from card T4) | Prints the rule and the tests that one file selects |
+| `make test-changed` (from card T4) | Runs pytest on the `python` paths of the plan, without the tests with the marks `eval` and `model` |
+| `make web-test-changed` (from card T4) | Runs Vitest when the plan has `vitest: true` |
+| `make web-e2e-changed` | Builds the site and runs Playwright on the `e2e` tags of the plan |
+| `make verify` (from card T4) | The fast loop: the plan, the lints and the selected tests. The pre-push hook runs it |
+| `make check` | The full local gate. Run it before each push |
+
+`BASE` is `origin/main` by default. `FULL=1` selects the full suite.
+
+### When CI runs the full suite
+
+- A push to `main`.
+- A PR with the label `ci:full` (from card T6).
+- A manual run of `ci` with the input `suite=full` (from card T6).
+
+[github-setup.md](github-setup.md) tells how to start each one.
+
+### Evals are local only
+
+CI runs no eval and no test with the pytest mark `eval`. A CI step fails when a workflow calls an eval target. Run `make eval-check` on your computer. It runs the eval-marked tests, `make label-check` and `make test-hash`, and calls no model. [eval/AGENTS.md](../eval/AGENTS.md) tells when to run it.
+
 ## Trace
 
 | Req | Unit or outcome test | Eval |

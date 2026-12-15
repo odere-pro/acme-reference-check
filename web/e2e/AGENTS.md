@@ -17,6 +17,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | File | What it checks |
 |---|---|
 | `pages.ts` | Finds each `index.html` in `web/dist`. It gives `watch` from `odere_ds/cli/probe.ts`, the same code as `ds check`. `watch` records each console error and warning, each page error, each answer with a status of 400 or more, and each request to a host that is not `127.0.0.1`. It stops the request to another host |
+| `tags.ts` | Gives the Playwright tags of each test: `@page:<slug>` for each page that the test opens, and `@ds:<name>` for each `odere_ds` component or layout of that page. The slug is the path of the page with `-` between the parts, for example `design-components-badge`. The slug of the home page is `home`. The `@ds:` names come from `design/workbench.json`. Each name must be a folder of `packages/ui/components/` or `packages/ui/layouts/` |
 | `a11y.test.ts` | axe with the WCAG 2.2 AA tags on each page, in the dark mode and in the light mode. No serious or critical issue |
 | `csp.test.ts` | Each page loads, switches the mode and clicks each filter with no CSP or Trusted Types violation |
 | `home.test.ts` | A smoke test of the home page: the title, the CSP meta tag, the mode script and one `main` |
@@ -31,6 +32,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
 - **Run:** `make web-e2e`. `E2E_ARGS` passes more options to Playwright, for example `E2E_ARGS="--shard=1/2"`, as CI does. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.
+- **Tags:** each test has the tags of `tags.ts`. The tags are not in the title, so the names of the baseline files and the tree files do not change. `make web-e2e-changed` runs only the tags of `out/plan.json`: all tests when the plan is full or missing, and no test when the list is empty. To run one component, use `pnpm exec playwright test --grep "@ds:Badge(?=\s|$)"` in `web/`.
 - **Browser:** install Chromium once with `pnpm exec playwright install chromium` in `web/`. CI installs it in the `web-e2e` task.
 - **Update the tree files:** after a change to a design page, run `make web-build`, then `pnpm exec playwright test e2e/workbench.test.ts --update-snapshots=changed` in `web/`. A new page gets its files on a local run. CI writes no tree file. Delete the files of a removed page. Read the diff of `aria/` before the commit: each change must come from the change to the page.
 - **Titles:** each test title starts with a requirement ID. `scripts/web_trace.py` checks the titles.

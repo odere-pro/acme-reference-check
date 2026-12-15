@@ -35,6 +35,9 @@ dev = [
     "markdown-it-py>=4.3.0",
     "httpx==0.29.0",
     "import-linter>=2.1",
+    "lefthook==2.3.3",
+    "pytest-xdist>=3.8",
+    "diff-cover>=12.0.0",
 ]
 
 [build-system]
@@ -82,6 +85,7 @@ max-complexity = 10
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "S603", "S607"]
 "scripts/site_bundle.py" = ["S603", "S607"]
+"scripts/verify_run.py" = ["S603"]
 "src/api/app.py" = ["BLE001"]
 "src/pipeline/service.py" = ["BLE001"]
 "src/resilience/limit.py" = ["BLE001"]
@@ -104,6 +108,7 @@ pythonpath = ["src", "scripts", "eval"]
 markers = [
     "req(id): the requirement id this test verifies",
     "model: calls a real model; opt-in only",
+    "eval: reads eval results or eval code; local only, never in CI: make eval-check",
 ]
 
 [tool.coverage.run]

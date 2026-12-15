@@ -3,6 +3,8 @@ from pathlib import Path
 import pytest
 from evaltask.stamp import _files
 
+pytestmark = pytest.mark.eval
+
 
 def _tree(root: Path) -> None:
     (root / "src" / "kernel").mkdir(parents=True)

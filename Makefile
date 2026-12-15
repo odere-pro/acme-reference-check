@@ -7,15 +7,16 @@ BASE ?= HEAD
 FM_BASE ?= origin/main
 COV_MIN ?= 85
 RUNS ?= 5
-TEST_CPU_BUDGET ?= 90
+TEST_CPU_BUDGET ?= 240
 TEST_WALL_CEILING ?= 300
+PYTEST_WORKERS ?= 4
 BUNDLE ?= data/synthetic/bundle-08.json
 EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL -u REFGAP_TLS_CERT -u REFGAP_TLS_KEY
 
 .PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
-        route regcheck verify-changed privacy-check lint-frontmatter lint-context eval label-check test-hash ai-inventory demo-check api run \
+        route regcheck verify-changed privacy-check lint-frontmatter lint-context eval eval-check label-check test-hash ai-inventory demo-check api run \
         bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check web-e2e ds-serve ds
 
 help: ## List targets
@@ -40,10 +41,12 @@ test: ## Offline tests with a coverage gate, in a CPU time budget: TEST_CPU_BUDG
 	  --cpu $(TEST_CPU_BUDGET) --wall $(TEST_WALL_CEILING) -- $(MAKE) --no-print-directory test-run
 
 test-run: ## The tests of make test without the budget; no sockets, no model keys
-	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q -m "not eval"
+
+test-run test-fast: export PYTEST_ADDOPTS += -n $(PYTEST_WORKERS) --dist worksteal
 
 test-fast: ## Offline tests, stop at the first failure, no coverage
-	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q -m "not eval"
 
 test-model: ## End-to-end tests with the real local model (opt-in, needs Ollama)
 	$(SAFE_ENV) REFGAP_MODEL_TESTS=1 $(UV) pytest -m model src/cli/tests/test_e2e_model.py -q
@@ -136,6 +139,11 @@ test-hash: ## Check eval/test.sha256 against the digest of the test split
 	d = held_out_digest(load_cases(Path('$(APP)/eval')).cases); \
 	print('eval/test.sha256: OK' if d == f else 'eval/test.sha256: FAILED ' + d); raise SystemExit(d != f)"
 
+eval-check: ## Local only, never in CI: the eval-marked tests, label-check and test-hash. No model call
+	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -q -m eval
+	@$(MAKE) --no-print-directory label-check
+	@$(MAKE) --no-print-directory test-hash
+
 run: ## Check one bundle: make run BUNDLE=data/synthetic/bundle-08.json. Local model by default; REFGAP_PROVIDER=openrouter needs REFGAP_MODEL and ROUTER_API_KEY
 	@test -n "$$AUDIT_HMAC_KEY" || { echo 'AUDIT_HMAC_KEY is not set. Run: export AUDIT_HMAC_KEY="$$(openssl rand -hex 32)"' >&2; exit 3; }
 	@test -n "$$AUDIT_HMAC_KEY_ID" || { echo 'AUDIT_HMAC_KEY_ID is not set. Run: export AUDIT_HMAC_KEY_ID=k-1' >&2; exit 3; }
@@ -179,6 +187,14 @@ web-verify: web-build pii-scan ## Build the site, scan the repo and web/dist for
 web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours, the JS budget and the visual baselines of each page
 	pnpm --dir web run e2e $(E2E_ARGS)
 
+.PHONY: web-e2e-changed
+web-e2e-changed: ## Playwright on the @page: and @ds: tags of out/plan.json: all when the plan is full or missing, none when it selects no tag
+	@sel="$$($(UV) python scripts/e2e_grep.py out/plan.json)"; \
+	if [ "$$sel" = "none" ]; then echo "no e2e test selected"; \
+	else $(MAKE) --no-print-directory web-build && \
+	  if [ "$$sel" = "all" ]; then pnpm --dir web run e2e $(E2E_ARGS); \
+	  else echo "e2e grep: $$sel"; pnpm --dir web exec playwright test --grep "$$sel" $(E2E_ARGS); fi; fi
+
 ds-serve: web-data ## Build the site, serve web/dist on 127.0.0.1 and build again after a change: make ds-serve ARGS="--once"
 	node web/packages/ui/cli/cli-serve.ts $(ARGS)
 
@@ -187,3 +203,47 @@ ds: ## The ds command of odere_ds on web/src: make ds ARGS="list", ARGS="show Ba
 
 web-pack-check: ## Pack odere_ds and build a fixture app against the tarball only
 	bash scripts/web_pack_check.sh
+
+.PHONY: hooks
+hooks: ## Install the git hooks of lefthook.yml in this clone: pre-commit lints the staged files, pre-push runs make verify
+	$(UV) lefthook install
+
+.PHONY: plan
+plan: ## Select the tests that a change can reach into out/plan.json: make plan [BASE=origin/main] [FULL=1]
+	$(UV) python scripts/select_tests.py --base $(if $(filter command line environment,$(origin BASE)),$(BASE),origin/main) $(if $(FULL),--full)
+
+.PHONY: lint-workflows
+lint-workflows: ## actionlint and zizmor (offline) on .github/workflows. CI pins both by version and SHA-256
+	@command -v actionlint >/dev/null || { echo "lint-workflows: actionlint not installed"; exit 1; }
+	@command -v zizmor >/dev/null || { echo "lint-workflows: zizmor not installed"; exit 1; }
+	actionlint
+	zizmor --offline --no-progress .github/workflows
+
+.PHONY: test-changed web-test-changed why verify
+CHANGED_BASE = $(if $(filter command line environment,$(origin BASE)),$(BASE),origin/main)
+PLAN_ARGS = BASE=$(CHANGED_BASE) $(if $(FULL),FULL=1)
+
+test-changed: ## pytest on the python list of out/plan.json; on a subset diff-cover gates the changed lines at COV_MIN: make test-changed [BASE=origin/main] [FULL=1]
+	@$(MAKE) --no-print-directory plan $(PLAN_ARGS)
+	@sel="$$($(UV) python scripts/verify_run.py python)"; \
+	if [ "$$sel" = "full" ]; then $(MAKE) --no-print-directory test; \
+	elif [ "$$sel" = "none" ]; then echo "no Python test selected"; \
+	else PYTEST_ADDOPTS="$$PYTEST_ADDOPTS -n $(PYTEST_WORKERS) --dist worksteal" $(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket \
+	  --cov --cov-report=term --cov-report=xml:coverage.xml --cov-fail-under=0 -q -m "not eval" $$sel; rc=$$?; \
+	  if [ $$rc -eq 5 ]; then echo "no Python test collected"; exit 0; fi; \
+	  test $$rc -eq 0 && $(UV) diff-cover coverage.xml --compare-branch=$(CHANGED_BASE) --fail-under=$(COV_MIN); fi
+
+web-test-changed: ## Vitest on the web files that changed since BASE; all of Vitest when a file outside web/ selects it; skip when none; make web-test when the plan is full
+	@$(MAKE) --no-print-directory plan $(PLAN_ARGS) >/dev/null
+	@sel="$$($(UV) python scripts/verify_run.py vitest)"; \
+	if [ "$$sel" = "full" ]; then $(MAKE) --no-print-directory web-test; \
+	elif [ "$$sel" = "skip" ]; then echo "no Vitest test selected"; \
+	elif [ "$$sel" = "all" ]; then echo "a file outside web/ selects Vitest: run all, no coverage gate"; pnpm --dir web exec vitest run; \
+	else pnpm --dir web exec vitest run --changed $(CHANGED_BASE) --passWithNoTests; fi
+
+why: ## Print which tests one file selects and the rule why: make why FILE=src/validate/core.py
+	@test -n "$(FILE)" || { echo "why: set FILE=<path>" >&2; exit 2; }
+	@$(UV) python scripts/verify_run.py why "$(FILE)" --base $(CHANGED_BASE)
+
+verify: ## One command for agents: the cheap lints in full, the tests that the change can reach, and a table of the steps: make verify [BASE=origin/main] [FULL=1] [E2E=0]
+	@$(UV) python scripts/verify_run.py run --base $(CHANGED_BASE) $(if $(FULL),--full) $(if $(filter 0,$(E2E)),--no-e2e)

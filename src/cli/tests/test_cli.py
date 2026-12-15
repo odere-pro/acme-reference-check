@@ -566,7 +566,9 @@ def _golden_run(reply: Callable[[str], str]) -> tuple[list[str], list[str]]:
     for path in sorted(SYNTHETIC.glob("*.json"), key=lambda p: p.name):
         factory = FakeFactory(reply)
         printed: list[str] = []
-        main(["check", str(path), "--audit", str(AUDIT["path"])], factory=factory, out=printed.append)
+        main(
+            ["check", str(path), "--audit", str(AUDIT["path"])], factory=factory, out=printed.append, clock=FixedClock()
+        )
         printed_texts.append(printed[-1])
         sent_texts.append("\n".join(factory.received()))
     return printed_texts, sent_texts

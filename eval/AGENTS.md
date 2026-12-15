@@ -34,6 +34,8 @@ The eval measures if the model step finds the gaps of a referral and gives quote
 - **Run:** `make eval TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5` uses a real model and tokens. It is opt-in: `make check` does not run it.
 - **Run:** `make label-check` checks the labels of `cases.yaml`. `make test-hash` compares `eval/test.sha256` with the test split.
 - **Run:** `python eval/cost.py` prints one cost line per model. Exit code 2 means an input file cannot be read.
+- **Local only:** CI runs no eval and no test with the pytest mark `eval`. The tests in `eval/tests/` and the freshness test in `scripts/tests/test_results_fresh.py` have this mark. `make test` and `make check` do not run them. A CI step fails when a workflow calls an eval target.
+- **Run:** `make eval-check` runs the tests with the mark `eval`, `make label-check` and `make test-hash`. It calls no model. Run it on your computer before you push a change in `eval/`, in `src/` code that the code hash covers, or in `eval/RESULTS.md`. When the freshness test fails, the code hash changed: run `make eval` again.
 - **Tests:** `eval/tests/` proves the cost script, the adapter with the fake model and the injection generator.
 - **Docs:** `spec/02-compiled-spec.md` (R-M11, R-S2), `docs/test-plan.md`.
 
