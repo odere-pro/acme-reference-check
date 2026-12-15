@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:55:08Z
 
 # web
 
-**Bottom line:** `web/` holds the static Astro build of the presentation site. `packages/ui` holds the design system package `@refgap/ui`. The old site in `site/` deploys until card W17 passes.
+**Bottom line:** `web/` holds the static Astro build of the presentation site. `packages/ui` holds the design system package `odere_ds`. The old site in `site/` deploys until card W17 passes.
 
 ## Why
 
@@ -22,7 +22,7 @@ Architecture decision record (ADR) [0013](../docs/adr/0013-astro-site-and-design
 | `tsconfig.json` | TypeScript in the strictest mode of Astro |
 | `src/layouts/Frame.astro` | The frame of each page: the `head` and the `body` |
 | `src/pages/index.astro` | The one page of the presentation |
-| `packages/ui/` | The design system package `@refgap/ui`. Its public API is `index.ts` |
+| `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
 
 - **Install:** `make web-setup` runs `npm ci`. Use the Node.js version of `.nvmrc`.
 - **Build:** `make web-build` writes the site into `dist/`. `dist/`, `node_modules/` and `.astro/` are not in Git.
