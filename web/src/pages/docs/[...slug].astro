@@ -1,0 +1,85 @@
+---
+import { getCollection } from "astro:content";
+import { siteData } from "../../data";
+import {
+  docNodes,
+  docPage,
+  navGroups,
+  type DocPage,
+  type NavGroup,
+} from "../../features/docs-pages/nav";
+import Nodes from "../../features/presentation/Nodes.astro";
+import Frame from "../../layouts/Frame.astro";
+import { markdownRenderer } from "../../lib/markdown";
+import { toNodes } from "../../lib/nodes";
+import { kindIn, repoRoot } from "../../lib/repo-files";
+
+type Props = { link: DocPage; groups: NavGroup[] };
+
+export async function getStaticPaths() {
+  const entries = [
+    ...(await getCollection("docs")).map((e) => ({
+      ...e,
+      collection: "docs" as const,
+    })),
+    ...(await getCollection("adr")).map((e) => ({
+      ...e,
+      collection: "adr" as const,
+    })),
+  ];
+  const links = entries.map((entry) =>
+    docPage(
+      {
+        collection: entry.collection,
+        id: entry.id,
+        body: entry.body ?? "",
+        filePath: entry.filePath ?? "",
+        description: entry.data.description,
+      },
+      import.meta.env.BASE_URL,
+    ),
+  );
+  const groups = navGroups(links);
+  return links.map((link) => ({
+    params: { slug: link.slug },
+    props: { link, groups },
+  }));
+}
+
+const { link, groups } = Astro.props;
+const render = markdownRenderer({
+  repo: siteData.author.repo,
+  branch: siteData.author.branch,
+  kindOf: kindIn(repoRoot()),
+});
+const nodes = docNodes(
+  toNodes(await render(link.body, link.folder)),
+  link.slug,
+);
+---
+
+<Frame title={link.title}>
+  <nav aria-label="Docs">
+    {groups.map((group) => (
+      <section>
+        <h2>{group.folder}</h2>
+        <ul>
+          {group.links.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={item.slug === link.slug ? "page" : undefined}
+              >
+                {item.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </nav>
+  <main>
+    <p>{link.description}</p>
+    <Nodes nodes={nodes} />
+  </main>
+</Frame>
