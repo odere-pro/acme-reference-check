@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "./endpoint.ts";
+import { patterns } from "./patterns.ts";
 import { registry, workbench } from "./registry.ts";
 
 describe("workbench endpoint", () => {
@@ -9,7 +10,19 @@ describe("workbench endpoint", () => {
     const text = await response.text();
     expect(text.endsWith("}\n")).toBe(true);
     const data = JSON.parse(text) as { pages: string[] };
-    expect(data).toEqual(workbench(registry));
-    expect(data.pages).toContain("layouts/frame/");
+    expect(data).toEqual(
+      workbench(
+        registry,
+        patterns.map((pattern) => pattern.name),
+      ),
+    );
+    expect(data.pages).toEqual(
+      expect.arrayContaining([
+        "",
+        "components/badge/pass/",
+        "layouts/frame/",
+        "patterns/filtered-table/",
+      ]),
+    );
   });
 });

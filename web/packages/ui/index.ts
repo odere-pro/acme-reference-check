@@ -1,4 +1,3 @@
-export { catalogue, type Entry as CatalogueEntry } from "./catalogue.ts";
 export { default as DocLayout } from "./layouts/DocLayout/DocLayout.astro";
 export type { Props as DocLayoutProps } from "./layouts/DocLayout/DocLayout.types.ts";
 export { default as Frame } from "./layouts/Frame/Frame.astro";
@@ -70,4 +69,3 @@ export {
   type RegistryEntry,
   type WorkbenchData,
 } from "./workbench/registry.ts";
-export { GET as workbenchFile } from "./workbench/endpoint.ts";

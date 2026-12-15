@@ -103,7 +103,7 @@ describe("registry", () => {
   });
 
   it("R-S6 writes the workbench data: each component, each fixture and each page", () => {
-    expect(workbench(collect(sources))).toEqual({
+    expect(workbench(collect(sources), ["CodeCopy"])).toEqual({
       components: [
         {
           name: "Chip",
@@ -116,12 +116,14 @@ describe("registry", () => {
         },
         { name: "Shell", kind: "layout", page: "layouts/shell/", fixtures: [] },
       ],
+      patterns: [{ name: "CodeCopy", page: "patterns/code-copy/" }],
       pages: [
         "",
         "components/chip/",
         "components/chip/default/",
         "components/chip/long/",
         "layouts/shell/",
+        "patterns/code-copy/",
       ],
     });
   });

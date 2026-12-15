@@ -6,7 +6,7 @@ timestamp: 2026-12-15T13:55:40Z
 
 # workbench
 
-**Bottom line:** the registry finds the files of each component and each layout with `import.meta.glob`. The workbench holds no copy of a token, a fixture or a prop. `workbench.json` lists the components, the fixtures and the pages.
+**Bottom line:** `odere_ds/workbench` is an Astro integration. It adds the design pages to a site with `injectRoute`. The registry finds the files of each component and each layout with `import.meta.glob`. The workbench holds no copy of a token, a fixture or a prop. `workbench.json` lists the components, the fixtures, the patterns and the pages.
 
 ## Why
 
@@ -16,10 +16,18 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 
 | File | What it holds |
 |---|---|
+| `integration.ts` | The integration. It adds the routes under the base path and gives the options to the pages through the virtual module `virtual:odere_ds/workbench`. `virtual.d.ts` gives the type of this module |
 | `registry.ts` | `registry`: one entry for each folder under `components/` and `layouts/`, with its `.astro` component, its fixtures, the text of its `X.types.ts` and the text of its `AGENTS.md`. `gaps` lists the folders that miss `Props`, a `default` fixture or a `long` fixture. `workbench` gives the data of `workbench.json` |
-| `endpoint.ts` | `GET`: the `workbench.json` file. Until card W20, `index.ts` exports it as `workbenchFile` and `web/src/pages/design/workbench.json.ts` adds it to the site. W20 adds it with `injectRoute` and removes the export |
+| `patterns.ts`, `patterns/` | A pattern is one `.astro` file in `patterns/`. It puts components together with their fixtures, for example a filter bar and its table. `patterns` lists them in name order |
+| `endpoint.ts` | `data`: the workbench data of the package. `GET`: the `workbench.json` file |
+| `Shell.astro` | The HTML document of each design page: the policy of the `csp` option, the theme and `mode-init.js` |
+| `mode-init.js` | A blocking script in the head. It sets the stored mode before the first paint, so no colour moves after the load |
+| `Nav.astro`, `links.ts` | The left menu of the design pages, with the mode switch. `fromPage` gives a relative link, so the pages work under each base path of a site |
+| `pages/` | The route files: `index.astro`, `entry.astro` (a component or a layout) and `pattern.astro`. Card W20b adds `fixture.astro`, the isolated page of one fixture |
 
-- **Pages:** each path in `workbench.json` is relative to the base path of the workbench. `""` is the index, `components/<name>/` is a component page, and `components/<name>/<fixture>/` is the isolated page of a fixture. A layout uses `layouts/`. The name is in kebab case, for example `components/data-table/`.
+- **Options:** `base` is the base path (default `design`). `pages: false` adds no page. `panel` turns the theme panel on or off (card W27 adds the panel). `csp` is the Content Security Policy (CSP) of the `meta` element of each page.
+- **Component page:** it shows each fixture of a component. A layout page names its fixtures only, because a layout makes a full page.
+- **Pages:** each path in `workbench.json` is relative to the base path of the workbench. `""` is the index, `components/<name>/` is a component page, and `components/<name>/<fixture>/` is the isolated page of a fixture. A layout uses `layouts/`. A pattern page is `patterns/<name>/`. The name is in kebab case, for example `components/data-table/`.
 - **Component file:** only `X/X.astro` is the component of the folder `X`. Another `.astro` file in the folder is a part of it.
 - **Completeness:** the registry test fails when `gaps(registry)` is not empty. Each new folder needs a `Props` type, a `default` fixture and a `long` fixture. The `long` fixture has long text and many items, so the page shows the overflow and the wrap.
 - **Tests:** each test title starts with `R-S6`.
