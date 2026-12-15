@@ -10,14 +10,17 @@ import {
   type RegistryEntry,
   type Sources,
 } from "../workbench/registry.ts";
+import { diff } from "./diff.ts";
 import { fixture } from "./fixture.ts";
 import type { Build } from "./serve.ts";
+import { shot, type Browse } from "./shot.ts";
 import { token } from "./token.ts";
 
 export interface Paths {
   pkg: string;
   site: string;
   typecheck?: Build;
+  browse?: Browse;
 }
 
 export interface Result {
@@ -28,7 +31,7 @@ export interface Result {
 
 const GROUPS = ["components", "layouts"];
 const USE =
-  "ds list | show <Name> | usage <Name> | token get <path> | token set <path> <value> | fixture add <Name> <fixture>, with --json";
+  "ds list | show <Name> | usage <Name> | token get <path> | token set <path> <value> | fixture add <Name> <fixture>, with --json | shot <page> | diff <a.png> <b.png>";
 
 export const bad = (err: string): Result => ({
   code: 2,
@@ -226,6 +229,9 @@ async function dispatch(args: string[], paths: Paths): Promise<Result> {
   const [command = "", name, ...rest] = args.filter((arg) => arg !== "--json");
   if (command === "token") return token([name ?? "", ...rest], paths, json);
   if (command === "fixture") return fixture([name ?? "", ...rest], paths, json);
+  if (command === "shot" && paths.browse)
+    return shot(args.slice(1), paths.browse);
+  if (command === "diff") return diff(args.slice(1));
   const named = command === "show" || command === "usage";
   const fits = command === "list" ? name === undefined : named && !!name;
   if (!fits || rest.length) return { code: 2, out: "", err: `ds: ${USE}\n` };
