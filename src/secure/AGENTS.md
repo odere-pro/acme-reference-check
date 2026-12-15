@@ -62,7 +62,7 @@ Copy the folder `src/secure/` to the source root of the other project. Card D1 p
 6. For an access token, read the JWKS file in the host app and give its mapping to `BearerAuth(issuer, audience, jwks, now)`. Wrap the web app with `BearerMiddleware(app, auth, on_refuse, open_paths)`.
 7. For a rate limit, give `TokenBucket(rate_per_s, burst)` to `RateLimitMiddleware(app, bucket, on_refuse, open_paths)`. Add it inside the access middleware, so that the key is the token `sub`.
 8. Or wrap the web app: `BasicAuthMiddleware(app, auth, on_refuse, open_paths, throttle)`. `on_refuse(reason)` writes the log event of the host app.
-9. Map each code of `codes.py` to a code of the host app: `bad_config`, `unauthorized` and `bad_tls_config`.
+9. Map each code of `codes.py` to a code of the host app: `bad_config`, `unauthorized`, `bad_tls_config` and `rate_limited`.
 
 - **Ports:** `secure` has no port. Each check takes values and returns `True` or `False`.
 - **Files:** `secure` does not open the TLS files. The host app gives the 2 paths to its server.
