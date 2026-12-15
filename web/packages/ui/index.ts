@@ -1,3 +1,14 @@
+export { default as Legend } from "./components/Legend/Legend.astro";
+export type { Props as LegendProps } from "./components/Legend/Legend.types.ts";
+export { default as StatTiles } from "./components/StatTiles/StatTiles.astro";
+export type { Props as StatTilesProps } from "./components/StatTiles/StatTiles.types.ts";
+export {
+  firstNumber,
+  general,
+  parseGoal,
+  percent,
+  type Goal,
+} from "./behaviours/charts.ts";
 export { default as Button } from "./components/Button/Button.astro";
 export type { Props as ButtonProps } from "./components/Button/Button.types.ts";
 export { default as Figure } from "./components/Figure/Figure.astro";
