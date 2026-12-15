@@ -66,3 +66,33 @@ mode = "team"
 
 [privacy]
 allowed_paths = ["src/api/swagger/swagger-ui-bundle.js"]
+
+[select]
+full = ["pyproject.toml", "uv.lock", "**/conftest.py", "Makefile", "devkit.toml", ".github/**", ".gitignore", "web/package.json", "web/pnpm-lock.yaml", "web/playwright.config.ts", "**/vitest.config.ts"]
+rules = [
+  { glob = "src/*/prompts/**", modules = ["extract.step"] },
+  { glob = "src/rules/checklists/**", modules = ["rules.checklist"], python = ["data/tests"] },
+  { glob = "src/api/*.yaml", modules = ["api.server", "api.care"] },
+  { glob = "src/api/swagger/**", modules = ["api.docs"], python = ["src/secure/tests"] },
+  { glob = "data/synthetic/**", modules = ["api.examples", "bundle"], python = ["data/tests", "scripts/tests", "src/api/tests", "src/bundle/tests", "src/cli/tests", "src/config/tests", "src/gateway/tests", "src/pipeline/tests", "src/rules/tests", "src/secure/tests"], vitest = true, e2e = ["all"] },
+  { glob = "models*.yaml", modules = ["config.loader"], python = ["ops/tests", "scripts/tests", "src/api/tests", "src/cli/tests", "src/config/tests", "src/extract/tests", "src/gateway/tests", "src/pipeline/tests"], vitest = true, e2e = ["all"] },
+  { glob = "eval/cases.yaml", python = ["data/tests", "scripts/tests"], vitest = true, e2e = ["all"], note = "run `make eval-check` locally" },
+  { glob = "eval/test.sha256", python = ["data/tests"], note = "run `make eval-check` locally" },
+  { glob = "eval/RESULTS.md", python = ["scripts/tests"], vitest = true, e2e = ["all"], note = "run `make eval-check` locally" },
+  { glob = "eval/**", note = "run `make eval-check` locally" },
+  { glob = "ops/alerts.yaml", python = ["ops/tests"] },
+  { glob = "docs/**", python = ["ops/tests", "scripts/tests"], vitest = true, e2e = ["all"] },
+  { glob = "spec/**", python = ["scripts/tests"], vitest = true, e2e = ["all"] },
+  { glob = "site/**", vitest = true, e2e = ["all"] },
+  { glob = "**/TODO.md", python = ["scripts/tests"], vitest = true, e2e = ["all"] },
+  { glob = "**/AGENTS.md", python = ["scripts/tests"] },
+  { glob = "README.md", python = ["scripts/tests/test_diagrams.py"] },
+  { glob = "CONTRIBUTING.md" },
+  { glob = "scripts/*.sh", python = ["scripts/tests"] },
+  { glob = ".claude/**" },
+  { glob = ".env.example" },
+  { glob = ".envrc" },
+  { glob = ".gitattributes" },
+  { glob = ".gitleaks.toml" },
+  { glob = "lefthook.yml" },
+]

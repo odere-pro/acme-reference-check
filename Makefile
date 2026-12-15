@@ -199,3 +199,7 @@ web-pack-check: ## Pack odere_ds and build a fixture app against the tarball onl
 .PHONY: hooks
 hooks: ## Install the git hooks of lefthook.yml in this clone: pre-commit lints the staged files, pre-push runs make verify
 	$(UV) lefthook install
+
+.PHONY: plan
+plan: ## Select the tests that a change can reach into out/plan.json: make plan [BASE=origin/main] [FULL=1]
+	$(UV) python scripts/select_tests.py --base $(if $(filter command line environment,$(origin BASE)),$(BASE),origin/main) $(if $(FULL),--full)
