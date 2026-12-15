@@ -29,9 +29,11 @@ A component gets all its text and numbers through props and slots. Thus it holds
 | [Legend](Legend/AGENTS.md) | The keys of a chart |
 | [Link](Link/AGENTS.md) | A link with a default look or a quiet look |
 | [ModeSwitch](ModeSwitch/AGENTS.md) | The button that switches between the dark mode and the light mode |
+| [PartNav](PartNav/AGENTS.md) | The links to the parts, with a counter |
 | [ProgressBar](ProgressBar/AGENTS.md) | A native progress bar with the dotted look |
 | [StatTiles](StatTiles/AGENTS.md) | Large value tiles |
 | [Table](Table/AGENTS.md) | A data table with a caption and number columns |
+| [Toc](Toc/AGENTS.md) | The links to the sections of one part |
 | [VisuallyHidden](VisuallyHidden/AGENTS.md) | Text for a screen reader only |
 
 ## Rules

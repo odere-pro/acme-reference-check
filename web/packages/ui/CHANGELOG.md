@@ -21,3 +21,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Add `DataTable` and `CopyButton`, with the `csv-table.ts` and `copy.ts` behaviours.
 - Add `FilterBar`, with the `filters.ts` behaviour.
 - Add the layouts `Frame`, `Part`, `Section` and `DocLayout`.
+- Add `Toc` and `PartNav`, with the `scrollspy.ts` behaviour.
