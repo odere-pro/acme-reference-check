@@ -62,7 +62,7 @@ A card that is too big goes back to its author. The `house-rules:slice-plan` ski
 | `docs` | The spec linter and the frontmatter check |
 | `regcheck` | The regulation checks of each declared regulation |
 
-`web-lint` and `web-test` need the web tools. Run `make web-setup` once, with the Node.js version of `web/.nvmrc`. The browser tests are not in `make check`: run `make web-e2e`, as the `web-e2e` task of CI does.
+`web-lint` and `web-test` need the web tools. Run `make web-setup` once, with the Node.js version of `web/.nvmrc`. The browser tests are not in `make check`: run `make web-e2e`, or `make web-e2e-changed` for the e2e tests that a change can reach.
 
 ## The PR body
 
@@ -128,6 +128,10 @@ To work the cards in one session, say "solo". To use the role team, say "role te
 
 ## Before each push
 
+1. Run `make hooks` one time in each clone. See [Git hooks](#git-hooks).
+2. While you work, run `make verify` (from card T4). It is the fast loop: it runs only the checks and the tests that your change can reach. `make why FILE=<path>` tells why a file selects its tests. [docs/test-plan.md](docs/test-plan.md) tells how the selector works.
+3. Before the push, run the full gate:
+
 ```bash
 make check
 make slice-check BASE=main REPORT=1
@@ -135,6 +139,16 @@ git ls-files | grep -ciE '\.docx$|(^|/)\.env$'
 ```
 
 The last command must print 0.
+
+### When to add the label `ci:full` to a PR
+
+CI on a PR runs only the tests that the change can reach. Add the label `ci:full` to run the full suite in CI when:
+
+- The change touches a shared test fixture or a test helper that many tests read.
+- You are not sure that the selector found each test that the change can reach.
+- The PR comes before a release.
+
+Run `gh pr edit <n> --add-label ci:full`. [docs/github-setup.md](docs/github-setup.md) lists the full-suite triggers.
 
 ## Git hooks
 
