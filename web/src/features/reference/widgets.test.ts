@@ -30,14 +30,24 @@ describe("reference widgets", () => {
             { text: "x|y", kind: "code" },
           ],
           [
-            { text: "**m**|n", kind: "markdown" },
+            { text: "**m**|n <UTC day>", kind: "markdown" },
             { text: "2", kind: "text" },
           ],
         ],
       }),
     ).toBe(
-      "| A | B |\n| --- | ---: |\n| a\\|b \\<c> | `x\\|y` |\n| **m**\\|n | 2 |",
+      "| A | B |\n| --- | ---: |\n| a\\|b \\<c> | `x\\|y` |\n| **m**\\|n \\<UTC day> | 2 |",
     );
+  });
+
+  it("R-S4 keeps a backtick of a code cell in the code span", () => {
+    expect(
+      tableMarkdown({
+        head: ["A"],
+        align: ["left"],
+        rows: [[{ text: "a`b", kind: "code" }]],
+      }),
+    ).toBe("| A |\n| --- |\n| `` a`b `` |");
   });
 
   it("R-S4 renders the OpenAPI table and links the schema", async () => {
@@ -56,6 +66,7 @@ describe("reference widgets", () => {
     expect(html).toContain("a | b");
     expect(html).toContain("<code>refgap check</code>");
     expect(html).toMatch(/<td[^>]*>1<\/td>/);
+    expect(html).toContain("<th>Value when empty</th>");
   });
 
   it("R-S4 renders the make targets and the usage text", async () => {

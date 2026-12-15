@@ -3,8 +3,12 @@ import type { Cell, Table } from "./reference";
 const escaped = (text: string): string => text.replace(/([|<\\])/g, "\\$1");
 
 function cellText(cell: Cell): string {
-  if (cell.kind === "code") return `\`${cell.text.replace(/\|/g, "\\|")}\``;
-  if (cell.kind === "markdown") return cell.text.replace(/\|/g, "\\|");
+  if (cell.kind === "code") {
+    const body = cell.text.replace(/\|/g, "\\|");
+    return body.includes("`") ? `\`\` ${body} \`\`` : `\`${body}\``;
+  }
+  if (cell.kind === "markdown")
+    return cell.text.replace(/\|/g, "\\|").replace(/</g, "\\<");
   return escaped(cell.text);
 }
 
