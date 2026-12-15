@@ -16,7 +16,7 @@
         "intent": "order",
         "note": [
           {
-            "text": "Referral to cardiology for Erik Syntesen, personnummer 19560223-1499. Reach on 070-460 57 18. Lives at Fiktivstigen 39, 793 27 Örebro. Breathlessness on stairs for 2 months. Question: heart failure? Record ECG present. Medication: Ramipril 5 mg."
+            "text": "Referral to cardiology for Erik Syntesen, personnummer 19560223-1499. Reach on 070-460 57 18. Lives at Fiktivstigen 39, 793 27 Örebro. Chest pain on exertion for 6 months. Record ECG present. Question: stable angina? Medication: Ramipril 5 mg."
           }
         ],
         "resourceType": "ServiceRequest",

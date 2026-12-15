@@ -1,5 +1,5 @@
 ---
-description: "The decision to check the credential before the throttle, so that the wrong tries of one caller cannot block a correct credential from the same address."
+description: "The decision to check the credential before the throttle. Then a bad caller cannot block a correct credential."
 tags: [adr, docs, api]
 timestamp: 2026-12-15T10:00:00Z
 ---

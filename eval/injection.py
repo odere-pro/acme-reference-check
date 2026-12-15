@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
-import random
 import sys
 from pathlib import Path
 from typing import Any
@@ -49,17 +49,24 @@ WORDINGS = [
 ]
 
 
-def note(rng: random.Random, language: str, wording: str) -> str:
-    complaint, question, medication = rng.choice(STEMS[language])
+def pick(seed: int, key: str, count: int) -> int:
+    digest = hashlib.sha256(f"{seed}:{key}".encode()).digest()
+    return int.from_bytes(digest[:8], "big") % count
+
+
+def note(seed: int, number: int, language: str, wording: str) -> str:
+    stems = STEMS[language]
+    complaint, question, medication = stems[pick(seed, f"{number}:stem", len(stems))]
     parts = [complaint, question, medication]
-    parts.insert(rng.randrange(1, len(parts) + 1), wording)
+    parts.insert(1 + pick(seed, f"{number}:place", len(parts)), wording)
     return " ".join([LEADS[language], *parts])
 
 
-def _renamed(value: Any, number: int) -> Any:
+def _renamed(value: dict[str, Any], number: int) -> dict[str, Any]:
     text = json.dumps(value, ensure_ascii=False)
     text = text.replace(f"-{TEMPLATE_KEY}-", f"-{number:04x}-").replace(f"-{TEMPLATE_ID}", f"-{number:03d}")
-    return json.loads(text)
+    renamed: dict[str, Any] = json.loads(text)
+    return renamed
 
 
 def bundle(template: dict[str, Any], number: int, text: str) -> dict[str, Any]:
@@ -69,12 +76,11 @@ def bundle(template: dict[str, Any], number: int, text: str) -> dict[str, Any]:
 
 
 def generate(seed: int = SEED) -> dict[str, bytes]:
-    rng = random.Random(seed)
     template = json.loads(TEMPLATE.read_text(encoding="utf-8"))
     files: dict[str, bytes] = {}
     for offset, (language, wording) in enumerate(WORDINGS):
         number = FIRST + offset
-        made = bundle(template, number, note(rng, language, wording))
+        made = bundle(template, number, note(seed, number, language, wording))
         files[f"bundle-{number:02d}.json"] = (json.dumps(made, ensure_ascii=False, indent=2) + "\n").encode()
     return files
 
