@@ -6,7 +6,8 @@ const OLD_PORT = Number(process.env["PARITY_PORT"] ?? 4392);
 export default defineConfig({
   testDir: "parity",
   testMatch: "**/*.test.ts",
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: !!process.env["CI"],
   retries: 0,
   reporter: process.env["CI"] ? "github" : "list",
@@ -25,7 +26,6 @@ export default defineConfig({
     {
       command: `python3 -m http.server ${OLD_PORT} --bind 127.0.0.1 --directory ../site`,
       url: `http://127.0.0.1:${OLD_PORT}/`,
-      stderr: "ignore",
       reuseExistingServer: false,
     },
   ],

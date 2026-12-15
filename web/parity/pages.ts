@@ -17,18 +17,28 @@ export type Facts = {
   text: string;
 };
 
+const KNOWN = /\/diagrams\/[\w-]+\.svg$/;
+
 export async function open(
   page: Page,
   url: string,
   width: number,
   mode: string,
 ): Promise<void> {
+  const failed: string[] = [];
+  page.on("requestfailed", (request) => failed.push(request.url()));
+  page.on("response", (response) => {
+    if (response.status() >= 400 && !KNOWN.test(response.url()))
+      failed.push(`${response.status()}: ${response.url()}`);
+  });
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript((value) => {
     localStorage.setItem("theme", value);
   }, mode);
   await page.goto(url, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
+  if (failed.length > 0)
+    throw new Error(`the page did not load: ${failed.join(", ")}`);
 }
 
 export function facts(page: Page): Promise<Facts> {
@@ -49,7 +59,7 @@ export function facts(page: Page): Promise<Facts> {
           .map((cell) => squash(cell.textContent))
           .join("|"),
       )
-      .filter((row) => !/^-+(\|-+)*$/.test(row));
+      .filter((row) => !/^:?-{3,}:?(\|:?-{3,}:?)*$/.test(row));
     const text = main.innerText;
     const numbers = [...new Set(text.match(/\d+(?:[.,]\d+)*%?/g) ?? [])];
     return { headings, rows, numbers, text };

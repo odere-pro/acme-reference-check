@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import io
 import re
 import subprocess
@@ -28,7 +29,7 @@ def is_excluded(name: str) -> bool:
 def bundle(ref: str, out: Path, root: Path = ROOT, dist: Path | None = None) -> list[str]:
     dist = dist or root / DIST
     if not (dist / "index.html").is_file():
-        raise FileNotFoundError("the dist folder has no index.html: run make web-build first", str(dist))
+        raise FileNotFoundError(errno.ENOENT, "the dist folder has no index.html: run make web-build first", str(dist))
     pages = sorted(p for p in dist.rglob("*") if p.is_file())
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(tracked_zip(ref, root))) as source, zipfile.ZipFile(out, "w") as target:

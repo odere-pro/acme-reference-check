@@ -21,6 +21,7 @@ test("R-S4 the home page has each heading, table row and number of the old page"
   const found = await watch(page);
   await open(page, "", 1280, "dark");
   const after = await facts(page);
+  await old.close();
   expect(after.text).not.toContain("{{");
   expect(found.problems).toEqual([]);
   expect(before.headings.length).toBeGreaterThan(0);
@@ -41,11 +42,11 @@ for (const width of WIDTHS)
       await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
       await expect(old.locator("html")).toHaveAttribute("data-theme", mode);
       const options = { animations: "disabled", caret: "hide" } as const;
-      const ratio = await differ(
-        await browser.newPage(),
-        await old.screenshot(options),
-        await page.screenshot(options),
-      );
+      const before = await old.screenshot(options);
+      const after = await page.screenshot(options);
+      await old.goto("about:blank");
+      const ratio = await differ(old, before, after);
+      await old.close();
       info.annotations.push({ type: "diff", description: ratio.toFixed(4) });
       expect(ratio).toBeLessThanOrEqual(LIMIT);
     });
