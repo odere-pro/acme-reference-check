@@ -7,8 +7,9 @@ BASE ?= HEAD
 FM_BASE ?= origin/main
 COV_MIN ?= 85
 RUNS ?= 5
-TEST_CPU_BUDGET ?= 90
+TEST_CPU_BUDGET ?= 150
 TEST_WALL_CEILING ?= 300
+PYTEST_WORKERS ?= 4
 BUNDLE ?= data/synthetic/bundle-08.json
 EVAL_MODEL ?= $(or $(MODEL),local/gemma4:e4b-mlx)
 SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u ROUTER_API_KEY -u REFGAP_PROVIDER -u REFGAP_MODEL -u REFGAP_TLS_CERT -u REFGAP_TLS_KEY
@@ -41,6 +42,8 @@ test: ## Offline tests with a coverage gate, in a CPU time budget: TEST_CPU_BUDG
 
 test-run: ## The tests of make test without the budget; no sockets, no model keys
 	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q
+
+test-run test-fast: export PYTEST_ADDOPTS += -n $(PYTEST_WORKERS) --dist worksteal
 
 test-fast: ## Offline tests, stop at the first failure, no coverage
 	$(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket -x -q
