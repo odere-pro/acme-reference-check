@@ -17,6 +17,7 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 | Folder or file | What it holds |
 |---|---|
 | `tokens/` | The design tokens in Design Tokens Community Group (DTCG) form, the build to `tokens.css` and the token lint. See [tokens/AGENTS.md](tokens/AGENTS.md) |
+| `theme/` | The global theme: fonts, base styles, type, code classes and print. See [theme/AGENTS.md](theme/AGENTS.md) |
 | `index.ts` | The public API. Another package imports only from this file and from the paths in `exports` of `package.json` |
 | `CHANGELOG.md` | The changes of each version. The version follows semantic versioning (semver) |
 
@@ -33,4 +34,4 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 | `npm run tokens` | Writes `tokens/tokens.css` from `tokens/tokens.json` |
 | `npm run lint:tokens` | Finds each `var(--ui-*)` that has no token |
 | `npm test` | Runs the Vitest tests |
-| `npm run typecheck` | Runs the TypeScript check in strict mode |
+| `npm run typecheck` | Runs `astro check` on the package |

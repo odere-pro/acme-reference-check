@@ -11,7 +11,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node"]
+    "types": ["node", "vitest/config"]
   },
   "include": ["**/*.ts"],
   "exclude": ["node_modules", "dist"]
