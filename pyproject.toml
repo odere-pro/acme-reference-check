@@ -36,6 +36,7 @@ dev = [
     "httpx==0.29.0",
     "import-linter>=2.1",
     "lefthook==2.3.3",
+    "pytest-xdist>=3.8",
 ]
 
 [build-system]
