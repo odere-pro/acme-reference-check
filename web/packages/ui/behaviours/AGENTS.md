@@ -17,6 +17,8 @@ The logic is easy to test without a browser. The same logic can serve another co
 | File | What it does |
 |---|---|
 | `charts.ts` | The maths of the charts: the scale of a stacked bar and of a bullet bar, the percent with half to even, the first number of a text and the goal of a target |
+| `copy.ts` | Copies the text of a code block and shows the done text or the failed text, then the label again |
+| `csv-table.ts` | Reads comma separated values (CSV) into rows and records. A doubled quote is one quote |
 | `progress.ts` | Finds the percent of the page that the reader passed, and sets the `value` of each progress bar and its text |
 | `mode.ts` | Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key `theme` |
 
