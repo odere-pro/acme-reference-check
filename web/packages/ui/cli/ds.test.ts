@@ -2,7 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { run } from "./ds.ts";
+import { registry } from "../workbench/registry-files.ts";
+import { patterns } from "../workbench/patterns.ts";
+import { collect } from "../workbench/registry.ts";
+import { patternNames, run, sources } from "./ds.ts";
 
 let top: string;
 let pkg: string;
@@ -28,7 +31,7 @@ function part(group: string, name: string, fixtures: string[]): void {
   );
   put(
     join(dir, "AGENTS.md"),
-    `---\ndescription: "x"\n---\n\n# ${name}\n\n**Bottom line:** A short label of ${name}.\n\n## Why\n`,
+    `---\ndescription: "x"\n---\n\n# ${name}\n\n**Bottom line:** A short label of ${name}.  \n\n## Why\n`,
   );
 }
 
@@ -45,6 +48,7 @@ beforeEach(() => {
   part("layouts", "Frame", ["default", "long"]);
   put(join(pkg, "components", "Badge", "Dot.astro"), "<i />");
   put(join(pkg, "workbench", "patterns", "FilteredTable.astro"), "<div />");
+  put(join(pkg, "workbench", "patterns", "CodeCopy.astro"), "<div />");
   put(
     join(site, "pages", "index.astro"),
     '---\nimport { Badge, DataTable } from "odere_ds";\n---\n<Badge label="a" />\n<p>Badge</p>\n<DataTable rows={[]} /><Badge\n  label="b"\n/>\n',
@@ -54,6 +58,14 @@ beforeEach(() => {
     'import type { BadgeTone } from "odere_ds";\n',
   );
   put(join(site, "pages", "notes.md"), "<Badge />\n");
+  put(
+    join(site, "pages", "home.astro"),
+    '---\nimport {\n  Badge,\n  Frame as UiFrame,\n} from "odere_ds";\nimport Frame from "../layouts/Frame.astro";\nconst note = "Frame from odere_ds";\n---\n<Frame>\n<UiFrame title="x"><Badge/></UiFrame>\n</Frame>\n',
+  );
+  put(
+    join(site, "lib", "chip.tsx"),
+    'import { DataTable as Grid } from "odere_ds";\nexport const chip = <Grid rows={[]} />;\n',
+  );
 });
 
 afterEach(() => {
@@ -68,6 +80,7 @@ describe("ds command", () => {
       "component Badge components/badge/",
       "component DataTable components/data-table/",
       "layout Frame layouts/frame/",
+      "pattern CodeCopy patterns/code-copy/",
       "pattern FilteredTable patterns/filtered-table/",
       "",
     ]);
@@ -80,6 +93,7 @@ describe("ds command", () => {
       { name: "Frame", kind: "layout", page: "layouts/frame/" },
     ]);
     expect(data.patterns).toEqual([
+      { name: "CodeCopy", page: "patterns/code-copy/" },
       { name: "FilteredTable", page: "patterns/filtered-table/" },
     ]);
     expect(data.pages).toContain("components/badge/pass/");
@@ -118,11 +132,13 @@ describe("ds command", () => {
   });
 
   it("R-S6 finds each use of a component in the site, with the file and the line", () => {
-    const json = ds("usage", "Badge", "--json");
+    const json = ds("--json", "usage", "Badge");
     expect(json.code).toBe(0);
     expect(JSON.parse(json.out)).toEqual({
       name: "Badge",
       uses: [
+        { file: "pages/home.astro", line: 3 },
+        { file: "pages/home.astro", line: 10 },
         { file: "pages/index.astro", line: 2 },
         { file: "pages/index.astro", line: 4 },
         { file: "pages/index.astro", line: 6 },
@@ -130,8 +146,12 @@ describe("ds command", () => {
     });
     expect(json.out).not.toContain("label");
     expect(ds("usage", "DataTable").out).toBe(
-      "pages/index.astro:2\npages/index.astro:6\n",
+      "lib/chip.tsx:1\nlib/chip.tsx:2\npages/index.astro:2\npages/index.astro:6\n",
     );
+    expect(ds("usage", "Frame").out).toBe(
+      "pages/home.astro:4\npages/home.astro:10\n",
+    );
+    rmSync(join(site, "pages", "home.astro"));
     expect(ds("usage", "Frame", "--json").out).toBe(
       '{"name":"Frame","uses":[]}\n',
     );
@@ -146,11 +166,31 @@ describe("ds command", () => {
       ["usage"],
       ["usage", "Nothing", "--json"],
       ["list", "extra"],
+      ["show", "Badge", "extra"],
     ]) {
       const result = ds(...args);
       expect(result.code, args.join(" ")).toBe(2);
       expect(result.out).toBe("");
       expect(result.err).toMatch(/^ds: /);
     }
+  });
+
+  it("R-S6 gives the code 2 when the site folder is missing", () => {
+    rmSync(site, { recursive: true });
+    const result = ds("usage", "Badge");
+    expect(result.code).toBe(2);
+    expect(result.err).toBe(`ds: no site folder ${site}\n`);
+  });
+
+  it("R-S6 reads the same components, fixtures and patterns as the workbench", () => {
+    const real = join(import.meta.dirname, "..");
+    const shape = (entries: typeof registry) =>
+      entries.map((entry) => [
+        entry.name,
+        entry.kind,
+        Object.keys(entry.fixtures),
+      ]);
+    expect(shape(collect(sources(real)))).toEqual(shape(registry));
+    expect(patternNames(real)).toEqual(patterns.map((item) => item.name));
   });
 });

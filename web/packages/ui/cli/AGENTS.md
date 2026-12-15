@@ -1,5 +1,5 @@
 ---
-description: "The ds command of odere_ds: ds serve builds the site, serves web/dist on 127.0.0.1 and builds again after a change."
+description: "The ds command of odere_ds: list, show, usage and the work loop ds serve."
 tags: [agents, design]
 timestamp: 2026-12-15T15:40:00Z
 ---
@@ -37,9 +37,9 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 - **`ds` command:**
   - `list` gives each component, layout and pattern with its page, and `--json` adds each page of `workbench.json`.
   - `show <Name>` gives the kind, the page, the folder, the fixture names, the props from `X.types.ts` and the Bottom line of the folder `AGENTS.md`.
-  - `usage <Name>` gives each file and line in the site that imports the component from `odere_ds` or uses its tag.
+  - `usage <Name>` reads each `.astro`, `.ts` and `.tsx` file of the site with the TypeScript compiler. It finds each import of the component from `odere_ds`, also with an alias or on more than one line. Then it finds each line with the tag of the local name. A component of the same name from another file does not count. Item "Use one scan" of [workbench/TODO.md](../workbench/TODO.md) moves this scan to card W23b.
   - The output has names, paths, line numbers and codes only. It has no fixture value and no file text.
-  - The exit code is 0 for a result and 2 for bad use, for example an unknown name. A failed check gives 1.
-  - Node does not strip the types of a file under `node_modules`. Thus the `bin` entry runs in this repo, where `odere_ds` is a link to the package folder. A packed copy needs a JavaScript build of the command first.
+  - The exit code is 0 for a result and 2 for bad use, for example an unknown name or no site folder. Card W28b adds the code 1 for a failed check.
+  - Node does not strip the types of a file under `node_modules`. Thus the `bin` entry runs in this repo, where `odere_ds` is a link to the package folder. The `files` list of `package.json` does not hold `cli/`, so a packed copy has no `ds` command. It needs a JavaScript build of the command first.
 - **Gate:** `make ds-serve ARGS="--once"` builds, serves, sends one request to the base path and stops. It fails when the build fails or the status is not 200.
 - **Tests:** each test title starts with `R-S6`. The tests use a temp folder, a temp copy of `tokens.json`, a fake build and a fake watch. They do not run `astro build`.
