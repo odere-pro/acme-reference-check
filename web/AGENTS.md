@@ -16,7 +16,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 
 | File | What it holds |
 |---|---|
-| `.nvmrc` | The Node.js version: 22, the long-term support (LTS) line |
+| `.nvmrc` | The Node.js version: 26, the active long-term support (LTS) line |
 | `package.json`, `pnpm-lock.yaml` | The exact versions of the tools, and the pnpm version in `packageManager` |
 | `pnpm-workspace.yaml` | The workspace `packages/ui` and the install rules of pnpm: exact versions on add, a stop on a wrong Node.js version or a missing peer dependency, and no build script of a dependency. `allowBuilds` is the allow list of build scripts. It is empty, because no dependency needs its build script |
 | `.npmrc` | The registry. pnpm reads only the registry and the login keys from this file, so the install rules are in `pnpm-workspace.yaml` |
@@ -30,7 +30,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `public/favicon.svg`, `public/favicon.ico` | The icon of the site. `layouts/Frame.astro` links both |
 | `src/pages/index.astro` | The one page of the presentation: the Frame of `odere_ds` with the PartNav, the ProgressBar, the author links and the ModeSwitch on the left, each part of `features/presentation/home.ts` in the main column, and one Toc for each part on the right. The title stays "Referral completeness check", because `e2e/home.test.ts` checks it. `features/presentation/page.test.ts` tests the page |
 | `src/pages/openapi.json.ts` | The OpenAPI schema of the code as a file of the site. The `{{openapi}}` widget links it |
-| `src/pages/diagrams/[name].svg.ts` | Each SVG of `docs/diagrams/` as a file of the site. The Markdown of `docs/system-design.md` shows a diagram as an image at `diagrams/<name>.svg`. `features/presentation/diagrams.test.ts` tests it |
+| `src/pages/diagrams/[name].svg.ts` | Each SVG of `docs/diagrams/` as a file of the site: the source files that links open. The pages draw each diagram inline with the `{{diagram}}` widget. `features/presentation/diagrams.test.ts` tests it |
 | `src/pages/data/[name].csv.ts` | One download file for each CSV file of the site data. A widget links it with `features/presentation/Source.astro` |
 | `src/content.config.ts`, `src/pages/docs/[...slug].astro` | The collections of `docs/` and `docs/adr/`, and one page for each doc. See `src/features/docs-pages/AGENTS.md` |
 | `src/data/` | `schema.ts` and `load.ts`: the Zod schemas of the site data. `index.ts` loads the data, and `pages/index.astro` imports it, so a missing file, an extra file or bad data stops the build. Each page that uses the site data imports it from `src/data`. Do not remove the import in `pages/index.astro`: it is the build gate. `scripts/site_export.py` writes the JSON and CSV files here. They are not in Git. `csv.ts` gives the text of each CSV file. `tests/fixtures/` holds a synthetic test personal identity number, which the schema must refuse, and the synthetic site data of the widget tests |

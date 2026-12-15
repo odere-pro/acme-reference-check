@@ -5,7 +5,7 @@ export type Attrs = Record<string, string | true>;
 export type UiNode =
   | { type: "text"; value: string }
   | { type: "element"; tag: string; attrs: Attrs; children: UiNode[] }
-  | { type: "widget"; name: string; arg: string };
+  | { type: "widget"; name: string; arg: string; caption?: string };
 
 const WIDGET = /^\{\{([\w-]+)(?:: ([^}]+))?\}\}$/;
 const WIDGET_LIKE = /^\{\{[\s\S]*\}\}$/;

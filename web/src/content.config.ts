@@ -5,7 +5,7 @@ import { docFrontmatter } from "./features/docs-pages/frontmatter";
 export const collections = {
   docs: defineCollection({
     loader: glob({
-      pattern: ["**/*.md", "!adr/**", "!ai-inventory.md"],
+      pattern: ["**/*.md", "!adr/**", "!plan/**", "!ai-inventory.md"],
       base: "../docs",
     }),
     schema: docFrontmatter,
