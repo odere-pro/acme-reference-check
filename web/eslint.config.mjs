@@ -22,7 +22,7 @@ export default defineConfig(
   {
     ignores: [
       "dist/",
-      ".astro/",
+      "**/.astro/",
       "node_modules/",
       "coverage/",
       "test-results/",

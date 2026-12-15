@@ -75,8 +75,8 @@ afterEach(() => {
 });
 
 describe("ds command", () => {
-  it("R-S6 lists each component, layout, pattern and page as text or JSON", () => {
-    const text = ds("list");
+  it("R-S6 lists each component, layout, pattern and page as text or JSON", async () => {
+    const text = await ds("list");
     expect(text.code).toBe(0);
     expect(text.out.split("\n")).toEqual([
       "component Badge components/badge/",
@@ -86,7 +86,7 @@ describe("ds command", () => {
       "pattern FilteredTable patterns/filtered-table/",
       "",
     ]);
-    const json = ds("list", "--json");
+    const json = await ds("list", "--json");
     expect(json.code).toBe(0);
     const data = JSON.parse(json.out);
     expect(data.components).toEqual([
@@ -104,8 +104,8 @@ describe("ds command", () => {
     expect(data.pages.slice(-2)).toEqual(["site/", "changes/"]);
   });
 
-  it("R-S6 shows the props, the fixtures, the page and the summary of a component", () => {
-    const json = ds("show", "Badge", "--json");
+  it("R-S6 shows the props, the fixtures, the page and the summary of a component", async () => {
+    const json = await ds("show", "Badge", "--json");
     expect(json.code).toBe(0);
     expect(JSON.parse(json.out)).toEqual({
       name: "Badge",
@@ -120,7 +120,7 @@ describe("ds command", () => {
       summary: "A short label of Badge.",
     });
     expect(json.out).not.toContain("SECRET-TEXT");
-    const text = ds("show", "Frame");
+    const text = await ds("show", "Frame");
     expect(text.code).toBe(0);
     expect(text.out).toBe(
       [
@@ -134,12 +134,12 @@ describe("ds command", () => {
     );
   });
 
-  it("R-S6 finds each use of a component in the site, with the file and the line", () => {
+  it("R-S6 finds each use of a component in the site, with the file and the line", async () => {
     put(
       join(site, "lib", "types.ts"),
       'import type { Badge } from "odere_ds";\nimport { type Badge as B } from "odere_ds";\n',
     );
-    const json = ds("--json", "usage", "Badge");
+    const json = await ds("--json", "usage", "Badge");
     expect(json.code).toBe(0);
     expect(JSON.parse(json.out)).toEqual({
       name: "Badge",
@@ -152,19 +152,19 @@ describe("ds command", () => {
       ],
     });
     expect(json.out).not.toContain("label");
-    expect(ds("usage", "DataTable").out).toBe(
+    expect((await ds("usage", "DataTable")).out).toBe(
       "lib/chip.tsx:1\nlib/chip.tsx:2\npages/index.astro:2\npages/index.astro:6\n",
     );
-    expect(ds("usage", "Frame").out).toBe(
+    expect((await ds("usage", "Frame")).out).toBe(
       "pages/home.astro:4\npages/home.astro:10\n",
     );
     rmSync(join(site, "pages", "home.astro"));
-    expect(ds("usage", "Frame", "--json").out).toBe(
+    expect((await ds("usage", "Frame", "--json")).out).toBe(
       '{"name":"Frame","uses":[]}\n',
     );
   });
 
-  it("R-S6 gives the code 2 and a usage line for bad use", () => {
+  it("R-S6 gives the code 2 and a usage line for bad use", async () => {
     for (const args of [
       [],
       ["paint"],
@@ -175,21 +175,21 @@ describe("ds command", () => {
       ["list", "extra"],
       ["show", "Badge", "extra"],
     ]) {
-      const result = ds(...args);
+      const result = await ds(...args);
       expect(result.code, args.join(" ")).toBe(2);
       expect(result.out).toBe("");
       expect(result.err).toMatch(/^ds: /);
     }
   });
 
-  it("R-S6 gives the code 2 when the site folder is missing", () => {
+  it("R-S6 gives the code 2 when the site folder is missing", async () => {
     rmSync(site, { recursive: true });
-    const result = ds("usage", "Badge");
+    const result = await ds("usage", "Badge");
     expect(result.code).toBe(2);
     expect(result.err).toBe(`ds: no site folder ${site}\n`);
   });
 
-  it("R-S6 reads the same components, fixtures and patterns as the workbench", () => {
+  it("R-S6 reads the same components, fixtures and patterns as the workbench", async () => {
     const real = join(import.meta.dirname, "..");
     const shape = (entries: typeof registry) =>
       entries.map((entry) => [
@@ -199,11 +199,11 @@ describe("ds command", () => {
       ]);
     expect(shape(collect(sources(real)))).toEqual(shape(registry));
     expect(patternNames(real)).toEqual(patterns.map((item) => item.name));
-    const listed = run(["list", "--json"], { pkg: real, site });
+    const listed = await run(["list", "--json"], { pkg: real, site });
     expect(JSON.parse(listed.out).pages).toEqual(endpoint.pages);
   });
 
-  it("R-S6 runs under plain Node, with no Vite and no import.meta.glob", () => {
+  it("R-S6 runs under plain Node, with no Vite and no import.meta.glob", async () => {
     const real = join(import.meta.dirname, "..");
     const result = spawnSync(
       process.execPath,
@@ -213,6 +213,13 @@ describe("ds command", () => {
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     expect(JSON.parse(result.stdout).pages).toEqual(endpoint.pages);
+    const token = spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, "cli-ds.ts"), "token", "get", "core.space.1"],
+      { encoding: "utf8" },
+    );
+    expect(token.stderr).toBe("");
+    expect(token.stdout).toMatch(/^core\.space\.1 dimension /);
     const bad = spawnSync(
       process.execPath,
       [join(import.meta.dirname, "cli-ds.ts"), "paint"],

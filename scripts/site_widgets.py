@@ -146,6 +146,7 @@ TODO_GROUPS = (
             "web/src/features/docs-pages",
             "web/packages/ui/workbench",
             "web/packages/ui/behaviours",
+            "web/packages/ui/cli",
         ),
     ),
 )
