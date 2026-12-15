@@ -1,0 +1,17 @@
+- main:
+  - table "Results of each run":
+    - caption: Results of each run
+    - rowgroup:
+      - row "Case Result Time (s)":
+        - columnheader "Case"
+        - columnheader "Result"
+        - columnheader "Time (s)"
+    - rowgroup:
+      - row "case-01 PASS 1.2":
+        - cell "case-01"
+        - cell "PASS"
+        - cell "1.2"
+      - row "case-02 FAIL 0.9":
+        - cell "case-02"
+        - cell "FAIL"
+        - cell "0.9"

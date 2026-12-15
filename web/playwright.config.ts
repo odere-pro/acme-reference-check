@@ -8,6 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env["CI"],
   retries: 0,
+  snapshotPathTemplate: "{testDir}/aria/{arg}{ext}",
+  updateSnapshots: process.env["CI"] ? "none" : "missing",
   reporter: process.env["CI"] ? "github" : "list",
   use: {
     baseURL: `http://127.0.0.1:${PORT}/acme-reference-check/`,

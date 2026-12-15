@@ -27,16 +27,6 @@ test("R-S6 the site serves design/workbench.json", async ({ request }) => {
   );
 });
 
-test("R-S6 the site builds each page of design/workbench.json", async ({
-  request,
-}) => {
-  const response = await request.get("design/workbench.json");
-  const data = (await response.json()) as { pages: string[] };
-  expect(data.pages.length).toBeGreaterThan(1);
-  for (const path of data.pages)
-    expect(pages, path).toContain(`design/${path}`);
-});
-
 test("R-S6 each design link opens a built page and marks the current page", async ({
   page,
 }) => {

@@ -1,0 +1,126 @@
+- main:
+  - paragraph: component
+  - heading "Table" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of Table, from Table.types.ts":
+    - caption: The props of Table, from Table.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "head string[] no [\"Case\",\"Result\",\"Time (s)\"]":
+        - cell "head"
+        - cell "string[]"
+        - cell "no"
+        - cell "[\"Case\",\"Result\",\"Time (s)\"]"
+      - row "rows string[][] no [[\"case-01\",\"PASS\",\"1.2\"],[\"case-02\",\"…":
+        - cell "rows"
+        - cell "string[][]"
+        - cell "no"
+        - cell "[[\"case-01\",\"PASS\",\"1.2\"],[\"case-02\",\"…"
+      - row "caption string yes \"Results of each run\"":
+        - cell "caption"
+        - cell "string"
+        - cell "yes"
+        - cell "\"Results of each run\""
+      - row "numeric number[] yes [2]":
+        - cell "numeric"
+        - cell "number[]"
+        - cell "yes"
+        - cell "[2]"
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - table "Results of each run":
+    - caption: Results of each run
+    - rowgroup:
+      - row "Case Result Time (s)":
+        - columnheader "Case"
+        - columnheader "Result"
+        - columnheader "Time (s)"
+    - rowgroup:
+      - row "case-01 PASS 1.2":
+        - cell "case-01"
+        - cell "PASS"
+        - cell "1.2"
+      - row "case-02 FAIL 0.9":
+        - cell "case-02"
+        - cell "FAIL"
+        - cell "0.9"
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - table "Results of each run in a long batch, with long values that wrap":
+    - caption: Results of each run in a long batch, with long values that wrap
+    - rowgroup:
+      - row "Case Result Time (s) Note":
+        - columnheader "Case"
+        - columnheader "Result"
+        - columnheader "Time (s)"
+        - columnheader "Note"
+    - rowgroup:
+      - row "case-01 FAIL 0.5 A long note for case 1 that must wrap in a narrow column":
+        - cell "case-01"
+        - cell "FAIL"
+        - cell "0.5"
+        - cell "A long note for case 1 that must wrap in a narrow column"
+      - row "case-02 PASS 0.6 A long note for case 2 that must wrap in a narrow column":
+        - cell "case-02"
+        - cell "PASS"
+        - cell "0.6"
+        - cell "A long note for case 2 that must wrap in a narrow column"
+      - row "case-03 PASS 0.7 A long note for case 3 that must wrap in a narrow column":
+        - cell "case-03"
+        - cell "PASS"
+        - cell "0.7"
+        - cell "A long note for case 3 that must wrap in a narrow column"
+      - row "case-04 PASS 0.8 A long note for case 4 that must wrap in a narrow column":
+        - cell "case-04"
+        - cell "PASS"
+        - cell "0.8"
+        - cell "A long note for case 4 that must wrap in a narrow column"
+      - row "case-05 FAIL 0.9 A long note for case 5 that must wrap in a narrow column":
+        - cell "case-05"
+        - cell "FAIL"
+        - cell "0.9"
+        - cell "A long note for case 5 that must wrap in a narrow column"
+      - row "case-06 PASS 1.0 A long note for case 6 that must wrap in a narrow column":
+        - cell "case-06"
+        - cell "PASS"
+        - cell "1.0"
+        - cell "A long note for case 6 that must wrap in a narrow column"
+      - row "case-07 PASS 1.1 A long note for case 7 that must wrap in a narrow column":
+        - cell "case-07"
+        - cell "PASS"
+        - cell "1.1"
+        - cell "A long note for case 7 that must wrap in a narrow column"
+      - row "case-08 PASS 1.2 A long note for case 8 that must wrap in a narrow column":
+        - cell "case-08"
+        - cell "PASS"
+        - cell "1.2"
+        - cell "A long note for case 8 that must wrap in a narrow column"
+      - row "case-09 FAIL 1.3 A long note for case 9 that must wrap in a narrow column":
+        - cell "case-09"
+        - cell "FAIL"
+        - cell "1.3"
+        - cell "A long note for case 9 that must wrap in a narrow column"
+      - row "case-10 PASS 1.4 A long note for case 10 that must wrap in a narrow column":
+        - cell "case-10"
+        - cell "PASS"
+        - cell "1.4"
+        - cell "A long note for case 10 that must wrap in a narrow column"
+      - row "case-11 PASS 1.5 A long note for case 11 that must wrap in a narrow column":
+        - cell "case-11"
+        - cell "PASS"
+        - cell "1.5"
+        - cell "A long note for case 11 that must wrap in a narrow column"
+      - row "case-12 PASS 1.6 A long note for case 12 that must wrap in a narrow column":
+        - cell "case-12"
+        - cell "PASS"
+        - cell "1.6"
+        - cell "A long note for case 12 that must wrap in a narrow column"

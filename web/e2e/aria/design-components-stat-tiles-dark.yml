@@ -1,0 +1,58 @@
+- main:
+  - paragraph: component
+  - heading "StatTiles" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of StatTiles, from StatTiles.types.ts":
+    - caption: The props of StatTiles, from StatTiles.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - 'row "tiles Tile[] no [{\"name\":\"First measure\",\"value\":\"95%\"…"':
+        - cell "tiles"
+        - cell "Tile[]"
+        - cell "no"
+        - 'cell "[{\"name\":\"First measure\",\"value\":\"95%\"…"'
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - paragraph: First measure
+  - paragraph: 95%
+  - paragraph: The share of items that pass
+  - paragraph: "Before: 0% · Goal: 95% or more"
+  - paragraph: Second measure
+  - paragraph: 4%
+  - paragraph: 1 of 25 items failed
+  - paragraph: "Before: 0% · Goal: 10% or less"
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - paragraph: Measure 1 with a long name that wraps
+  - paragraph: 90.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 2 with a long name that wraps
+  - paragraph: 91.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 3 with a long name that wraps
+  - paragraph: 92.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 4 with a long name that wraps
+  - paragraph: 93.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 5 with a long name that wraps
+  - paragraph: 94.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 6 with a long name that wraps
+  - paragraph: 95.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"

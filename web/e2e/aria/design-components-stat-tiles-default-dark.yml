@@ -1,0 +1,9 @@
+- main:
+  - paragraph: First measure
+  - paragraph: 95%
+  - paragraph: The share of items that pass
+  - paragraph: "Before: 0% · Goal: 95% or more"
+  - paragraph: Second measure
+  - paragraph: 4%
+  - paragraph: 1 of 25 items failed
+  - paragraph: "Before: 0% · Goal: 10% or less"

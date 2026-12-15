@@ -1,0 +1,48 @@
+- main:
+  - paragraph: layout
+  - heading "Part" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of Part, from Part.types.ts":
+    - caption: The props of Part, from Part.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "id string no \"overview\"":
+        - cell "id"
+        - cell "string"
+        - cell "no"
+        - cell "\"overview\""
+      - row "number string no \"1\"":
+        - cell "number"
+        - cell "string"
+        - cell "no"
+        - cell "\"1\""
+      - row "kicker string no \"Part 1\"":
+        - cell "kicker"
+        - cell "string"
+        - cell "no"
+        - cell "\"Part 1\""
+      - row "title string no \"Overview\"":
+        - cell "title"
+        - cell "string"
+        - cell "no"
+        - cell "\"Overview\""
+      - row "lead string yes \"What the part shows.\"":
+        - cell "lead"
+        - cell "string"
+        - cell "yes"
+        - cell "\"What the part shows.\""
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - paragraph: A layout makes a full page.
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - paragraph: A layout makes a full page.
