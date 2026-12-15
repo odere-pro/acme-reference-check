@@ -6,11 +6,13 @@ timestamp: 2026-12-14T09:59:05Z
 
 # ADR 0015: basic authentication and optional TLS on the local API
 
+**Superseded:** [ADR 0024](0024-oidc-access-tokens.md) replaces basic authentication with an OpenID Connect (OIDC) access token. Basic authentication stays only when `REFGAP_AUTH_MODE=basic`.
+
 **Bottom line:** the local API requires basic authentication on each route except `/health`. The user and the password come from the environment and have no default. TLS is optional, as a pair of a certificate file and a key file. The API still binds only to 127.0.0.1.
 
 | Field | Value |
 |---|---|
-| Status | Accepted |
+| Status | Superseded by [ADR 0024](0024-oidc-access-tokens.md) for access. The TLS pair stays |
 | Date | 2026-12-14 |
 | Requirement | R-M10 |
 | Source | `src/api/app.py`, `src/api/main.py`, `src/api/guard.py`, `src/api/TODO.md`, [ADR 0004](0004-local-http-api.md) |
