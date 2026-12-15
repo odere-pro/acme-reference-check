@@ -1,0 +1,22 @@
+---
+description: "The practices feature: the signals of the team practices as a bullet chart."
+tags: [agents, presentation]
+timestamp: 2026-12-15T01:43:51Z
+---
+
+# web/src/features/practices
+
+**Bottom line:** `signals.ts` maps the signal rows to the numbers of the bullet chart. The feature holds no number of its own. Each number comes from the export in `web/src/data/`.
+
+## Why
+
+Architecture decision record (ADR) [0013](../../../../docs/adr/0013-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of the design system package.
+
+## How
+
+| File | What it holds |
+|---|---|
+| `signals.ts` | `signals` gives the label, the baseline value, the target and the unit of each signal, and the legend words |
+| `signals.test.ts` | The map of one signal row |
+
+- **Check:** `npx vitest run src/features/practices` in `web/`.

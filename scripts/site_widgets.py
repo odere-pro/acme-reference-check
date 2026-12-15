@@ -265,10 +265,14 @@ def mark_verdicts(rendered: str) -> str:
     return VERDICT_CELL.sub(cell, rendered)
 
 
-def eval_evidence() -> str:
+def eval_evidence_md() -> str:
     text = without_sections(body_of(read("eval/evidence.md")), EVAL_CUT)
     text = re.sub(r"\nBy split, in run 2:.*?(?=\n## |\Z)", "\n", text, flags=re.S)
-    return mark_verdicts(md(one_level_down(text), "eval"))
+    return one_level_down(text)
+
+
+def eval_evidence() -> str:
+    return mark_verdicts(md(eval_evidence_md(), "eval"))
 
 
 TODO_GROUPS = (
@@ -296,6 +300,11 @@ TODO_GROUPS = (
             "web/src/features/overview",
             "web/src/features/try",
             "web/src/features/architecture",
+            "web/src/features/practices",
+            "web/src/features/data-review",
+            "web/src/features/reference",
+            "web/src/features/backlog",
+            "web/src/features/faq",
         ),
     ),
 )
@@ -371,21 +380,27 @@ def legend() -> str:
     return f'<p class="legend status-legend">{chips}</p>'
 
 
+def usage_parts() -> dict[str, str]:
+    usage = read("docs/usage.md")
+    parts = (("tests", "Test it"), ("api", "Use the API"))
+    return {name: after_heading(part_of(usage, heading)) for name, heading in parts}
+
+
 def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
     def chart(name: str, draw: Any) -> str:
         return str(draw(rows(csvs[name]))) + csv_link(name)
 
-    usage = read("docs/usage.md")
+    usage = usage_parts()
     return {
         "tiles": lambda _: chart("key", site_charts.tiles),
         "legend": lambda _: legend(),
         "pulls": lambda _: pulls(),
         "models": lambda _: model_lists(rows(csvs["models"])),
-        "tests": lambda _: md(after_heading(part_of(usage, "Test it")), "docs"),
+        "tests": lambda _: md(usage["tests"], "docs"),
         "cli": lambda _: cli_reference(),
         "make": lambda _: make_targets(),
         "openapi": lambda _: openapi_part(schema),
-        "api": lambda _: md(after_heading(part_of(usage, "Use the API")), "docs"),
+        "api": lambda _: md(usage["api"], "docs"),
         "review": lambda _: review(csvs["review"]),
         "evals": lambda _: csv_block("evals", csvs["evals"]) + eval_evidence(),
         "diagram": figure,

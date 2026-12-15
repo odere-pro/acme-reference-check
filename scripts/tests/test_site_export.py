@@ -136,6 +136,21 @@ def test_the_architecture_data_holds_the_latency_target_and_the_nfr_table(out: P
     assert arch["nfr"]["sources"] and all((ROOT / p).exists() for p in arch["nfr"]["sources"])
 
 
+def test_the_data_review_holds_the_statuses_and_the_cut_evidence(out: Path) -> None:
+    review = load(out, "data_review")
+    assert isinstance(review, dict)
+    assert review["statuses"][:2] == ["present", "missing"]
+    assert "### Run facts" not in review["evidence"] and "By split" not in review["evidence"]
+    assert not re.search(r"^## ", review["evidence"], re.M) and "**Bottom line:**" in review["evidence"]
+
+
+def test_the_usage_parts_come_from_the_usage_doc(out: Path) -> None:
+    usage = load(out, "usage")
+    text = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
+    assert isinstance(usage, dict) and set(usage) == {"tests", "api"}
+    assert all(part.strip() and part.strip() in text for part in usage.values())
+
+
 def test_no_export_file_names_a_team_member(out: Path) -> None:
     for path in sorted(out.iterdir()):
         text = path.read_text(encoding="utf-8")
