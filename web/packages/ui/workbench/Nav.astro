@@ -2,6 +2,7 @@
 import Link from "../components/Link/Link.astro";
 import ModeSwitch from "../components/ModeSwitch/ModeSwitch.astro";
 import { data } from "./endpoint.ts";
+import { FOUNDATIONS } from "./foundations/pages.ts";
 import { fromPage } from "./links.ts";
 
 type Props = { current: string };
@@ -11,6 +12,7 @@ const links = [
   { label: "Design system", page: "" },
   ...data.components.map(({ name, page }) => ({ label: name, page })),
   ...data.patterns.map(({ name, page }) => ({ label: name, page })),
+  ...FOUNDATIONS.map(({ name, page }) => ({ label: name, page })),
 ];
 ---
 

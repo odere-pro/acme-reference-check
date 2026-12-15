@@ -124,6 +124,7 @@ describe("registry", () => {
         "components/chip/long/",
         "layouts/shell/",
         "patterns/code-copy/",
+        "foundations/colour/",
       ],
     });
   });
@@ -134,5 +135,6 @@ describe("registry", () => {
     expect(pages).toContain("components/badge/pass/");
     expect(pages).toContain("components/data-table/");
     expect(pages).toContain("layouts/doc-layout/");
+    expect(pages).toContain("foundations/colour/");
   });
 });

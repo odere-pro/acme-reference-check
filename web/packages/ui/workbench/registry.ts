@@ -1,3 +1,5 @@
+import { FOUNDATIONS } from "./foundations/pages.ts";
+
 export type Kind = "component" | "layout";
 
 export type RegistryEntry = {
@@ -126,6 +128,7 @@ export const workbench = (
         ...component.fixtures.map((fixture) => fixture.page),
       ]),
       ...shown.map((pattern) => pattern.page),
+      ...FOUNDATIONS.map((foundation) => foundation.page),
     ],
   };
 };
