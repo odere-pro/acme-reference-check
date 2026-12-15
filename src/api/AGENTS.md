@@ -28,7 +28,7 @@ The CLI will not be deployed. An electronic health record (EHR) system calls a s
 | `server.py` | `ServerPolicy` and `load_server`: the uvicorn limits, the rate limit and the warm-up retry time. A bad `server.yaml` gives `bad_config` |
 | `server.yaml` | `timeout_keep_alive_s`, `limit_concurrency`, `backlog`, `rate_per_minute`, `burst` and `ready_retry_s` |
 | `docs.py` | `docs_on`, `openapi_url` and `mount_docs`: Swagger at `/docs` and the schema at `/openapi.json`, only with `REFGAP_API_DOCS=on` |
-| `swagger/` | The vendored files of `swagger-ui-dist` 5.36.0 (Apache-2.0, with `LICENSE` and `NOTICE`), the page `docs.html` and the start script `init.js` |
+| `swagger/` | The vendored files of `swagger-ui-dist` 5.36.0 (Apache-2.0, with `LICENSE.txt` and `NOTICE.txt`), the page `docs.html` and the start script `init.js` |
 | `examples.py` | The Swagger examples: synthetic bundles and corrupted copies |
 | `main.py` | `refgap-api`: uvicorn on 127.0.0.1:8000 with the limits of `server.yaml`, and with TLS when both TLS paths are set. A start fault prints one line `<code>: <message>` and no traceback |
 | `__main__.py` | `python -m api` runs `main.main` |

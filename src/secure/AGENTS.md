@@ -27,7 +27,7 @@ The local API sends referral text only to a model on this computer (architecture
 | `codes.py` | The code strings of `secure` |
 | `errors.py` | The plain error classes. Each class has its code string in `code` |
 | `__init__.py` | The public names. Import from `secure`. Import `token` and the modules that came after it from their own module, so the eval code hash of `gateway` does not change |
-| `tests/` | The tests of the checks, the configuration, the TLS pair, the middleware, the throttle (`test_auth.py`), the access token (`test_token.py`, with synthetic keys made at test time) the rate limit (`test_bucket.py`) and the security headers (`test_headers.py`) |
+| `tests/` | The tests of the checks, the configuration, the TLS pair, the middleware, the throttle (`test_auth.py`), the access token (`test_token.py`, with synthetic keys made at test time), the rate limit (`test_bucket.py`) and the security headers (`test_headers.py`) |
 
 - **Local route:** `has_local_route` is true only for the kind `ollama` on `localhost`, `127.0.0.1` or `::1`. A `LocalRoutePolicy` changes the kind and the hosts.
 - **Gateway route:** `has_gateway_route` is true only for the kind `openai_compatible` on an allowed AI Gateway host. The default host is `ai-gateway.acme.example`. A `GatewayRoutePolicy` changes the kind and the hosts ([ADR 0019](../../docs/adr/0019-production-route-in-the-api.md)).
