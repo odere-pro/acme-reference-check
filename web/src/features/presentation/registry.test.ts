@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { widgetComponents } from "./components";
 import { widgetNames, widgetOf } from "./registry";
 
 const PARTS = new URL("../../content/parts/", import.meta.url);
@@ -25,5 +26,11 @@ describe("widget registry", () => {
     expect(() => widgetOf("chart")).toThrow(
       "the page names an unknown widget: {{chart}}",
     );
+  });
+
+  it("R-S4 has a component for each widget name", () => {
+    expect(
+      widgetNames.filter((name) => widgetComponents[name] === undefined),
+    ).toEqual([]);
   });
 });

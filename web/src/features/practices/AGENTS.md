@@ -17,6 +17,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | File | What it holds |
 |---|---|
 | `signals.ts` | `signals` gives the label, the baseline value, the target and the unit of each signal, and the legend words |
+| `Signals.astro` | The `{{signals}}` widget: the BulletChart of the signals and the CSV link. `data-review/widgets.test.ts` tests it |
 | `signals.test.ts` | The map of one signal row |
 
 - **Check:** `npx vitest run src/features/practices` in `web/`.

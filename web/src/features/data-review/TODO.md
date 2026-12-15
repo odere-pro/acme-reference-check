@@ -10,4 +10,4 @@ timestamp: 2026-12-15T01:43:51Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Render the review with the DataTable, FilterBar and status Legend components, each note in a `template`, and the evidence with `Nodes.astro`, and map `{{review}}` and `{{evals}}` | The components come with cards W7 and W8 of `docs/plan/astro/TASKS.md`. `web/packages/ui/index.ts` does not export them yet | developer |
+| Show the `tags` column of the cases as text only | DataTable gives a badge to each cell with a value of the `badges` map. A `tags` cell with one status word, such as `conflict`, shows as a badge. The old page showed the tags as text | developer |

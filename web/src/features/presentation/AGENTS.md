@@ -26,7 +26,7 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `Source.astro` | The "Download CSV" link of one CSV file of the site data |
 | `markdown.test.ts` | The repo links, the inline text, the prose block and the CSV link |
 | `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, code blocks, escaped text and a widget with no component |
-| `registry.test.ts` | Each name of each part page is in the registry, and each registry name is on a page |
+| `registry.test.ts` | Each name of each part page is in the registry, each registry name is on a page, and each name has a component |
 
 - **Add a widget:** add its name to `widgetNames`, then add its component to `widgetComponents`.
 - **Tests:** a widget test mocks `web/src/data` with `web/src/data/tests/fixtures/site-data.fixtures.ts`, because `make check` runs the tests before `make web-data` writes the site data.

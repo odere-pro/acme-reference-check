@@ -89,6 +89,75 @@ export const siteData: Partial<SiteData> = {
       "| Pattern | Why | Decision |\n|---|---|---|\n| Gateway | One door | ADR |",
     sidecar: "The kernel runs in the same process.",
   },
+  signals: [
+    { signal: "Lines of a change", value: "120", target: "300", unit: "lines" },
+  ],
+  review: [
+    {
+      id: "case-01",
+      split: "dev",
+      tags: "complete",
+      clinical_question: "present",
+      current_medication: "present",
+      ecg: "present",
+      recent_labs: "present",
+      result: "PASS",
+      model_misses: "",
+      baseline_misses: "10",
+    },
+    {
+      id: "case-02",
+      split: "test",
+      tags: "stated_absent conflict",
+      clinical_question: "present",
+      current_medication: "conflict",
+      ecg: "stated_absent",
+      recent_labs: "missing",
+      result: "FAIL",
+      model_misses: "ecg",
+      baseline_misses: "2",
+    },
+  ],
+  notes: {
+    "case-01": {
+      text: "Referral to cardiology for [NAME-1].",
+      medications: [{ text: "Drug A 5 mg", status: "active" }],
+      labs: [],
+    },
+    "case-02": {
+      text: "Short note.",
+      medications: [],
+      labs: [{ code: "lab-1", effective: "2026-01-02" }],
+    },
+  },
+  faq: [
+    {
+      number: 1,
+      role: "For users",
+      question: "What is `make check`?",
+      answer: "The **one** gate.",
+    },
+    { number: 2, role: "For users", question: "Q two?", answer: "A two." },
+    {
+      number: 3,
+      role: "For reviewers",
+      question: "Q three?",
+      answer: "A three.",
+    },
+  ],
+  todos: [
+    {
+      title: "The code",
+      items: [
+        {
+          folder: "src",
+          source: "src/TODO.md",
+          base: "src",
+          item: "Fix the **parser**",
+        },
+      ],
+    },
+  ],
   openapi: {
     openapi: "3.1.0",
     paths: {
