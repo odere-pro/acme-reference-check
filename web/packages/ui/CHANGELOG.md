@@ -25,3 +25,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Give `Table` and `DataTable` a `tabindex` of 0, so the keyboard can scroll a wide table (axe rule `scrollable-region-focusable`).
 - Add the `catalogue` export, the procedure to apply a new design, and the `astro` peer dependency.
 - The label of `ModeSwitch` starts with its shown text, as Web Content Accessibility Guidelines (WCAG) 2.5.3 requires. A catalogue entry can give a `sample` for the slot.
+- Add the workbench registry: the `registry`, `gaps` and `workbench` exports and the `workbench.json` data. The `workbenchFile` export is temporary: card W20 removes it and adds the file with `injectRoute`.

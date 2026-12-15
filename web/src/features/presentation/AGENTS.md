@@ -28,6 +28,7 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `home.ts` | `homeParts` reads each part in the order of the `parts` site data. It gives the kicker, the title, the lead, the text before the first `h2`, and one section for each `h2`. It expands `{{faq}}`, `{{todos}}` and `{{sidecar}}` to nodes first, because their `h2` headings are sections. It gives each part, section, `h3` and `h4` a unique id, as the old page did |
 | `home.test.ts` | The ids, the sections and the parts of `home.ts` |
 | `diagrams.test.ts` | The `web/src/pages/diagrams/[name].svg.ts` page: the static paths of `docs/diagrams/` and the SVG response |
+| `workbench-file.test.ts` | The `web/src/pages/design/workbench.json.ts` page: the `workbench.json` data of `odere_ds` |
 | `page.test.ts` | Renders `web/src/pages/index.astro` with the Astro Container API and the synthetic site data |
 | `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, code blocks, escaped text and a widget with no component |
 | `registry.test.ts` | Each name of each part page is in the registry, each registry name is on a page, and each name has a component |

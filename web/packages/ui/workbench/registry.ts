@@ -58,7 +58,9 @@ export const collect = (sources: Sources): RegistryEntry[] => {
   };
   for (const [path, component] of Object.entries(sources.components)) {
     assign(path, (entry) => {
-      entry.component = component;
+      if (path.endsWith(`/${entry.name}/${entry.name}.astro`)) {
+        entry.component = component;
+      }
     });
   }
   for (const [path, module] of Object.entries(sources.fixtures)) {
@@ -90,8 +92,10 @@ export const gaps = (entries: RegistryEntry[]): Gap[] =>
     }))
     .filter((gap) => gap.missing.length > 0);
 
-const pageOf = (entry: RegistryEntry) =>
-  `${entry.kind}s/${entry.name.toLowerCase()}/`;
+const slug = (name: string) =>
+  name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+
+const pageOf = (entry: RegistryEntry) => `${entry.kind}s/${slug(entry.name)}/`;
 
 export const workbench = (entries: RegistryEntry[]): WorkbenchData => {
   const components = entries.map((entry) => ({

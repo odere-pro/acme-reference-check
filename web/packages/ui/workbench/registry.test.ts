@@ -11,6 +11,7 @@ const folders = (dir: string) =>
 const sources = {
   components: {
     "../components/Chip/Chip.astro": () => null,
+    "../components/Chip/ChipPart.astro": "helper",
     "../layouts/Shell/Shell.astro": () => null,
     "../theme/Base/Base.astro": () => null,
   },
@@ -48,10 +49,14 @@ describe("registry", () => {
     );
   });
 
-  it("R-S6 gives each folder a component and an AGENTS.md", () => {
+  it("R-S6 gives each folder a component, an AGENTS.md, fixtures and a Props type", () => {
     for (const entry of registry) {
       expect(typeof entry.component, entry.name).toBe("function");
       expect(entry.agents, entry.name).toBeTruthy();
+      expect(Object.keys(entry.fixtures).length, entry.name).toBeGreaterThan(0);
+      expect(entry.types, entry.name).toMatch(
+        /export\s+(type|interface)\s+Props\b/,
+      );
     }
   });
 
@@ -63,6 +68,7 @@ describe("registry", () => {
     ]);
     expect(entries[1]?.fixtures).toEqual({});
     expect(entries[1]?.agents).toBeUndefined();
+    expect(typeof entries[0]?.component).toBe("function");
   });
 
   it("R-S6 lists the folders that miss Props, a default fixture or a long fixture", () => {
@@ -77,9 +83,16 @@ describe("registry", () => {
       kind: "component" as const,
       fixtures: { default: {}, long: {} },
     };
-    expect(gaps([{ ...entry, types: "export type Tone = string;" }])).toEqual([
-      { name: "Tag", missing: ["Props"] },
-    ]);
+    for (const types of [
+      "export type Tone = string;",
+      "type Props = {};",
+      "export type PropsLike = {};",
+      "export type Tone = Props;",
+    ]) {
+      expect(gaps([{ ...entry, types }]), types).toEqual([
+        { name: "Tag", missing: ["Props"] },
+      ]);
+    }
     expect(gaps([{ ...entry, types: "export interface Props {}" }])).toEqual(
       [],
     );
@@ -125,5 +138,7 @@ describe("registry", () => {
     const { pages } = workbench(registry);
     expect(new Set(pages).size).toBe(pages.length);
     expect(pages).toContain("components/badge/pass/");
+    expect(pages).toContain("components/data-table/");
+    expect(pages).toContain("layouts/doc-layout/");
   });
 });
