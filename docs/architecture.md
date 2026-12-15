@@ -8,7 +8,7 @@ timestamp: 2026-12-08T21:06:42Z
 
 **Bottom line:** the check is a pipeline of small steps in code. Personal data stops at the mask, and only masked text goes through the one gateway to the model. When an OpenRouter model fails, the local model answers. When the local model fails or is slow, the check gives a rules-only result and never blocks the send.
 
-The target for a warm check is 2 s at the 95th percentile (p95), and the model step has a hard limit of 10 s. On 2026-12-13 the warm local model call took 1.778 s at p95. The cost per call is 0 dollars (USD) on the local model. The gateway now keeps the token counts of each call, but no eval has measured them yet. Availability is not measured.
+The target for a warm check is 2 s at the 95th percentile (p95), and the model step has a hard limit of 10 s. The measured p95 of the warm local model call is the `p95_latency_s` row of [eval/RESULTS.md](../eval/RESULTS.md). The cost per call is 0 dollars (USD) on the local model. `uv run python eval/cost.py` gives the token counts of the last eval. Availability is not measured.
 
 | Field | Value |
 |---|---|
@@ -47,7 +47,7 @@ The budget sums to 1.98 s, under the target of 2 s. Each value is an estimate, e
 | Findings card to the EHR | 0.10 | `[Estimate]` |
 | **Sum** | **1.98** | Target 2 s or less |
 
-The model step decides the budget. The run of 2026-12-13 on a laptop, 1.778 s, is over the budget of the step. Thus the target product needs a model server or a hosted route with a measured p95 of 1.5 s or less.
+The model step decides the budget. The local model on a laptop is over the budget of the step (the `p95_latency_s` row of [eval/RESULTS.md](../eval/RESULTS.md)). Thus the target product needs a model server or a hosted route with a measured p95 of 1.5 s or less.
 
 ## Diagram
 
@@ -116,7 +116,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 
 | NFR | Target and measured |
 |---|---|
-| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: 1.778 s on 2026-12-13, 100 calls on the local model. Cold first call: 6.8 s, so the API start sends a warm-up call. Hard limit of the model step: 10 s |
+| Latency of the model call, p95 | Target: 2 s or less, warm. Measured: `p95_latency_s` in [eval/RESULTS.md](../eval/RESULTS.md). The API start sends a warm-up call. Hard limit of the model step: 10 s |
 | Latency of the whole check | Target: 2 s or less. Measured: not yet. Each audit line holds `latency_ms`, so a load test can measure it |
 | Cost per call | Target: under 0.001 USD. Measured: 0 USD on the local model. Hosted estimate: about 0.000135 USD. The `model_call` event holds `in_tokens` and `out_tokens` |
 | Availability | Target: 99.5 % in office hours. Measured: not yet. An outage gives no findings, and the GP can still send |
@@ -124,7 +124,7 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 | Access control | Target: the token of the GP, no standing read, the EHR checks the care relationship, mutual TLS to the gateway. Measured: not built. The prototype reads a file |
 | Logging under PDL | Target: one EHR AuditEvent for each read, joined by the HMAC patient reference. Measured: the audit line holds the HMAC. No AuditEvent yet |
 | Logging | Target: one audit line per check, no free text. Measured: 1 line per check, the fields of `AUDIT_FIELDS` in `src/audit/line.py`, no free text |
-| AI service unavailable | Target: after an OpenRouter fault, the local model. Else `degraded: true`, and the send is never blocked. Measured: 0 of 100 eval calls degraded. The tests force each fault |
+| AI service unavailable | Target: after an OpenRouter fault, the local model. Else `degraded: true`, and the send is never blocked. Measured: degraded calls in [eval/RESULTS.md](../eval/RESULTS.md). The tests force each fault |
 
 ### NFR sources
 
