@@ -24,6 +24,7 @@
     "behaviours/",
     "components/",
     "layouts/",
+    "workbench/",
     "!**/*.test.ts",
     "CHANGELOG.md"
   ],

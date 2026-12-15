@@ -12,6 +12,7 @@ const sources = {
   components: {
     "../components/Chip/Chip.astro": () => null,
     "../layouts/Shell/Shell.astro": () => null,
+    "../theme/Base/Base.astro": () => null,
   },
   fixtures: {
     "../components/Chip/Chip.fixtures.ts": {
@@ -19,10 +20,13 @@ const sources = {
     },
   },
   types: {
-    "../components/Chip/Chip.types.ts": "export type Props = { label: string };",
-    "../layouts/Shell/Shell.types.ts": "export type Tone = string;",
+    "../components/Chip/Chip.types.ts":
+      "export type Props = { label: string };",
   },
-  docs: { "../components/Chip/AGENTS.md": "# Chip" },
+  docs: {
+    "../components/Chip/AGENTS.md": "# Chip",
+    "../behaviours/Spy/AGENTS.md": "# Spy",
+  },
 };
 
 describe("registry", () => {
@@ -51,7 +55,7 @@ describe("registry", () => {
     }
   });
 
-  it("R-S6 keeps a folder that has only some of its files", () => {
+  it("R-S6 keeps a folder that has only some of its files and skips each folder outside the components and the layouts", () => {
     const entries = collect(sources);
     expect(entries.map((entry) => [entry.name, entry.kind])).toEqual([
       ["Chip", "component"],
@@ -65,6 +69,20 @@ describe("registry", () => {
     expect(gaps(collect(sources))).toEqual([
       { name: "Shell", missing: ["Props", "default", "long"] },
     ]);
+  });
+
+  it("R-S6 needs an exported Props type, not only a types file", () => {
+    const entry = {
+      name: "Tag",
+      kind: "component" as const,
+      fixtures: { default: {}, long: {} },
+    };
+    expect(gaps([{ ...entry, types: "export type Tone = string;" }])).toEqual([
+      { name: "Tag", missing: ["Props"] },
+    ]);
+    expect(gaps([{ ...entry, types: "export interface Props {}" }])).toEqual(
+      [],
+    );
   });
 
   it("R-S6 reports the gaps of the package and does not fail yet (report mode until W19b)", () => {
