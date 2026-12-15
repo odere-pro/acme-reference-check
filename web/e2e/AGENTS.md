@@ -19,6 +19,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `pages.ts` | Finds each `index.html` in `web/dist`. `watch` records each console error, each page error, each failed request and each request to a host that is not `127.0.0.1`. It stops the request to another host |
 | `a11y.test.ts` | axe with the WCAG 2.2 AA tags on each page, in the dark mode and in the light mode. No serious or critical issue |
 | `csp.test.ts` | Each page loads, switches the mode and clicks each filter with no CSP or Trusted Types violation |
+| `home.test.ts` | A smoke test of the home page: the title, the CSP meta tag, the mode script and one `main` |
 | `behaviour.test.ts` | The `T` key, the mode button, the filters and Copy on the `/design` page |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 

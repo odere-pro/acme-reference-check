@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 # Tasks: the Astro site
 
-**Bottom line:** 25 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. The old site deploys until card W17 passes.
+**Bottom line:** 28 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. The old site deploys until card W17 passes.
 
 | id | title | files | requirement | acceptance commands | status |
 |---|---|---|---|---|---|
@@ -32,6 +32,9 @@ timestamp: 2026-12-15T00:49:58Z
 | W13 | Features: overview tiles, try (models, pulls), architecture (diagrams, latency, NFR) | `web/src/features/` | R-S4 | `make web-build`; `make web-verify`; `make check` | done |
 | W14 | Features: practices and data (signals, evals, review with masked notes), reference (API, OpenAPI, CLI, make, tests), backlog, FAQ | `web/src/features/` | R-S4 | `make web-build`; `make web-verify`; `make check` | done |
 | W15 | Docs pages: the collections of `docs/` and `docs/adr/`, the frontmatter schema, `/docs/[...slug]`, the navigation | `web/src/content.config.ts`, `web/src/pages/docs/`, `web/src/features/docs-pages/` | R-S4 | `make web-build`; `make web-verify`; `make check` | done |
+| W15b | Widget components, part 1: the components of the overview, try and architecture widgets in `widgetComponents`, each from the export | `web/src/features/` | R-S4 | `make web-test`; `make web-build`; `make check` | open |
+| W15c | Widget components, part 2: the components of the practices, data, reference, backlog and FAQ widgets in `widgetComponents` | `web/src/features/` | R-S4 | `make web-test`; `make web-build`; `make check` | open |
+| W15d | The home page: the 9 parts in `index.astro` with Frame, Part, Section, PartNav, Toc and ModeSwitch | `web/src/pages/index.astro`, `web/src/features/presentation/` | R-S4 | `make web-build`; `make web-verify`; `make web-e2e`; `make check` | open |
 | W16 | Playwright with axe and the CSP violation check, the `web-e2e` CI job, the JS budget of 30 KB gzip | `web/e2e/`, `web/playwright.config.ts`, `.github/workflows/ci.yml`, `Makefile` | R-S6 | `make web-e2e`; `make check` | done |
 | W17 | Parity: the text and numbers of the old page are on the new page, and the screenshots differ by 1% or less at 1280, 1600 and 1920 px in both modes. Then `pages.yml` and `site_bundle.py` use `web/dist` | `web/e2e/`, `.github/workflows/pages.yml`, `scripts/site_bundle.py` | R-S4 | `make web-build`; `make web-verify`; `make web-e2e`; `make check` | open |
 | W18 | Remove the old generator: `build_site.py`, `site_frame.py`, `site_code.py`, `site_charts.py`, the HTML parts of `site_widgets.py`, `site/style.css`, `site/site.js`. Update the docs and the AGENTS files | `scripts/`, `site/`, `docs/`, `Makefile` | R-S4 | `make web-build`; `make web-verify`; `make check` | open |
@@ -40,6 +43,6 @@ timestamp: 2026-12-15T00:49:58Z
 
 - **Phase 1:** W1, W2, W3, in this order.
 - **Phase 2 and phase 3 in parallel:** W4 to W10 (the design system), and W11 to W15 (the data and the content).
-- **Phase 4:** W16, W17, W18, in this order.
+- **Phase 4:** W16, then W15b, W15c and W15d, then W17 and W18, in this order. W15b to W15d build the home page, which no earlier card built.
 
 The design of each card is in architecture decision record (ADR) [0025](../../adr/0025-astro-site-and-design-system.md).
