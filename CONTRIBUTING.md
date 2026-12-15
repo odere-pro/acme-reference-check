@@ -135,3 +135,17 @@ git ls-files | grep -ciE '\.docx$|(^|/)\.env$'
 ```
 
 The last command must print 0.
+
+## Git hooks
+
+Run `make hooks` one time in each clone. It installs the hooks of `lefthook.yml` with the `lefthook` tool of the dev group in `uv.lock`.
+
+| Hook | What it runs |
+|---|---|
+| pre-commit | `ruff check` and `ruff format --check` on the staged Python files. `lint_code` when a Python file is staged. `lint_frontmatter` and `lint_style` when a Markdown file is staged. `gitleaks git --staged` |
+| pre-push | `make verify`. Before `make verify` is in the `Makefile`, the hook runs `make plan`, or `make lint` when `make plan` is not there |
+
+- The pre-commit commands run in parallel. A typical commit takes less than 10 seconds.
+- When `gitleaks` is not installed, the hook skips the scan and shows a message.
+- No hook runs an eval.
+- `git commit --no-verify` and `git push --no-verify` skip the hooks. CI still runs all gates.

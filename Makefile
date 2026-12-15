@@ -187,3 +187,7 @@ ds: ## The ds command of odere_ds on web/src: make ds ARGS="list", ARGS="show Ba
 
 web-pack-check: ## Pack odere_ds and build a fixture app against the tarball only
 	bash scripts/web_pack_check.sh
+
+.PHONY: hooks
+hooks: ## Install the git hooks of lefthook.yml in this clone: pre-commit lints the staged files, pre-push runs make verify
+	$(UV) lefthook install
