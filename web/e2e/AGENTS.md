@@ -23,7 +23,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `behaviour.test.ts` | The `T` key, the mode button, the filters and Copy on the `/design` page |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
-- **Run:** `make web-e2e`. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`.
+- **Run:** `make web-e2e`. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.
 - **Browser:** install Chromium once with `npx playwright install chromium` in `web/`. CI installs it in the `web-e2e` task.
 - **Titles:** each test title starts with a requirement ID. `scripts/web_trace.py` checks the titles.
 - **Data:** the tests use the synthetic data of the export only, and no outside host.

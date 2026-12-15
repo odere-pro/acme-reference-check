@@ -23,4 +23,5 @@ The reader can choose the mode. The first visit follows the system mode.
 | `shortcut` | `string` | No | The key that switches the mode. The default is `t` |
 
 - **Behaviour:** `behaviours/mode.ts`. The key works only without a modifier key and outside a text field.
+- **Server label:** the built button shows the dark text and label. `mode.ts` sets the text and the label of the current mode when it runs. The button needs JavaScript (JS) to work.
 - **Before the first paint:** the page sets `data-theme` from the stored key `theme`. Else the page shows the dark mode for a short time.

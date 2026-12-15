@@ -60,6 +60,7 @@ test("R-S6 Copy puts the code on the clipboard and says so", async ({
   context,
 }) => {
   const found = await watch(page);
+  await page.clock.install({ time: new Date("2026-12-15T00:00:00Z") });
   await page.goto("design/");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const button = page.locator("[data-ui-copy]");
@@ -68,6 +69,7 @@ test("R-S6 Copy puts the code on the clipboard and says so", async ({
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "npm run build",
   );
+  await page.clock.runFor(1500);
   await expect(button).toHaveText("Copy");
   expect(found.problems).toEqual([]);
 });
