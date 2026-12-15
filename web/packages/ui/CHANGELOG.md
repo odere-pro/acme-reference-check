@@ -30,3 +30,4 @@ timestamp: 2026-12-15T00:57:51Z
 - Add one isolated page for each fixture, at `components/<name>/<fixture>/` and `layouts/<name>/<fixture>/`.
 - Remove the `catalogue` export and the temporary `workbenchFile` export. The workbench pages replace the `/design` page of a site.
 - Add the props table and the state groups to each component page and layout page. Add `typescript` 6.0.3 as a dependency, because the props reader runs in the build of the site.
+- Add the workbench pages `guidelines/<name>/`, `site/` and `changes/`. The package ships `docs/`.

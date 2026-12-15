@@ -1,4 +1,7 @@
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
+import { guideLinks } from "./guidelines/links.ts";
 
 export type Options = {
   base?: string | undefined;
@@ -9,6 +12,10 @@ export type Options = {
 
 const MODULE = "virtual:odere_ds/workbench";
 
+type Markdown = { hastPlugins?: unknown[] } | undefined;
+
+const DOCS = realpathSync(fileURLToPath(new URL("../docs", import.meta.url)));
+
 const ROUTES = [
   ["", "pages/index.astro"],
   ["/workbench.json", "endpoint.ts"],
@@ -17,6 +24,9 @@ const ROUTES = [
   ["/[kind]/[name]/[fixture]", "pages/fixture.astro"],
   ["/foundations/colour", "foundations/colour.astro"],
   ["/foundations/colour/swatches.css", "foundations/swatches.ts"],
+  ["/guidelines/[guide]", "guidelines/guide.astro"],
+  ["/site", "guidelines/site.astro"],
+  ["/changes", "guidelines/changes.astro"],
 ] as const;
 
 export default function workbench(options: Options = {}): AstroIntegration {
@@ -37,8 +47,10 @@ export default function workbench(options: Options = {}): AstroIntegration {
   return {
     name: "odere_ds/workbench",
     hooks: {
-      "astro:config:setup": ({ injectRoute, updateConfig }) => {
+      "astro:config:setup": ({ config, injectRoute, updateConfig }) => {
         updateConfig({ vite: { plugins: [plugin] } });
+        const markdown = config?.markdown.processor.options as Markdown;
+        markdown?.hastPlugins?.push(guideLinks(DOCS));
         if (!settings.pages) return;
         for (const [path, file] of ROUTES)
           injectRoute({

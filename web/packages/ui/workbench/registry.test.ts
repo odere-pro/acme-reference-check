@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { GUIDELINES } from "./guidelines/pages.ts";
 import { collect, gaps, registry, workbench } from "./registry.ts";
 
 const folders = (dir: string) =>
@@ -125,6 +126,7 @@ describe("registry", () => {
         "layouts/shell/",
         "patterns/code-copy/",
         "foundations/colour/",
+        ...GUIDELINES.map((link) => link.page),
       ],
     });
   });

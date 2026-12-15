@@ -43,6 +43,9 @@ test("R-S6 each design link opens a built page and marks the current page", asyn
   for (const path of [
     "design/",
     "design/layouts/frame/",
+    ...pages.filter((path) => path.startsWith("design/guidelines/")),
+    "design/site/",
+    "design/changes/",
     "design/components/badge/",
   ]) {
     await page.goto(path);
@@ -72,4 +75,16 @@ test("R-S6 a fixture page shows the fixture alone", async ({
   await expect(page.locator("main")).toHaveCount(1);
   const missing = await request.get("design/components/badge/nope/");
   expect(missing.status()).toBe(404);
+});
+
+test("R-S6 the site page links each page of the site", async ({ page }) => {
+  await page.goto("design/site/");
+  const hrefs = await page
+    .locator("main a")
+    .evaluateAll((links) =>
+      links.map((link) => (link as HTMLAnchorElement).href),
+    );
+  expect(hrefs.map(built).sort()).toEqual(
+    pages.filter((path) => !path.startsWith("design/")),
+  );
 });
