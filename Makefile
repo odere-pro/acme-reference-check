@@ -211,3 +211,10 @@ hooks: ## Install the git hooks of lefthook.yml in this clone: pre-commit lints 
 .PHONY: plan
 plan: ## Select the tests that a change can reach into out/plan.json: make plan [BASE=origin/main] [FULL=1]
 	$(UV) python scripts/select_tests.py --base $(if $(filter command line environment,$(origin BASE)),$(BASE),origin/main) $(if $(FULL),--full)
+
+.PHONY: lint-workflows
+lint-workflows: ## actionlint and zizmor (offline) on .github/workflows. CI pins both by version and SHA-256
+	@command -v actionlint >/dev/null || { echo "lint-workflows: actionlint not installed"; exit 1; }
+	@command -v zizmor >/dev/null || { echo "lint-workflows: zizmor not installed"; exit 1; }
+	actionlint
+	zizmor --offline --no-progress .github/workflows
