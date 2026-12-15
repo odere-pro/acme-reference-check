@@ -244,5 +244,5 @@ why: ## Print which tests one file selects and the rule why: make why FILE=src/v
 	@test -n "$(FILE)" || { echo "why: set FILE=<path>" >&2; exit 2; }
 	@$(UV) python scripts/verify_run.py why "$(FILE)" --base $(CHANGED_BASE)
 
-verify: ## One command for agents: the cheap lints in full, the tests that the change can reach, and a table of the steps: make verify [BASE=origin/main] [FULL=1]
-	@$(UV) python scripts/verify_run.py run --base $(CHANGED_BASE) $(if $(FULL),--full)
+verify: ## One command for agents: the cheap lints in full, the tests that the change can reach, and a table of the steps: make verify [BASE=origin/main] [FULL=1] [E2E=0]
+	@$(UV) python scripts/verify_run.py run --base $(CHANGED_BASE) $(if $(FULL),--full) $(if $(filter 0,$(E2E)),--no-e2e)

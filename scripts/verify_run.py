@@ -122,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run")
     run.add_argument("--base", default="origin/main")
     run.add_argument("--full", action="store_true")
+    run.add_argument("--no-e2e", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "python":
         print(python_selection(read_plan(PLAN)))
@@ -131,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         for reason in why(args.file, args.base):
             print(f"why: {reason['path']} [{reason['rule']}] -> {', '.join(reason['selects']) or 'no test'}")
     else:
-        rows = run_steps(args.base, args.full, call, time.monotonic, PLAN, PLAYWRIGHT.exists())
+        rows = run_steps(args.base, args.full, call, time.monotonic, PLAN, PLAYWRIGHT.exists() and not args.no_e2e)
         print(table(rows))
         return int(any(result == "FAIL" for _, _, result in rows))
     return 0
