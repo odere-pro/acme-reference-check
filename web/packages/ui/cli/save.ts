@@ -55,7 +55,7 @@ function parse(text: string): Tree | undefined {
   }
 }
 
-function check(tree: Tree, dirs: string[]): Answer | undefined {
+export function checkTokens(tree: Tree, dirs: string[]): Answer | undefined {
   try {
     buildCss(tree);
   } catch {
@@ -71,6 +71,26 @@ function check(tree: Tree, dirs: string[]): Answer | undefined {
   } catch {
     return [400, { result: "body" }];
   }
+}
+
+export function writeAtomic(file: string, text: string): void {
+  const temp = `${file}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temp, text, { flag: "wx" });
+    renameSync(temp, file);
+  } catch (error) {
+    rmSync(temp, { force: true });
+    throw error;
+  }
+}
+
+export async function writeFormatted(
+  file: string,
+  text: string,
+  parser: string,
+): Promise<void> {
+  const config = (await resolveConfig(file)) ?? {};
+  writeAtomic(file, await format(text, { ...config, parser }));
 }
 
 export function saveTokens(options: SaveOptions): Route {
@@ -91,19 +111,9 @@ export function saveTokens(options: SaveOptions): Route {
     }
     const tree = parse(text);
     if (!tree) return reply(res, [400, { result: "body" }]);
-    const failed = check(tree, dirs);
+    const failed = checkTokens(tree, dirs);
     if (failed) return reply(res, failed);
-    const config = (await resolveConfig(file)) ?? {};
-    const json = JSON.stringify(tree, null, 2);
-    const output = await format(json, { ...config, parser: "json" });
-    const temp = `${file}.${randomUUID()}.tmp`;
-    try {
-      writeFileSync(temp, output, { flag: "wx" });
-      renameSync(temp, file);
-    } catch (error) {
-      rmSync(temp, { force: true });
-      throw error;
-    }
+    await writeFormatted(file, JSON.stringify(tree, null, 2), "json");
     context.changed();
     reply(res, [200, { result: "saved" }]);
   };

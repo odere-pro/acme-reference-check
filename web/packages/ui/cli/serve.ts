@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, type StdioOptions } from "node:child_process";
 import { createReadStream, existsSync, statSync, watch } from "node:fs";
 import {
   createServer,
@@ -67,11 +67,12 @@ export function commandBuild(
   args: string[],
   cwd: string,
   now: () => number = performance.now.bind(performance),
+  stdio: StdioOptions = "inherit",
 ): Build {
   return () =>
     new Promise((done) => {
       const start = now();
-      const child = spawn(command, args, { cwd, stdio: "inherit" });
+      const child = spawn(command, args, { cwd, stdio });
       const finish = (code: number) => {
         const ms = Math.round(now() - start);
         done(code === 0 ? { ok: true, ms } : { ok: false, code, ms });

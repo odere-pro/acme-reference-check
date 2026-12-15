@@ -10,10 +10,14 @@ import {
   type RegistryEntry,
   type Sources,
 } from "../workbench/registry.ts";
+import { fixture } from "./fixture.ts";
+import type { Build } from "./serve.ts";
+import { token } from "./token.ts";
 
 export interface Paths {
   pkg: string;
   site: string;
+  typecheck?: Build;
 }
 
 export interface Result {
@@ -23,9 +27,16 @@ export interface Result {
 }
 
 const GROUPS = ["components", "layouts"];
-const USE = "ds list | ds show <Name> | ds usage <Name>, with --json";
+const USE =
+  "ds list | show <Name> | usage <Name> | token get <path> | token set <path> <value> | fixture add <Name> <fixture>, with --json";
 
-const read = (path: string): string => readFileSync(path, "utf8");
+export const bad = (err: string): Result => ({
+  code: 2,
+  out: "",
+  err: `ds: ${err}\n`,
+});
+
+export const read = (path: string): string => readFileSync(path, "utf8");
 
 const folders = (dir: string): string[] =>
   existsSync(dir)
@@ -34,22 +45,44 @@ const folders = (dir: string): string[] =>
         .map((entry) => entry.name)
     : [];
 
-export function fixtureNames(text: string): string[] {
-  const file = ts.createSourceFile("f.ts", text, ts.ScriptTarget.Latest);
+export function fixturesObject(file: ts.SourceFile) {
   const found = file.statements
     .filter(ts.isVariableStatement)
     .flatMap((statement) => [...statement.declarationList.declarations])
     .find(
       (item) => ts.isIdentifier(item.name) && item.name.text === "fixtures",
     );
-  const value = found?.initializer;
-  if (!value || !ts.isObjectLiteralExpression(value)) return [];
-  return value.properties.flatMap((property) =>
-    property.name &&
-    (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
-      ? [property.name.text]
-      : [],
-  );
+  let value = found?.initializer;
+  while (
+    value &&
+    (ts.isSatisfiesExpression(value) ||
+      ts.isAsExpression(value) ||
+      ts.isParenthesizedExpression(value))
+  ) {
+    value = value.expression;
+  }
+  return value && ts.isObjectLiteralExpression(value) ? value : undefined;
+}
+
+export function keyName(name: ts.PropertyName | undefined): string | undefined {
+  if (name && (ts.isIdentifier(name) || ts.isStringLiteral(name))) {
+    return name.text;
+  }
+  return name &&
+    ts.isComputedPropertyName(name) &&
+    ts.isStringLiteralLike(name.expression)
+    ? name.expression.text
+    : undefined;
+}
+
+export function fixtureNames(text: string): string[] {
+  const file = ts.createSourceFile("f.ts", text, ts.ScriptTarget.Latest);
+  const value = fixturesObject(file);
+  if (!value) return [];
+  return value.properties.flatMap((property) => {
+    const name = keyName(property.name);
+    return name === undefined ? [] : [name];
+  });
 }
 
 export function sources(pkg: string): Sources {
@@ -174,9 +207,25 @@ function list(entries: RegistryEntry[], pkg: string): Output {
   };
 }
 
-export function run(args: string[], paths: Paths): Result {
+function failed(error: unknown): Result {
+  const code = (error as { code?: unknown } | null)?.code;
+  const name = typeof code === "string" ? code : "error";
+  return { code: 1, out: "", err: `ds: failed ${name}\n` };
+}
+
+export async function run(args: string[], paths: Paths): Promise<Result> {
+  try {
+    return await dispatch(args, paths);
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+async function dispatch(args: string[], paths: Paths): Promise<Result> {
   const json = args.includes("--json");
   const [command = "", name, ...rest] = args.filter((arg) => arg !== "--json");
+  if (command === "token") return token([name ?? "", ...rest], paths, json);
+  if (command === "fixture") return fixture([name ?? "", ...rest], paths, json);
   const named = command === "show" || command === "usage";
   const fits = command === "list" ? name === undefined : named && !!name;
   if (!fits || rest.length) return { code: 2, out: "", err: `ds: ${USE}\n` };
