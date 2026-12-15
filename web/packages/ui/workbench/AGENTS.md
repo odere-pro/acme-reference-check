@@ -17,7 +17,8 @@ Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-syste
 | File | What it holds |
 |---|---|
 | `integration.ts` | The integration. It adds the routes under the base path and gives the options to the pages through the virtual module `virtual:odere_ds/workbench`. `virtual.d.ts` gives the type of this module |
-| `registry.ts` | `registry`: one entry for each folder under `components/` and `layouts/`, with its `.astro` component, its fixtures, the text of its `X.types.ts` and the text of its `AGENTS.md`. `gaps` lists the folders that miss `Props`, a `default` fixture or a `long` fixture. `workbench` gives the data of `workbench.json` |
+| `registry.ts` | The functions of the registry, with no `import.meta.glob`, so that plain Node and the `ds` command can run them. `collect` makes one entry for each folder under `components/` and `layouts/`, with its `.astro` component, its fixtures, the text of its `X.types.ts` and the text of its `AGENTS.md`. `gaps` lists the folders that miss `Props`, a `default` fixture or a `long` fixture. `workbench` gives the data of `workbench.json` |
+| `registry-files.ts` | `registry`: `collect` on the package files that `import.meta.glob` finds |
 | `patterns.ts`, `patterns/` | A pattern is one `.astro` file in `patterns/`. It puts components together with their fixtures, for example a filter bar and its table. `patterns` lists them in name order |
 | `endpoint.ts` | `data`: the workbench data of the package. `GET`: the `workbench.json` file |
 | `Shell.astro` | The HTML document of each design page: the policy of the `csp` option, the theme and `mode-init.js` |

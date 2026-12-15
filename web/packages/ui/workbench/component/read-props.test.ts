@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registry } from "../registry.ts";
+import { registry } from "../registry-files.ts";
 import { readProps } from "./read-props.ts";
 
 const PROPS = /export\s+(type|interface)\s+Props\b/;

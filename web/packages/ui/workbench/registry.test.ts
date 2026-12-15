@@ -2,7 +2,8 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GUIDELINES } from "./guidelines/pages.ts";
-import { collect, gaps, registry, workbench } from "./registry.ts";
+import { registry } from "./registry-files.ts";
+import { collect, gaps, workbench } from "./registry.ts";
 
 const folders = (dir: string) =>
   readdirSync(join(import.meta.dirname, "..", dir), { withFileTypes: true })

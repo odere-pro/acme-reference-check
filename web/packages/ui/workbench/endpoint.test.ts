@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "./endpoint.ts";
 import { patterns } from "./patterns.ts";
-import { registry, workbench } from "./registry.ts";
+import { registry } from "./registry-files.ts";
+import { workbench } from "./registry.ts";
 
 describe("workbench endpoint", () => {
   it("R-S6 gives the workbench data of the package as a JSON file", async () => {
