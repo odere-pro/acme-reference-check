@@ -34,22 +34,29 @@ const settingsOf = (plugins: Plugin[]) => {
 describe("workbench integration", () => {
   it("R-S6 adds the index, the data, the component and the pattern pages under /design", () => {
     const { routes } = setup(workbench());
-    expect(routes.map((route) => route.pattern)).toEqual([
-      "/design",
-      "/design/workbench.json",
-      "/design/patterns/[pattern]",
-      "/design/[kind]/[name]",
+    expect(
+      routes.map((route) => [
+        route.pattern,
+        String(route.entrypoint).split("/workbench/")[1],
+      ]),
+    ).toEqual([
+      ["/design", "pages/index.astro"],
+      ["/design/workbench.json", "endpoint.ts"],
+      ["/design/patterns/[pattern]", "pages/pattern.astro"],
+      ["/design/[kind]/[name]", "pages/entry.astro"],
     ]);
     for (const route of routes) {
       expect(route.prerender).toBe(true);
-      expect(String(route.entrypoint)).toMatch(/^file:.*\/workbench\//);
+      expect(String(route.entrypoint)).toMatch(/^file:/);
     }
   });
 
   it("R-S6 adds the pages under the base path that the site chooses", () => {
-    const { routes } = setup(workbench({ base: "ds" }));
-    expect(routes[0]?.pattern).toBe("/ds");
-    expect(routes.every((route) => route.pattern.startsWith("/ds"))).toBe(true);
+    for (const base of ["ds", "/ds/"]) {
+      const { routes } = setup(workbench({ base }));
+      expect(routes[0]?.pattern).toBe("/ds");
+      expect(routes[1]?.pattern).toBe("/ds/workbench.json");
+    }
   });
 
   it("R-S6 adds no page when pages is false", () => {
@@ -75,7 +82,7 @@ describe("workbench integration", () => {
   });
 
   it("R-S6 keeps the panel on and the CSP empty when the site gives no option", () => {
-    const { plugins } = setup(workbench());
+    const { plugins } = setup(workbench({ csp: undefined }));
     expect(settingsOf(plugins)).toMatchObject({ panel: true, csp: "" });
   });
 });

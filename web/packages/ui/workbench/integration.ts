@@ -1,10 +1,10 @@
 import type { AstroIntegration } from "astro";
 
 export type Options = {
-  base?: string;
-  pages?: boolean;
-  panel?: boolean;
-  csp?: string;
+  base?: string | undefined;
+  pages?: boolean | undefined;
+  panel?: boolean | undefined;
+  csp?: string | undefined;
 };
 
 const MODULE = "virtual:odere_ds/workbench";
@@ -18,11 +18,10 @@ const ROUTES = [
 
 export default function workbench(options: Options = {}): AstroIntegration {
   const settings = {
-    base: "design",
-    pages: true,
-    panel: true,
-    csp: "",
-    ...options,
+    base: (options.base ?? "design").replace(/^\/+|\/+$/g, ""),
+    pages: options.pages ?? true,
+    panel: options.panel ?? true,
+    csp: options.csp ?? "",
   };
   const plugin = {
     name: "odere_ds/workbench",

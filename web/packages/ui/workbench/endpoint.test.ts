@@ -9,7 +9,14 @@ describe("workbench endpoint", () => {
     expect(response.headers.get("Content-Type")).toBe("application/json");
     const text = await response.text();
     expect(text.endsWith("}\n")).toBe(true);
-    const data = JSON.parse(text) as { pages: string[] };
+    const data = JSON.parse(text) as {
+      pages: string[];
+      patterns: { name: string; page: string }[];
+    };
+    expect(data.patterns).toEqual([
+      { name: "CodeCopy", page: "patterns/code-copy/" },
+      { name: "FilteredTable", page: "patterns/filtered-table/" },
+    ]);
     expect(data).toEqual(
       workbench(
         registry,

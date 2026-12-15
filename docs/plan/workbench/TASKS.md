@@ -23,7 +23,8 @@ timestamp: 2026-12-15T09:48:04Z
 |---|---|---|---|---|---|
 | W19 | Registry: `import.meta.glob` for the fixtures, the `Props` types and the `AGENTS.md` of the components and layouts, the completeness test in report mode, the `workbench.json` data. `catalogue.ts` stays until W20 | `web/packages/ui/workbench/registry.ts` | R-S6 | `make web-test`; `make web-build`; `make check` | open |
 | W19b | Fixture backfill: a `default` and a `long` fixture for each component and layout. The completeness test becomes strict | `web/packages/ui/components/`, `web/packages/ui/layouts/` | R-S6 | `make web-test`; `make check` | open |
-| W20 | Integration and pages: `odere_ds/workbench` with `injectRoute`, the index, the component pages, the isolated fixture pages, the pattern pages, the options `pages` and `panel`. Remove `web/src/catalogue/`, `design.astro` and `catalogue.ts` with each import of it. The pack check builds `/design/` from the packed file | `web/packages/ui/workbench/`, `web/packages/ui/catalogue.ts`, `web/packages/ui/catalogue.test.ts`, `web/packages/ui/index.ts`, `web/src/catalogue/`, `web/src/pages/design.astro`, `web/packages/ui/package.json`, `web/astro.config.mjs`, `web/pack-fixture/`, `scripts/web_pack_check.sh` | R-S6 | `make web-build`; `make web-verify`; `make web-pack-check`; `make check` | open |
+| W20 | Integration and pages: `odere_ds/workbench` with `injectRoute`, the index, the component pages, the pattern pages, `workbench.json`, the options `pages` and `panel`. Remove `web/src/catalogue/`, `design.astro` and `catalogue.ts` with each import of it. The full card had 350 production lines, so W20b has the rest | `web/packages/ui/workbench/`, `web/packages/ui/catalogue.ts`, `web/packages/ui/catalogue.test.ts`, `web/packages/ui/index.ts`, `web/src/catalogue/`, `web/src/pages/design.astro`, `web/packages/ui/package.json`, `web/astro.config.mjs` | R-S6 | `make web-build`; `make web-verify`; `make web-e2e`; `make check` | open |
+| W20b | The isolated fixture pages: `pages/fixture.astro` and its route. The pack check builds `/design/` from the packed file | `web/packages/ui/workbench/`, `web/pack-fixture/`, `scripts/web_pack_check.sh` | R-S6 | `make web-build`; `make web-verify`; `make web-pack-check`; `make web-e2e`; `make check` | open |
 | W21 | Workbench browser gate: one Playwright test file over `workbench.json`. For each page in both modes: axe with no violation, no CSP violation, the accessible tree file compared with the stored file | `web/e2e/workbench.test.ts`, `web/e2e/aria/` | R-S6 | `make web-e2e`; `make check` | open |
 | W22 | Colour: each colour token in each mode as a swatch, the contrast pairs with PASS or FAIL at 4.5:1 from `tokens/contrast.ts`, the `swatches.css` endpoint with classes only | `web/packages/ui/workbench/foundations/` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
 | W22b | Type, space, radius, screens, the two modes side by side, print | `web/packages/ui/workbench/foundations/` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
@@ -42,7 +43,7 @@ timestamp: 2026-12-15T09:48:04Z
 
 ## Order
 
-- **Phase A, the base and the gate:** W19, W19b, W20, W21, in this order.
+- **Phase A, the base and the gate:** W19, W19b, W20, W20b, W21, in this order.
 - **Phase B, see:** W22, W22b, W23, W23b, W24b, then W25. W24 runs in the docs lane beside W22 to W23b.
 - **Phase C, correct:** W26, W26b, W27, then W27b.
 - **Phase D, agent interface:** W28, W29, then W30.
