@@ -23,4 +23,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 
 - **Collections:** `src/content.config.ts` reads `docs/**/*.md` as `docs` and `docs/adr/**/*.md` as `adr`. It does not read `docs/ai-inventory.md`, because a script makes that file with no frontmatter.
 - **Safe Markdown:** the page uses `markdownRenderer` of `src/lib/markdown.ts` with raw HTML off, and not the HTML that Astro makes for the collection.
-- **Check:** `npx vitest run src/features/docs-pages` in `web/`, and `make web-build`.
+- **Check:** `pnpm exec vitest run src/features/docs-pages` in `web/`, and `make web-build`.

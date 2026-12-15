@@ -1,0 +1,82 @@
+- main:
+  - paragraph: component
+  - heading "ModeSwitch" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of ModeSwitch, from ModeSwitch.types.ts":
+    - caption: The props of ModeSwitch, from ModeSwitch.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "dark string no \"◐ Dark\"":
+        - cell "dark"
+        - cell "string"
+        - cell "no"
+        - cell "\"◐ Dark\""
+      - row "light string no \"◑ Light\"":
+        - cell "light"
+        - cell "string"
+        - cell "no"
+        - cell "\"◑ Light\""
+      - row "toDark string no \"Switch to dark mode\"":
+        - cell "toDark"
+        - cell "string"
+        - cell "no"
+        - cell "\"Switch to dark mode\""
+      - row "toLight string no \"Switch to light mode\"":
+        - cell "toLight"
+        - cell "string"
+        - cell "no"
+        - cell "\"Switch to light mode\""
+      - row "shortcut string yes":
+        - cell "shortcut"
+        - cell "string"
+        - cell "yes"
+        - cell
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that ModeSwitch uses":
+    - caption: The behaviours that ModeSwitch uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "mode.ts Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key theme":
+        - cell "mode.ts"
+        - cell "Finds the mode (stored choice first, then the system mode), switches it on a click or on a key, and stores the choice under the key theme"
+  - heading "Keyboard" [level=2]
+  - table "The keys that ModeSwitch handles":
+    - caption: The keys that ModeSwitch handles
+    - rowgroup:
+      - row "Key What it does":
+        - columnheader "Key"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "Enter, Space Switches the mode on the focused button":
+        - cell "Enter, Space"
+        - cell "Switches the mode on the focused button"
+      - row "T Switches the mode from anywhere on the page. The shortcut prop can set another key":
+        - cell "T"
+        - cell "Switches the mode from anywhere on the page. The shortcut prop can set another key"
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/index.astro
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - 'button "◐ Dark: Switch to light mode"': ◐ Dark
+  - heading "Variants" [level=2]
+  - heading "otherKey" [level=3]
+  - link "Open otherKey alone":
+    - /url: otherKey/
+  - 'button "Dark: Use light"': Dark
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - 'button "◐ Use the dark mode: Switch the full site to the light mode"': ◐ Use the dark mode

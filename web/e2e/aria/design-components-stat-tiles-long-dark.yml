@@ -1,0 +1,25 @@
+- main:
+  - paragraph: Measure 1 with a long name that wraps
+  - paragraph: 90.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 2 with a long name that wraps
+  - paragraph: 91.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 3 with a long name that wraps
+  - paragraph: 92.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 4 with a long name that wraps
+  - paragraph: 93.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 5 with a long name that wraps
+  - paragraph: 94.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"
+  - paragraph: Measure 6 with a long name that wraps
+  - paragraph: 95.95%
+  - paragraph: The share of the items that pass each check of the full batch
+  - paragraph: "Before: 0% · Goal: 95% or more · Last run: 90%"

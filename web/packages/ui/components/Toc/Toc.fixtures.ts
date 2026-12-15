@@ -9,4 +9,12 @@ export const fixtures: Record<string, Props> = {
       { id: "run", label: "Run it" },
     ],
   },
+  long: {
+    part: "1",
+    label: "All the sections of this part",
+    items: Array.from({ length: 12 }, (_, i) => ({
+      id: `long-section-${i + 1}`,
+      label: `Section ${i + 1} with a long title that wraps`,
+    })),
+  },
 };

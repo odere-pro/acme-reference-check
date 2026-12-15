@@ -5,7 +5,7 @@ const channel = (value: number): number => {
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
-const long = (hex: string): string =>
+export const long = (hex: string): string =>
   hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex;
 
 const luminance = (hex: string): number => {
@@ -14,6 +14,29 @@ const luminance = (hex: string): number => {
   );
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+
+export const AA = 4.5;
+
+const TEXT = [
+  "text",
+  "muted",
+  "accent",
+  "link",
+  "pass",
+  "fail",
+  "warn",
+  "neutral",
+];
+
+const GROUNDS = ["bg", "surface", "raised"];
+
+export const PAIRS: [string, string][] = [
+  ...TEXT.flatMap((text) =>
+    GROUNDS.map((ground): [string, string] => [text, ground]),
+  ),
+  ["on-bar", "done"],
+  ["surface", "accent"],
+];
 
 export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -34,4 +57,13 @@ export function modeColours(
       String((node as { $value: unknown }).$value),
     ]),
   );
+}
+
+export function contrastFailures(tokens: Tree): string[] {
+  return ["mode-dark", "mode-light"].flatMap((mode) => {
+    const colours = modeColours(tokens, mode);
+    return PAIRS.filter(
+      ([a, b]) => !(contrast(colours[a] ?? "", colours[b] ?? "") >= AA),
+    ).map(([a, b]) => `${mode}: ${a} on ${b}`);
+  });
 }

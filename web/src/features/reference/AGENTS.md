@@ -25,4 +25,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `reference.test.ts` | The map of each table |
 | `widgets.test.ts` | The Markdown tables, and each widget with the Astro Container API and the synthetic site data |
 
-- **Check:** `npx vitest run src/features/reference` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/reference` in `web/`.

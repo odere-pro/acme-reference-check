@@ -5,7 +5,9 @@ import {
   browserEnv,
   currentMode,
   isShortcut,
+  keyboard,
   nextMode,
+  SHORTCUT,
   type ModeEnv,
 } from "./mode.ts";
 
@@ -145,5 +147,24 @@ describe("mode", () => {
     expect(env.root).toBe(document.documentElement);
     expect(typeof env.query.matches).toBe("boolean");
     expect(env.storage).toBe(window.localStorage);
+  });
+
+  it("R-S6 lists the default shortcut in its keyboard data, and the key switches the mode", () => {
+    expect(keyboard.map((entry) => entry.key)).toEqual(["Enter, Space", "T"]);
+    const { env } = fakeEnv();
+    bind(button(), env);
+    press(SHORTCUT);
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("R-S6 switches the mode on the key of the shortcut prop and not on the default key", () => {
+    const { env } = fakeEnv();
+    const node = button();
+    node.dataset.shortcut = "k";
+    bind(node, env);
+    press("t");
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    press("k");
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 });

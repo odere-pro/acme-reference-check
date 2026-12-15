@@ -1,0 +1,21 @@
+- main:
+  - table "Each run":
+    - caption: Each run
+    - rowgroup:
+      - row "id result tags":
+        - columnheader "id"
+        - columnheader "result"
+        - columnheader "tags"
+    - rowgroup:
+      - row "run-1 PASS slow":
+        - cell "run-1"
+        - cell "PASS"
+        - cell "slow"
+      - row "run-2 FAIL":
+        - cell "run-2"
+        - cell "FAIL"
+        - cell
+      - row "run-3 PASS":
+        - cell "run-3"
+        - cell "PASS"
+        - cell

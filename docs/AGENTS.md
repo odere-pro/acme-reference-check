@@ -38,6 +38,7 @@ The files in this folder and in `adr/` are living docs. The sub-folder `plan/` s
 | `github-setup.md` | The GitHub settings of stage 4 and the branch rule that GitHub refused |
 | `adr/` | The decision records. Each record from 0003 on has an Enforcement part that names its gate. A record with status Proposed is not yet true for the code |
 | `plan/astro/` | The task file and the team profile of the move of the site to Astro (ADR 0025) |
+| `plan/workbench/` | The task file and the team profile of the design system workbench (ADR 0026) |
 
 - **One home for each fact:** a number, a count or a list has one home: the code, a generated file or one table. Other docs name the home and do not copy the value. Cite a symbol, such as a function, a constant or a test, and not a line number. A line cite needs its hash, as in `reg-review.md`, because `devkit_regcheck drift` checks it.
 - **Rules:** a change that moves a file or renames a command updates each living doc in the same change. A Source cell in `architecture.md` cites a path that exists, or the word `expected`. Never change the `timestamp` of a file.

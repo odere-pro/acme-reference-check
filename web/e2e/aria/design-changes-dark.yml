@@ -1,0 +1,237 @@
+- main:
+  - heading "Changelog" [level=1]
+  - paragraph:
+    - strong: "Bottom line:"
+    - text: each version of
+    - code: odere_ds
+    - text: follows semantic versioning (semver). A removed or renamed token, prop or export is a major version.
+  - heading "Unreleased" [level=2]
+  - list:
+    - listitem:
+      - text: Add the design tokens in
+      - code: tokens/tokens.json
+      - text: ": the dark mode, the light mode, print, the golden ratio type scale, the spacing, the widths and the breakpoints."
+    - listitem:
+      - text: Add the build to
+      - code: tokens.css
+      - text: with the
+      - code: "--ui-"
+      - text: prefix, and the token lint.
+    - listitem: "Add the theme: the local fonts, the base styles, the type, the code classes and the print style."
+    - listitem:
+      - text: Add the
+      - code: mode.ts
+      - text: behaviour and the
+      - code: ModeSwitch
+      - text: component.
+    - listitem:
+      - text: Add the primitives
+      - code: Badge
+      - text: ","
+      - code: Figure
+      - text: ","
+      - code: Kicker
+      - text: ","
+      - code: Lead
+      - text: ","
+      - code: Link
+      - text: and
+      - code: VisuallyHidden
+      - text: .
+    - listitem:
+      - text: Add the primitives
+      - code: Button
+      - text: ","
+      - code: ProgressBar
+      - text: and
+      - code: Table
+      - text: ", with the"
+      - code: progress.ts
+      - text: behaviour.
+    - listitem:
+      - text: Add the chart maths
+      - code: charts.ts
+      - text: and the
+      - code: StatTiles
+      - text: and
+      - code: Legend
+      - text: components.
+    - listitem:
+      - text: Add the
+      - code: BarChart
+      - text: and
+      - code: BulletChart
+      - text: components.
+    - listitem:
+      - text: Add
+      - code: DataTable
+      - text: and
+      - code: CopyButton
+      - text: ", with the"
+      - code: csv-table.ts
+      - text: and
+      - code: copy.ts
+      - text: behaviours.
+    - listitem:
+      - text: Add
+      - code: FilterBar
+      - text: ", with the"
+      - code: filters.ts
+      - text: behaviour.
+    - listitem:
+      - text: Add the layouts
+      - code: Frame
+      - text: ","
+      - code: Part
+      - text: ","
+      - code: Section
+      - text: and
+      - code: DocLayout
+      - text: .
+    - listitem:
+      - text: Add
+      - code: Toc
+      - text: and
+      - code: PartNav
+      - text: ", with the"
+      - code: scrollspy.ts
+      - text: behaviour.
+    - listitem:
+      - text: Give
+      - code: Table
+      - text: and
+      - code: DataTable
+      - text: a
+      - code: tabindex
+      - text: of 0, so the keyboard can scroll a wide table (axe rule
+      - code: scrollable-region-focusable
+      - text: ).
+    - listitem:
+      - text: Add the
+      - code: catalogue
+      - text: export, the procedure to apply a new design, and the
+      - code: astro
+      - text: peer dependency.
+    - listitem:
+      - text: The label of
+      - code: ModeSwitch
+      - text: starts with its shown text, as Web Content Accessibility Guidelines (WCAG) 2.5.3 requires. A catalogue entry can give a
+      - code: sample
+      - text: for the slot.
+    - listitem:
+      - text: "Add the workbench registry: the"
+      - code: registry
+      - text: ","
+      - code: gaps
+      - text: and
+      - code: workbench
+      - text: exports and the
+      - code: workbench.json
+      - text: data.
+    - listitem:
+      - text: Add the Astro integration
+      - code: odere_ds/workbench
+      - text: ", with the options"
+      - code: base
+      - text: ","
+      - code: pages
+      - text: ","
+      - code: panel
+      - text: and
+      - code: csp
+      - text: . It adds the index page, one page for each component and layout, the pattern pages and
+      - code: workbench.json
+      - text: .
+    - listitem:
+      - text: Add one isolated page for each fixture, at
+      - code: components/<name>/<fixture>/
+      - text: and
+      - code: layouts/<name>/<fixture>/
+      - text: .
+    - listitem:
+      - text: Remove the
+      - code: catalogue
+      - text: export and the temporary
+      - code: workbenchFile
+      - text: export. The workbench pages replace the
+      - code: /design
+      - text: page of a site.
+    - listitem:
+      - text: Add the props table and the state groups to each component page and layout page. Add
+      - code: typescript
+      - text: as a peer dependency, because the props reader runs in the build of the site.
+    - listitem:
+      - text: Add the workbench pages
+      - code: guidelines/<name>/
+      - text: ","
+      - code: site/
+      - text: and
+      - code: changes/
+      - text: . The package ships
+      - code: docs/
+      - text: .
+    - listitem:
+      - text: Add the behaviour row, the keyboard table and the use on the site to each component page and layout page. The behaviours
+      - code: copy.ts
+      - text: ","
+      - code: filters.ts
+      - text: and
+      - code: mode.ts
+      - text: export
+      - code: keyboard
+      - text: ", and"
+      - code: mode.ts
+      - text: exports
+      - code: SHORTCUT
+      - text: .
+    - listitem: "Add the foundation pages: colour with the contrast pairs, type, space, radius, screens, modes and print."
+    - listitem:
+      - text: Add the
+      - code: ds serve
+      - text: "work loop: one build, a static server on"
+      - code: 127.0.0.1
+      - text: ", a new build after a change, and the build events. The save route writes"
+      - code: tokens/tokens.json
+      - text: only after the token checks pass.
+    - listitem:
+      - text: "Add the theme panel: the key"
+      - code: D
+      - text: or the address part
+      - code: "#design"
+      - text: opens it, and it changes a
+      - code: "--ui-"
+      - text: variable live on the page.
+    - listitem:
+      - text: Add the
+      - code: ds
+      - text: command, the
+      - code: bin
+      - text: entry
+      - code: ds
+      - text: ":"
+      - code: list
+      - text: ","
+      - code: show
+      - text: ","
+      - code: usage
+      - text: ","
+      - code: token get
+      - text: ","
+      - code: token set
+      - text: ","
+      - code: fixture add
+      - text: ","
+      - code: shot
+      - text: ","
+      - code: diff
+      - text: and
+      - code: check
+      - text: .
+    - listitem:
+      - text: Add the save of the theme panel. Through
+      - code: ds serve
+      - text: it writes
+      - code: tokens/tokens.json
+      - text: and loads the page again after a good build. On a static host it gives
+      - code: tokens.json
+      - text: as a download.

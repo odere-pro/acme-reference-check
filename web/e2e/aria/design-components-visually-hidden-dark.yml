@@ -1,0 +1,34 @@
+- main:
+  - paragraph: component
+  - heading "VisuallyHidden" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of VisuallyHidden, from VisuallyHidden.types.ts":
+    - caption: The props of VisuallyHidden, from VisuallyHidden.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "text string no \"Opens in a new tab\"":
+        - cell "text"
+        - cell "string"
+        - cell "no"
+        - cell "\"Opens in a new tab\""
+  - heading "Behaviour" [level=2]
+  - paragraph: VisuallyHidden uses no behaviour.
+  - heading "Keyboard" [level=2]
+  - paragraph: VisuallyHidden handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - paragraph: No file of the site imports VisuallyHidden.
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - text: Opens in a new tab
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - text: Opens in a new tab. The new tab shows the full text of the document.

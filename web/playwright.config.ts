@@ -8,6 +8,14 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env["CI"],
   retries: 0,
+  snapshotPathTemplate: "{testDir}/aria/{arg}{ext}",
+  expect: {
+    toHaveScreenshot: {
+      pathTemplate: "{testDir}/__snapshots__/{arg}{ext}",
+      maxDiffPixelRatio: 0.01,
+    },
+  },
+  updateSnapshots: process.env["CI"] ? "none" : "missing",
   reporter: process.env["CI"] ? "github" : "list",
   use: {
     baseURL: `http://127.0.0.1:${PORT}/acme-reference-check/`,
@@ -16,7 +24,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npx astro preview --host 127.0.0.1 --port ${PORT}`,
+    command: `pnpm exec astro preview --host 127.0.0.1 --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/acme-reference-check/`,
     reuseExistingServer: false,
   },

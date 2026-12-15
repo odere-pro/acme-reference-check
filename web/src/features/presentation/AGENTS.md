@@ -34,4 +34,4 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 
 - **Add a widget:** add its name to `widgetNames`, then add its component to `widgetComponents`.
 - **Tests:** a widget test mocks `web/src/data` with `web/src/data/tests/fixtures/site-data.fixtures.ts`, because `make check` runs the tests before `make web-data` writes the site data.
-- **Check:** `npx vitest run src/features/presentation` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/presentation` in `web/`.

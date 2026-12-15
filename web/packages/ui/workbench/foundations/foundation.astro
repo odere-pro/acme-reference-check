@@ -1,0 +1,134 @@
+---
+import Table from "../../components/Table/Table.astro";
+import Frame from "../../layouts/Frame/Frame.astro";
+import Section from "../../layouts/Section/Section.astro";
+import { flatten, type Tree } from "../../tokens/build.ts";
+import tokens from "../../tokens/tokens.json";
+import { fromPage } from "../links.ts";
+import Nav from "../Nav.astro";
+import Shell from "../Shell.astro";
+import { FOUNDATIONS, SCALE_PAGES, type ScalePage } from "./pages.ts";
+import Sample from "./Sample.astro";
+import { scale, screens, themes } from "./scales.ts";
+
+export const getStaticPaths = () =>
+  SCALE_PAGES.map((foundation) => ({ params: { foundation } }));
+
+const id = Astro.params.foundation as ScalePage;
+const PAGE = `foundations/${id}/`;
+const name = FOUNDATIONS.find((item) => item.page === PAGE)?.name ?? id;
+const all = tokens as unknown as Tree;
+const rows = scale(all, id);
+const ids = themes(all).map((theme) => theme.id);
+const modes = ids.filter((theme) => theme !== "print");
+const print = ids.find((theme) => theme === "print");
+const screenRows = screens(all).flatMap((screen) =>
+  screen.tokens.map(([token, value]) => [
+    screen.set,
+    screen.query,
+    token,
+    value,
+  ]),
+);
+const printRows = flatten((all.print ?? {}) as Tree);
+---
+
+<Shell title={`${name}: design system`}>
+  <link
+    slot="head"
+    rel="stylesheet"
+    href={fromPage(PAGE, "foundations/scales.css")}
+  />
+  <Frame leftLabel="Design system" rightLabel="Parts">
+    <Nav slot="left" current={PAGE} />
+    <div>
+      <h1>{name}</h1>
+      {rows.length > 0 && (
+        <ul class="rows">
+          {rows.map((row) => (
+            <li class="row">
+              <code>{row.name}</code>
+              <span class="value">{row.value}</span>
+              {id === "type" ? (
+                <span class={row.className}>
+                  The referral check
+                  <br />
+                  reads each record
+                </span>
+              ) : (
+                <span class={`shape shape-${id} ${row.className}`} />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {id === "screens" && (
+        <Table
+          caption="Each screen set changes these tokens in its media query."
+          head={["Set", "Media query", "Token", "Value"]}
+          rows={screenRows}
+        />
+      )}
+      {id === "modes" && (
+        <div class="side">
+          {modes.map((mode) => (
+            <Sample theme={mode} title={`${mode} mode`} />
+          ))}
+        </div>
+      )}
+      {id === "print" && (
+        <Section id="print-tokens" title="Print colours">
+          <Sample theme={print ?? ""} title={`${print} theme`} />
+          <Table
+            caption="The print set changes these tokens on paper."
+            head={["Token", "Value"]}
+            rows={printRows}
+          />
+        </Section>
+      )}
+    </div>
+  </Frame>
+</Shell>
+
+<style>
+  .rows {
+    display: grid;
+    gap: var(--ui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: var(--ui-width-tile) var(--ui-width-cell-name) 1fr;
+    gap: var(--ui-space-2);
+    align-items: center;
+  }
+
+  .value {
+    color: var(--ui-color-muted);
+    font-family: var(--ui-font-mono);
+  }
+
+  .shape {
+    display: block;
+    background: var(--ui-color-raised);
+    border: var(--ui-border-thin) solid var(--ui-color-line);
+  }
+
+  .shape-space {
+    block-size: var(--ui-gap-12);
+  }
+
+  .shape-radius {
+    inline-size: var(--ui-space-6);
+    block-size: var(--ui-space-6);
+  }
+
+  .side {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--ui-width-tile), 1fr));
+    gap: var(--ui-space-3);
+  }
+</style>

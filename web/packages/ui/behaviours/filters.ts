@@ -1,3 +1,7 @@
+export const keyboard = [
+  { key: "Enter, Space", does: "Presses the focused chip and shows its rows" },
+];
+
 export const shows = (tags: string, filter: string): boolean =>
   filter === "" || tags.split(" ").includes(filter);
 

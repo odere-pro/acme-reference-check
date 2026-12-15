@@ -1,0 +1,23 @@
+---
+import Table from "../../components/Table/Table.astro";
+import Section from "../../layouts/Section/Section.astro";
+import type { RegistryEntry } from "../registry.ts";
+import { propRows } from "./props.ts";
+
+type Props = { entry: RegistryEntry };
+
+const { entry } = Astro.props;
+const rows = propRows(entry);
+---
+
+<Section id="props" title="Props">
+  {rows.length > 0 ? (
+    <Table
+      head={["Name", "Type", "Optional", "Default fixture"]}
+      rows={rows}
+      caption={`The props of ${entry.name}, from ${entry.name}.types.ts`}
+    />
+  ) : (
+    <p>The reader found no prop in a plain type literal.</p>
+  )}
+</Section>

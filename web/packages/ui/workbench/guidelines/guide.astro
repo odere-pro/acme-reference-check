@@ -1,0 +1,19 @@
+---
+import Page from "./Page.astro";
+import { GUIDES } from "./pages.ts";
+
+type Guide = (typeof GUIDES)[number];
+
+export const getStaticPaths = () =>
+  GUIDES.map((guide) => ({
+    params: { guide: guide.page.split("/")[1] },
+    props: { guide },
+  }));
+
+const { guide } = Astro.props as { guide: Guide };
+const { Content } = guide;
+---
+
+<Page title={guide.name} page={guide.page} description={guide.description}>
+  <Content />
+</Page>

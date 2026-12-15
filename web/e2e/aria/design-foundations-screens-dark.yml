@@ -1,0 +1,71 @@
+- main:
+  - heading "Screens" [level=1]
+  - table "Each screen set changes these tokens in its media query.":
+    - caption: Each screen set changes these tokens in its media query.
+    - rowgroup:
+      - row "Set Media query Token Value":
+        - columnheader "Set"
+        - columnheader "Media query"
+        - columnheader "Token"
+        - columnheader "Value"
+    - rowgroup:
+      - row "screen-laptop (width <= 1599px) --ui-width-left 264px":
+        - cell "screen-laptop"
+        - cell "(width <= 1599px)"
+        - cell "--ui-width-left"
+        - cell "264px"
+      - row "screen-laptop (width <= 1599px) --ui-width-right 208px":
+        - cell "screen-laptop"
+        - cell "(width <= 1599px)"
+        - cell "--ui-width-right"
+        - cell "208px"
+      - row "screen-laptop (width <= 1599px) --ui-width-measure 720px":
+        - cell "screen-laptop"
+        - cell "(width <= 1599px)"
+        - cell "--ui-width-measure"
+        - cell "720px"
+      - row "screen-laptop (width <= 1599px) --ui-width-frame 960px":
+        - cell "screen-laptop"
+        - cell "(width <= 1599px)"
+        - cell "--ui-width-frame"
+        - cell "960px"
+      - row "screen-wide (width >= 1920px) --ui-width-left 320px":
+        - cell "screen-wide"
+        - cell "(width >= 1920px)"
+        - cell "--ui-width-left"
+        - cell "320px"
+      - row "screen-wide (width >= 1920px) --ui-width-right 256px":
+        - cell "screen-wide"
+        - cell "(width >= 1920px)"
+        - cell "--ui-width-right"
+        - cell "256px"
+      - row "screen-wide (width >= 1920px) --ui-width-measure 800px":
+        - cell "screen-wide"
+        - cell "(width >= 1920px)"
+        - cell "--ui-width-measure"
+        - cell "800px"
+      - row "screen-wide (width >= 1920px) --ui-width-frame 1120px":
+        - cell "screen-wide"
+        - cell "(width >= 1920px)"
+        - cell "--ui-width-frame"
+        - cell "1120px"
+      - row "screen-narrow (width <= 1279px) --ui-width-left 248px":
+        - cell "screen-narrow"
+        - cell "(width <= 1279px)"
+        - cell "--ui-width-left"
+        - cell "248px"
+      - row "screen-mobile (width <= 767px) --ui-size-heading-1 28px":
+        - cell "screen-mobile"
+        - cell "(width <= 767px)"
+        - cell "--ui-size-heading-1"
+        - cell "28px"
+      - row "screen-mobile (width <= 767px) --ui-size-heading-2 23px":
+        - cell "screen-mobile"
+        - cell "(width <= 767px)"
+        - cell "--ui-size-heading-2"
+        - cell "23px"
+      - row "screen-mobile (width <= 767px) --ui-size-heading-lead 18px":
+        - cell "screen-mobile"
+        - cell "(width <= 767px)"
+        - cell "--ui-size-heading-lead"
+        - cell "18px"

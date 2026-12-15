@@ -1,0 +1,36 @@
+---
+import Link from "../../components/Link/Link.astro";
+import Section from "../../layouts/Section/Section.astro";
+import type { RegistryEntry } from "../registry.ts";
+import { stateGroups } from "./states.ts";
+
+type Props = { entry: RegistryEntry };
+type View = (props: Record<string, unknown>) => unknown;
+
+const { entry } = Astro.props;
+const Component = entry.component as View;
+const fixture = (name: string) =>
+  (entry.fixtures[name] ?? {}) as Record<string, unknown>;
+---
+
+{stateGroups(entry.fixtures).map((group) => (
+  <Section id={`state-${group.id}`} title={group.title}>
+    {group.fixtures.map((name) => (
+      <div class="fixture" id={`fixture-${name}`}>
+        <h3>{name}</h3>
+        <Link href={`${name}/`} label={`Open ${name} alone`} />
+        {entry.kind === "component" ? (
+          <Component {...fixture(name)} />
+        ) : (
+          <p>A layout makes a full page.</p>
+        )}
+      </div>
+    ))}
+  </Section>
+))}
+
+<style>
+  .fixture + .fixture {
+    margin-top: var(--ui-space-4);
+  }
+</style>

@@ -1,3 +1,7 @@
+export const keyboard = [
+  { key: "Enter, Space", does: "Copies the text of the code block" },
+];
+
 export type Clipboard = { writeText: (text: string) => Promise<void> };
 
 export function bindCopy(

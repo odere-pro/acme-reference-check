@@ -1,4 +1,3 @@
-export { catalogue, type Entry as CatalogueEntry } from "./catalogue.ts";
 export { default as DocLayout } from "./layouts/DocLayout/DocLayout.astro";
 export type { Props as DocLayoutProps } from "./layouts/DocLayout/DocLayout.types.ts";
 export { default as Frame } from "./layouts/Frame/Frame.astro";
@@ -62,3 +61,11 @@ export {
   type Mode,
 } from "./behaviours/mode.ts";
 export type { Tree as TokenTree } from "./tokens/build.ts";
+export { registry } from "./workbench/registry-files.ts";
+export {
+  gaps,
+  workbench,
+  type Gap,
+  type RegistryEntry,
+  type WorkbenchData,
+} from "./workbench/registry.ts";

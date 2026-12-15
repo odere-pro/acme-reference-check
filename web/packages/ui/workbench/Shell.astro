@@ -1,0 +1,26 @@
+---
+import "../theme/theme.css";
+import settings from "virtual:odere_ds/workbench";
+import modeInit from "./mode-init.js?url&no-inline";
+
+type Props = { title: string };
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    {settings.csp && (
+      <meta http-equiv="Content-Security-Policy" content={settings.csp} />
+    )}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <script is:inline src={modeInit}></script>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

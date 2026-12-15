@@ -1,0 +1,83 @@
+- main:
+  - heading "Design system" [level=1]
+  - heading "Components" [level=2]
+  - list:
+    - listitem:
+      - link "Badge":
+        - /url: components/badge/
+    - listitem:
+      - link "BarChart":
+        - /url: components/bar-chart/
+    - listitem:
+      - link "BulletChart":
+        - /url: components/bullet-chart/
+    - listitem:
+      - link "Button":
+        - /url: components/button/
+    - listitem:
+      - link "CopyButton":
+        - /url: components/copy-button/
+    - listitem:
+      - link "DataTable":
+        - /url: components/data-table/
+    - listitem:
+      - link "Figure":
+        - /url: components/figure/
+    - listitem:
+      - link "FilterBar":
+        - /url: components/filter-bar/
+    - listitem:
+      - link "Kicker":
+        - /url: components/kicker/
+    - listitem:
+      - link "Lead":
+        - /url: components/lead/
+    - listitem:
+      - link "Legend":
+        - /url: components/legend/
+    - listitem:
+      - link "Link":
+        - /url: components/link/
+    - listitem:
+      - link "ModeSwitch":
+        - /url: components/mode-switch/
+    - listitem:
+      - link "PartNav":
+        - /url: components/part-nav/
+    - listitem:
+      - link "ProgressBar":
+        - /url: components/progress-bar/
+    - listitem:
+      - link "StatTiles":
+        - /url: components/stat-tiles/
+    - listitem:
+      - link "Table":
+        - /url: components/table/
+    - listitem:
+      - link "Toc":
+        - /url: components/toc/
+    - listitem:
+      - link "VisuallyHidden":
+        - /url: components/visually-hidden/
+  - heading "Layouts" [level=2]
+  - list:
+    - listitem:
+      - link "DocLayout":
+        - /url: layouts/doc-layout/
+    - listitem:
+      - link "Frame":
+        - /url: layouts/frame/
+    - listitem:
+      - link "Part":
+        - /url: layouts/part/
+    - listitem:
+      - link "Section":
+        - /url: layouts/section/
+  - heading "Patterns" [level=2]
+  - list:
+    - listitem:
+      - link "CodeCopy":
+        - /url: patterns/code-copy/
+    - listitem:
+      - link "FilteredTable":
+        - /url: patterns/filtered-table/

@@ -1,0 +1,91 @@
+---
+import Table from "../../components/Table/Table.astro";
+import Frame from "../../layouts/Frame/Frame.astro";
+import Section from "../../layouts/Section/Section.astro";
+import type { Tree } from "../../tokens/build.ts";
+import { AA } from "../../tokens/contrast.ts";
+import tokens from "../../tokens/tokens.json";
+import { fromPage } from "../links.ts";
+import Nav from "../Nav.astro";
+import Shell from "../Shell.astro";
+import { checks, groups, modeSets, ratioText } from "./colour.ts";
+
+const PAGE = "foundations/colour/";
+const all = tokens as unknown as Tree;
+const title = (id: string) =>
+  id === "core" ? "Both modes" : `${id[0]?.toUpperCase()}${id.slice(1)} mode`;
+const limit = `${AA}:1`;
+---
+
+<Shell title="Colour: design system">
+  <link
+    slot="head"
+    rel="stylesheet"
+    href={fromPage(PAGE, `${PAGE}swatches.css`)}
+  />
+  <Frame leftLabel="Design system" rightLabel="Modes">
+    <Nav slot="left" current={PAGE} />
+    <div>
+      <h1>Colour</h1>
+      {groups(all).map((group) => (
+        <Section id={`swatches-${group.id}`} title={title(group.id)}>
+          <ul class="swatches">
+            {group.swatches.map((swatch) => (
+              <li class="swatch">
+                <span class={`chip ${swatch.className}`} />
+                <code>{swatch.name}</code>
+                <span class="value">{swatch.value}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ))}
+      {modeSets(all).map((set) => {
+        const id = set.replace(/^mode-/, "");
+        return (
+          <Section id={`contrast-${id}`} title={`Contrast: ${title(id)}`}>
+            <Table
+              caption={`Each pair needs ${limit} or more.`}
+              head={["Text", "Ground", "Ratio", limit]}
+              numeric={[2]}
+              rows={checks(all, set).map((check) => [
+                check.text,
+                check.ground,
+                ratioText(check.ratio),
+                check.pass ? "PASS" : "FAIL",
+              ])}
+            />
+          </Section>
+        );
+      })}
+    </div>
+  </Frame>
+</Shell>
+
+<style>
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--ui-width-tile), 1fr));
+    gap: var(--ui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatch {
+    display: grid;
+    gap: var(--ui-gap-6);
+  }
+
+  .chip {
+    display: block;
+    height: var(--ui-space-5);
+    border: var(--ui-border-thin) solid var(--ui-color-line);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .value {
+    color: var(--ui-color-muted);
+    font-family: var(--ui-font-mono);
+  }
+</style>

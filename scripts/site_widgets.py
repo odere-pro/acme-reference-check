@@ -134,6 +134,7 @@ TODO_GROUPS = (
         "The site",
         (
             "web",
+            "web/src",
             "web/src/features/presentation",
             "web/src/features/overview",
             "web/src/features/try",
@@ -144,6 +145,9 @@ TODO_GROUPS = (
             "web/src/features/backlog",
             "web/src/features/faq",
             "web/src/features/docs-pages",
+            "web/packages/ui/workbench",
+            "web/packages/ui/behaviours",
+            "web/packages/ui/cli",
         ),
     ),
 )

@@ -1,0 +1,70 @@
+- main:
+  - paragraph: component
+  - heading "ProgressBar" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of ProgressBar, from ProgressBar.types.ts":
+    - caption: The props of ProgressBar, from ProgressBar.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "value number no 40":
+        - cell "value"
+        - cell "number"
+        - cell "no"
+        - cell "40"
+      - row "label string no \"Read so far\"":
+        - cell "label"
+        - cell "string"
+        - cell "no"
+        - cell "\"Read so far\""
+      - row "text string no \"40%\"":
+        - cell "text"
+        - cell "string"
+        - cell "no"
+        - cell "\"40%\""
+      - row "max number yes":
+        - cell "max"
+        - cell "number"
+        - cell "yes"
+        - cell
+      - 'row "template string yes \"{percent}%\""':
+        - cell "template"
+        - cell "string"
+        - cell "yes"
+        - 'cell "\"{percent}%\""'
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that ProgressBar uses":
+    - caption: The behaviours that ProgressBar uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "progress.ts Finds the percent of the page that the reader passed, and sets the value of each progress bar and its text":
+        - cell "progress.ts"
+        - cell "Finds the percent of the page that the reader passed, and sets the value of each progress bar and its text"
+  - heading "Keyboard" [level=2]
+  - paragraph: ProgressBar handles no key of its own.
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/pages/index.astro
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - progressbar "Read so far"
+  - heading "Variants" [level=2]
+  - heading "full" [level=3]
+  - link "Open full alone":
+    - /url: full/
+  - progressbar "Read so far"
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - progressbar "Parts of the long document that you read so far"

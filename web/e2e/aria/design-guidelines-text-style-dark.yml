@@ -1,0 +1,81 @@
+- main:
+  - heading "Text style" [level=1]
+  - paragraph:
+    - strong: "Bottom line:"
+    - text: write each text in Simplified Technical English (STE). This applies to each label, each fixture, each
+    - code: AGENTS.md
+    - text: file and each guideline. Use short sentences, the active voice and one instruction in each sentence.
+  - heading "Why" [level=2]
+  - paragraph: Many readers do not read English as their first language. A screen reader and a translation tool give a better result from short and plain sentences. STE is a controlled language of the aerospace industry. It gives one word for one meaning and a short sentence for one idea.
+  - heading "How" [level=2]
+  - heading "Gate" [level=3]
+  - list:
+    - listitem: Run an STE lint on each Markdown file of the package. The lint sets the maximum length of a sentence and of a paragraph, and it lists the vague words. No file turns the lint off.
+    - listitem: The lint does not read the text in props and fixtures. The reviewer checks that text.
+  - heading "Sentences" [level=3]
+  - list:
+    - listitem: Write one idea in each sentence. Keep each sentence short.
+    - listitem: Use the active voice. Write “The build writes the file”. Do not put the doer after “by” at the end of the sentence.
+    - listitem: "In a procedure, start each step with a verb: “Run”, “Open”, “Replace”."
+    - listitem: Use the present tense for a fact and the future tense only for a plan.
+    - listitem: Do not use the vague words that the lint lists. Use a fact or a number instead.
+  - heading "Words" [level=3]
+  - list:
+    - listitem: Use one word for one meaning. For example, the package uses “mode” for dark and light, and “screen” for a width range.
+    - listitem: "Write the full term the first time, then the abbreviation in brackets: “Content Security Policy (CSP)”."
+    - listitem:
+      - text: "Write a code name, a file name, a token or a key in code style:"
+      - code: color.accent
+      - text: ","
+      - code: T
+      - text: .
+  - heading "Text in the interface" [level=3]
+  - list:
+    - listitem: A component has no text of its own. Each label comes in through a prop, so the site writes it in STE.
+    - listitem: "A button label is a verb: “Copy”. A state label is a short word: “Pass”, “Fail”."
+    - listitem:
+      - text: A label for a screen reader names the action and the result.
+      - code: ModeSwitch
+      - text: uses the shown text, a colon and the action from
+      - code: toDark
+      - text: or
+      - code: toLight
+      - text: .
+    - listitem:
+      - text: A count text uses a template, for example the
+      - code: count
+      - text: prop of
+      - code: FilterBar
+      - text: with
+      - code: "{shown}"
+      - text: and
+      - code: "{total}"
+      - text: .
+    - listitem: Give the unit after each number. A chart takes the unit as a prop or as a field of each row.
+    - listitem:
+      - text: Use
+      - code: percent
+      - text: from the package for a percent. It rounds half to even (
+      - code: behaviours/charts.ts
+      - text: ).
+  - heading "Markdown files of the package" [level=3]
+  - list:
+    - listitem:
+      - text: Each Markdown file starts with a frontmatter block of
+      - code: description
+      - text: ","
+      - code: tags
+      - text: and
+      - code: timestamp
+      - text: . The timestamp is the time of creation and does not change.
+    - listitem:
+      - text: An
+      - code: AGENTS.md
+      - text: file has a
+      - strong: Bottom line
+      - text: ", a"
+      - strong: Why
+      - text: part and a
+      - strong: How
+      - text: part.
+    - listitem: Do not copy a count, a value or a line number. Name the source file instead.

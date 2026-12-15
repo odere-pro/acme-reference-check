@@ -1,0 +1,83 @@
+- main:
+  - paragraph: component
+  - heading "FilterBar" [level=1]
+  - heading "Props" [level=2]
+  - table "The props of FilterBar, from FilterBar.types.ts":
+    - caption: The props of FilterBar, from FilterBar.types.ts
+    - rowgroup:
+      - row "Name Type Optional Default fixture":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Optional"
+        - columnheader "Default fixture"
+    - rowgroup:
+      - row "target string no \"runs\"":
+        - cell "target"
+        - cell "string"
+        - cell "no"
+        - cell "\"runs\""
+      - row "label string no \"Filter\"":
+        - cell "label"
+        - cell "string"
+        - cell "no"
+        - cell "\"Filter\""
+      - 'row "count string no \"{shown} of {total} runs\""':
+        - cell "count"
+        - cell "string"
+        - cell "no"
+        - 'cell "\"{shown} of {total} runs\""'
+      - 'row "filters { value: string; label: string }[] no [{\"value\":\"\",\"label\":\"All\"},{\"value\":\"…"':
+        - cell "filters"
+        - 'cell "{ value: string; label: string }[]"'
+        - cell "no"
+        - 'cell "[{\"value\":\"\",\"label\":\"All\"},{\"value\":\"…"'
+  - heading "Behaviour" [level=2]
+  - table "The behaviours that FilterBar uses":
+    - caption: The behaviours that FilterBar uses
+    - rowgroup:
+      - row "Behaviour What it does":
+        - columnheader "Behaviour"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "filters.ts Shows the rows that have the tag of the pressed chip, and writes the count":
+        - cell "filters.ts"
+        - cell "Shows the rows that have the tag of the pressed chip, and writes the count"
+  - heading "Keyboard" [level=2]
+  - table "The keys that FilterBar handles":
+    - caption: The keys that FilterBar handles
+    - rowgroup:
+      - row "Key What it does":
+        - columnheader "Key"
+        - columnheader "What it does"
+    - rowgroup:
+      - row "Enter, Space Presses the focused chip and shows its rows":
+        - cell "Enter, Space"
+        - cell "Presses the focused chip and shows its rows"
+  - heading "Use on the site" [level=2]
+  - list:
+    - listitem:
+      - code: src/features/data-review/Review.astro
+  - heading "Default" [level=2]
+  - heading "default" [level=3]
+  - link "Open default alone":
+    - /url: default/
+  - group "Filter":
+    - button "All" [pressed]
+    - button "Pass"
+    - button "Fail"
+    - status
+  - heading "Long content" [level=2]
+  - heading "long" [level=3]
+  - link "Open long alone":
+    - /url: long/
+  - group "Filter the runs of the long batch":
+    - button "All the runs" [pressed]
+    - button "Tag 1 with a long label"
+    - button "Tag 2 with a long label"
+    - button "Tag 3 with a long label"
+    - button "Tag 4 with a long label"
+    - button "Tag 5 with a long label"
+    - button "Tag 6 with a long label"
+    - button "Tag 7 with a long label"
+    - button "Tag 8 with a long label"
+    - status

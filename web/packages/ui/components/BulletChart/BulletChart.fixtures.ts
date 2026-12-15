@@ -21,4 +21,14 @@ export const fixtures: Record<string, Props> = {
     ],
     texts,
   },
+  long: {
+    title: "Many rows with long labels against their targets",
+    rows: Array.from({ length: 8 }, (_, i) => ({
+      label: `Signal ${i + 1} with a long label that must wrap`,
+      value: 40 * (i + 1),
+      target: 200,
+      unit: "lines",
+    })),
+    texts,
+  },
 };
