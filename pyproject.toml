@@ -105,6 +105,7 @@ pythonpath = ["src", "scripts", "eval"]
 markers = [
     "req(id): the requirement id this test verifies",
     "model: calls a real model; opt-in only",
+    "eval: reads eval results or eval code; local only, never in CI: make eval-check",
 ]
 
 [tool.coverage.run]

@@ -10,6 +10,8 @@ from config import ModelEntry, Route
 from gateway import ModelClient
 from kernel.fakes import FixedClock
 
+pytestmark = pytest.mark.eval
+
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 NAMES = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 STEP_S = 0.125

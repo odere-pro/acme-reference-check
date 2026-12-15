@@ -12,6 +12,8 @@ from config import ModelEntry, Route
 from gateway import ModelClient
 from kernel.fakes import FixedClock
 
+pytestmark = pytest.mark.eval
+
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 GOLDEN = [c for c in load_cases(ROOT / "eval").cases if c.split == "test"]
 FENCED = re.compile(r"<untrusted_referral>\n(.*)\n</untrusted_referral>", re.DOTALL)

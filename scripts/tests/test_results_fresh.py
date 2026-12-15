@@ -11,6 +11,7 @@ HASH_LINE = re.compile(r"^- Code hash: ([0-9a-f]{64})\.$", re.MULTILINE)
 
 
 @pytest.mark.req("R-M11")
+@pytest.mark.eval
 def test_results_measured_the_current_code() -> None:
     found = HASH_LINE.findall(RESULTS.read_text(encoding="utf-8"))
     assert len(found) == 1, "eval/RESULTS.md has no Code hash line"
