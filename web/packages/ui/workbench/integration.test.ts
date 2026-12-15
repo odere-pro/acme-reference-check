@@ -9,7 +9,7 @@ type Plugin = {
   load: (id: string) => string | undefined;
 };
 
-const setup = (integration: AstroIntegration) => {
+const setup = (integration: AstroIntegration, base?: string) => {
   const routes: Route[] = [];
   const plugins: Plugin[] = [];
   const hastPlugins: unknown[] = [];
@@ -21,6 +21,7 @@ const setup = (integration: AstroIntegration) => {
     updateConfig: (config: { vite: { plugins: Plugin[] } }) =>
       plugins.push(...config.vite.plugins),
     config: {
+      base,
       srcDir: new URL("file:///site/src/"),
       markdown: { processor: { options: { hastPlugins } } },
     },
@@ -57,6 +58,7 @@ describe("workbench integration", () => {
       ["/design/changes", "guidelines/changes.astro"],
       ["/design/foundations/[foundation]", "foundations/foundation.astro"],
       ["/design/foundations/scales.css", "foundations/scales-css.ts"],
+      ["/design/theme-panel.json", "theme-panel/endpoint.ts"],
     ]);
     for (const route of routes) {
       expect(route.prerender).toBe(true);
@@ -83,9 +85,36 @@ describe("workbench integration", () => {
     }
   });
 
-  it("R-S6 adds no page when pages is false", () => {
+  it("R-S6 adds no page when pages is false and no file when panel is false", () => {
+    expect(setup(workbench({ pages: false, panel: false })).routes).toEqual([]);
+    const routes = setup(workbench({ pages: true, panel: false })).routes;
+    expect(routes.map((route) => route.pattern)).not.toContain(
+      "/design/theme-panel.json",
+    );
+  });
+
+  it("R-S6 adds the data file of the theme panel when panel is on, also with no page", () => {
     const { routes } = setup(workbench({ pages: false }));
-    expect(routes).toEqual([]);
+    expect(
+      routes.map((route) => [
+        route.pattern,
+        String(route.entrypoint).split("/workbench/")[1],
+        route.prerender,
+      ]),
+    ).toEqual([["/design/theme-panel.json", "theme-panel/endpoint.ts", true]]);
+  });
+
+  it("R-S6 gives the address of the panel data to the loader, under the base of the site", () => {
+    const panelUrl = (options: object, base?: string) => {
+      const { plugins } = setup(workbench(options), base);
+      const id = plugins[0]?.resolveId("virtual:odere_ds/panel") ?? "";
+      return plugins[0]?.load(id);
+    };
+    expect(panelUrl({})).toBe('export default "/design/theme-panel.json";');
+    expect(panelUrl({ base: "ds" }, "/site/")).toBe(
+      'export default "/site/ds/theme-panel.json";',
+    );
+    expect(panelUrl({ panel: false }, "/site")).toBe('export default "";');
   });
 
   it("R-S6 gives the options to the pages through one virtual module", () => {

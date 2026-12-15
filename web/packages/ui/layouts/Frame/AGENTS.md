@@ -6,7 +6,7 @@ timestamp: 2026-12-15T01:31:51Z
 
 # Frame
 
-**Bottom line:** The 3 columns of a page: the left slot, the main slot and the right slot. It loads the global theme.
+**Bottom line:** The 3 columns of a page: the left slot, the main slot and the right slot. It loads the global theme and the loader of the theme panel. The loader reads the module `virtual:odere_ds/panel`, so a site that uses `Frame` must add the integration `odere_ds/workbench`.
 
 ## Why
 

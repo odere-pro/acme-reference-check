@@ -4,3 +4,8 @@ declare module "virtual:odere_ds/workbench" {
   };
   export default settings;
 }
+
+declare module "virtual:odere_ds/panel" {
+  const url: string;
+  export default url;
+}

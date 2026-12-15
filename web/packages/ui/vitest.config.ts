@@ -9,7 +9,10 @@ export default getViteConfig({
         test: {
           name: "dom",
           environment: "happy-dom",
-          include: ["behaviours/**/*.test.ts"],
+          include: [
+            "behaviours/**/*.test.ts",
+            "workbench/theme-panel/**/*.test.ts",
+          ],
         },
       },
       {
@@ -18,7 +21,11 @@ export default getViteConfig({
           name: "node",
           environment: "node",
           include: ["**/*.test.ts"],
-          exclude: ["behaviours/**", "node_modules/**"],
+          exclude: [
+            "behaviours/**",
+            "workbench/theme-panel/**/*.test.ts",
+            "node_modules/**",
+          ],
         },
       },
     ],

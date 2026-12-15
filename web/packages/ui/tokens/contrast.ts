@@ -5,7 +5,7 @@ const channel = (value: number): number => {
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
-const long = (hex: string): string =>
+export const long = (hex: string): string =>
   hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex;
 
 const luminance = (hex: string): number => {

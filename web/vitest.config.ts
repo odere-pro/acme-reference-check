@@ -1,7 +1,11 @@
 import { getViteConfig } from "astro/config";
 import type { ViteUserConfig } from "vitest/config";
 
-const DOM = ["packages/ui/behaviours/**/*.test.ts", "src/**/*.dom.test.ts"];
+const DOM = [
+  "packages/ui/behaviours/**/*.test.ts",
+  "packages/ui/workbench/theme-panel/**/*.test.ts",
+  "src/**/*.dom.test.ts",
+];
 
 const config: ViteUserConfig = {
   test: {
