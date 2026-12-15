@@ -1,0 +1,28 @@
+---
+import type { Props } from "./Figure.types.ts";
+
+const { src, alt, caption } = Astro.props;
+---
+
+<figure class="figure">
+  {src ? <img src={src} alt={alt} /> : <slot />}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .figure {
+    margin: var(--ui-gap-24) 0;
+  }
+
+  .figure :global(img),
+  .figure :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: var(--ui-space-1);
+    color: var(--ui-color-muted);
+    font-size: var(--ui-size-font-sm);
+  }
+</style>

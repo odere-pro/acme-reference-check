@@ -1,3 +1,16 @@
+export { default as Figure } from "./components/Figure/Figure.astro";
+export type { Props as FigureProps } from "./components/Figure/Figure.types.ts";
+export { default as Badge } from "./components/Badge/Badge.astro";
+export type { Props as BadgeProps } from "./components/Badge/Badge.types.ts";
+export { default as Kicker } from "./components/Kicker/Kicker.astro";
+export type { Props as KickerProps } from "./components/Kicker/Kicker.types.ts";
+export { default as Lead } from "./components/Lead/Lead.astro";
+export type { Props as LeadProps } from "./components/Lead/Lead.types.ts";
+export { default as Link } from "./components/Link/Link.astro";
+export type { Props as LinkProps } from "./components/Link/Link.types.ts";
+export { default as VisuallyHidden } from "./components/VisuallyHidden/VisuallyHidden.astro";
+export type { Props as VisuallyHiddenProps } from "./components/VisuallyHidden/VisuallyHidden.types.ts";
+export type { Tone as BadgeTone } from "./components/Badge/Badge.types.ts";
 export { default as ModeSwitch } from "./components/ModeSwitch/ModeSwitch.astro";
 export type { Props as ModeSwitchProps } from "./components/ModeSwitch/ModeSwitch.types.ts";
 export {

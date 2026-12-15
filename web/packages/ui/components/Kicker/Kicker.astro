@@ -1,0 +1,17 @@
+---
+import type { Props } from "./Kicker.types.ts";
+
+const { text } = Astro.props;
+---
+
+<p class="kicker">{text}</p>
+
+<style>
+  .kicker {
+    margin: 0 0 var(--ui-space-3);
+    font: var(--ui-size-font-ui) / var(--ui-leading-label) var(--ui-font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-caps);
+    color: var(--ui-color-accent);
+  }
+</style>

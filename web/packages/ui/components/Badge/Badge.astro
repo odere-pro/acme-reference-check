@@ -1,0 +1,34 @@
+---
+import type { Props } from "./Badge.types.ts";
+
+const { label, tone = "neutral" } = Astro.props;
+---
+
+<span class="badge" data-tone={tone}>
+  {label}
+</span>
+
+<style>
+  .badge {
+    display: inline-block;
+    padding: 0 var(--ui-gap-6);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-color-raised);
+    font: var(--ui-font-weight-medium) var(--ui-size-font-label) /
+      var(--ui-leading-badge) var(--ui-font-mono);
+    letter-spacing: var(--ui-tracking-badge);
+    color: var(--ui-color-neutral);
+  }
+
+  .badge[data-tone="pass"] {
+    color: var(--ui-color-pass);
+  }
+
+  .badge[data-tone="fail"] {
+    color: var(--ui-color-fail);
+  }
+
+  .badge[data-tone="warn"] {
+    color: var(--ui-color-warn);
+  }
+</style>
