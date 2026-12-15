@@ -1,17 +1,17 @@
 ---
-description: "The 17 values to decide before the build, each with its decision from the input pack."
+description: "The 17 values from the input pack and the owner decisions for the synthetic prototype."
 tags: [decisions, spec]
 timestamp: 2026-12-08T15:11:26Z
 ---
 
 # Decided values
 
-**Bottom line:** the 17 values to decide before the build now have a decision. Each row holds the question and the decision from the input pack, word for word. Each decision keeps its `[Assumption]` mark. The build uses these values and does not stop to ask.
+**Bottom line:** the 17 values to decide before the build now have a decision. Each row holds the question and the decision from the input pack, word for word. Each decision keeps its `[Assumption]` mark. The build uses these values and does not stop to ask. The owner decisions S23 to S30 close the open review answers for the synthetic prototype only. Real data needs a new decision.
 
 | Field | Value |
 |---|---|
 | Source | `decisions/10-decide-before-build.md` in the input pack. The pack file is not in this repo |
-| Rows | 17: S2 to S7, S9, S10, S13 to S18, S20 to S22 |
+| Rows | 17 from the pack: S2 to S7, S9, S10, S13 to S18, S20 to S22. 8 from the owner: S23 to S30 |
 | Lint | `uv run python scripts/spec_lint.py --decisions spec/02-decisions.md` |
 | Used by | [02-compiled-spec.md](02-compiled-spec.md) and the later stages |
 
@@ -44,6 +44,21 @@ timestamp: 2026-12-08T15:11:26Z
 | S20 | All Musts | In which order does the agent build the Musts? | R-M1, R-M2, R-M10 skeleton, R-M3, R-M8, R-M4, R-M5, R-M6, R-M7, R-M9, R-M11, R-M12 | [Assumption] Use the rehearsal guess: R-M1, R-M2, R-M10 skeleton, R-M3, R-M8, R-M4, R-M5, R-M6, R-M7, R-M9, R-M11, R-M12. |
 | S21 | NIS2-03 | Are code-system URIs suppliers? Does `code_systems.yaml` fall in the NIS2-03 scan? | None recorded | [Assumption] Source: engineering manager. Code-system names are identifiers and code never fetches them; they are not suppliers, and a code-system file (the rehearsal never made one) is outside the NIS2-03 scan, which reads only `.py` files. |
 | S22 | R-M5, R-M11 | Accept the FAIL of a threshold in `eval/RESULTS.md` as the honest result, or loop until all pass? | None recorded | [Assumption] Source: product manager, close-out 2026-12-07. Accept the result as it is. Two runs after the task 31 fix (2026-12-07): pass_k is 0.950 at 13:26Z (PASS) and 0.900 at 13:55Z (FAIL); recall_missing is 20 of 20 in both runs (PASS). Keep `eval/thresholds.yaml` as it is. Do not loop until all thresholds pass. Task 31 fixes one analysed miss. The owner reviews this row. |
+
+## Owner decisions for the prototype
+
+The owner made these decisions on 2026-12-15, in the words "Owner decides for prototype". They close the 9 open answers of [docs/reg-review.md](../docs/reg-review.md). They apply to the synthetic prototype only. The rule "Gate before real data" stays. These rows have no `[Assumption]` mark, because the owner wrote them.
+
+| # | Requirement | Question | Rehearsal guess (not decided) | Decision |
+|---|---|---|---|---|
+| S23 | S24 to S30 | Do the owner decisions apply to real data? | None recorded | Source: owner, 2026-12-15. No. S24 to S30 apply to the synthetic prototype only. "Gate before real data" stays as a rule. Real data needs a new decision. |
+| S24 | HSLF-04 | Who reviews the audit log, and how often? | None recorded | Source: owner, 2026-12-15. The owner reviews the audit log each week. |
+| S25 | HSLF-05 | How long do the audit files stay, and how are they split? | None recorded | Source: owner, 2026-12-15. Keep the audit files for 10 years, as in PDL practice. Each UTC day has its own file, as in ADR 0021. |
+| S26 | ISO14971-03 | Who accepts the residual risk? | None recorded | Source: owner, 2026-12-15. The owner accepts the residual risk for synthetic data only. |
+| S27 | GDPR-09 | Is a DPIA necessary? | None recorded | Source: owner, 2026-12-15. A DPIA is not necessary while the data is synthetic. A DPIA is a release gate before real data. |
+| S28 | IEC62366-03 | When does a usability test occur? | None recorded | Source: owner, 2026-12-15. A usability test with GPs occurs before each GP pilot. |
+| S29 | NIS2-04 | Which path does an alert follow? | None recorded | Source: owner, 2026-12-15. An alert follows the incident path in `docs/runbook.md`. |
+| S30 | PDL-04, EHDS-03, OSL-03 | Are the access and secrecy facts enough for the prototype? | None recorded | Source: owner, 2026-12-15. Yes, for the prototype, on the facts that each row of `docs/reg-review.md` gives. The target access rules stay the gate before real data. |
 
 ## Notes
 
