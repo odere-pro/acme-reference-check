@@ -21,7 +21,7 @@ The files in this folder and in `adr/` are living docs. The sub-folder `plan/` s
 | `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line, the exit codes and the HTTP status codes |
 | `patterns.md` | The design patterns: the code, the ADR, the gate and the steps to extend each one. `scripts/tests/test_patterns_doc.py` checks each code reference |
 | `usage.md` | The guide for users: what the service does, how to test it, the CLI and the API. The site shows its test table and its API part |
-| `framing.md` | Part 1 in full: the idea, the core technical problem and the riskiest assumption. `site/pages/index.md` is the short version |
+| `framing.md` | Part 1 in full: the idea, the core technical problem and the riskiest assumption. `web/src/content/parts/index.md` is the short version |
 | `diagrams/*.svg` | The diagrams, written by `make diagrams` from `scripts/diagrams.py`. Do not edit an SVG file. Edit the spec in the script |
 | `guide-models.md` | How to pick the model of a run, local or OpenRouter, the start checks, the fallback to the local model, the time values and how to see which model answered |
 | `dx.md` | The developer experience (DX) best practices and how the rules are enforced. The site shows a short version |

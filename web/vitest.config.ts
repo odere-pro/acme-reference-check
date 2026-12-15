@@ -1,6 +1,7 @@
-import { defineConfig } from "vitest/config";
+import { getViteConfig } from "astro/config";
+import type { ViteUserConfig } from "vitest/config";
 
-export default defineConfig({
+const config: ViteUserConfig = {
   test: {
     include: ["src/**/*.test.ts", "packages/**/*.test.ts"],
     coverage: {
@@ -11,4 +12,6 @@ export default defineConfig({
       thresholds: { lines: 85, functions: 85, branches: 85, statements: 85 },
     },
   },
-});
+};
+
+export default getViteConfig(config);

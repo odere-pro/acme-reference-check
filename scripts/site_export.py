@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from build_site import BRANCH, ROOT, author_rows, repo_url
+from build_site import BRANCH, PAGES, PARTS, ROOT, TALK_MINUTES, author_rows, read, read_minutes, repo_url
 from site_data import SEPARATOR, all_csv, table_rows
 from site_widgets import (
     cli_exit_lines,
@@ -25,7 +25,7 @@ from site_widgets import (
 
 OUT = ROOT / "web" / "src" / "data"
 CSV_SETS = ("models", "evals", "key", "review", "cases", "latency", "signals")
-DATASETS = (*CSV_SETS, "openapi", "make", "cli", "pulls", "todos", "faq", "notes", "author")
+DATASETS = (*CSV_SETS, "openapi", "make", "cli", "pulls", "todos", "faq", "notes", "author", "parts")
 EXIT_FIELDS = ("case", "code", "output")
 VARIABLE_FIELDS = ("variable", "option", "empty")
 
@@ -55,6 +55,13 @@ def notes() -> dict[str, Any]:
     return {c["id"]: note_parts(c["bundle"]) for c in cases}
 
 
+def parts() -> list[dict[str, Any]]:
+    return [
+        {"name": n, "label": label, "minutes": TALK_MINUTES.get(n, read_minutes(read(f"{PAGES}/{n}.md")))}
+        for n, label in PARTS
+    ]
+
+
 def datasets(csvs: dict[str, str]) -> dict[str, Any]:
     return {
         **{name: list(csv.DictReader(io.StringIO(csvs[name]))) for name in CSV_SETS},
@@ -66,6 +73,7 @@ def datasets(csvs: dict[str, str]) -> dict[str, Any]:
         "faq": faq_items(),
         "notes": notes(),
         "author": {"repo": repo_url(), "branch": BRANCH, "links": [{"name": n, "url": u} for n, u in author_rows()]},
+        "parts": parts(),
     }
 
 

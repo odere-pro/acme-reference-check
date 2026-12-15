@@ -1,0 +1,30 @@
+---
+import type { UiNode } from "../../lib/nodes";
+import Widget from "./Widget.astro";
+
+type Props = { nodes: UiNode[] };
+const { nodes } = Astro.props;
+const VOID = new Set([
+  "area",
+  "br",
+  "col",
+  "hr",
+  "img",
+  "input",
+  "source",
+  "track",
+  "wbr",
+]);
+---
+
+{nodes.map((node) => {
+  if (node.type === "text") return node.value;
+  if (node.type === "widget") return <Widget name={node.name} arg={node.arg} />;
+  const Tag = node.tag;
+  if (VOID.has(node.tag)) return <Tag {...node.attrs} />;
+  return (
+    <Tag {...node.attrs}>
+      <Astro.self nodes={node.children} />
+    </Tag>
+  );
+})}
