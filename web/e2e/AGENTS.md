@@ -20,7 +20,8 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `a11y.test.ts` | axe with the WCAG 2.2 AA tags on each page, in the dark mode and in the light mode. No serious or critical issue |
 | `csp.test.ts` | Each page loads, switches the mode and clicks each filter with no CSP or Trusted Types violation |
 | `home.test.ts` | A smoke test of the home page: the title, the CSP meta tag, the mode script and one `main` |
-| `behaviour.test.ts` | The `T` key, the mode button, the filters and Copy on the `/design` page |
+| `design.test.ts` | The design pages of `odere_ds/workbench`: the CSP `meta` element of each page, the `design/workbench.json` file, and each menu link opens a built page |
+| `behaviour.test.ts` | The `T` key and the mode button on `/design/`, the filters on `/design/patterns/filtered-table/` and Copy on `/design/patterns/code-copy/` |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
 - **Run:** `make web-e2e`. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.

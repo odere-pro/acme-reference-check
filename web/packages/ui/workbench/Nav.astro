@@ -1,0 +1,39 @@
+---
+import Link from "../components/Link/Link.astro";
+import ModeSwitch from "../components/ModeSwitch/ModeSwitch.astro";
+import { data } from "./endpoint.ts";
+import { fromPage } from "./links.ts";
+
+type Props = { current: string };
+
+const { current } = Astro.props;
+const links = [
+  { label: "Design system", page: "" },
+  ...data.components.map(({ name, page }) => ({ label: name, page })),
+  ...data.patterns.map(({ name, page }) => ({ label: name, page })),
+];
+---
+
+<nav aria-label="Design system">
+  <ModeSwitch dark="Dark" light="Light" toDark="Use dark" toLight="Use light" />
+  <ol class="list">
+    {links.map(({ label, page }) => (
+      <li>
+        <Link
+          href={fromPage(current, page)}
+          label={label}
+          variant="quiet"
+          current={page === current}
+        />
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

@@ -12,11 +12,11 @@
     ".": "./index.ts",
     "./theme.css": "./theme/theme.css",
     "./tokens.css": "./tokens/tokens.css",
-    "./tokens.json": "./tokens/tokens.json"
+    "./tokens.json": "./tokens/tokens.json",
+    "./workbench": "./workbench/integration.ts"
   },
   "files": [
     "index.ts",
-    "catalogue.ts",
     "tokens/*.ts",
     "tokens/tokens.json",
     "tokens/tokens.css",

@@ -1,0 +1,9 @@
+---
+import CopyButton from "../../components/CopyButton/CopyButton.astro";
+import { fixtures } from "../../components/CopyButton/CopyButton.fixtures.ts";
+import type { Props } from "../../components/CopyButton/CopyButton.types.ts";
+---
+
+<CopyButton {...(fixtures["default"] as Props)}>
+  <pre>npm run build</pre>
+</CopyButton>

@@ -1,0 +1,38 @@
+---
+import Kicker from "../../components/Kicker/Kicker.astro";
+import Frame from "../../layouts/Frame/Frame.astro";
+import Section from "../../layouts/Section/Section.astro";
+import Nav from "../Nav.astro";
+import { pageOf, registry, slug, type RegistryEntry } from "../registry.ts";
+import Shell from "../Shell.astro";
+
+type View = (props: Record<string, unknown>) => unknown;
+
+export const getStaticPaths = () =>
+  registry.map((entry) => ({
+    params: { kind: `${entry.kind}s`, name: slug(entry.name) },
+    props: { entry },
+  }));
+
+const { entry } = Astro.props as { entry: RegistryEntry };
+const Component = entry.component as View;
+---
+
+<Shell title={`${entry.name}: design system`}>
+  <Frame leftLabel="Design system" rightLabel="Fixtures">
+    <Nav slot="left" current={pageOf(entry)} />
+    <div>
+      <Kicker text={entry.kind} />
+      <h1>{entry.name}</h1>
+      {Object.entries(entry.fixtures).map(([name, props]) => (
+        <Section id={`fixture-${name}`} title={name}>
+          {entry.kind === "component" ? (
+            <Component {...(props as Record<string, unknown>)} />
+          ) : (
+            <p>A layout makes a full page.</p>
+          )}
+        </Section>
+      ))}
+    </div>
+  </Frame>
+</Shell>
