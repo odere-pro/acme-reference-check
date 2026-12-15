@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
@@ -12,10 +13,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from api.care import CARE_PATH, CareTable, load_care
+from api.docs import DOCS_PREFIXES, docs_on, mount_docs, openapi_url
 from api.examples import EXAMPLES_DIR, request_body
 from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
-from api.guard import refuse_remote, require_credential
+from api.guard import refuse_remote, require_access
 from api.intake import check_length, check_media_type, check_size, decode, read
+from api.server import SERVER_PATH, ServerPolicy, load_server
 from api.status import HTTP_STATUS
 from audit import AuditLine, audit_key, audit_sink
 from bundle import Referral
@@ -39,7 +43,10 @@ from pipeline.service import (
 )
 from resilience import Breakers, Slots
 from rules import CHECKLIST_PATH
-from secure import BasicAuthMiddleware, Throttle
+from secure import BasicAuth, BasicAuthMiddleware, Throttle
+from secure.bucket import RateLimitMiddleware, TokenBucket
+from secure.headers import SecurityHeadersMiddleware
+from secure.token import CLAIMS_KEY, BearerAuth, BearerMiddleware
 
 USER = "api-user"
 HEALTH_PATH = "/health"
@@ -76,10 +83,27 @@ async def _read(request: Request) -> bytes | Exception:
         return error
 
 
-def _load(body: bytes | Exception, deps: Deps) -> tuple[Referral, Deps]:
+def _load(body: bytes | Exception, deps: Deps, care: Callable[[str], None]) -> tuple[Referral, Deps]:
     if isinstance(body, Exception):
         raise body
-    return read(decode(body)), deps
+    referral = read(decode(body))
+    care(referral.patient_ref)
+    return referral, deps
+
+
+def _claims(request: Request) -> Mapping[str, object] | None:
+    state = request.scope.get("state") or {}
+    claims = state.get(CLAIMS_KEY)
+    return claims if isinstance(claims, Mapping) else None
+
+
+def _user(request: Request) -> str:
+    claims = _claims(request)
+    return str(claims["sub"]) if claims is not None else USER
+
+
+def _any_patient(patient_ref: str) -> None:
+    return None
 
 
 def _response(outcome: Outcome) -> Response:
@@ -92,14 +116,18 @@ def _response(outcome: Outcome) -> Response:
 
 
 class Checker:
-    def __init__(self, deps: Deps, trail: Trail) -> None:
+    def __init__(self, deps: Deps, trail: Trail, care: CareTable) -> None:
         self.deps = deps
         self.trail = trail
+        self.care = care
 
     async def __call__(self, request: Request) -> Response:
         started = self.trail.clock.monotonic()
         body = await _read(request)
-        outcome = await run_in_threadpool(run, partial(_load, body, self.deps), self.trail, started)
+        claims = _claims(request)
+        trail = replace(self.trail, user=_user(request))
+        care = _any_patient if claims is None else partial(self.care.require, claims)
+        outcome = await run_in_threadpool(run, partial(_load, body, self.deps, care), trail, started)
         return _response(outcome)
 
 
@@ -113,6 +141,34 @@ def _warm_up(deps: Deps) -> bool:
 
 def refused(reason: str) -> None:
     event(Code.UNAUTHORIZED, logging.WARNING, reason=reason)
+
+
+def limited(reason: str) -> None:
+    event(Code.RATE_LIMITED, logging.WARNING)
+
+
+class Readiness:
+    def __init__(self, deps: Deps, policy: ServerPolicy, clock: Clock) -> None:
+        self.deps = deps
+        self.retry_s = policy.ready_retry_s
+        self.clock = clock
+        self.last = clock.monotonic()
+        self.warmed = _warm_up(deps)
+
+    def __call__(self) -> bool:
+        now = self.clock.monotonic()
+        if not self.warmed and now - self.last >= self.retry_s:
+            self.last = now
+            self.warmed = _warm_up(self.deps)
+        return is_ready(self.deps, self.warmed)
+
+
+def _guard(app: FastAPI, auth: BasicAuth | BearerAuth, clock: Clock) -> None:
+    if isinstance(auth, BearerAuth):
+        app.add_middleware(BearerMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS)
+        return
+    throttle = Throttle(clock.monotonic)
+    app.add_middleware(BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=throttle)
 
 
 def _codes_only(app: FastAPI, trail: Trail) -> None:
@@ -140,13 +196,16 @@ def create_app(
     audit: Path | None = None,
     examples: Path = EXAMPLES_DIR,
     feedback: Path = FEEDBACK_PATH,
+    care: Path = CARE_PATH,
+    server: Path = SERVER_PATH,
     clock: Clock = SYSTEM_CLOCK,
     settings: Settings | None = None,
     digests: DigestSource | None = None,
 ) -> FastAPI:
-    settings = settings or Settings.from_env(os.environ if env is None else env)
+    source = os.environ if env is None else env
+    settings = settings or Settings.from_env(source)
     key = audit_key(settings.audit_key, settings.audit_key_id)
-    auth = require_credential(settings)
+    auth = require_access(settings, source, lambda: clock.now().timestamp())
     config = load_models(models)
     run = resolve(config, settings)
     refuse_remote(config, run.model)
@@ -166,16 +225,21 @@ def create_app(
         digests=digests or real_digests(settings.keys),
     )
     preflight(deps, settings.keys)
-    warmed = _warm_up(deps)
+    policy = load_server(server)
+    readiness = Readiness(deps, policy, clock)
     trail = Trail(key, USER, audit_sink(audit), clock)
-    checker = Checker(deps, trail)
+    checker = Checker(deps, trail, load_care(care))
     feedback_sink = FileFeedbackSink(feedback)
     names = frozenset(deps.rules.names())
-    app = FastAPI(title=TITLE, summary=SUMMARY)
+    show_docs = docs_on(source)
+    app = FastAPI(title=TITLE, summary=SUMMARY, docs_url=None, redoc_url=None, openapi_url=openapi_url(show_docs))
+    if show_docs:
+        mount_docs(app)
     _codes_only(app, trail)
-    app.add_middleware(
-        BasicAuthMiddleware, auth=auth, on_refuse=refused, open_paths=OPEN_PATHS, throttle=Throttle(clock.monotonic)
-    )
+    bucket = TokenBucket(policy.rate_per_minute / 60, policy.burst, clock.monotonic)
+    app.add_middleware(RateLimitMiddleware, bucket=bucket, on_refuse=limited, open_paths=OPEN_PATHS)
+    _guard(app, auth, clock)
+    app.add_middleware(SecurityHeadersMiddleware, docs_prefixes=DOCS_PREFIXES)
 
     @app.get(HEALTH_PATH)
     def health() -> dict[str, str]:
@@ -183,7 +247,7 @@ def create_app(
 
     @app.get(READY_PATH, response_model=None)
     def ready() -> Response:
-        if is_ready(deps, warmed):
+        if readiness():
             return JSONResponse({"status": Code.OK})
         status = HTTP_STATUS[Code.MODEL_NOT_READY]
         return JSONResponse({"error_code": Code.MODEL_NOT_READY}, status_code=status)
@@ -193,8 +257,8 @@ def create_app(
         return await checker(request)
 
     @app.post("/v1/feedback", response_model=None)
-    def give_feedback(body: FeedbackIn) -> Response:
-        result = record_feedback(body, names, USER, clock.now(), feedback_sink)
+    def give_feedback(body: FeedbackIn, request: Request) -> Response:
+        result = record_feedback(body, names, _user(request), clock.now(), feedback_sink)
         if result is Code.OK:
             return JSONResponse({"status": Code.OK})
         return JSONResponse({"error_code": result}, status_code=HTTP_STATUS[result])

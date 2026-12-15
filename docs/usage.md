@@ -152,7 +152,7 @@ Set these variables in `.env`. The file `.env.example` lists each one with its s
 - **Events:** `app_start` (with `provider` and `model`), `model_call`, `check_done` and `audit_write_failed`.
 - **One check ID:** the `X-Request-ID` header, the audit line and the `check_done` event share one random ID for each check. The output `request_id` is the ID of the ServiceRequest in the bundle.
 - **Traces:** `REFGAP_TRACE=console` prints a `model_step` span for each model call, without the prompt or the answer.
-- **Metrics:** `REFGAP_METRICS=console` prints one counter for each event, the time histograms of `model_call` and `check_done`, and the token sums `model_call.in_tokens` and `model_call.out_tokens`. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`. The API prints the metrics every 60 s and when the process stops.
+- **Metrics:** `REFGAP_METRICS=console` prints one counter for each event, the time histograms of `model_call` and `check_done`, the token sums `model_call.in_tokens` and `model_call.out_tokens`, and the sum `check_done.n_findings`. The alert rules of `ops/alerts.yaml` read the `check_done` metrics. Each label is a token, such as a model name or a code. Another value stops the start with `bad_metrics_mode`. The API prints the metrics every 60 s and when the process stops.
 - **Backend:** the mode `otlp` sends the spans and the metrics over the OpenTelemetry Protocol (OTLP) on HTTP to `OTEL_EXPORTER_OTLP_ENDPOINT`, on the paths `/v1/traces` and `/v1/metrics`. Without the endpoint, the start stops with `bad_trace_mode` or `bad_metrics_mode`. The export holds the same tokens as the console output and no referral text. Add the collector host to the allowlist of the network ([ADR 0016](adr/0016-metrics.md)).
 
 ```bash
@@ -161,7 +161,7 @@ REFGAP_TRACE=console uv run refgap check data/synthetic/bundle-08.json 2> run.lo
 
 ## Use the API
 
-The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` and `/ready` requires basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the 2 values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
+The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. Each route except `/health` and `/ready` requires an OpenID Connect (OIDC) access token ([ADR 0024](adr/0024-oidc-access-tokens.md)), with `REFGAP_OIDC_ISSUER`, `REFGAP_OIDC_AUDIENCE` and the key file `REFGAP_OIDC_JWKS`. For a local run, `REFGAP_AUTH_MODE=basic` uses basic authentication with `REFGAP_API_USER` and `REFGAP_API_PASSWORD` ([ADR 0015](adr/0015-api-access.md)). Without one of the values, the start stops with exit 2 and `api_auth_missing`. Do not expose the API to a network. [src/api/TODO.md](../src/api/TODO.md) lists the security that a deployment needs.
 
 TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths. One path alone stops the start with exit 2 and `bad_tls_config`.
 
@@ -171,7 +171,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
    make api
    ```
 
-2. Open Swagger at `127.0.0.1:8000/docs`. The browser asks for the user and the password.
+2. Open Swagger at `127.0.0.1:8000/docs`. The browser asks for the user and the password. `make api` sets `REFGAP_API_DOCS=on`. Without it, `/docs` and `/openapi.json` give 404.
 3. Open `POST /v1/check`, select "Try it out" and pick an example: 3 synthetic bundles and 2 corrupted bundles.
 4. Send a bundle file from a shell:
 
@@ -185,15 +185,17 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | `POST /v1/feedback` | One action of the GP on one finding: `{"request_id": "<X-Request-ID>", "element": "ecg", "action": "dismiss"}`. The action is `dismiss`, `send_anyway` or `accept`. It writes one line of tokens only to `out/feedback.jsonl`. Another field or a value that is not a token gives 422 |
 | `GET /health` | Tells that the server runs. It calls no model |
 | `GET /ready` | 200 with `status: ok` when the start warm-up call passed and the breaker of the model is closed. Else 503 with `model_not_ready`. It calls no model |
-| `GET /docs` | Swagger. `GET /openapi.json` gives the schema |
+| `GET /docs` | Swagger, only with `REFGAP_API_DOCS=on`. It loads only local files. `GET /openapi.json` gives the schema |
 
 | Status | Body |
 |---:|---|
 | 200 | The result. It can have `degraded: true` |
 | 401 | `unauthorized`: the credential is missing or wrong. No check runs and no audit line is written |
+| 403 | `no_care_relationship`: the clinician of the token has no care relationship with the patient of the bundle. No model call runs. The audit line has `result=no_care_relationship` |
 | 413 | `body_too_large`: the body is over 1 MiB |
 | 415 | `unsupported_media_type`: use `application/fhir+json` or `application/json`. HL7 v2 text is refused |
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
+| 429 | `rate_limited`: the caller sent too many requests. The `Retry-After` header gives the seconds to wait. No check runs and no audit line is written |
 | 500 | `error` |
 | 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result. From `/ready` only: `model_not_ready`. From `/v1/feedback` only: `feedback_write_failed` |
 

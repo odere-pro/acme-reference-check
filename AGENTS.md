@@ -54,6 +54,7 @@ Each agent reads only the layers that its task needs. Start at L0 and stop at th
 | `eval/` | The labelled cases, the pass thresholds and the results of the real-model runs |
 | `spec/` | The requirements, the decisions, the regulations and the models |
 | `docs/` | The design, the test plan and the decision records |
+| `ops/` | The Prometheus alert rules of the runbook alarms |
 | `scripts/` | The tools that check the docs and the folder structure, and the tools that build the site |
 
 ### Kit parts

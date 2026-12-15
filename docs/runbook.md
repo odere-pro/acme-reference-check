@@ -13,7 +13,7 @@ timestamp: 2026-12-14T19:25:11Z
 | Requirement | R-M10 |
 | Regulations | NIS2-04, HSLF-04, HSLF-05 in `docs/reg-review.md` |
 | Source | `docs/architecture.md` (Monitor and Roll back), `docs/guardrails.md`, [ADR 0011](adr/0011-configuration.md), [ADR 0014](adr/0014-resilience-policy.md), `src/audit/line.py` |
-| Status | Prototype. No code sends an alert yet. The operations team builds the alert rules from this table |
+| Status | Prototype. [ops/alerts.yaml](../ops/alerts.yaml) holds the alert rules of the alarms that read a metric of the code. No Alertmanager is set up yet |
 
 ## Alert table
 
@@ -31,11 +31,12 @@ Each alarm reads a field of the audit line in `src/audit/line.py`, or a source t
 | Return rate of referrals | expected: from the receiving unit | No fall from the baseline of 1 in 5 `[Brief]` after 3 months | Low | QA/RA `[Assumption]` |
 
 - **Severity:** High starts the incident path at once. Medium gets a ticket and a review on the next work day. Low goes to the monthly review of the owner and QA/RA.
+- **Rules:** [ops/alerts.yaml](../ops/alerts.yaml) has one Prometheus rule for each alarm that reads a metric of the code. Each rule has the severity and the receiver of this table and names the [incident path](#incident-path). `ops/tests/test_alerts.py` checks the rules against this table. The daily probe and the return rate have no rule yet.
 - **Receiver:** the operations team names a person or a rota for each receiver before a deployment. Until then, each receiver is `[Assumption]`.
 
 ## Incident path
 
-Use this path for each High alert, for each outage that a GP sees, and for each possible breach of personal data. This path closes the open part of NIS2-04 in the design. QA/RA confirms it before real data.
+Use this path for each High alert, for each outage that a GP sees, and for each possible breach of personal data. This path closes the decision part of NIS2-04: each alert follows this path (decision S29). [ops/alerts.yaml](../ops/alerts.yaml) holds the alert rules. No Alertmanager sends an alert yet. The decision applies to the synthetic prototype only. Real data needs a new decision.
 
 1. **Find.** The receiver reads the alert. The receiver opens an incident record with the alarm name, the time and the request IDs. The record holds no referral text.
 2. **Contain.** When the model step is the cause, turn the model step off ([Roll back](#roll-back)). When a route other than the AI Gateway route sends data, stop the service.
@@ -65,13 +66,13 @@ The check never blocks the send. When a part fails, the GP still sends the refer
 
 | Item | Value |
 |---|---|
-| Who reviews | A person whom QA/RA names `[Assumption]` |
-| Interval | Each week `[Assumption]` (HSLF-04) |
+| Who reviews | The owner (decision S24 in `spec/02-decisions.md`) |
+| Interval | Each week (HSLF-04, decision S24) |
 | What the person reviews | The access by each `user`, the `result` codes, and lines that no request ID explains |
-| Retention | 10 years `[Assumption]` (HSLF-05). Each UTC day has its own audit file ([ADR 0021](adr/0021-daily-audit-file.md)). No job moves or deletes a file, and no store exists yet |
+| Retention | 10 years, as in PDL practice (HSLF-05, decision S25). Each UTC day has its own audit file ([ADR 0021](adr/0021-daily-audit-file.md)). No job moves or deletes a file, and no store exists yet |
 | Record | The reviewer writes the date, the scope and the result of each review. The record holds no record text |
 
-QA/RA confirms the interval and the retention before real data. Until then, both values stay `[Assumption]`.
+These values apply to the synthetic prototype only (decision S23). Real data needs a new decision on the reviewer, the interval and the retention.
 
 ## Restart steps
 

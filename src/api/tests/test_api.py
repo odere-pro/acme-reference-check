@@ -33,6 +33,7 @@ API_PASSWORD = "test-password-not-a-secret"
 ENV = {
     "AUDIT_HMAC_KEY": KEY,
     "AUDIT_HMAC_KEY_ID": "k-test",
+    "REFGAP_AUTH_MODE": "basic",
     "REFGAP_API_USER": API_USER,
     "REFGAP_API_PASSWORD": API_PASSWORD,
 }
@@ -260,7 +261,7 @@ def test_each_request_writes_one_audit_line(tmp_path: Path) -> None:
     post(api, raw(8), "text/plain")
     post(api, b" " * (MAX_BODY_BYTES + 1))
     lines = audit_lines(tmp_path)
-    assert [line["result"] for line in lines] == ["ok", "bad_bundle", "bad_bundle", "bad_bundle"]
+    assert [line["result"] for line in lines] == ["ok", "bad_bundle", "unsupported_media_type", "body_too_large"]
     assert all(tuple(line) == AUDIT_FIELDS for line in lines)
     assert {line["user"] for line in lines} == {"api-user"}
 
@@ -374,7 +375,14 @@ def test_a_models_edit_after_start_does_not_reach_a_remote_host(tmp_path: Path) 
 
 @pytest.mark.req("R-M8")
 def test_swagger_lists_the_check_with_examples(tmp_path: Path) -> None:
-    api = client(tmp_path)
+    app = create_app(
+        FakeFactory(),
+        env={**ENV, "REFGAP_API_DOCS": "on"},
+        models=MODELS,
+        audit=tmp_path / "audit.jsonl",
+        clock=FixedClock(),
+    )
+    api = TestClient(app, raise_server_exceptions=False, headers=CREDENTIAL)
     schema = api.get("/openapi.json").json()
     content = schema["paths"]["/v1/check"]["post"]["requestBody"]["content"]
     assert {"bundle-08", "bundle-06", "bundle-19", "no-patient", "two-service-requests"} <= set(

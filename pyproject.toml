@@ -5,6 +5,7 @@ description = "Lists what a GP referral misses, with evidence. Synthetic data on
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pydantic-ai-slim[openai]==2.77.0",
+    "httpx2==2.18.1",
     "pydantic-evals==2.77.0",
     "fhir.resources==8.4.0",
     "opentelemetry-sdk==1.45.3",
@@ -13,6 +14,7 @@ dependencies = [
     "fastapi==0.166.0",
     "uvicorn==0.56.0",
     "opentelemetry-exporter-otlp-proto-http==1.45.3",
+    "pyjwt[crypto]==2.15.1",
 ]
 
 [project.scripts]
@@ -21,7 +23,7 @@ refgap-api = "api.main:main"
 
 [dependency-groups]
 dev = [
-    "agentic-dev-kit @ git+https://github.com/odere-pro/agentic-dev-kit@708abcc5cc48362dfe7386b4a6ddb45920124e70",
+    "agentic-dev-kit @ git+https://github.com/odere-pro/agentic-dev-kit@13aa3c5b7be17da458241ca2a50fe89b58fdcac5",
     "ruff>=0.17",
     "mypy>=2.0",
     "pytest>=9.2",
@@ -88,7 +90,7 @@ max-complexity = 10
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "scripts", "eval", "data"]
+files = ["src", "scripts", "eval", "data", "ops"]
 explicit_package_bases = true
 mypy_path = ["src", "scripts", "eval"]
 
@@ -97,7 +99,7 @@ module = ["devkit_evals.*", "devkit_lints.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["src", "eval", "scripts", "data"]
+testpaths = ["src", "eval", "scripts", "data", "ops"]
 addopts = "--strict-markers -p no:cacheprovider --import-mode=importlib"
 pythonpath = ["src", "scripts", "eval"]
 markers = [

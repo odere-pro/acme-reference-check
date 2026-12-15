@@ -105,12 +105,8 @@ mutation: ## Kit mutation score of the app (slow, not in check)
 route: ## Kit router: pick the regulation documents
 	$(UV) python -m devkit_regcheck route --app $(APP)
 
-regcheck: ## Kit regulation checks: make regcheck REG=all STRICT=1. At stage scaffold a FAIL is reported, not gated
-	@stage=$$(awk '/^stage:/ {print $$2}' spec/regulations.yaml); \
-	$(UV) python -m devkit_regcheck --reg $(REG) --app $(APP) $(if $(STRICT),--strict,); rc=$$?; \
-	if [ $$rc -eq 1 ] && [ "$$stage" = scaffold ]; then \
-	  echo "regcheck: stage scaffold in spec/regulations.yaml; FAIL rows are open work, not a gate"; exit 0; fi; \
-	exit $$rc
+regcheck: ## Kit regulation checks: make regcheck REG=all STRICT=1. A FAIL row exits 1
+	$(UV) python -m devkit_regcheck --reg $(REG) --app $(APP) $(if $(STRICT),--strict,)
 
 verify-changed: ## Kit verify: run the checks that match the change: make verify-changed [BASE=HEAD] [ARGS=--list|--all]
 	$(UV) python -m devkit_lints.verify --base $(BASE) $(ARGS)
@@ -143,9 +139,9 @@ run: ## Check one bundle: make run BUNDLE=data/synthetic/bundle-08.json. Local m
 	@test -n "$$AUDIT_HMAC_KEY_ID" || { echo 'AUDIT_HMAC_KEY_ID is not set. Run: export AUDIT_HMAC_KEY_ID=k-1' >&2; exit 3; }
 	uv run refgap check $(BUNDLE)
 
-api: ## Start the local test API with Swagger on 127.0.0.1:8000 (needs AUDIT_HMAC_KEY, AUDIT_HMAC_KEY_ID, REFGAP_API_USER, REFGAP_API_PASSWORD and Ollama; optional TLS pair REFGAP_TLS_CERT and REFGAP_TLS_KEY)
+api: ## Start the local test API with Swagger on 127.0.0.1:8000 (local run with basic authentication: needs AUDIT_HMAC_KEY, AUDIT_HMAC_KEY_ID, REFGAP_API_USER, REFGAP_API_PASSWORD and Ollama; optional TLS pair REFGAP_TLS_CERT and REFGAP_TLS_KEY)
 	@test -n "$$REFGAP_API_USER" && test -n "$$REFGAP_API_PASSWORD" || { echo "api_auth_missing: set REFGAP_API_USER and REFGAP_API_PASSWORD" >&2; exit 2; }
-	uv run refgap-api
+	REFGAP_AUTH_MODE=basic REFGAP_API_DOCS=on uv run refgap-api
 
 demo-check: ## Run the 5 demo steps with a fake model; exit 0 when all pass
 	bash scripts/demo_check.sh

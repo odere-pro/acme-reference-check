@@ -10,4 +10,4 @@ timestamp: 2026-12-09T09:59:52Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Confirm the 18 written review answers | `docs/reg-review.md` holds 9 answers "Not decided. Gate before real data": PDL-04, EHDS-03, OSL-03, GDPR-09, HSLF-04, HSLF-05, NIS2-04, ISO14971-03 and IEC62366-03. The introduction of that table has the same words | QA and RA |
+| Make the new decision for real data | Decisions S23 to S30 apply to the synthetic prototype only (S23). Before real data: a DPIA (S27), a legal basis for real bundles (GDPR Art 9, OSL), the store and the place of the daily audit files of `out/` (ADR 0021), the target access rules (S30), and the QA/RA confirmation of the 18 answers in `docs/reg-review.md` | owner and QA/RA |

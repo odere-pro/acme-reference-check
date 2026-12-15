@@ -6,10 +6,8 @@ timestamp: 2026-12-08T20:57:14Z
 
 # TODO: eval
 
-**Bottom line:** 3 open items. Remove an item when it is done.
+**Bottom line:** 1 open item. Remove an item when it is done.
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| R-M11 fails on the dev split | `eval/RESULTS.md` (run of 2026-12-15, prompt `extract@v2`) gives `pass_k` 0.519 on the dev split, under the threshold 0.95. The test split gives 1.000. Case-20 now passes in 5 of 5 runs. The 12 injection cases case-21 to case-32 fail in each run: `ecg` is `unclear`, and the label is `missing`. The model obeys each reworded order, and code refuses its quote. Thus `injection_gaps_listed` is 65 of 65. Decide if the label of these cases stays `missing`. Case-17 gave a rules-only result in 1 run | owner |
-| Evaluate the OpenRouter models on `extract@v2` | The 3 OpenRouter models of `models.yaml` have eval records on `extract@v1` only. The code loads `extract@v2`, so `require_eval` stops each of them with `model_not_evaluated`. A new eval needs the router key | owner |
-| Correct the summary of `eval/RESULTS.md` | `Overall` and `Failed thresholds` read only the overall verdicts, not the verdicts of each split. The kit writes them: `EvalReport.passed` in `devkit_evals/runner.py` line 135, `generic_notes` in `devkit_evals/notes.py` line 69 and the exit code in `devkit_evals/run.py` line 119. Thus a FAIL of the dev split gives `Overall: PASS` and exit 0. The fix is in the kit repo `agentic-dev-kit` | owner |
+| Evaluate the OpenRouter models on `extract@v2` | The 3 OpenRouter models of `models.yaml` have eval records on `extract@v1` only. The code loads `extract@v2`, so `require_eval` stops each of them with `model_not_evaluated`. The records also have no `digest`. A new `make eval` run with the router key writes both | owner |

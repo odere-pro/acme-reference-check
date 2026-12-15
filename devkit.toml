@@ -19,7 +19,7 @@ gateway_factory = "src/gateway/clients.py"
 gateway_client = "src/gateway/door.py"
 tracing = "src/gateway/clients.py"
 audit = "src/audit/line.py"
-audit_call = "write_line"
+audit_call = "write_audit"
 models = "models.yaml"
 models_loader = "config:load_models"
 loader_paths = ["src"]
@@ -43,7 +43,7 @@ stage = "mutants"
 
 [frontmatter]
 kinds = ["agents", "todo", "readme", "changelog", "contributing", "spec", "requirements", "decisions", "regulations", "models", "design", "architecture", "adr", "test-plan", "guardrails", "runbook", "presentation", "demo", "record", "plan", "prompt", "eval", "results", "evidence", "generated", "github", "docs"]
-scopes = ["adr", "agents", "api", "architecture", "audit", "bundle", "changelog", "ci", "cli", "config", "contributing", "data", "decisions", "demo", "design", "docs", "eval", "evidence", "extract", "gateway", "generated", "github", "guardrails", "kernel", "merge", "models", "pipeline", "plan", "presentation", "privacy", "prompt", "readme", "record", "regulations", "requirements", "results", "root", "rules", "runbook", "scripts", "security", "spec", "src", "test-plan", "todo", "validate"]
+scopes = ["adr", "agents", "api", "architecture", "audit", "bundle", "changelog", "ci", "cli", "config", "contributing", "data", "decisions", "demo", "design", "docs", "eval", "evidence", "extract", "gateway", "generated", "github", "guardrails", "kernel", "merge", "models", "ops", "pipeline", "plan", "presentation", "privacy", "prompt", "readme", "record", "regulations", "requirements", "results", "root", "rules", "runbook", "scripts", "security", "spec", "src", "test-plan", "todo", "validate"]
 exempt = [".github/pull_request_template.md", "docs/ai-inventory.md"]
 
 [verify]
@@ -63,3 +63,6 @@ max_pack_lines = 600
 
 [team]
 mode = "team"
+
+[privacy]
+allowed_paths = ["src/api/swagger/swagger-ui-bundle.js"]

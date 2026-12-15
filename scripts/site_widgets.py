@@ -85,6 +85,7 @@ def openapi_schema() -> dict[str, Any]:
         env = {
             "AUDIT_HMAC_KEY": "site-build-only-key",
             "AUDIT_HMAC_KEY_ID": "k-site",
+            "REFGAP_AUTH_MODE": "basic",
             "REFGAP_API_USER": "site",
             "REFGAP_API_PASSWORD": "site-build-only-password",
         }
@@ -114,7 +115,8 @@ def cli_reference() -> str:
             default = action.default if isinstance(action.default, str | Path) else ""
             shown = Path(default).relative_to(ROOT) if str(default).startswith(str(ROOT)) else default
             lines.append(f"| `refgap {name}` | `{option}` | {f'`{shown}`' if shown else ''} | {action.help} |")
-    lines.append(f"| `refgap-api` | none | `{HOST}:{PORT}` | Starts the test API, with Swagger at `/docs` |")
+    swagger = "Swagger is at `/docs` with `REFGAP_API_DOCS=on`"
+    lines.append(f"| `refgap-api` | none | `{HOST}:{PORT}` | Starts the test API. {swagger} |")
     exits = [line for line in part_of(read("docs/usage.md"), "Use the CLI").splitlines() if line.startswith("|")]
     return md("\n".join(lines)) + md("Exit codes of `refgap check`:\n\n" + "\n".join(exits), "docs")
 
@@ -216,7 +218,7 @@ def inline(text: str) -> str:
 
 TODO_GROUPS = (
     ("The project", ("", "spec", "docs")),
-    ("The code", ("src", "src/api", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
+    ("The code", ("src", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
     (
         "More code",
         (
@@ -234,6 +236,7 @@ TODO_GROUPS = (
     ),
     ("Data and eval", ("data", "eval")),
 )
+TODO_POINTED = ("src/api",)
 
 
 def todo_rows(folder: str) -> list[tuple[str, str]]:

@@ -45,6 +45,8 @@ class Code(StrEnum):
     HTTP_ERROR = "http_error"
     BAD_REQUEST = "bad_request"
     UNAUTHORIZED = "unauthorized"
+    NO_CARE_RELATIONSHIP = "no_care_relationship"
+    RATE_LIMITED = "rate_limited"
     MODEL_NOT_READY = "model_not_ready"
     API_AUTH_MISSING = "api_auth_missing"
     BAD_TLS_CONFIG = "bad_tls_config"
@@ -103,7 +105,15 @@ INPUT_FAULTS = frozenset(
     }
 )
 HTTP_FAULTS = frozenset(
-    {Code.NOT_FOUND, Code.METHOD_NOT_ALLOWED, Code.HTTP_ERROR, Code.UNAUTHORIZED, Code.MODEL_NOT_READY}
+    {
+        Code.NOT_FOUND,
+        Code.METHOD_NOT_ALLOWED,
+        Code.HTTP_ERROR,
+        Code.UNAUTHORIZED,
+        Code.NO_CARE_RELATIONSHIP,
+        Code.RATE_LIMITED,
+        Code.MODEL_NOT_READY,
+    }
 )
 AUDIT_FAULTS = frozenset({Code.AUDIT_WRITE_FAILED, Code.AUDIT_UNAVAILABLE, Code.FEEDBACK_WRITE_FAILED})
 CODE_FAULTS = frozenset({Code.INTERNAL_ERROR, Code.AUDIT_BAD_FIELD, Code.LOG_BAD_FIELD})

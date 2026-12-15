@@ -11,7 +11,7 @@ timestamp: 2026-12-08T15:31:44Z
 | Field | Value |
 |---|---|
 | Input | `spec/02-compiled-spec.md`, `spec/02-decisions.md`, `spec/03-regulations.md`, `spec/04-models.md`, `AGENTS.md` |
-| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0017](adr/0017-audit-fail-closed.md): no result without an audit line. [ADR 0021](adr/0021-daily-audit-file.md): one audit file for each day. [ADR 0018](adr/0018-eval-bound-to-model-build.md): the eval record holds the model build. [ADR 0019](adr/0019-production-route-in-the-api.md): the production route in the API. [ADR 0020](adr/0020-audit-key-id.md): a key ID in the audit line. [ADR 0022](adr/0022-throttle-after-the-credential-check.md): the throttle acts only on wrong credentials. |
+| Decisions | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback. [ADR 0003](adr/0003-feature-packages.md): one package per feature. [ADR 0005](adr/0005-plugin-marketplace.md): one pinned plugin marketplace. [ADR 0006](adr/0006-simplified-technical-english.md): STE for all text. [ADR 0008](adr/0008-ports-and-fakes.md): ports and fakes. [ADR 0012](adr/0012-masked-text-type.md): a masked text type. [ADR 0011](adr/0011-configuration.md): configuration at the boundary. [ADR 0009](adr/0009-one-use-case-service.md): one use-case service. [ADR 0010](adr/0010-error-codes-and-end-states.md): error codes and end states. [ADR 0014](adr/0014-resilience-policy.md): retry, backoff and a circuit breaker. [ADR 0015](adr/0015-api-access.md): API access. [ADR 0016](adr/0016-metrics.md): metrics. [ADR 0013](adr/0013-operations-layer.md): the operations layer. [ADR 0017](adr/0017-audit-fail-closed.md): no result without an audit line. [ADR 0021](adr/0021-daily-audit-file.md): one audit file for each day. [ADR 0018](adr/0018-eval-bound-to-model-build.md): the eval record holds the model build. [ADR 0019](adr/0019-production-route-in-the-api.md): the production route in the API. [ADR 0020](adr/0020-audit-key-id.md): a key ID in the audit line. [ADR 0022](adr/0022-throttle-after-the-credential-check.md): the throttle acts only on wrong credentials. [ADR 0023](adr/0023-checker-talk-gives-missing.md): a quote refused as checker talk gives `missing`. [ADR 0024](adr/0024-oidc-access-tokens.md): OIDC access tokens. |
 | Tests | [test-plan.md](test-plan.md) |
 | Patterns | [patterns.md](patterns.md): the code, the decision record and the gate of each pattern, with the diagrams of the model call, the retry and the breaker |
 
@@ -24,7 +24,7 @@ Each feature is one top-level Python package in its folder under `src/`, for exa
 | Package | Folder | What it does | Imports from |
 |---|---|---|---|
 | `pipeline` | `src/pipeline/` | The composition root. `wiring.py` joins the steps, runs the retry and the fallback chain, and holds the classify table. `contract.py` holds the output contract. `trail.py` builds the audit line. `meters.py` holds the metrics table. `service.py` is the one flow of a check for `cli` and `api` | `audit`, `bundle`, `config`, `extract`, `gateway`, `kernel`, `merge`, `observe`, `privacy`, `resilience`, `rules`, `validate` |
-| `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)). Basic authentication and an optional TLS pair ([ADR 0015](adr/0015-api-access.md)) | `audit`, `bundle`, `config`, `gateway`, `kernel`, `observe`, `pipeline.service`, `resilience`, `rules`, `secure` |
+| `api` | `src/api/` | The local HTTP API `refgap-api` with Swagger, for tests ([ADR 0004](adr/0004-local-http-api.md)). An OIDC access token ([ADR 0024](adr/0024-oidc-access-tokens.md)), basic authentication for local runs and an optional TLS pair ([ADR 0015](adr/0015-api-access.md)) | `audit`, `bundle`, `config`, `gateway`, `kernel`, `observe`, `pipeline.service`, `resilience`, `rules`, `secure` |
 | `cli` | `src/cli/` | The command `refgap check <bundle>` and the exit codes | `audit`, `bundle`, `config`, `gateway`, `kernel`, `observe`, `pipeline.service`, `resilience`, `rules` |
 | `bundle` | `src/bundle/` | Reads one FHIR bundle into one `Referral` | `kernel`, `privacy` |
 | `rules` | `src/rules/` | The checklist rules and the record check. The checklist is `src/rules/checklists/cardiology.yaml` | `bundle`, `config` |
@@ -51,7 +51,7 @@ Architecture decision record (ADR) [0013](adr/0013-operations-layer.md) gives th
 | Module | Holds | Attached by | Decision |
 |---|---|---|---|
 | `observe` | `event` and the JSON log, `setup_tracing`, the metrics (`MetricRow`, `setup_metrics`, `stop_metrics`) and `model_step`: the span, the timer and the `model_call` event of one model call | `gateway` (`model_step`), `pipeline` (events and the metrics table), `cli` and `api` (the start of the log, the traces and the metrics) | [ADR 0016](adr/0016-metrics.md) |
-| `secure` | `allowed_host`, `has_local_route`, `has_gateway_route`, `media_type_ok`, `size_ok`, `BasicAuth`, the middleware `BasicAuthMiddleware` and `TlsConfig` | `gateway` (`allowed_host`), `api` (the route check, the body limits, basic authentication and TLS) | [ADR 0015](adr/0015-api-access.md) |
+| `secure` | `allowed_host`, `has_local_route`, `has_gateway_route`, `media_type_ok`, `size_ok`, `BasicAuth`, `BearerAuth`, the middlewares `BasicAuthMiddleware` and `BearerMiddleware`, and `TlsConfig` | `gateway` (`allowed_host`), `api` (the route check, the body limits, the access token, basic authentication and TLS) | [ADR 0015](adr/0015-api-access.md), [ADR 0024](adr/0024-oidc-access-tokens.md) |
 | `resilience` | `call_with_limit`, `retry` with `RetryPolicy` and `backoff`, the minimum try time `min_try_s`, `Breakers` with `BreakerPolicy`, and the fallback helper `first_good` | `gateway` (`call_with_limit`), `config` (the policies), `pipeline` (the retry, the breakers and the fallback chain), `api` (one breaker set for all checks), `cli` (the system clock) | [ADR 0014](adr/0014-resilience-policy.md) |
 
 - The 3 modules import only the standard library and their own third-party library. `observe` imports `opentelemetry`. They import no package of this app, also not `kernel`.
@@ -214,18 +214,23 @@ The API in `src/api/` gives the same output as the CLI. A status code takes the 
 | Status | Body |
 |---:|---|
 | 200 | The result. It can have `degraded: true` |
-| 401 | `{"error_code": "unauthorized"}`: the basic authentication credential is missing or wrong |
+| 401 | `{"error_code": "unauthorized"}`: the access token or the basic authentication credential is missing or wrong |
+| 403 | `{"error_code": "no_care_relationship"}`: the clinician of the token has no care relationship with the patient |
 | 413 | `{"error_code": "body_too_large"}`: the body is over 1 MiB |
 | 415 | `{"error_code": "unsupported_media_type"}`: the media type is not `application/fhir+json` or `application/json` |
 | 422 | `{"error_code": "bad_bundle", "reason": ...}`. The reason is `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
+| 429 | `{"error_code": "rate_limited"}`: the caller sent too many requests. The `Retry-After` header gives the seconds to wait |
 | 500 | `{"error_code": "error"}` |
 | 503 | `{"error_code": "audit_unavailable"}`: the audit line cannot be written, so the API gives no result ([ADR 0017](adr/0017-audit-fail-closed.md)) |
 
 - The API does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).
-- The API does not start with only one of `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` (exit 2, `bad_tls_config`).
+- The API does not start with only one of `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY`, or with a TLS file that it cannot read (exit 2, `bad_tls_config`).
+- A caller over the rate limit of `src/api/server.yaml` gets 429. It writes one `rate_limited` log event and one counter, and no audit line.
+- `/docs` and `/openapi.json` are off. `REFGAP_API_DOCS=on` turns them on, and Swagger then loads only the local files of `src/api/swagger/`.
+- Each response has `X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`, `Referrer-Policy` and `Cache-Control: no-store`. The API has no cross-origin resource sharing (CORS) middleware, so a browser on another origin cannot read a response.
 - A refused request writes one `unauthorized` log event and one counter, and no audit line. `/health` and `/ready` need no credential.
-- Each request writes one audit line with the user `api-user`. A refused request writes `result=bad_bundle`.
+- Each request writes one audit line. The user is the `sub` of the access token, or `api-user` with basic authentication. A refused body writes its own result: `unsupported_media_type` for a 415, `body_too_large` for a 413 and `bad_bundle` for a 422. A patient with no care relationship writes `no_care_relationship`.
 
 ## Data rules
 

@@ -20,7 +20,7 @@ Code decides the facts and the model only finds text. One place holds that order
 | `wiring.py` | `check`, `run_check`, `Deps` and `Checked` |
 | `contract.py` | `Output` and `Versions`, closed and frozen models, and `render`: the one text form of the output |
 | `meters.py` | `METRICS_TABLE`: for each log event, the counter labels and the histogram field. A test proves that each event in the code has one row |
-| `trail.py` | `check_line` and `failure_line`: the audit line of a check. It holds IDs, codes, counts, hashes and times, never free text |
+| `trail.py` | `check_line` and `failure_line`: the audit line of a check. `write_audit` writes it, and `service.py` calls it in a `finally` block (HSLF-02). It holds IDs, codes, counts, hashes and times, never free text |
 
 - **Rules:** a model fault gives the rules-only result with `degraded: true` and route `rules_only`.
 - **Rules:** `RETRY_TABLE` in `wiring.py` gives the retry of each code (ADR [0014](../../docs/adr/0014-resilience-policy.md)). `bad_schema` retries at once. `model_error` retries after a backoff and writes the event `model_retry`. Each other code stops the retry, also `circuit_open`. The policy comes from `models.yaml` and all tries stay inside the limit of 10 s.
@@ -39,7 +39,7 @@ Each row is a product rule of one part of the code.
 
 | File | Part | Rule |
 |---|---|---|
-| `service.py` | `run` | The output goes out only after its audit line is written. A failed audit write gives no output. |
+| `service.py` | `run` | The output goes out only after its audit line is written. A failed audit write gives no output. A check that stops half way still writes its audit line. |
 | `service.py` | `_unknown` | An unknown fault logs the error class name, never the message, and gives `error`. |
 | `service.py` | `failed` | An error outside the check logs its class name and writes one `error` audit line. |
 | `trail.py` | module | An audit line holds IDs, codes, counts, hashes and times. It holds no free text. |

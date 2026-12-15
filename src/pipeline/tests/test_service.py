@@ -84,9 +84,17 @@ def test_a_bad_bundle_gives_its_code_and_an_error_body() -> None:
 
 def test_an_input_fault_writes_bad_bundle_and_keeps_its_reason() -> None:
     sink = MemoryAuditSink()
-    outcome = _run(_raises(CodedError(Code.UNSUPPORTED_MEDIA_TYPE, Code.NOT_JSON)), sink)
-    assert outcome.body() == {"error_code": "unsupported_media_type", "reason": "not_json"}
+    outcome = _run(_raises(CodedError(Code.NOT_FHIR_BUNDLE, Code.NOT_JSON)), sink)
+    assert outcome.body() == {"error_code": "not_fhir_bundle", "reason": "not_json"}
     assert sink.lines[0].result == Code.BAD_BUNDLE
+
+
+@pytest.mark.parametrize("code", [Code.UNSUPPORTED_MEDIA_TYPE, Code.BODY_TOO_LARGE])
+def test_a_refused_body_writes_its_own_audit_result(code: Code) -> None:
+    sink = MemoryAuditSink()
+    outcome = _run(_raises(CodedError(code)), sink)
+    assert (outcome.result, outcome.body()) == (code, {"error_code": code.value})
+    assert sink.lines[0].result == code
 
 
 def test_an_unexpected_error_gives_internal_error_and_no_output() -> None:
@@ -199,3 +207,13 @@ def test_each_model_fault_and_setup_fault_is_an_audit_result_that_the_trail_keep
     faults = MODEL_FAULTS | SETUP_FAULTS
     assert faults <= AUDIT_RESULTS
     assert {code for code in faults if _result(code) != code} == set()
+
+
+def test_outcome_a_check_that_stops_half_way_still_writes_its_audit_line() -> None:
+    def stops() -> tuple[Referral, Deps]:
+        raise KeyboardInterrupt
+
+    sink = MemoryAuditSink()
+    with pytest.raises(KeyboardInterrupt):
+        _run(stops, sink)
+    assert [line.result for line in sink.lines] == [Code.INTERNAL_ERROR]

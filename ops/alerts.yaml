@@ -1,0 +1,73 @@
+# Prometheus alert rules of the runbook alarms. ops/AGENTS.md tells the sources, the names and the checks.
+groups:
+  - name: refgap-runbook
+    rules:
+      - alert: DegradedRatePerDay
+        expr: >-
+          sum(increase(refgap_check_done_total{degraded="true"}[1d]))
+          / sum(increase(refgap_check_done_total[1d])) > 0.05
+        labels:
+          severity: medium
+          receiver: The on-call operator
+        annotations:
+          alarm: Degraded rate per day
+          metrics: refgap.check_done
+          runbook_url: docs/runbook.md#incident-path
+      - alert: RouteMix
+        expr: >-
+          sum(increase(refgap_check_done_total{route!~"ai_gateway|none"}[5m])) > 0
+        labels:
+          severity: high
+          receiver: The on-call operator and information security
+        annotations:
+          alarm: Route mix
+          metrics: refgap.check_done
+          runbook_url: docs/runbook.md#incident-path
+      - alert: FailureCodes
+        expr: >-
+          sum(increase(refgap_check_done_total{result="pii_refused"}[5m])) > 0
+          or sum(increase(refgap_check_done_total{result="error"}[15m])) >= 5
+        labels:
+          severity: high
+          receiver: The on-call operator
+        annotations:
+          alarm: Failure codes
+          metrics: refgap.check_done
+          runbook_url: docs/runbook.md#incident-path
+      - alert: LatencyP95PerDay
+        expr: >-
+          histogram_quantile(0.95, sum by (le) (rate(refgap_check_done_latency_ms_milliseconds_bucket[1d]))) > 2000
+        labels:
+          severity: medium
+          receiver: The owner
+        annotations:
+          alarm: Latency p95 per day
+          metrics: refgap.check_done.latency_ms
+          runbook_url: docs/runbook.md#incident-path
+      - alert: FindingsPerCheck
+        expr: >-
+          abs(
+            (sum(increase(refgap_check_done_n_findings_total[1w])) / sum(increase(refgap_check_done_total[1w])))
+            / (sum(increase(refgap_check_done_n_findings_total[1w] offset 1w))
+               / sum(increase(refgap_check_done_total[1w] offset 1w)))
+            - 1
+          ) > 0.2
+        labels:
+          severity: low
+          receiver: The owner and QA/RA
+        annotations:
+          alarm: Findings per check
+          metrics: refgap.check_done refgap.check_done.n_findings
+          runbook_url: docs/runbook.md#incident-path
+      - alert: VersionsInUse
+        expr: >-
+          sum(increase(refgap_check_done_total{rules!~"cardiology-v2|none"}[5m])) > 0
+          or sum(increase(refgap_check_done_total{prompt!="extract@v2"}[5m])) > 0
+          or sum(increase(refgap_check_done_total{model!~"ai_gateway/gemma4:e4b|none"}[5m])) > 0
+        labels:
+          severity: high
+          receiver: The owner and QA/RA
+        annotations:
+          alarm: Versions in use
+          metrics: refgap.check_done
+          runbook_url: docs/runbook.md#incident-path

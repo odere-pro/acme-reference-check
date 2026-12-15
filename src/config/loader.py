@@ -62,9 +62,21 @@ def _check_links(data: ModelsFile) -> None:
         raise ConfigError(BAD_CONFIG, bad_models + bad_defaults)
 
 
+def _check_client_files(data: ModelsFile) -> None:
+    missing = tuple(
+        f"routes.{name}.{field}"
+        for name, route in data.routes.items()
+        for field, value in (("client_cert", route.client_cert), ("client_key", route.client_key))
+        if value is not None and not Path(value).is_file()
+    )
+    if missing:
+        raise ConfigError(BAD_CONFIG, missing)
+
+
 def load_models(path: Path = MODELS_PATH) -> ModelsConfig:
     data = _read(path, ModelsFile, BAD_CONFIG)
     _check_links(data)
+    _check_client_files(data)
     config = ModelsConfig(routes=data.routes, models=data.models, resilience=data.resilience)
     retry_policy(config)
     breaker_policy(config)

@@ -26,6 +26,8 @@ TOKEN_LABELS = frozenset(
         "outcome",
         "error_type",
         "action",
+        "rules",
+        "prompt",
     }
 )
 

@@ -4,6 +4,7 @@ import json
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 
 from audit import AUDIT_RESULTS, AuditFieldError, AuditKey, AuditLine, AuditSink, AuditWriteFailed
 from bundle import Referral
@@ -11,7 +12,7 @@ from kernel import INPUT_FAULTS, CheckState, Clock, Code, CodedError
 from observe import event
 from pipeline.contract import render
 from pipeline.meters import METRICS_TABLE
-from pipeline.trail import check_line, failure_line, record
+from pipeline.trail import check_line, failure_line, write_audit
 from pipeline.wiring import NO_MODEL, REFUSALS, Checked, Deps, breaker_event, check, is_ready, preflight, warm_up
 
 __all__ = [
@@ -63,12 +64,20 @@ def end_state(checked: Checked) -> CheckState:
 
 
 def run(prepare: Prepare, trail: Trail, started: float) -> Outcome:
-    outcome = _outcome(prepare, trail, started)
+    return _audited(partial(_outcome, prepare, trail, started), trail, started)
+
+
+def _audited(build: Callable[[], Outcome], trail: Trail, started: float) -> Outcome:
+    outcome: Outcome | None = None
     try:
-        record(outcome.line, trail.sink)
-    except AuditWriteFailed:
-        return Outcome(outcome.line, Code.AUDIT_WRITE_FAILED)
-    return outcome
+        outcome = build()
+    finally:
+        done = outcome or _fault(trail, started, None)
+        try:
+            write_audit(done.line, trail.sink)
+        except AuditWriteFailed:
+            done = Outcome(done.line, Code.AUDIT_WRITE_FAILED)
+    return done
 
 
 def _ms(trail: Trail, started: float) -> int:
@@ -79,7 +88,7 @@ def _fault(trail: Trail, started: float, error: CodedError | None) -> Outcome:
     if error is None:
         line = failure_line(Code.INTERNAL_ERROR, trail.key, trail.user, _ms(trail, started), trail.clock.now())
         return Outcome(line, Code.INTERNAL_ERROR)
-    logged = Code.BAD_BUNDLE if error.code in INPUT_FAULTS else error.code
+    logged = Code.BAD_BUNDLE if error.code in INPUT_FAULTS - AUDIT_RESULTS else error.code
     line = failure_line(logged, trail.key, trail.user, _ms(trail, started), trail.clock.now())
     outcome = Outcome(line, error.code, reason=error.reason)
     return Outcome(line, error.code, json.dumps(outcome.body()), error.reason)
@@ -91,12 +100,8 @@ def _unknown(trail: Trail, started: float, error: Exception) -> Outcome:
 
 
 def failed(trail: Trail, error: Exception) -> Outcome:
-    outcome = _unknown(trail, trail.clock.monotonic(), error)
-    try:
-        record(outcome.line, trail.sink)
-    except AuditWriteFailed:
-        return Outcome(outcome.line, Code.AUDIT_WRITE_FAILED)
-    return outcome
+    started = trail.clock.monotonic()
+    return _audited(partial(_unknown, trail, started, error), trail, started)
 
 
 def _outcome(prepare: Prepare, trail: Trail, started: float) -> Outcome:

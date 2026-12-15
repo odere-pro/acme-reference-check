@@ -10,12 +10,15 @@ import secrets
 import sys
 import tempfile
 from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from pathlib import Path
 
+import yaml
 from evaltask.stamp import code_hash, commit
 from fastapi.testclient import TestClient
 
 from api import create_app
+from api.server import load_server
 from config import MODELS_PATH, Settings, load_models, resolve
 from gateway import ClientFactory
 from kernel import SYSTEM_CLOCK, Clock
@@ -26,6 +29,8 @@ TARGET_MS = 2000
 FHIR = "application/fhir+json"
 TIMING = re.compile(r"check;dur=(\d+)")
 USER = "bench"
+BENCH_RATE_PER_MINUTE = 600000
+BENCH_BURST = 100000
 
 
 def p95(values: Sequence[int]) -> int:
@@ -40,12 +45,19 @@ def _rank(values: Sequence[int], share: float) -> int:
 
 
 def _env(env: Mapping[str, str]) -> dict[str, str]:
-    local = {"REFGAP_API_USER": USER, "REFGAP_API_PASSWORD": secrets.token_hex(16)}
+    local = {"REFGAP_AUTH_MODE": "basic", "REFGAP_API_USER": USER, "REFGAP_API_PASSWORD": secrets.token_hex(16)}
     return {"AUDIT_HMAC_KEY": secrets.token_hex(32), "AUDIT_HMAC_KEY_ID": "k-bench", **env, **local}
 
 
+def _server(folder: Path) -> Path:
+    path = folder / "server.yaml"
+    limits = {**asdict(load_server()), "rate_per_minute": BENCH_RATE_PER_MINUTE, "burst": BENCH_BURST}
+    path.write_text(yaml.safe_dump(limits), encoding="utf-8")
+    return path
+
+
 def _client(factory: ClientFactory | None, env: dict[str, str], clock: Clock, audit: Path) -> TestClient:
-    app = create_app(factory, env=env, audit=audit, clock=clock)
+    app = create_app(factory, env=env, audit=audit, clock=clock, server=_server(audit.parent))
     token = base64.b64encode(f"{env['REFGAP_API_USER']}:{env['REFGAP_API_PASSWORD']}".encode()).decode()
     return TestClient(app, raise_server_exceptions=False, headers={"authorization": f"Basic {token}"})
 

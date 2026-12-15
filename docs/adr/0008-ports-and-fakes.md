@@ -19,7 +19,7 @@ timestamp: 2026-12-14T00:40:59Z
 
 `gateway.door.ModelClient` is the only port now. The tests replace the model with a fake through `ClientFactory`, and this keeps the tests fast and fixed. The other dependencies have no port:
 
-- `audit.write_line` appends to a file, and `pipeline.trail.record` calls it with a path.
+- `audit.write_line` appends to a file, and `pipeline.trail.write_audit` calls it with a path.
 - `extract`, `pipeline` and the entry points call `time.monotonic()` and `datetime.now()` directly.
 - A test of a time-out must wait, or it must patch a module.
 
@@ -48,7 +48,7 @@ The repo will not use a DI container, a generic repository, a saga, a state-mach
 - A test of a time-out uses `FixedClock` and does not wait.
 - The fake and the real adapter cannot drift, because one contract test runs against both.
 - A new port costs 3 files: `ports.py`, `fakes.py` and one contract test.
-- The regcheck anchor `audit.write_line` stays. `FileAuditSink` calls it.
+- The regcheck anchor is `pipeline.trail.write_audit` (`audit_call` in `devkit.toml`). `pipeline.service` calls it in a `finally` block (HSLF-02).
 
 ## Enforcement
 
