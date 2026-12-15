@@ -50,7 +50,7 @@ describe("reference tables", () => {
       [
         { text: "POST", kind: "text" },
         { text: "/v1/check", kind: "code" },
-        { text: "text/plain, a/json", kind: "code" },
+        { text: "`text/plain`, `a/json`", kind: "markdown" },
         { text: "200, 422", kind: "text" },
       ],
     ]);
