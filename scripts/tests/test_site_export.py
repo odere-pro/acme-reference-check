@@ -125,6 +125,15 @@ def test_no_export_file_names_a_team_member(out: Path) -> None:
         assert [n for n in NAMES if re.search(rf"\b{n}\b", text)] == [], path.name
 
 
+def test_the_export_removes_old_data_files_only_when_asked(tmp_path: Path) -> None:
+    (tmp_path / "old.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "old.csv").write_text("a\n", encoding="utf-8")
+    export(tmp_path)
+    assert (tmp_path / "old.json").exists()
+    export(tmp_path, clean=True)
+    assert not (tmp_path / "old.json").exists() and not (tmp_path / "old.csv").exists()
+
+
 def test_main_prints_the_count_and_the_folder(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--out", str(tmp_path)]) == 0
     assert capsys.readouterr().out == f"site_export: {len(list(tmp_path.iterdir()))} files in {tmp_path}\n"
