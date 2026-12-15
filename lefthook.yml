@@ -26,8 +26,4 @@ pre-commit:
 pre-push:
   commands:
     verify:
-      run: >-
-        if make -n verify >/dev/null 2>&1; then make verify;
-        elif make -n plan >/dev/null 2>&1; then make plan;
-        else make lint;
-        fi
+      run: make verify E2E=0

@@ -218,3 +218,32 @@ lint-workflows: ## actionlint and zizmor (offline) on .github/workflows. CI pins
 	@command -v zizmor >/dev/null || { echo "lint-workflows: zizmor not installed"; exit 1; }
 	actionlint
 	zizmor --offline --no-progress .github/workflows
+
+.PHONY: test-changed web-test-changed why verify
+CHANGED_BASE = $(if $(filter command line environment,$(origin BASE)),$(BASE),origin/main)
+PLAN_ARGS = BASE=$(CHANGED_BASE) $(if $(FULL),FULL=1)
+
+test-changed: ## pytest on the python list of out/plan.json; on a subset diff-cover gates the changed lines at COV_MIN: make test-changed [BASE=origin/main] [FULL=1]
+	@$(MAKE) --no-print-directory plan $(PLAN_ARGS)
+	@sel="$$($(UV) python scripts/verify_run.py python)"; \
+	if [ "$$sel" = "full" ]; then $(MAKE) --no-print-directory test; \
+	elif [ "$$sel" = "none" ]; then echo "no Python test selected"; \
+	else PYTEST_ADDOPTS="$$PYTEST_ADDOPTS -n $(PYTEST_WORKERS) --dist worksteal" $(SAFE_ENV) $(UV) pytest --disable-socket --allow-unix-socket \
+	  --cov --cov-report=term --cov-report=xml:coverage.xml --cov-fail-under=0 -q -m "not eval" $$sel; rc=$$?; \
+	  if [ $$rc -eq 5 ]; then echo "no Python test collected"; exit 0; fi; \
+	  test $$rc -eq 0 && $(UV) diff-cover coverage.xml --compare-branch=$(CHANGED_BASE) --fail-under=$(COV_MIN); fi
+
+web-test-changed: ## Vitest on the web files that changed since BASE; all of Vitest when a file outside web/ selects it; skip when none; make web-test when the plan is full
+	@$(MAKE) --no-print-directory plan $(PLAN_ARGS) >/dev/null
+	@sel="$$($(UV) python scripts/verify_run.py vitest)"; \
+	if [ "$$sel" = "full" ]; then $(MAKE) --no-print-directory web-test; \
+	elif [ "$$sel" = "skip" ]; then echo "no Vitest test selected"; \
+	elif [ "$$sel" = "all" ]; then echo "a file outside web/ selects Vitest: run all, no coverage gate"; pnpm --dir web exec vitest run; \
+	else pnpm --dir web exec vitest run --changed $(CHANGED_BASE) --passWithNoTests; fi
+
+why: ## Print which tests one file selects and the rule why: make why FILE=src/validate/core.py
+	@test -n "$(FILE)" || { echo "why: set FILE=<path>" >&2; exit 2; }
+	@$(UV) python scripts/verify_run.py why "$(FILE)" --base $(CHANGED_BASE)
+
+verify: ## One command for agents: the cheap lints in full, the tests that the change can reach, and a table of the steps: make verify [BASE=origin/main] [FULL=1] [E2E=0]
+	@$(UV) python scripts/verify_run.py run --base $(CHANGED_BASE) $(if $(FULL),--full) $(if $(filter 0,$(E2E)),--no-e2e)
