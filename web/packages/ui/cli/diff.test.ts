@@ -98,6 +98,20 @@ describe("diff", () => {
     );
   });
 
+  it("R-S6 joins the image data of several IDAT chunks", () => {
+    const whole = png(4, image(4, 4));
+    const start = whole.indexOf("IDAT", 0, "latin1") - 4;
+    const size = whole.readUInt32BE(start);
+    const data = whole.subarray(start + 8, start + 8 + size);
+    const split = Buffer.concat([
+      whole.subarray(0, start),
+      chunk("IDAT", data.subarray(0, 5)),
+      chunk("IDAT", data.subarray(5)),
+      whole.subarray(start + 12 + size),
+    ]);
+    expect(decode(split)).toEqual(decode(whole));
+  });
+
   it("R-S6 gives exit 0 and the share 0 for two equal images", () => {
     const a = file("a.png", png(10, image(10, 10)));
     const b = file("b.png", png(10, image(10, 10), { filters: [4] }));
@@ -139,10 +153,12 @@ describe("diff", () => {
     const a = file("a.png", png(3, image(3, 3)));
     const text = file("text.png", Buffer.from("SECRET-TEXT"));
     const deep = file("deep.png", png(3, image(3, 3), { depth: 16 }));
+    const empty = file("empty.png", png(0, image(0, 3)));
+    const cut = file("cut.png", png(3, image(3, 3)).subarray(0, 40));
     for (const args of [[], [a], [a, a, a], [a, join(dir, "none.png")]]) {
       expect(diff(args).code).toBe(2);
     }
-    for (const bad of [text, deep]) {
+    for (const bad of [text, deep, empty, cut]) {
       const result = diff([a, bad]);
       expect(result.code).toBe(2);
       expect(result.err).toBe(`ds: not an 8-bit RGB or RGBA PNG: ${bad}\n`);

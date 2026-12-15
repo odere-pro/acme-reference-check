@@ -25,7 +25,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `aria/` | One accessible tree file for each design page and each mode, for example `design-components-badge-dark.yml`. `design-dark.yml` is the index |
 | `behaviour.test.ts` | The `T` key and the mode button on `/design/`, the filters on `/design/patterns/filtered-table/` and Copy on `/design/patterns/code-copy/` |
 | `panel.test.ts` | The key `D` opens the theme panel on `/design/` and on the home page. A change of a colour token and a space token shows in the computed style, with no CSP or Trusted Types violation. The `#design` address part opens the panel |
-| `ds.test.ts` | `ds shot` and `ds diff` of `odere_ds` with a real browser: two shots of one page are equal |
+| `ds.test.ts` | `ds shot` and `ds diff` of `odere_ds` with a real browser: two shots of one page are equal, and a shot in the dark mode is different |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
 - **Run:** `make web-e2e`. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.

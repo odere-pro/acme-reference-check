@@ -52,6 +52,11 @@ beforeEach(async () => {
   status = {};
   cwd = mkdtempSync(join(tmpdir(), "ds-loop-"));
   server = createServer((req, res) => {
+    if (req.url === "/hang/design/workbench.json") return;
+    if (req.url === "/odd/design/workbench.json") {
+      res.end(JSON.stringify({ pages: "components/badge/" }));
+      return;
+    }
     if (req.url !== "/base/design/workbench.json") {
       res.writeHead(404).end();
       return;
@@ -64,6 +69,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  server.closeAllConnections();
   await new Promise((done) => server.close(done));
   rmSync(cwd, { recursive: true, force: true });
 });
@@ -126,10 +132,29 @@ describe("ds shot", () => {
       out: "",
       err: "ds: no page components/none/ in workbench.json\n",
     });
-    const gone = browse({ url: "http://127.0.0.1:9/base/" });
+    const spare = createServer();
+    await new Promise<void>((done) => spare.listen(0, "127.0.0.1", done));
+    const port = (spare.address() as AddressInfo).port;
+    await new Promise((done) => spare.close(done));
+    const gone = browse({ url: `http://127.0.0.1:${port}/base/` });
     expect((await shot([""], gone)).err).toBe(
-      "ds: no ds serve at http://127.0.0.1:9/base/, start it with make ds-serve\n",
+      `ds: no ds serve at http://127.0.0.1:${port}/base/, start it with make ds-serve\n`,
     );
+    const hang = browse({ url: url.replace("/base/", "/hang/"), waitMs: 50 });
+    expect((await shot([""], hang)).err).toContain("ds: no ds serve at");
+    const wrong = browse({ url: url.replace("/base/", "/other/") });
+    expect((await shot([""], wrong)).err).toBe(
+      `ds: status 404 for ${url.replace("/base/", "/other/")}design/workbench.json\n`,
+    );
+    const odd = browse({ url: url.replace("/base/", "/odd/") });
+    expect((await shot(["badge"], odd)).err).toBe(
+      "ds: no page badge in workbench.json\n",
+    );
+    for (const out of ["no/such/folder/a.png", "."]) {
+      expect((await shot(["", "--out", out], browse())).err).toBe(
+        `ds: cannot write ${join(cwd, out)}\n`,
+      );
+    }
     const none = browse({ driver: () => Promise.reject(new Error("x")) });
     expect((await shot([""], none)).err).toContain("ds: no browser");
     expect(calls).toEqual([]);
@@ -148,5 +173,43 @@ describe("ds shot", () => {
       err: "ds: the browser failed\n",
     });
     expect(closed).toBe(1);
+  });
+
+  it("R-S6 keeps the result when the browser does not close, and writes no file for a bad image", async () => {
+    const sticky = browse({
+      driver: async () => ({
+        ...fake(),
+        close: () => Promise.reject(new Error("x")),
+      }),
+    });
+    expect((await shot(["", "--out", "a.png"], sticky)).code).toBe(0);
+    const short = browse({
+      driver: async () => ({
+        ...fake(),
+        shot: async () => ({ status: 200, png: Buffer.alloc(10) }),
+      }),
+    });
+    expect(await shot(["", "--out", "b.png"], short)).toEqual({
+      code: 2,
+      out: "",
+      err: "ds: the browser gave no PNG\n",
+    });
+    expect(() => readFileSync(join(cwd, "b.png"))).toThrow();
+  });
+
+  it("R-S6 names the file of a site page and keeps an absolute --out path", async () => {
+    const home = await shot(["/"], browse());
+    expect(home.out).toBe(
+      `${join(cwd, "shot-home-1280-light.png")} 1280x900\n`,
+    );
+    const other = mkdtempSync(join(tmpdir(), "ds-out-"));
+    try {
+      const file = join(other, "x.png");
+      expect((await shot(["/", "--out", file], browse())).out).toBe(
+        `${file} 1280x900\n`,
+      );
+    } finally {
+      rmSync(other, { recursive: true, force: true });
+    }
   });
 });

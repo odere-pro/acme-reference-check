@@ -38,7 +38,8 @@ timestamp: 2026-12-15T09:48:04Z
 | W27 | Theme panel, part 1: the loader (key `D`, `#design`), the panel module with a dynamic `import()`, nodes with `createElement` and `textContent` only, the live change with the CSS Object Model | `web/packages/ui/workbench/theme-panel/`, `web/packages/ui/behaviours/theme-panel.ts` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
 | W27b | Theme panel, part 2: save to `ds serve` or a `Blob` download, a new load on the build event | `web/packages/ui/workbench/theme-panel/` | R-S6 | `make web-test`; `make web-verify`; `make web-e2e`; `make check` | open |
 | W28 | `ds` command, part 1: `list`, `show`, `token get`, `token set`, `usage`, `fixture add`, the JSON output, the `bin` entry, `make ds` | `web/packages/ui/cli/`, `Makefile` | R-S6 | `make web-test`; `make ds ARGS="list"`; `make check` | open |
-| W29 | `ds` command, part 2: `shot`, `diff` and `check` on `ds serve`, with Playwright | `web/packages/ui/cli/` | R-S6 | `make web-test`; `make ds ARGS="check"`; `make check` | open |
+| W29 | `ds` command, part 2: `shot` and `diff` on `ds serve`, with Playwright | `web/packages/ui/cli/` | R-S6 | `make web-test`; `make check` | open |
+| W29b | `ds` command, part 3: `check` on `ds serve`, and the shared browser checks of `web/e2e/` in `cli/probe.ts` | `web/packages/ui/cli/`, `web/e2e/` | R-S6 | `make web-test`; `make ds ARGS="check"`; `make check` | open |
 | W30 | The procedure "Change the UI" in the package `AGENTS.md`, the skill file `.claude/skills/ui-change/SKILL.md`, rules for `web/src/` in the Stylelint config that exists, in report mode first, then strict at the end of W30 | `web/packages/ui/AGENTS.md`, `.claude/skills/ui-change/`, `web/.stylelintrc.json` | R-S6 | `make web-lint`; `make lint-style`; `make docs`; `make check` | open |
 
 ## Order
@@ -46,7 +47,7 @@ timestamp: 2026-12-15T09:48:04Z
 - **Phase A, the base and the gate:** W19, W19b, W20, W20b, W21, in this order.
 - **Phase B, see:** W22, W22b, W23, W23b, W24b, then W25. W24 runs in the docs lane beside W22 to W23b.
 - **Phase C, correct:** W26, W26b, W27, then W27b.
-- **Phase D, agent interface:** W28, W29, then W30.
+- **Phase D, agent interface:** W28, W29, W29b, then W30.
 
 One code card runs at a time, because many cards touch `web/packages/ui/workbench/` and `index.ts`.
 

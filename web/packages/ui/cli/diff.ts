@@ -9,7 +9,7 @@ export interface Image {
 }
 
 const LIMIT = 0.01;
-const SIGNATURE = "89504e470d0a1a0a";
+export const SIGNATURE = "89504e470d0a1a0a";
 const CHANNELS: Record<number, number> = { 2: 3, 6: 4 };
 
 class BadImage extends Error {}
@@ -56,6 +56,7 @@ export function decode(data: Buffer): Image {
   const height = header.readUInt32BE(4);
   const step = CHANNELS[header[9] ?? 0];
   if (header[8] !== 8 || !step || header[12] !== 0) throw new BadImage();
+  if (!width || !height) throw new BadImage();
   const raw = inflateSync(Buffer.concat(parts));
   if (raw.length < height * (width * step + 1)) throw new BadImage();
   const plain = unfilter(raw, height, width * step, step);

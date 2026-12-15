@@ -26,6 +26,21 @@ test("R-S6 ds shot and ds diff work with a real browser on the built site", asyn
     const same = diff([join(cwd, "a.png"), join(cwd, "b.png")]);
     expect(same.out).toMatch(/^changed \d+ of \d+ pixels/);
     expect(same.code).toBe(0);
+    const dark = await shot(
+      [
+        "components/badge/",
+        "--width",
+        "375",
+        "--mode",
+        "dark",
+        "--out",
+        "c.png",
+      ],
+      browse,
+    );
+    expect(dark.code).toBe(0);
+    const changed = diff([join(cwd, "a.png"), join(cwd, "c.png")]);
+    expect(changed.code).toBe(1);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
