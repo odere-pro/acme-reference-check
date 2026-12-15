@@ -22,4 +22,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `widget.test.ts` | The FAQ widget with the Astro Container API and the synthetic site data |
 | `faq.test.ts` | The groups and the stop on a gap |
 
-- **Check:** `npx vitest run src/features/faq` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/faq` in `web/`.

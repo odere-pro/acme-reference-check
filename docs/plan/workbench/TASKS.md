@@ -43,6 +43,7 @@ timestamp: 2026-12-15T09:48:04Z
 | W29b | `ds` command, part 3: `check` on `ds serve`, and the shared browser checks of `web/e2e/` in `cli/probe.ts` | `web/packages/ui/cli/`, `web/e2e/` | R-S6 | `make web-test`; `make ds ARGS="check"`; `make check` | open |
 | W30a | Stylelint rules for `web/src/` in the Stylelint config that exists, strict from the start (red line RL-3) | `web/.stylelintrc.json`, `web/src/TODO.md` | R-S6 | `make web-lint`; `make check` | open |
 | W30b | The procedure "Change the UI" in the package `AGENTS.md` and the skill file `.claude/skills/ui-change/SKILL.md` | `web/packages/ui/AGENTS.md`, `.claude/skills/ui-change/` | R-S6 | `make lint-style`; `make docs`; `make check` | open |
+| W31 | pnpm in place of npm: `pnpm-lock.yaml`, `pnpm-workspace.yaml` with the install rules, `.npmrc`, `packageManager`, the pnpm setup in CI, `pnpm audit`. No hidden dependency: each package declares each import, and `odere_ds` declares its peer dependencies | `web/package.json`, `web/pnpm-workspace.yaml`, `web/packages/ui/package.json`, `Makefile`, `scripts/web_pack_check.sh`, `.github/workflows/` | R-S6 | `make web-verify`; `make web-e2e`; `make web-pack-check`; `make check` | open |
 
 ## Order
 
@@ -50,6 +51,7 @@ timestamp: 2026-12-15T09:48:04Z
 - **Phase B, see:** W22, W22b, W23, W23b, W24b, then W25. W24 runs in the docs lane beside W22 to W23b.
 - **Phase C, correct:** W26, W26b, W27, then W27b.
 - **Phase D, agent interface:** W28, W28b, W29, W29b, W30a, then W30b.
+- **Tools:** W31 runs after W30b. It changes no page.
 
 One code card runs at a time, because many cards touch `web/packages/ui/workbench/` and `index.ts`.
 

@@ -21,4 +21,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `widget.test.ts` | The signals widget with the Astro Container API and the synthetic site data |
 | `signals.test.ts` | The map of one signal row |
 
-- **Check:** `npx vitest run src/features/practices` in `web/`.
+- **Check:** `pnpm exec vitest run src/features/practices` in `web/`.

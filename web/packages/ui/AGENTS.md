@@ -33,25 +33,29 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 - **Tokens only:** a style uses only the `--ui-` variables of `tokens.css`. Each `var(--ui-*)` must have a token.
 - **No project facts:** text and numbers come in through props and slots.
 - **Tests:** each test title starts with `R-S6`. Tests use no outside network. A test server listens on `127.0.0.1` only.
-- **Dependency:** `typescript` is a dependency. The workbench reads each `X.types.ts` with the TypeScript compiler API in the build of the site that uses the package.
+- **Dependencies:** the package has no `dependencies`. Each package that its code imports is a devDependency for the work in this repo. A package that the code needs in the site that uses `odere_ds` is also a peer dependency, so the site installs it:
+  - `astro`: the components, the layouts and the workbench.
+  - `typescript`: the workbench reads each `X.types.ts` with the TypeScript compiler API in the build of the site.
+  - `prettier` (optional): the `ds` command formats the files that it writes.
+  - `@playwright/test` and `@axe-core/playwright` (optional): `ds shot` and `ds check` start a browser.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run tokens` | Writes `tokens/tokens.css` from `tokens/tokens.json` |
-| `npm run lint:tokens` | Finds each `var(--ui-*)` that has no token |
-| `npm test` | Runs the Vitest tests |
-| `npm run typecheck` | Runs `astro check` on the package |
+| `pnpm run tokens` | Writes `tokens/tokens.css` from `tokens/tokens.json` |
+| `pnpm run lint:tokens` | Finds each `var(--ui-*)` that has no token |
+| `pnpm test` | Runs the Vitest tests |
+| `pnpm run typecheck` | Runs `astro check` on the package |
 
 ## Apply a new design
 
 1. In Figma Tokens Studio, export the tokens as one file, in the multi-set form, in Design Tokens Community Group (DTCG) format.
 2. Keep the set names: `core`, `mode-dark`, `mode-light`, `print` and the `screen-` sets. Keep the token paths. A new path needs a new `var(--ui-*)` in a component.
 3. Replace `tokens/tokens.json` with the exported file.
-4. Run `npm run tokens` to write `tokens/tokens.css`.
-5. Run `npm test`. The contrast test stops a text colour with a contrast below 4.5:1 in a mode.
-6. Run `npm run lint:tokens -- ../../src`. It finds each variable that has no token.
+4. Run `pnpm run tokens` to write `tokens/tokens.css`.
+5. Run `pnpm test`. The contrast test stops a text colour with a contrast below 4.5:1 in a mode.
+6. Run `pnpm run lint:tokens ../../src`. It finds each variable that has no token.
 7. Run `make web-build` and open the `/design` page. Look at each component in the dark mode and in the light mode. The key `T` switches the mode.
 8. Run `make web-pack-check`. It builds a small app from the packed file only.
 9. Add the change to `CHANGELOG.md` and change the version. A new value is a minor version. A removed or renamed token is a major version.

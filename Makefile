@@ -157,27 +157,27 @@ diagrams: ## Write the SVG diagrams of docs/diagrams from scripts/diagrams.py
 bundle: web-build ## Zip the repo at REF (default HEAD) with the built site of web/dist into out/bundle.zip: make bundle REF=v1.1.0
 	$(UV) python scripts/site_bundle.py --ref $(or $(REF),HEAD)
 
-web-setup: ## Install the locked web tools from web/package-lock.json
-	npm --prefix web ci
+web-setup: ## Install the locked web tools from web/pnpm-lock.yaml
+	pnpm --dir web install --frozen-lockfile
 
 web-data: ## Write the site data as JSON and CSV into web/src/data
 	$(UV) python scripts/site_export.py
 
 web-build: web-data ## Build the Astro site into web/dist
-	npm --prefix web run build
+	pnpm --dir web run build
 
 web-lint: ## ESLint, Stylelint, Prettier check and astro check of web/
-	npm --prefix web run lint
+	pnpm --dir web run lint
 
 web-test: ## Vitest of web/ with a coverage gate of 85 percent
-	npm --prefix web test
+	pnpm --dir web test
 
 web-verify: web-build pii-scan ## Build the site, scan the repo and web/dist for PII, then check the CSP and the inline code of each page
 	$(UV) python scripts/dist_pii.py
 	$(UV) python scripts/csp_check.py
 
 web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the behaviours, the JS budget and the visual baselines of each page
-	npm --prefix web run e2e -- $(E2E_ARGS)
+	pnpm --dir web run e2e $(E2E_ARGS)
 
 ds-serve: web-data ## Build the site, serve web/dist on 127.0.0.1 and build again after a change: make ds-serve ARGS="--once"
 	node web/packages/ui/cli/cli-serve.ts $(ARGS)

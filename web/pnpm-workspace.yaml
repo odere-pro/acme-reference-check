@@ -1,0 +1,7 @@
+packages:
+  - packages/ui
+saveExact: true
+engineStrict: true
+strictPeerDependencies: true
+strictDepBuilds: true
+allowBuilds: {}

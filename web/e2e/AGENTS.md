@@ -31,8 +31,8 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
 - **Run:** `make web-e2e`. `E2E_ARGS` passes more options to Playwright, for example `E2E_ARGS="--shard=1/2"`, as CI does. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.
-- **Browser:** install Chromium once with `npx playwright install chromium` in `web/`. CI installs it in the `web-e2e` task.
-- **Update the tree files:** after a change to a design page, run `make web-build`, then `npx playwright test e2e/workbench.test.ts --update-snapshots=changed` in `web/`. A new page gets its files on a local run. CI writes no tree file. Delete the files of a removed page. Read the diff of `aria/` before the commit: each change must come from the change to the page.
+- **Browser:** install Chromium once with `pnpm exec playwright install chromium` in `web/`. CI installs it in the `web-e2e` task.
+- **Update the tree files:** after a change to a design page, run `make web-build`, then `pnpm exec playwright test e2e/workbench.test.ts --update-snapshots=changed` in `web/`. A new page gets its files on a local run. CI writes no tree file. Delete the files of a removed page. Read the diff of `aria/` before the commit: each change must come from the change to the page.
 - **Titles:** each test title starts with a requirement ID. `scripts/web_trace.py` checks the titles.
 - **Data:** the tests use the synthetic data of the export only, and no outside host.
 
