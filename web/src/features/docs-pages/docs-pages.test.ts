@@ -78,7 +78,7 @@ describe("docs pages", () => {
       source("adr", "0002-b", "../docs/adr/0002-b.md"),
       source("docs", "usage", "../docs/usage.md"),
       source("adr", "0001-a", "../docs/adr/0001-a.md"),
-      source("docs", "plan/astro/tasks", "../docs/plan/astro/TASKS.md"),
+      source("docs", "notes/tasks", "../docs/notes/TASKS.md"),
       source("docs", "faq", "../docs/faq.md"),
     ].map((s) => docPage(s, "/"));
     expect(
@@ -86,7 +86,7 @@ describe("docs pages", () => {
     ).toEqual([
       ["docs", ["faq", "usage"]],
       ["docs/adr", ["adr/0001-a", "adr/0002-b"]],
-      ["docs/plan/astro", ["plan/astro/tasks"]],
+      ["docs/notes", ["notes/tasks"]],
     ]);
   });
 
