@@ -23,6 +23,8 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 | `layouts/` | The page frame, the parts, the sections and the document page. See [layouts/AGENTS.md](layouts/AGENTS.md) |
 | `workbench/` | The Astro integration `odere_ds/workbench`: the design pages and the `workbench.json` data. See [workbench/AGENTS.md](workbench/AGENTS.md) |
 | `cli/` | The `ds` command and `ds serve`, for people and agents. See [cli/AGENTS.md](cli/AGENTS.md) |
+| `docs/` | The guideline text of the guideline pages. See [docs/AGENTS.md](docs/AGENTS.md) |
+| `package.json`, `tsconfig.json`, `vitest.config.ts` | The package data with the `bin` entry `ds`, the TypeScript config and the Vitest config |
 | `index.ts` | The public API. Another package imports only from this file and from the paths in `exports` of `package.json` |
 | `CHANGELOG.md` | The changes of each version. The version follows semantic versioning (semver) |
 
@@ -30,7 +32,7 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 
 - **Tokens only:** a style uses only the `--ui-` variables of `tokens.css`. Each `var(--ui-*)` must have a token.
 - **No project facts:** text and numbers come in through props and slots.
-- **Tests:** each test title starts with `R-S6`. Tests use no network.
+- **Tests:** each test title starts with `R-S6`. Tests use no outside network. A test server listens on `127.0.0.1` only.
 - **Dependency:** `typescript` is a dependency. The workbench reads each `X.types.ts` with the TypeScript compiler API in the build of the site that uses the package.
 
 ## Commands

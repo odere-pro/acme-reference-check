@@ -77,6 +77,8 @@ web/packages/ui/AGENTS.md
 web/packages/ui/components/AGENTS.md
 web/packages/ui/behaviours/AGENTS.md
 web/packages/ui/tokens/AGENTS.md
+web/packages/ui/workbench/AGENTS.md
+web/packages/ui/cli/AGENTS.md
 
 ## Context
 

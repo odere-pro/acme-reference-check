@@ -184,6 +184,49 @@
       - text: exports
       - code: SHORTCUT
       - text: .
+    - listitem: "Add the foundation pages: colour with the contrast pairs, type, space, radius, screens, modes and print."
+    - listitem:
+      - text: Add the
+      - code: ds serve
+      - text: "work loop: one build, a static server on"
+      - code: 127.0.0.1
+      - text: ", a new build after a change, and the build events. The save route writes"
+      - code: tokens/tokens.json
+      - text: only after the token checks pass.
+    - listitem:
+      - text: "Add the theme panel: the key"
+      - code: D
+      - text: or the address part
+      - code: "#design"
+      - text: opens it, and it changes a
+      - code: "--ui-"
+      - text: variable live on the page.
+    - listitem:
+      - text: Add the
+      - code: ds
+      - text: command, the
+      - code: bin
+      - text: entry
+      - code: ds
+      - text: ":"
+      - code: list
+      - text: ","
+      - code: show
+      - text: ","
+      - code: usage
+      - text: ","
+      - code: token get
+      - text: ","
+      - code: token set
+      - text: ","
+      - code: fixture add
+      - text: ","
+      - code: shot
+      - text: ","
+      - code: diff
+      - text: and
+      - code: check
+      - text: .
     - listitem:
       - text: Add the save of the theme panel. Through
       - code: ds serve

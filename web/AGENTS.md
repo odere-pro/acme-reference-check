@@ -18,11 +18,9 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 |---|---|
 | `.nvmrc` | The Node.js version: 22, the long-term support (LTS) line |
 | `package.json`, `package-lock.json` | The exact versions of the tools and the npm workspaces |
-| `astro.config.mjs` | Static output, the `site` and `base` of the GitHub Pages URL, and no inline style sheets |
 | `tsconfig.json` | TypeScript in the strictest mode of Astro |
 | `eslint.config.mjs` | ESLint: the Astro rules, the strict TypeScript rules, the boundary of `packages/ui`, no unsafe HTML, no `innerHTML` and no `set:html` |
 | `.stylelintrc.json`, `.stylelintignore`, `.prettierrc.json`, `.prettierignore` | Stylelint with the standard rules, and Prettier with the Astro plugin. An `overrides` entry applies RL-3 to the style blocks of `src/`: no colour value and no length unit of its own. `src/lib/stylelint.test.ts` tests it, and `src/TODO.md` lists each exception. The ignore files skip the build output and the generated data, so a second `make check` in one checkout does not fail |
-| `vitest.config.ts` | Vitest with v8 coverage and a gate of 85% |
 | `src/lib/url.ts` | `withBase`: joins the base path of the site and a page path |
 | `src/layouts/Frame.astro` | The frame of each page: the `head` with the Content Security Policy (CSP) meta tag as the first element after the charset, and the `body` |
 | `src/lib/csp.ts` | The CSP of architecture decision record (ADR) 0025 |
@@ -39,18 +37,19 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/lib/test-html.ts` | Test helpers: `html` writes nodes as HTML, and `withoutScope` removes the scope attributes of Astro from a rendered component |
 | `src/lib/segments.ts` | Reads the title and the lead of a part, and renders its body to nodes |
 | `src/features/<feature>/` | One folder for each feature, with its `AGENTS.md` and `TODO.md`. A feature maps the data to the props of the design system package |
-| `vitest.config.ts` | Vitest with the Vite config of Astro (`getViteConfig`), so a test can render an `.astro` file with the Container API. A `*.dom.test.ts` file runs in happy-dom |
-| `astro.config.mjs` | The site config. The integration `odere_ds/workbench` adds the `/design/` pages and `design/workbench.json`, with the CSP of `src/lib/csp.ts` |
+| `vitest.config.ts` | Vitest with v8 coverage and a gate of 85%. It uses the Vite config of Astro (`getViteConfig`), so a test can render an `.astro` file with the Container API. The tests of `packages/ui/behaviours/`, of `packages/ui/workbench/theme-panel/` and each `*.dom.test.ts` file run in happy-dom |
+| `astro.config.mjs` | Static output, the `site` and `base` of the GitHub Pages URL, and no inline style sheets. The integration `odere_ds/workbench` adds the `/design/` pages and `design/workbench.json`, with the CSP of `src/lib/csp.ts` |
 | `playwright.config.ts`, `e2e/` | The browser tests of each built page. See `e2e/AGENTS.md` |
 | `pack-fixture/` | A small Astro app with the integration `odere_ds/workbench`. `make web-pack-check` builds it, with `/design/`, from the packed file of `odere_ds` only |
 | `packages/ui/` | The design system package `odere_ds`. Its public API is `index.ts` |
+| `src/AGENTS.md`, `TODO.md` | The rules of `src/`, and the open items of `web/` |
 
 - **Install:** `make web-setup` runs `npm ci`. Use the Node.js version of `.nvmrc`.
 - **Pack check:** `make web-pack-check` packs `odere_ds` and builds `pack-fixture/` outside the repo. Thus the package needs nothing from `src/`.
 - **Build:** `make web-build` writes the site into `dist/`. `dist/`, `node_modules/` and `.astro/` are not in Git.
-- **Lint:** `make web-lint` runs ESLint, Stylelint, the Prettier check and `astro check`. `make check` runs it.
+- **Lint:** `make web-lint` runs ESLint, Stylelint, the Prettier check, `astro check` and the token lint of `src/`. `make check` runs it.
 - **Test:** `make web-test` runs Vitest with coverage. A test file is `*.test.ts` beside its module. Each test title starts with a requirement ID, for example `R-S4 joins the parts`. `scripts/web_trace.py` checks the titles in `make lint-tests`.
-- **Browser tests:** `make web-e2e` runs Playwright on the built site: axe, the CSP check, the behaviours and the JavaScript (JS) budget of 30 kilobytes (KB) gzip. On Linux, it also compares the visual baselines. CI runs it in the `web-e2e` task.
+- **Browser tests:** `make web-e2e` runs Playwright on the built site: axe, the CSP check, the behaviours and the JavaScript (JS) budget of 30 kilobytes (KB) gzip. Only on Linux CI, it also compares the visual baselines. CI runs it in the `web-e2e` task.
 - **No comments:** `scripts/web_comments.py` finds a comment in a `.ts`, `.tsx`, `.mts`, `.astro`, `.css`, `.mjs`, `.js`, `.jsx` or `.cjs` file. `make lint-code` runs it.
 - **Versions:** each version in `package.json` is exact. Change a version only with its lock file.
 - **CSP:** `make web-verify` builds the site, runs `make pii-scan`, runs `scripts/dist_pii.py` on `dist/` and runs `scripts/csp_check.py` on each page of `dist/`. A page fails on a missing or different CSP meta tag, or on one outside `<head>`. It also fails on inline code, a `style` attribute, an `on*` handler, a `srcdoc` attribute, a meta refresh or a repeated attribute. Only the `href` of an `<a>` can link to another host, and only an `<img>` can use a `data:` URL. `make check` runs it.
