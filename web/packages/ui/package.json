@@ -16,6 +16,8 @@
     "tokens/tokens.json",
     "tokens/tokens.css",
     "theme/",
+    "behaviours/",
+    "components/",
     "!**/*.test.ts",
     "CHANGELOG.md"
   ],
@@ -28,6 +30,7 @@
     "typecheck": "astro check"
   },
   "devDependencies": {
-    "@types/node": "22.20.8"
+    "@types/node": "22.20.8",
+    "happy-dom": "21.0.4"
   }
 }

@@ -18,6 +18,8 @@ Architecture decision record (ADR) [0025](../../../docs/adr/0025-astro-site-and-
 |---|---|
 | `tokens/` | The design tokens in Design Tokens Community Group (DTCG) form, the build to `tokens.css` and the token lint. See [tokens/AGENTS.md](tokens/AGENTS.md) |
 | `theme/` | The global theme: fonts, base styles, type, code classes and print. See [theme/AGENTS.md](theme/AGENTS.md) |
+| `behaviours/` | The headless logic of the components. See [behaviours/AGENTS.md](behaviours/AGENTS.md) |
+| `components/` | One folder for each component. See [components/AGENTS.md](components/AGENTS.md) |
 | `index.ts` | The public API. Another package imports only from this file and from the paths in `exports` of `package.json` |
 | `CHANGELOG.md` | The changes of each version. The version follows semantic versioning (semver) |
 
