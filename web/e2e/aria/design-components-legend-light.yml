@@ -1,0 +1,19 @@
+- main:
+  - paragraph: component
+  - heading "Legend" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - paragraph: First step Measured
+  - heading "series" [level=2]
+  - link "Open series alone":
+    - /url: series/
+  - paragraph: First step Second step Measured
+  - heading "target" [level=2]
+  - link "Open target alone":
+    - /url: target/
+  - paragraph: Value now Target
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - paragraph: Key 1 with a long label that wraps Key 2 with a long label that wraps Key 3 with a long label that wraps Key 4 with a long label that wraps Key 5 with a long label that wraps Key 6 with a long label that wraps Key 7 with a long label that wraps Key 8 with a long label that wraps

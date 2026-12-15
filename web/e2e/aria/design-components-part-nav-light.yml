@@ -1,0 +1,57 @@
+- main:
+  - paragraph: component
+  - heading "PartNav" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - navigation "Parts":
+    - list:
+      - listitem:
+        - link "1 Overview · 3 min":
+          - /url: "#overview"
+      - listitem:
+        - link "2 Try it · 5 min":
+          - /url: "#try"
+  - paragraph: Part 1 of 2
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - navigation "All the parts":
+    - list:
+      - listitem:
+        - link "21 A part with a long title · 2 min":
+          - /url: "#long-part-1"
+      - listitem:
+        - link "22 A part with a long title · 3 min":
+          - /url: "#long-part-2"
+      - listitem:
+        - link "23 A part with a long title · 4 min":
+          - /url: "#long-part-3"
+      - listitem:
+        - link "24 A part with a long title · 5 min":
+          - /url: "#long-part-4"
+      - listitem:
+        - link "25 A part with a long title · 6 min":
+          - /url: "#long-part-5"
+      - listitem:
+        - link "26 A part with a long title · 7 min":
+          - /url: "#long-part-6"
+      - listitem:
+        - link "27 A part with a long title · 8 min":
+          - /url: "#long-part-7"
+      - listitem:
+        - link "28 A part with a long title · 9 min":
+          - /url: "#long-part-8"
+      - listitem:
+        - link "29 A part with a long title · 10 min":
+          - /url: "#long-part-9"
+      - listitem:
+        - link "30 A part with a long title · 11 min":
+          - /url: "#long-part-10"
+      - listitem:
+        - link "31 A part with a long title · 12 min":
+          - /url: "#long-part-11"
+      - listitem:
+        - link "32 A part with a long title · 13 min":
+          - /url: "#long-part-12"
+  - paragraph: Part 1 of 12

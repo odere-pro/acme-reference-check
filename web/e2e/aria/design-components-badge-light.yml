@@ -1,0 +1,27 @@
+- main:
+  - paragraph: component
+  - heading "Badge" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - text: PASS
+  - heading "pass" [level=2]
+  - link "Open pass alone":
+    - /url: pass/
+  - text: PASS
+  - heading "fail" [level=2]
+  - link "Open fail alone":
+    - /url: fail/
+  - text: FAIL
+  - heading "warn" [level=2]
+  - link "Open warn alone":
+    - /url: warn/
+  - text: REVIEW
+  - heading "neutral" [level=2]
+  - link "Open neutral alone":
+    - /url: neutral/
+  - text: SKIP
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - text: REVIEW BY A SECOND PERSON BEFORE THE NEXT RUN

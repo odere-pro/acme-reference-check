@@ -1,0 +1,98 @@
+- main:
+  - paragraph: component
+  - heading "DataTable" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - table "Each run":
+    - caption: Each run
+    - rowgroup:
+      - row "id result tags":
+        - columnheader "id"
+        - columnheader "result"
+        - columnheader "tags"
+    - rowgroup:
+      - row "run-1 PASS slow":
+        - cell "run-1"
+        - cell "PASS"
+        - cell "slow"
+      - row "run-2 FAIL":
+        - cell "run-2"
+        - cell "FAIL"
+        - cell
+      - row "run-3 PASS":
+        - cell "run-3"
+        - cell "PASS"
+        - cell
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - table "Each run of a long batch, with long values that wrap":
+    - caption: Each run of a long batch, with long values that wrap
+    - rowgroup:
+      - row "id result tags note":
+        - columnheader "id"
+        - columnheader "result"
+        - columnheader "tags"
+        - columnheader "note"
+    - rowgroup:
+      - row "run-1 FAIL tag-1 A long note for run 1 that must wrap in a narrow column":
+        - cell "run-1"
+        - cell "FAIL"
+        - cell "tag-1"
+        - cell "A long note for run 1 that must wrap in a narrow column"
+      - row "run-2 PASS tag-2 A long note for run 2 that must wrap in a narrow column":
+        - cell "run-2"
+        - cell "PASS"
+        - cell "tag-2"
+        - cell "A long note for run 2 that must wrap in a narrow column"
+      - row "run-3 PASS tag-3 A long note for run 3 that must wrap in a narrow column":
+        - cell "run-3"
+        - cell "PASS"
+        - cell "tag-3"
+        - cell "A long note for run 3 that must wrap in a narrow column"
+      - row "run-4 FAIL tag-4 A long note for run 4 that must wrap in a narrow column":
+        - cell "run-4"
+        - cell "FAIL"
+        - cell "tag-4"
+        - cell "A long note for run 4 that must wrap in a narrow column"
+      - row "run-5 PASS tag-5 A long note for run 5 that must wrap in a narrow column":
+        - cell "run-5"
+        - cell "PASS"
+        - cell "tag-5"
+        - cell "A long note for run 5 that must wrap in a narrow column"
+      - row "run-6 PASS tag-6 A long note for run 6 that must wrap in a narrow column":
+        - cell "run-6"
+        - cell "PASS"
+        - cell "tag-6"
+        - cell "A long note for run 6 that must wrap in a narrow column"
+      - row "run-7 FAIL tag-7 A long note for run 7 that must wrap in a narrow column":
+        - cell "run-7"
+        - cell "FAIL"
+        - cell "tag-7"
+        - cell "A long note for run 7 that must wrap in a narrow column"
+      - row "run-8 PASS tag-8 A long note for run 8 that must wrap in a narrow column":
+        - cell "run-8"
+        - cell "PASS"
+        - cell "tag-8"
+        - cell "A long note for run 8 that must wrap in a narrow column"
+      - row "run-9 PASS tag-1 A long note for run 9 that must wrap in a narrow column":
+        - cell "run-9"
+        - cell "PASS"
+        - cell "tag-1"
+        - cell "A long note for run 9 that must wrap in a narrow column"
+      - row "run-10 FAIL tag-2 A long note for run 10 that must wrap in a narrow column":
+        - cell "run-10"
+        - cell "FAIL"
+        - cell "tag-2"
+        - cell "A long note for run 10 that must wrap in a narrow column"
+      - row "run-11 PASS tag-3 A long note for run 11 that must wrap in a narrow column":
+        - cell "run-11"
+        - cell "PASS"
+        - cell "tag-3"
+        - cell "A long note for run 11 that must wrap in a narrow column"
+      - row "run-12 PASS tag-4 A long note for run 12 that must wrap in a narrow column":
+        - cell "run-12"
+        - cell "PASS"
+        - cell "tag-4"
+        - cell "A long note for run 12 that must wrap in a narrow column"

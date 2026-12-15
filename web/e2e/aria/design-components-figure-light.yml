@@ -1,0 +1,26 @@
+- main:
+  - paragraph: component
+  - heading "Figure" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - 'figure "Figure 1: the flow."':
+    - img "The flow of one request"
+    - text: "Figure 1: the flow."
+  - heading "image" [level=2]
+  - link "Open image alone":
+    - /url: image/
+  - 'figure "Figure 1: the flow."':
+    - img "The flow of one request"
+    - text: "Figure 1: the flow."
+  - heading "plain" [level=2]
+  - link "Open plain alone":
+    - /url: plain/
+  - figure:
+    - img "A diagram with no caption"
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - 'figure "Figure 2: the flow of one request. The request goes through each step in order, and each step writes its result before the next step starts."':
+    - img "A diagram of the flow of one request through each step of the check"
+    - text: "Figure 2: the flow of one request. The request goes through each step in order, and each step writes its result before the next step starts."

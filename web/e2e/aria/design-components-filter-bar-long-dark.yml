@@ -1,0 +1,12 @@
+- main:
+  - group "Filter the runs of the long batch":
+    - button "All the runs" [pressed]
+    - button "Tag 1 with a long label"
+    - button "Tag 2 with a long label"
+    - button "Tag 3 with a long label"
+    - button "Tag 4 with a long label"
+    - button "Tag 5 with a long label"
+    - button "Tag 6 with a long label"
+    - button "Tag 7 with a long label"
+    - button "Tag 8 with a long label"
+    - status

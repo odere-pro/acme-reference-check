@@ -1,0 +1,11 @@
+- main:
+  - paragraph: component
+  - heading "Kicker" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - paragraph: Part 1
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - paragraph: Part 12 of the reference of the full design system

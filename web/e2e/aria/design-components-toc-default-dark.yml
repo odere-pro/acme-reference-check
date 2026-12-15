@@ -1,0 +1,10 @@
+- main:
+  - navigation "On this part":
+    - paragraph: On this part
+    - list:
+      - listitem:
+        - link "Set up":
+          - /url: "#setup"
+      - listitem:
+        - link "Run it":
+          - /url: "#run"

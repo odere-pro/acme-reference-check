@@ -1,0 +1,15 @@
+- main:
+  - paragraph: component
+  - heading "ModeSwitch" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - 'button "◑ Light: Switch to dark mode"': ◑ Light
+  - heading "otherKey" [level=2]
+  - link "Open otherKey alone":
+    - /url: otherKey/
+  - 'button "Light: Use dark"': Light
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - 'button "◑ Use the light mode: Switch the full site to the dark mode"': ◑ Use the light mode

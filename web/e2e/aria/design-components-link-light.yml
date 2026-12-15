@@ -1,0 +1,23 @@
+- main:
+  - paragraph: component
+  - heading "Link" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - link "Read the part":
+    - /url: "#part-1"
+  - heading "current" [level=2]
+  - link "Open current alone":
+    - /url: current/
+  - link "Part 2":
+    - /url: "#part-2"
+  - heading "external" [level=2]
+  - link "Open external alone":
+    - /url: external/
+  - link "Example site":
+    - /url: https://example.org/
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - link "Read the full part about each step of the check and the result of each step":
+    - /url: "#part-1"

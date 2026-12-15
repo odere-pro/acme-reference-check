@@ -1,0 +1,11 @@
+- main:
+  - paragraph: component
+  - heading "CopyButton" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - button "Copy"
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - button "Copy the command"

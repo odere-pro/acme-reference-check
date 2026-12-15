@@ -1,0 +1,18 @@
+- main:
+  - paragraph: component
+  - heading "BulletChart" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - img "Rows against their targets": Change size 182.5 lines
+  - paragraph: Value now Target
+  - heading "two" [level=2]
+  - link "Open two alone":
+    - /url: two/
+  - img "Rows against their targets": Change size 182.5 lines Review time 3 h
+  - paragraph: Value now Target
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - img "Many rows with long labels against their targets": Signal 1 with a long label that must wrap 40 lines Signal 2 with a long label that must wrap 80 lines Signal 3 with a long label that must wrap 120 lines Signal 4 with a long label that must wrap 160 lines Signal 5 with a long label that must wrap 200 lines Signal 6 with a long label that must wrap 240 lines Signal 7 with a long label that must wrap 280 lines Signal 8 with a long label that must wrap 320 lines
+  - paragraph: Value now Target

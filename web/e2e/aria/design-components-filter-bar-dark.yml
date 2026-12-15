@@ -1,0 +1,25 @@
+- main:
+  - paragraph: component
+  - heading "FilterBar" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - group "Filter":
+    - button "All" [pressed]
+    - button "Pass"
+    - button "Fail"
+    - status
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - group "Filter the runs of the long batch":
+    - button "All the runs" [pressed]
+    - button "Tag 1 with a long label"
+    - button "Tag 2 with a long label"
+    - button "Tag 3 with a long label"
+    - button "Tag 4 with a long label"
+    - button "Tag 5 with a long label"
+    - button "Tag 6 with a long label"
+    - button "Tag 7 with a long label"
+    - button "Tag 8 with a long label"
+    - status

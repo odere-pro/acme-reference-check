@@ -1,0 +1,15 @@
+- main:
+  - paragraph: component
+  - heading "ProgressBar" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - progressbar "Read so far"
+  - heading "full" [level=2]
+  - link "Open full alone":
+    - /url: full/
+  - progressbar "Read so far"
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - progressbar "Parts of the long document that you read so far"

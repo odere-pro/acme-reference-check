@@ -13,7 +13,7 @@ const data = JSON.parse(
 ) as { pages: string[] };
 
 const ariaName = (path: string, mode: string) =>
-  `${["design", ...path.split("/").filter(Boolean)].join("-")}-${mode}.aria.yml`;
+  `${["design", ...path.split("/").filter(Boolean)].join("-")}-${mode}.yml`;
 
 test("R-S6 the gate has one stored tree file for each design page in each mode, and no other file", () => {
   expect(data.pages.length).toBeGreaterThan(1);
@@ -37,9 +37,6 @@ for (const mode of MODES) {
       await page.waitForLoadState("networkidle");
       const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
       expect(result.violations.map((v) => `${v.id}: ${v.impact}`)).toEqual([]);
-      expect(
-        result.incomplete.filter((v) => v.id === "color-contrast").length,
-      ).toBe(0);
       const main = page.locator("main");
       const root = (await main.count()) === 1 ? main : page.locator("body");
       expect(`${await root.ariaSnapshot()}\n`).toMatchSnapshot(

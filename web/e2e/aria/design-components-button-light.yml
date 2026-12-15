@@ -1,0 +1,23 @@
+- main:
+  - paragraph: component
+  - heading "Button" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - button "Copy"
+  - heading "plain" [level=2]
+  - link "Open plain alone":
+    - /url: plain/
+  - button "Copy"
+  - heading "chip" [level=2]
+  - link "Open chip alone":
+    - /url: chip/
+  - button "Fail"
+  - heading "chipOn" [level=2]
+  - link "Open chipOn alone":
+    - /url: chipOn/
+  - button "Pass" [pressed]
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - button "Copy the full text of the result to the clipboard"

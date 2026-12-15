@@ -1,0 +1,10 @@
+- main:
+  - navigation "Parts":
+    - list:
+      - listitem:
+        - link "1 Overview · 3 min":
+          - /url: "#overview"
+      - listitem:
+        - link "2 Try it · 5 min":
+          - /url: "#try"
+  - paragraph: Part 1 of 2

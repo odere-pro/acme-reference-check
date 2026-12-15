@@ -1,0 +1,11 @@
+- main:
+  - paragraph: component
+  - heading "VisuallyHidden" [level=1]
+  - heading "default" [level=2]
+  - link "Open default alone":
+    - /url: default/
+  - text: Opens in a new tab
+  - heading "long" [level=2]
+  - link "Open long alone":
+    - /url: long/
+  - text: Opens in a new tab. The new tab shows the full text of the document.
