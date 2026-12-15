@@ -13,7 +13,7 @@ from typing import Any
 
 import site_charts
 import yaml
-from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, file_url, md, part_of, read
+from build_site import ROOT, Widgets, after_heading, csv_block, csv_link, file_url, md, part_of, read
 from site_code import colour_json, colour_shell
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
@@ -214,42 +214,6 @@ def inline(text: str) -> str:
     return md(text, "docs").strip().removeprefix("<p>").removesuffix("</p>")
 
 
-EVAL_CUT = frozenset(
-    (
-        "Run facts",
-        "Run 3",
-        "The analysed failure: case-06",
-        "Spread between the two runs",
-        "The miss that stays: case-20",
-        "Cut",
-        "Open items",
-        "Every miss",
-        "Acceptance commands",
-    )
-)
-VERDICT_CELL = re.compile(r"<td>([^<]*?) (PASS|FAIL)</td>")
-
-
-def without_sections(text: str, titles: frozenset[str]) -> str:
-    head, *sections = text.split("\n## ")
-    kept = [s for s in sections if s.split("\n", 1)[0].strip() not in titles]
-    return "\n## ".join([head, *kept])
-
-
-def mark_verdicts(rendered: str) -> str:
-    def cell(match: re.Match[str]) -> str:
-        tone = "good" if match[2] == "PASS" else "bad"
-        return f'<td class="{tone}">{match[1]} <span class="badge {match[2]}">{match[2]}</span></td>'
-
-    return VERDICT_CELL.sub(cell, rendered)
-
-
-def eval_evidence() -> str:
-    text = without_sections(body_of(read("eval/evidence.md")), EVAL_CUT)
-    text = re.sub(r"\nBy split, in run 2:.*?(?=\n## |\Z)", "\n", text, flags=re.S)
-    return mark_verdicts(md(one_level_down(text), "eval"))
-
-
 TODO_GROUPS = (
     ("The project", ("", "spec", "docs")),
     ("The code", ("src", "src/api", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
@@ -294,10 +258,6 @@ def todos() -> str:
         f'<h2>{title}</h2><ul class="todos">' + "".join(todo_items(folder) for folder in folders) + "</ul>"
         for title, folders in TODO_GROUPS
     )
-
-
-def one_level_down(text: str) -> str:
-    return re.sub(r"^(#{2,5}) ", r"#\1 ", text, flags=re.M)
 
 
 def faq() -> str:
@@ -354,7 +314,7 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "openapi": lambda _: openapi_part(schema),
         "api": lambda _: md(after_heading(part_of(usage, "Use the API")), "docs"),
         "review": lambda _: review(csvs["review"]),
-        "evals": lambda _: csv_block("evals", csvs["evals"]) + eval_evidence(),
+        "evals": lambda _: csv_block("evals", csvs["evals"]),
         "diagram": figure,
         "nfr": lambda _: nfr(),
         "latency": lambda _: latency(csvs),

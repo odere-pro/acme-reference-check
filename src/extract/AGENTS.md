@@ -26,7 +26,7 @@ A model can invent a quote, obey text in a referral or fail. This folder limits 
 
 - **Rules:** do not edit a prompt file in `src/extract/prompts/`. A change is a new version file and a new eval run. Keep the folder `src/extract/prompts/` free of other files. Do not import a provider library: use `gateway`.
 - **Prompt pin:** the test `test_prompt_body_is_unchanged` in `tests/test_extract.py` compares the SHA-256 hash of the prompt text without frontmatter with `prompt_body` in `src/cli/tests/fixtures/golden.json`. An edit of the prompt fails it.
-- **Version:** `PROMPT_VERSION` in `step.py` is the one label of the prompt, and `PROMPT_PATH` comes from it. `extract@v1.md` stays as the old version, and the code does not load it.
+- **Version:** `PROMPT_VERSION` in `step.py` is the one label of the prompt, and `PROMPT_PATH` comes from it. The folder holds only the current version.
 - **Version 2:** it adds one sentence to the `ecg` element. For an electrocardiogram (EKG) with no remarks, the Swedish short form is "EKG ua" (utan anmärkning). It means a done and normal test, so `present`. A wider rule for each short form of a normal result also made "as usual" `present`. Thus the sentence names only "EKG ua". It fixes the miss of case-20.
 - **Run:** `uv run pytest src/extract -q`: runs the extract tests.
 - **Docs:** [spec/04-models.md](../../spec/04-models.md) for the models and [docs/system-design.md](../../docs/system-design.md) for the call order.

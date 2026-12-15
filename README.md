@@ -99,7 +99,6 @@ The presentation site is at <https://odere-pro.github.io/acme-reference-check/>.
 
 - [AGENTS.md](AGENTS.md): the hard rules for each agent and each person.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how a change flows, the PR body and the merge rule.
-- [CHANGELOG.md](CHANGELOG.md): the changes of each release.
 - [TODO.md](TODO.md): the open items of the project.
 - [docs/architecture.md](docs/architecture.md) and [docs/system-design.md](docs/system-design.md): the design.
 - [docs/patterns.md](docs/patterns.md): the design patterns, with the code, the decision record, the gate and the diagrams of each one.

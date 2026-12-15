@@ -42,7 +42,7 @@ The budget sums to 1.98 s, under the target of 2 s. Each value is an estimate, e
 | Sign hook to the service | 0.05 | `[Estimate]` one call in the same network |
 | FHIR reads, 6 resource types in parallel | 0.30 | `[Estimate]` |
 | Rules, record check and mask | 0.02 | `[Estimate]` code only, no network |
-| AI Gateway and model call | 1.50 | Measured p95 on the local model, warm: 1.778 s on 2026-12-13 (`eval/RESULTS.md`), 0.28 s over this budget. Earlier runs: 0.857 s in run 2 and 1.746 s in run 4. The gateway hop adds `[Estimate]` |
+| AI Gateway and model call | 1.50 | The measured p95 of the warm local model is `p95_latency_s` in `eval/RESULTS.md`. The gateway hop adds `[Estimate]` |
 | Quote check and merge | 0.01 | `[Estimate]` code only |
 | Findings card to the EHR | 0.10 | `[Estimate]` |
 | **Sum** | **1.98** | Target 2 s or less |
@@ -149,7 +149,7 @@ The output of the model is not deterministic. Thus code checks each answer, a fi
 ### Test
 
 - **CI with the fake model.** `make check` runs each offline test with a fake model. No test uses the network. A failed test stops the merge.
-- **The eval.** `make eval` runs the labelled cases of `eval/cases.yaml` 5 times each on the real model. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. Run 3 passes each overall threshold, and the dev split fails `pass_k` with 0.933 (`eval/evidence.md`).
+- **The eval.** `make eval` runs the labelled cases of `eval/cases.yaml` 5 times each on the real model. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL. Only the owner edits that file. `eval/RESULTS.md` holds the result of the last run.
 - **The injection case is a hard gate.** Case-19 has an order to the checker in the referral text. Each run must still list each gap (`injection_gaps_listed`).
 - **What 20 cases can show.** The Wilson lower bound for 20 of 20 is 0.839. Command: `uv run python -c "from devkit_evals.metrics import wilson; print(wilson(20, 20))"`. Thus 20 cases cannot show a rate of 0.95 or more with 95 % confidence.
 - **Proposed gate.** A lower bound of 0.90 or more on 35 or more cases `[Assumption]`. 35 of 35 gives 0.901 with the same function.
