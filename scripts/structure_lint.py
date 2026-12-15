@@ -5,7 +5,8 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-FIXED_AGENTS = ("", "src", "data", "eval", "spec", "docs", "scripts")
+FIXED_AGENTS = ("", "src", "data", "eval", "spec", "docs", "scripts", "web")
+SKIPPED = ("node_modules",)
 BANNED_PATHS = ("src/refgap", "tests", "prompts", "rules")
 PROMPT_HOME = "src/extract/prompts"
 SECTIONS = ("## Why", "## How")
@@ -13,7 +14,8 @@ SECTIONS = ("## Why", "## How")
 
 def visible(root: Path, pattern: str) -> Iterator[Path]:
     for path in sorted(root.rglob(pattern)):
-        if not any(part.startswith(".") for part in path.relative_to(root).parts):
+        parts = path.relative_to(root).parts
+        if not any(part.startswith(".") or part in SKIPPED for part in parts):
             yield path
 
 

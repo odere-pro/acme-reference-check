@@ -6,7 +6,7 @@ import structure_lint
 pytestmark = pytest.mark.req("S1-lint")
 
 GOOD_AGENTS = "# x\n\n**Bottom line:** x.\n\n## Why\n\nx\n\n## How\n\nx\n"
-FIXED = ["", "src", "data", "eval", "spec", "docs", "scripts"]
+FIXED = ["", "src", "data", "eval", "spec", "docs", "scripts", "web"]
 
 
 def put(root: Path, rel: str, text: str = "x\n") -> None:
@@ -36,7 +36,7 @@ def test_main_exit_codes(tree: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert capsys.readouterr().out == "scripts/AGENTS.md: missing\n"
 
 
-@pytest.mark.parametrize("folder", ["", "src", "data", "eval", "spec", "docs", "scripts", "src/gateway"])
+@pytest.mark.parametrize("folder", ["", "src", "data", "eval", "spec", "docs", "scripts", "web", "src/gateway"])
 def test_missing_agents_file_is_a_problem(tree: Path, folder: str) -> None:
     (tree / folder / "AGENTS.md").unlink()
     label = f"{folder}/AGENTS.md" if folder else "AGENTS.md"
@@ -56,6 +56,20 @@ def test_dot_folders_are_skipped(tree: Path) -> None:
     put(tree, ".venv/tests/helper.py")
     put(tree, ".hidden/prompts/x.md")
     put(tree, ".hidden/TODO.md")
+    assert structure_lint.lint(tree) == []
+
+
+@pytest.mark.req("R-S4")
+def test_web_needs_agents_file(tree: Path) -> None:
+    (tree / "web" / "AGENTS.md").unlink()
+    assert structure_lint.lint(tree) == ["web/AGENTS.md: missing"]
+
+
+@pytest.mark.req("R-S4")
+def test_node_modules_are_skipped(tree: Path) -> None:
+    put(tree, "web/node_modules/pkg/TODO.md")
+    put(tree, "web/node_modules/pkg/tests/helper.py")
+    put(tree, "web/node_modules/pkg/prompts/x.md")
     assert structure_lint.lint(tree) == []
 
 

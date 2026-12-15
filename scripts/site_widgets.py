@@ -249,6 +249,7 @@ TODO_GROUPS = (
         ),
     ),
     ("Data and eval", ("data", "eval")),
+    ("The site", ("web",)),
 )
 
 
