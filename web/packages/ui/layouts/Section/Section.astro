@@ -1,0 +1,16 @@
+---
+import type { Props } from "./Section.types.ts";
+
+const { id, title } = Astro.props;
+---
+
+<section class="section" id={id} data-section>
+  <h2>{title}</h2>
+  <slot />
+</section>
+
+<style>
+  .section + .section {
+    margin-top: var(--ui-space-6);
+  }
+</style>

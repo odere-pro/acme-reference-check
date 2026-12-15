@@ -1,0 +1,44 @@
+---
+import Kicker from "../../components/Kicker/Kicker.astro";
+import Lead from "../../components/Lead/Lead.astro";
+import type { Props } from "./Part.types.ts";
+
+const { id, number, kicker, title, lead } = Astro.props;
+---
+
+<section class="part" id={id} data-part={number}>
+  <header class="head">
+    <Kicker text={kicker} />
+    <h1>{title}</h1>
+    {lead && <Lead text={lead} />}
+  </header>
+  <slot />
+</section>
+
+<style>
+  .part + .part {
+    margin-top: var(--ui-space-7);
+    padding-top: var(--ui-space-6);
+    border-top: var(--ui-border-thin) solid var(--ui-color-line);
+  }
+
+  .head {
+    margin-bottom: var(--ui-space-5);
+  }
+
+  .part :global(:is(p, ul, ol, h1, h2, h3, h4, blockquote, dl)) {
+    max-width: var(--ui-width-measure);
+  }
+
+  @media (width <= 767px) {
+    .part + .part {
+      margin-top: var(--ui-gap-80);
+    }
+  }
+
+  @media print {
+    .part {
+      break-before: page;
+    }
+  }
+</style>

@@ -18,6 +18,7 @@
     "theme/",
     "behaviours/",
     "components/",
+    "layouts/",
     "!**/*.test.ts",
     "CHANGELOG.md"
   ],
