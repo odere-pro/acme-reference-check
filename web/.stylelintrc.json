@@ -1,3 +1,80 @@
 {
-  "extends": ["stylelint-config-standard"]
+  "extends": ["stylelint-config-standard"],
+  "overrides": [
+    {
+      "files": ["src/**/*.{astro,css}"],
+      "ignoreDisables": true,
+      "rules": {
+        "color-no-hex": true,
+        "color-named": "never",
+        "function-disallowed-list": [
+          "rgb",
+          "rgba",
+          "hsl",
+          "hsla",
+          "hwb",
+          "lab",
+          "lch",
+          "oklab",
+          "oklch",
+          "color",
+          "device-cmyk",
+          "light-dark",
+          "color-mix"
+        ],
+        "unit-allowed-list": ["%", "fr", "s", "ms"],
+        "selector-pseudo-class-no-unknown": [
+          true,
+          {
+            "ignorePseudoClasses": ["global"]
+          }
+        ],
+        "rule-empty-line-before": null,
+        "at-rule-empty-line-before": null,
+        "selector-class-pattern": null
+      }
+    },
+    {
+      "files": ["src/**/*.astro"],
+      "customSyntax": "postcss-html"
+    },
+    {
+      "files": [
+        "src/features/architecture/Diagram.astro",
+        "src/features/presentation/Prose.astro"
+      ],
+      "rules": {
+        "function-disallowed-list": [
+          "rgb",
+          "rgba",
+          "hsl",
+          "hsla",
+          "hwb",
+          "lab",
+          "lch",
+          "oklab",
+          "oklch",
+          "color",
+          "device-cmyk",
+          "light-dark"
+        ]
+      }
+    },
+    {
+      "files": ["src/features/data-review/Review.astro"],
+      "rules": {
+        "unit-allowed-list": ["%", "fr", "s", "ms", "px"],
+        "media-feature-name-value-allowed-list": {
+          "width": ["767px"]
+        },
+        "media-feature-name-unit-allowed-list": {
+          "/^(?!width$)/": []
+        },
+        "at-rule-disallowed-list": ["container", "supports"],
+        "declaration-property-unit-allowed-list": {
+          "/.*/": ["%", "fr", "s", "ms"]
+        }
+      }
+    }
+  ]
 }
