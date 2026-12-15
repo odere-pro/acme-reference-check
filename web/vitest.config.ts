@@ -1,21 +1,21 @@
 import { getViteConfig } from "astro/config";
 import type { ViteUserConfig } from "vitest/config";
 
-const DOM = "packages/ui/behaviours/**/*.test.ts";
+const DOM = ["packages/ui/behaviours/**/*.test.ts", "src/**/*.dom.test.ts"];
 
 const config: ViteUserConfig = {
   test: {
     projects: [
       {
         extends: true,
-        test: { name: "dom", environment: "happy-dom", include: [DOM] },
+        test: { name: "dom", environment: "happy-dom", include: DOM },
       },
       {
         extends: true,
         test: {
           name: "node",
           include: ["src/**/*.test.ts", "packages/**/*.test.ts"],
-          exclude: [DOM, "**/node_modules/**"],
+          exclude: [...DOM, "**/node_modules/**"],
         },
       },
     ],

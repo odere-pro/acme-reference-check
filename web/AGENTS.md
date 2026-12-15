@@ -37,7 +37,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 | `src/lib/test-html.ts` | Test helpers: `html` writes nodes as HTML, and `withoutScope` removes the scope attributes of Astro from a rendered component |
 | `src/lib/segments.ts` | Reads the title and the lead of a part, and renders its body to nodes |
 | `src/features/<feature>/` | One folder for each feature, with its `AGENTS.md` and `TODO.md`. A feature maps the data to the props of the design system package |
-| `vitest.config.ts` | Vitest with the Vite config of Astro (`getViteConfig`), so a test can render an `.astro` file with the Container API |
+| `vitest.config.ts` | Vitest with the Vite config of Astro (`getViteConfig`), so a test can render an `.astro` file with the Container API. A `*.dom.test.ts` file runs in happy-dom |
 | `src/catalogue/` | The catalogue of the design system, from the fixtures of `odere_ds` |
 | `src/pages/design.astro` | The `/design` page: each component in each fixture |
 | `playwright.config.ts`, `e2e/` | The browser tests of each built page. See `e2e/AGENTS.md` |

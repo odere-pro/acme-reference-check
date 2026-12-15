@@ -18,6 +18,12 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 |---|---|
 | `review.ts` | `reviewNotes` gives one masked note for each case and stops when a note is missing. `facets` lists the filter values in the order of the old page: All, PASS, FAIL, then each tag as it first comes. |
 | `verdicts.ts` | `markVerdicts` gives a cell such as `0.950 PASS` the class `good` or `bad` and a badge |
+| `tones.ts` | The Badge tone of each result and status word, the filter labels and the table head with spaces |
+| `Review.astro` | The `{{review}}` widget: the FilterBar, the DataTable of the cases, one `template` with the masked note of each case, and the CSV link |
+| `cases.ts` | `bindCases`: a click, or the Enter key or the space key, on a case row shows its note in the panel under the table. A second click hides it |
+| `Evals.astro` | The `{{evals}}` widget: the DataTable of each eval metric with a Badge for each status, and the CSV link |
+| `widgets.test.ts` | The review and evals widgets with the Astro Container API, the synthetic site data and a CSV mock |
+| `cases.dom.test.ts` | `bindCases` in happy-dom |
 | `review.test.ts` | The notes, the filters, the label and the verdict marks |
 
 - **Masked notes:** a note shows only the text of `notes.json`, which `scripts/site_export.py` masks with `privacy.mask`. The schema in `web/src/data/schema.ts` refuses a note with a personal identity number. Do not read a bundle here.

@@ -5,7 +5,12 @@ import Nfr from "../architecture/Nfr.astro";
 import PatternWhy from "../architecture/PatternWhy.astro";
 import Patterns from "../architecture/Patterns.astro";
 import Sidecar from "../architecture/Sidecar.astro";
+import Todos from "../backlog/Todos.astro";
+import Evals from "../data-review/Evals.astro";
+import Review from "../data-review/Review.astro";
+import Faq from "../faq/Faq.astro";
 import Tiles from "../overview/Tiles.astro";
+import Signals from "../practices/Signals.astro";
 import Api from "../reference/Api.astro";
 import Cli from "../reference/Cli.astro";
 import Make from "../reference/Make.astro";
@@ -32,4 +37,9 @@ export const widgetComponents: Partial<
   pattern_why: PatternWhy,
   sidecar: Sidecar,
   latency: Latency,
+  review: Review,
+  evals: Evals,
+  signals: Signals,
+  faq: Faq,
+  todos: Todos,
 };
