@@ -33,6 +33,8 @@ def record(line: AuditLine, sink: AuditSink) -> None:
         result=line.result,
         model=line.model,
         route=line.route,
+        rules=line.rules,
+        prompt=line.prompt,
         degraded=line.degraded,
         n_findings=line.n_findings,
         latency_ms=line.latency_ms,

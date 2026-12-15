@@ -6,7 +6,7 @@ timestamp: 2026-12-09T22:43:07Z
 
 # TODO: api
 
-**Bottom line:** 16 open items. Remove an item when it is done.
+**Bottom line:** 15 open items. Remove an item when it is done.
 
 Each one blocks a deployment and a test with real data.
 
@@ -24,7 +24,6 @@ Each one blocks a deployment and a test with real data.
 | Scan the new suppliers | `fastapi`, `uvicorn` and the packages that they pull in are new suppliers (NIS2). No scan ran, and the lock file was not reviewed | owner |
 | Serve the Swagger files locally | `/docs` loads its script and style from `cdn.jsdelivr.net` with an unpinned version, and fonts from Google. These are suppliers that nobody declared, and their script runs on the page where a bundle is pasted | owner |
 | Name who reviews the audit log | [docs/runbook.md](../../docs/runbook.md) proposes the reviewer, a weekly interval and the retention, each `[Assumption]`. QA/RA must confirm them (HSLF-FS 2016:40, HSLF-04, HSLF-05) | QA/RA |
-| Connect an API alert to the incident process | [docs/runbook.md](../../docs/runbook.md) gives the alert table and the incident path with the 72 h clock (NIS2-04). No code sends an alert yet, and QA/RA must confirm the path | owner |
 | Decide the gates for real data | Real bundles need a DPIA and a legal basis (GDPR Art 9, OSL). Decide where the daily audit files of `out/` live and how long (ADR 0021). Never commit real data | owner |
 | Keep CORS closed and add security headers | No CORS middleware and no security headers. A browser client needs both | owner |
 | Add mutual TLS to the AI Gateway | The API accepts the AI Gateway route (ADR 0019), but the connection has no client certificate. Real data waits for mutual TLS | owner |
