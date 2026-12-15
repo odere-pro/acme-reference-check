@@ -19,6 +19,8 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | `spec_lint.py` | Lints the ID, decision and source tables of `spec/` and `docs/`. Run by `make docs`. |
 | `trace_musts.py` | Lists each Must ID of `spec/02-compiled-spec.md` with its tests. It reads the `pytest.mark.req` marks with `ast` and runs no test. Exit 1 when a Must has no test, or when a mark has an ID that no row of `spec/02-compiled-spec.md` or `spec/01-requirements.md` defines. It also reports the Musts whose intent the owner did not sign off (the line **Intent signed off** of the spec). Run by `make trace` and `make check`. The name is not `trace.py`, because that name hides the standard module `trace`. |
 | `structure_lint.py` | Checks the folder rules: `AGENTS.md`, the tests folders, `TODO.md`, the prompts folder and the old folders. A `TODO.md` needs the Bottom line `N open items`, the item table header, and N rows. A Markdown file must not hold the `lint-style` opt-out line (hard rule 14). Run `uv run python scripts/structure_lint.py`. |
+| `web_comments.py` | Finds a comment in the web code: `web/**/*.{ts,tsx,mts,astro,css,mjs,js,jsx,cjs}`. Run by `make lint-code` |
+| `web_trace.py` | Checks that each Vitest test title in `web/` starts with an R- ID of `spec/02-compiled-spec.md`. Run by `make lint-tests` |
 | `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
 | `site_charts.py`, `site_widgets.py` | The charts and the parts of the site pages. `build_site.py` calls them |
 | `site_data.py` | The CSV data of the site: the models, the eval results, the cases, the latency budget and the signals |
