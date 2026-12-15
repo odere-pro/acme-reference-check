@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import os
-import threading
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from functools import partial
@@ -152,15 +151,13 @@ class Readiness:
         self.retry_s = policy.ready_retry_s
         self.clock = clock
         self.last = clock.monotonic()
-        self.lock = threading.Lock()
         self.warmed = _warm_up(deps)
 
     def __call__(self) -> bool:
-        with self.lock:
-            now = self.clock.monotonic()
-            if not self.warmed and now - self.last >= self.retry_s:
-                self.last = now
-                self.warmed = _warm_up(self.deps)
+        now = self.clock.monotonic()
+        if not self.warmed and now - self.last >= self.retry_s:
+            self.last = now
+            self.warmed = _warm_up(self.deps)
         return is_ready(self.deps, self.warmed)
 
 
