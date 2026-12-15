@@ -3,5 +3,10 @@
     "text": "Referral for 19121212-1212.",
     "medications": [],
     "labs": []
+  },
+  "case-02": {
+    "text": "Referral for 121212 1212.",
+    "medications": [],
+    "labs": []
   }
 }

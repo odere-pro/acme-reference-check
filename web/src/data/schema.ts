@@ -12,7 +12,7 @@ const status = z.enum([
   "draft",
 ]);
 const caseId = z.string().regex(/^case-\d\d$/);
-const pnr = /\b(\d{2})?\d{6}[-+]?\d{4}\b/;
+const pnr = /\b(\d{2})?\d{6}[-+ ]?\d{4}\b/;
 const masked = text.refine(
   (value) => !pnr.test(value),
   "the note holds an unmasked personal identity number",

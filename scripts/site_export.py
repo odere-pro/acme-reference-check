@@ -69,9 +69,9 @@ def datasets(csvs: dict[str, str]) -> dict[str, Any]:
     }
 
 
-def export(out: Path) -> list[Path]:
+def export(out: Path, clean: bool = False) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
-    for old in [*out.glob("*.json"), *out.glob("*.csv")]:
+    for old in [*out.glob("*.json"), *out.glob("*.csv")] if clean else []:
         old.unlink()
     csvs = all_csv(ROOT)
     written = []
@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the site data as JSON and CSV for the Astro build.")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
-    written = export(args.out)
+    written = export(args.out, clean=args.out.resolve() == OUT.resolve())
     print(f"site_export: {len(written)} files in {args.out}")
     return 0
 

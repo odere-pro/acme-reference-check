@@ -125,6 +125,12 @@ describe("site data loader", () => {
     );
   });
 
+  it("R-S4 fails the build when a note holds a personal identity number with a space", () => {
+    expect(() =>
+      parseDataset("notes", { "case-02": unmaskedNote["case-02"] }),
+    ).toThrow("unmasked personal identity number");
+  });
+
   it("R-S4 fails the build when a medication holds an unmasked personal identity number", () => {
     const [entry] = Object.values(unmaskedNote);
     const bad = {
