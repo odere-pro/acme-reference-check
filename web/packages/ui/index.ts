@@ -62,3 +62,12 @@ export {
   type Mode,
 } from "./behaviours/mode.ts";
 export type { Tree as TokenTree } from "./tokens/build.ts";
+export {
+  gaps,
+  registry,
+  workbench,
+  type Gap,
+  type RegistryEntry,
+  type WorkbenchData,
+} from "./workbench/registry.ts";
+export { GET as workbenchFile } from "./workbench/endpoint.ts";
