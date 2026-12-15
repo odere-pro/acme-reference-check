@@ -1,6 +1,9 @@
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { repoRoot } from "../../lib/repo-files";
 import { withoutScope } from "../../lib/test-html";
 import Diagram from "./Diagram.astro";
 import Latency from "./Latency.astro";
@@ -55,13 +58,32 @@ describe("architecture widgets", () => {
   });
 
   it("R-S4 renders the pattern tables and the sidecar text with their headings", async () => {
-    expect(await render(Patterns)).not.toContain("<h3>");
-    expect(await render(Patterns)).toContain("<td>Gateway</td>");
+    const patterns = await render(Patterns);
+    expect(patterns).not.toContain("<h3>");
+    expect(patterns).toContain("<td>Gateway</td>");
     const why = await render(PatternWhy);
     expect(why).toContain("<h3>Why each pattern</h3>");
     expect(why).toContain("<td>One door</td>");
     const sidecar = await render(Sidecar);
     expect(sidecar).toContain("<h3>The sidecar and the kernel</h3>");
     expect(sidecar).toContain("<p>The kernel runs in the same process.</p>");
+  });
+
+  it("R-S4 maps each colour of each repo diagram to a token", () => {
+    const folder = join(repoRoot(), "docs", "diagrams");
+    const style = readFileSync(
+      new URL("Diagram.astro", import.meta.url),
+      "utf8",
+    );
+    const colours = readdirSync(folder)
+      .filter((name) => name.endsWith(".svg"))
+      .flatMap((name) => [
+        ...readFileSync(join(folder, name), "utf8").matchAll(
+          /\b(fill|stroke)="(#[0-9a-fA-F]{3,6})"/g,
+        ),
+      ])
+      .map(([, key, value]) => `[${key}="${value}"]`);
+    expect(colours.length).toBeGreaterThan(0);
+    expect(colours.filter((colour) => !style.includes(colour))).toEqual([]);
   });
 });
