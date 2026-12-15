@@ -64,9 +64,8 @@ AGENTS.md
 CONTRIBUTING.md
 docs/adr/0025-astro-site-and-design-system.md
 docs/adr/0003-feature-packages.md
-site/style.css
-site/site.js
-scripts/build_site.py
+web/packages/ui/
+scripts/site_export.py
 
 ## Context
 

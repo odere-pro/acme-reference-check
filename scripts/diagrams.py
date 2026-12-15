@@ -279,7 +279,7 @@ PIPELINE = (
     Box(380, 86, 340, 86, "ci / check", ("make check: lint, types, tests", "fake model, no network, no keys")),
     Box(380, 196, 340, 86, "ci / privacy", ("make pii-scan and gitleaks", "no .env and no .docx in git")),
     Box(800, 86, 330, 64, "Squash merge to main", ("CI green and a person approves",), "ehr"),
-    Box(800, 176, 330, 86, "pages workflow", ("runs ci again, then make site", "and make pii-scan on the site"), "ehr"),
+    Box(800, 176, 330, 86, "pages workflow", ("runs ci again, then", "make web-verify on web/dist"), "ehr"),
     Box(800, 288, 330, 64, "GitHub Pages", ("this site",), "ext"),
 )
 

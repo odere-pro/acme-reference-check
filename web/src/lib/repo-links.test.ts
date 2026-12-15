@@ -145,7 +145,7 @@ describe("repo links plugin", () => {
     ]);
   });
 
-  it("R-S4 links each repo file that a part names in code, as test_build_site does", async () => {
+  it("R-S4 links each repo file that a part names in code, as the old generator did", async () => {
     const root = repoRoot();
     const folder = join(root, BASE);
     const real = markdownRenderer({

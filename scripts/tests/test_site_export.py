@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 import yaml
-from build_site import PAGES, PARTS
 from site_data import all_csv
 from site_export import DATASETS, cli_table, export, main
+from site_source import PAGES, PARTS
 from site_widgets import TODO_GROUPS
 
 from bundle.adapter import load_bundle
