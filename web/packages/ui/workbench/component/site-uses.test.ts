@@ -74,6 +74,16 @@ describe("workbench use on the site", () => {
     ).toEqual([{ local: "UiFrame", line: 4 }]);
   });
 
+  it("R-S6 finds no use in a type-only import", () => {
+    expect(
+      importsOf(
+        "src/a.ts",
+        'import type { Badge } from "odere_ds";\nimport { type Badge as B } from "odere_ds";',
+        "Badge",
+      ),
+    ).toEqual([]);
+  });
+
   it("R-S6 finds no use in an import that a comment holds", () => {
     expect(
       siteUses(
