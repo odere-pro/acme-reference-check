@@ -11,7 +11,24 @@ POLICY = (
     "connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'"
 )
 DIST = "web/dist"
-URL_ATTRS = ("src", "href", "srcset", "poster", "action", "data", "xlink:href", "formaction", "ping")
+URL_ATTRS = (
+    "src",
+    "href",
+    "srcset",
+    "imagesrcset",
+    "poster",
+    "action",
+    "data",
+    "xlink:href",
+    "formaction",
+    "ping",
+    "background",
+    "to",
+    "from",
+    "values",
+)
+LISTS = {"srcset": ",", "imagesrcset": ",", "values": ";"}
+IMAGE_URLS = ("src", "srcset")
 SCHEME = re.compile(r"^([a-z][a-z0-9+.-]*):")
 
 
@@ -27,6 +44,10 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {name: value or "" for name, value in attrs}
+        names = [name for name, _ in attrs]
+        self.problems.extend(
+            f"repeated {name} attribute on <{tag}>" for name in sorted(set(names)) if names.count(name) > 1
+        )
         self.in_head = self.in_head or tag == "head"
         if tag == "meta" and values.get("http-equiv", "").lower() == "refresh":
             self.problems.append("meta refresh")
@@ -56,14 +77,15 @@ class Page(HTMLParser):
 
 def urls(name: str, value: str) -> list[str]:
     clean = re.sub(r"[\t\n\r]", "", value).strip().lower().replace("\\", "/")
-    if name != "srcset":
+    if name not in LISTS:
         return [clean]
-    return [part.split()[0] for part in clean.split(",") if part.strip()]
+    return [part.split()[0] for part in clean.split(LISTS[name]) if part.strip()]
 
 
-def other_host(url: str) -> bool:
+def other_host(tag: str, name: str, url: str) -> bool:
     scheme = SCHEME.match(url)
-    return url.startswith("//") or bool(scheme and scheme.group(1) != "data")
+    image = tag == "img" and name in IMAGE_URLS
+    return url.startswith("//") or bool(scheme and (scheme.group(1) != "data" or not image))
 
 
 def attr_problems(tag: str, values: dict[str, str]) -> list[str]:
@@ -78,7 +100,7 @@ def attr_problems(tag: str, values: dict[str, str]) -> list[str]:
             out.append(f"srcdoc attribute on <{tag}>")
         elif any(url.startswith("javascript:") for url in found):
             out.append(f"javascript: URL on <{tag}>")
-        elif tag != "a" and any(other_host(url) for url in found):
+        elif (tag, name) != ("a", "href") and any(other_host(tag, name, url) for url in found):
             out.append(f"{name} to another host on <{tag}>")
     return out
 

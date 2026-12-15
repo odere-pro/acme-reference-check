@@ -45,6 +45,15 @@ def test_good_page_has_no_problem() -> None:
         ("other-host-object.html", "data to another host on <object>"),
         ("srcdoc.html", "srcdoc attribute on <iframe>"),
         ("other-scheme.html", "src to another host on <img>"),
+        ("a-ping.html", "ping to another host on <a>"),
+        ("data-script.html", "src to another host on <script>"),
+        ("imagesrcset.html", "imagesrcset to another host on <link>"),
+        ("background.html", "background to another host on <table>"),
+        ("animate-js.html", "javascript: URL on <animate>"),
+        ("animate-values.html", "values to another host on <animate>"),
+        ("formaction.html", "formaction to another host on <button>"),
+        ("xlink-href.html", "xlink:href to another host on <use>"),
+        ("repeated-content.html", "repeated content attribute on <meta>"),
     ],
 )
 def test_bad_page_is_a_problem(name: str, problem: str) -> None:
