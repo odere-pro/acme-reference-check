@@ -71,6 +71,8 @@ def datasets(csvs: dict[str, str]) -> dict[str, Any]:
 
 def export(out: Path) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
+    for old in [*out.glob("*.json"), *out.glob("*.csv")]:
+        old.unlink()
     csvs = all_csv(ROOT)
     written = []
     for name in CSV_SETS:

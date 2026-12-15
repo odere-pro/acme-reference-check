@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { loadSiteData, parseDataset } from "../load";
-import { datasetNames } from "../schema";
-import unmaskedNote from "./fixtures/unmasked-note.json";
+import { loadSiteData, parseDataset } from "./load";
+import { datasetNames } from "./schema";
+import unmaskedNote from "./tests/fixtures/unmasked-note.json";
 
 const note = {
   text: "Referral for [NAME-1], [PNR-1].",
@@ -110,6 +110,31 @@ describe("site data loader", () => {
     );
     expect(() => loadSiteData(files(rest))).toThrow(
       "site data faq.json is missing",
+    );
+  });
+
+  it("R-S4 fails the build when a file has no schema", () => {
+    expect(() => loadSiteData({ ...files(good), "./old.json": [] })).toThrow(
+      "site data has files that no schema checks: ./old.json",
+    );
+  });
+
+  it("R-S4 fails the build when a dataset is not the right shape", () => {
+    expect(() => parseDataset("make", {})).toThrow(
+      "make.json is not valid: (root)",
+    );
+  });
+
+  it("R-S4 fails the build when a medication holds an unmasked personal identity number", () => {
+    const [entry] = Object.values(unmaskedNote);
+    const bad = {
+      "case-01": {
+        ...note,
+        medications: [{ text: entry?.text ?? "", status: "active" }],
+      },
+    };
+    expect(() => parseDataset("notes", bad)).toThrow(
+      "unmasked personal identity number",
     );
   });
 

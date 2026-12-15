@@ -13,6 +13,21 @@ const status = z.enum([
 ]);
 const caseId = z.string().regex(/^case-\d\d$/);
 const pnr = /\b(\d{2})?\d{6}[-+]?\d{4}\b/;
+const masked = text.refine(
+  (value) => !pnr.test(value),
+  "the note holds an unmasked personal identity number",
+);
+const medicationStatus = z.enum([
+  "active",
+  "completed",
+  "entered-in-error",
+  "intended",
+  "stopped",
+  "on-hold",
+  "unknown",
+  "not-taken",
+  "recorded",
+]);
 
 const evalRow = z.strictObject({
   split: z.enum(["all", "dev", "test"]),
@@ -135,11 +150,10 @@ export const schemas = {
   notes: z.record(
     caseId,
     z.strictObject({
-      text: text.refine(
-        (value) => !pnr.test(value),
-        "the note holds an unmasked personal identity number",
+      text: masked,
+      medications: z.array(
+        z.strictObject({ text: masked, status: medicationStatus }),
       ),
-      medications: z.array(z.strictObject({ text, status: text })),
       labs: z.array(z.strictObject({ code: text, effective: z.iso.date() })),
     }),
   ),

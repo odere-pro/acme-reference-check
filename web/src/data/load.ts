@@ -23,6 +23,13 @@ export function parseDataset<K extends DatasetName>(
 }
 
 export function loadSiteData(files: Record<string, unknown>): SiteData {
+  const known = new Set(datasetNames.map((name) => `./${name}.json`));
+  const extra = Object.keys(files).filter((path) => !known.has(path));
+  if (extra.length > 0) {
+    throw new Error(
+      `site data has files that no schema checks: ${extra.join(", ")}`,
+    );
+  }
   const entries = datasetNames.map((name) => {
     const raw = files[`./${name}.json`];
     if (raw === undefined) {
