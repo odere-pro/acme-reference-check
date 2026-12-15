@@ -6,7 +6,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 # Tasks: the Astro site
 
-**Bottom line:** 20 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. The old site deploys until card W17 passes.
+**Bottom line:** 23 cards move the site to Astro in 5 phases. Each card is one branch and one PR, with 300 production lines or less and one requirement ID. The old site deploys until card W17 passes.
 
 | id | title | files | requirement | acceptance commands | status |
 |---|---|---|---|---|---|
@@ -18,8 +18,11 @@ timestamp: 2026-12-15T00:49:58Z
 | W6 | Primitives, part 1: Badge, Link, Kicker, Lead, VisuallyHidden, each with fixtures and a Container API test | `web/packages/ui/components/` | R-S6 | `make web-test`; `make check` | open |
 | W6b | Primitives, part 2: Table, Figure, Button, ProgressBar, each with fixtures and a Container API test | `web/packages/ui/components/` | R-S6 | `make web-test`; `make check` | open |
 | W7 | Chart patterns: StatTiles, BarChart, BulletChart, Legend, with the maths of `scripts/site_charts.py` in pure TS and the same cases as its tests | `web/packages/ui/components/` | R-S6 | `make web-test`; `make check` | open |
+| W7b | Chart patterns, part 2: the second half of the W7 components, split by path to stay under 300 lines | `web/packages/ui/components/` | R-S6 | `make web-test`; `make check` | open |
 | W8 | DataTable, FilterBar, CopyButton, `csv-table.ts`, `filters.ts` with DOM APIs only | `web/packages/ui/` | R-S6 | `make web-test`; `make check` | open |
+| W8b | Table behaviours, part 2: the second half of the W8 components and behaviours, split by path | `web/packages/ui/` | R-S6 | `make web-test`; `make check` | open |
 | W9 | Layouts: Frame, Part, Section, DocLayout, Toc, PartNav, `scrollspy.ts`, `progress.ts` | `web/packages/ui/layouts/`, `web/packages/ui/behaviours/` | R-S6 | `make web-test`; `make web-verify`; `make check` | open |
+| W9b | Layouts, part 2: the second half of the W9 layouts and behaviours, split by path | `web/packages/ui/layouts/`, `web/packages/ui/behaviours/` | R-S6 | `make web-test`; `make web-verify`; `make check` | open |
 | W10 | The `/design` catalogue from the fixtures, the procedure to apply a new design, the extraction check with `npm pack` | `web/src/catalogue/`, `web/src/pages/design.astro`, `web/packages/ui/AGENTS.md` | R-S6 | `make web-pack-check`; `make web-verify`; `make check` | open |
 | W11 | `scripts/site_export.py`: JSON and CSV from the functions of `site_data.py` and `site_widgets.py`, and the Zod schemas | `scripts/site_export.py`, `web/src/data/schema.ts` | R-S4 | `make web-build`; `make check` | open |
 | W12 | Move `site/pages/*.md` to `web/src/content/parts/`, the segment renderer and the widget registry | `web/src/content/`, `web/src/lib/`, `web/src/features/presentation/` | R-S4 | `make web-test`; `make check` | open |
