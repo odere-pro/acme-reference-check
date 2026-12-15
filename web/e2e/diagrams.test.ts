@@ -17,12 +17,20 @@ const light = new Set(
     ].map(([, hex]) => rgb(hex ?? "")),
   ),
 );
+const DOCS = join(FOLDER, "..");
 const pages = [
   "",
-  "docs/architecture/",
-  "docs/system-design/",
-  "docs/patterns/",
+  ...readdirSync(DOCS)
+    .filter((file) => file.endsWith(".md"))
+    .filter((file) =>
+      readFileSync(join(DOCS, file), "utf8").includes("](diagrams/"),
+    )
+    .map((file) => `docs/${file.slice(0, -3)}/`),
 ];
+
+test("R-S4 the check covers the docs pages with diagrams", () => {
+  expect(pages).toContain("docs/system-design/");
+});
 
 test("R-S4 the home page shows each diagram of docs/diagrams", async ({
   page,

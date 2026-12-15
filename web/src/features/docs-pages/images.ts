@@ -47,22 +47,6 @@ function toWidgets(
   });
 }
 
-const isDiagram = (node: UiNode): boolean =>
-  node.type === "element" &&
-  node.tag === "p" &&
-  node.children.length === 1 &&
-  node.children[0] !== undefined &&
-  diagramOf(node.children[0]) !== undefined;
-
-export const withoutDiagrams = (nodes: UiNode[]): UiNode[] =>
-  nodes
-    .filter((node) => !isDiagram(node))
-    .map((node) =>
-      node.type === "element"
-        ? { ...node, children: withoutDiagrams(node.children) }
-        : node,
-    );
-
 export const docImages = (
   nodes: UiNode[],
   names: Set<string> = diagramNames(),

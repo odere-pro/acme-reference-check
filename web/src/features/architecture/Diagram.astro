@@ -11,7 +11,8 @@ const { arg, caption: alt } = Astro.props;
 if (!/^[\w-]+$/.test(arg))
   throw new Error(`the diagram widget needs a diagram name: ${arg}`);
 const file = join(repoRoot(), "docs", "diagrams", `${arg}.svg`);
-const found = diagram(arg, readFileSync(file, "utf8"));
+const prefix = alt === undefined ? arg : `doc-${arg}`;
+const found = diagram(prefix, readFileSync(file, "utf8"));
 const { id, nodes } = found;
 const caption = alt ?? found.caption;
 ---

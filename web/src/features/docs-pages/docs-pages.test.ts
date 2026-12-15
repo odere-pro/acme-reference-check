@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { docFrontmatter } from "./frontmatter";
 import type { UiNode } from "../../lib/nodes";
-import { diagramNames, docImages, withoutDiagrams } from "./images";
+import { diagramNames, docImages } from "./images";
 import { docFolder, docNodes, docPage, navGroups, type DocSource } from "./nav";
 
 const good = {
@@ -146,31 +146,6 @@ describe("docs pages", () => {
         names,
       ),
     ).toThrow("the doc shows a diagram 2 times: flow.svg");
-  });
-
-  it("R-S4 drops each diagram paragraph from a text that a part shows", () => {
-    const img: UiNode = {
-      type: "element",
-      tag: "img",
-      attrs: { src: "diagrams/flow.svg", alt: "a" },
-      children: [],
-    };
-    const text: UiNode = { type: "text", value: "t" };
-    const p = (...children: UiNode[]): UiNode => ({
-      type: "element",
-      tag: "p",
-      attrs: {},
-      children,
-    });
-    const section: UiNode = {
-      type: "element",
-      tag: "section",
-      attrs: {},
-      children: [p(img), p(text)],
-    };
-    expect(withoutDiagrams([p(img), section])).toEqual([
-      { ...section, children: [p(text)] },
-    ]);
   });
 
   it("R-S4 finds each diagram name of docs/diagrams", () => {
