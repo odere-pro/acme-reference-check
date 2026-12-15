@@ -6,7 +6,16 @@ from types import MappingProxyType
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictFloat,
+    StrictInt,
+    StringConstraints,
+    model_validator,
+)
 
 
 class _Closed(BaseModel):
@@ -24,10 +33,24 @@ class Route(_Closed):
     key_env: KeyName | None = None
     provider: ReadOnly | None = None
     default_model: Name | None = None
+    client_cert: str | None = None
+    client_key: str | None = None
+
+    @model_validator(mode="after")
+    def _pair(self) -> Route:
+        if (self.client_cert is None) != (self.client_key is None):
+            raise ValueError("client_pair")
+        return self
 
     @property
     def host(self) -> str:
         return urlsplit(self.base_url).hostname or ""
+
+    @property
+    def client_pair(self) -> tuple[str, str] | None:
+        if self.client_cert is None or self.client_key is None:
+            return None
+        return self.client_cert, self.client_key
 
 
 class Heritage(_Closed):
