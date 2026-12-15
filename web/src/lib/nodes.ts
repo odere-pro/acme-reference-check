@@ -7,6 +7,8 @@ export type UiNode =
   | { type: "widget"; name: string; arg: string };
 
 const WIDGET = /^\{\{([\w-]+)(?:: ([^}]+))?\}\}$/;
+const WIDGET_LIKE = /^\{\{[\s\S]*\}\}$/;
+const UNSAFE_URL = /^\s*(javascript|vbscript|data):/i;
 const NAMES: Record<string, string> = { className: "class", htmlFor: "for" };
 const TAGS = new Set(
   "a blockquote br code del div em h1 h2 h3 h4 h5 h6 hr img input li ol p pre section span strong sup table tbody td th thead tr ul".split(
@@ -33,6 +35,8 @@ export function attrsOf(properties: Properties): Attrs {
       name.startsWith("on")
     )
       continue;
+    if ((name === "href" || name === "src") && UNSAFE_URL.test(String(value)))
+      throw new Error(`the Markdown holds an unsafe ${name}`);
     out[name] =
       value === true
         ? true
@@ -51,7 +55,10 @@ function widgetOf(node: ElementContent): UiNode | null {
   )
     return null;
   const [child] = node.children;
-  const found = child?.type === "text" ? WIDGET.exec(child.value) : null;
+  const text = child?.type === "text" ? child.value : "";
+  const found = WIDGET.exec(text);
+  if (found === null && WIDGET_LIKE.test(text))
+    throw new Error(`the widget line does not parse: ${text}`);
   return found
     ? { type: "widget", name: found[1] ?? "", arg: (found[2] ?? "").trim() }
     : null;

@@ -73,4 +73,23 @@ describe("plain nodes", () => {
       "the Markdown holds an element that the site does not allow: script",
     );
   });
+
+  it("R-S4 stops on a widget line that does not parse", () => {
+    for (const line of ["{{diagram:data-flow}}", "{{Bad name}}"]) {
+      const root: Root = { type: "root", children: [el("p", text(line))] };
+      expect(() => toNodes(root)).toThrow("the widget line does not parse");
+    }
+  });
+
+  it("R-S4 stops on a link or an image with an unsafe scheme", () => {
+    expect(() => attrsOf({ href: "javascript:alert(1)" })).toThrow(
+      "the Markdown holds an unsafe href",
+    );
+    expect(() => attrsOf({ src: " data:image/png,x" })).toThrow(
+      "the Markdown holds an unsafe src",
+    );
+    expect(attrsOf({ href: "https://x.test/" })).toEqual({
+      href: "https://x.test/",
+    });
+  });
 });
