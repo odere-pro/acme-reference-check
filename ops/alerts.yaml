@@ -1,8 +1,4 @@
-# Prometheus alert rules of the alarms in docs/runbook.md, the alert table.
-# The metrics come from the OTLP meter of src/observe/metrics.py and the table of src/pipeline/meters.py.
-# Names follow the default OTLP translation of Prometheus: dots become underscores, a counter gets _total,
-# and the histogram in ms gets _milliseconds. ops/tests/test_alerts.py checks each rule against the code.
-# Each rule names the incident path of the runbook. The receivers are [Assumption] until the operations team names them.
+# Prometheus alert rules of the runbook alarms. ops/AGENTS.md tells the sources, the names and the checks.
 groups:
   - name: refgap-runbook
     rules:

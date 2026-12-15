@@ -6,7 +6,7 @@ import structure_lint
 pytestmark = pytest.mark.req("B-M34")
 
 GOOD_AGENTS = "# x\n\n**Bottom line:** x.\n\n## Why\n\nx\n\n## How\n\nx\n"
-FIXED = ["", "src", "data", "eval", "spec", "docs", "scripts"]
+FIXED = ["", "src", "data", "eval", "spec", "docs", "scripts", "ops"]
 
 
 def put(root: Path, rel: str, text: str = "x\n") -> None:
@@ -36,7 +36,7 @@ def test_main_exit_codes(tree: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert capsys.readouterr().out == "scripts/AGENTS.md: missing\n"
 
 
-@pytest.mark.parametrize("folder", ["", "src", "data", "eval", "spec", "docs", "scripts", "src/gateway"])
+@pytest.mark.parametrize("folder", ["", "src", "data", "eval", "spec", "docs", "scripts", "ops", "src/gateway"])
 def test_missing_agents_file_is_a_problem(tree: Path, folder: str) -> None:
     (tree / folder / "AGENTS.md").unlink()
     label = f"{folder}/AGENTS.md" if folder else "AGENTS.md"

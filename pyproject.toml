@@ -88,7 +88,7 @@ max-complexity = 10
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "scripts", "eval", "data"]
+files = ["src", "scripts", "eval", "data", "ops"]
 explicit_package_bases = true
 mypy_path = ["src", "scripts", "eval"]
 
