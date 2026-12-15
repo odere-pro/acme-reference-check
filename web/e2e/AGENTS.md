@@ -23,13 +23,26 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `design.test.ts` | The design pages of `odere_ds/workbench`: the CSP `meta` element of each page, the `design/workbench.json` file, and each menu link opens a built page |
 | `workbench.test.ts` | Each page of `dist/design/workbench.json`, in the dark mode and in the light mode: the page loads, axe with the WCAG 2.2 AA tags finds no violation of any impact, `watch` finds no problem, and the text of the accessible tree of `main` is equal to its stored file in `aria/`. The files in `aria/` must be exactly one for each page and mode. A page with no `main` element compares the tree of `body` |
 | `aria/` | One accessible tree file for each design page and each mode, for example `design-components-badge-dark.yml`. `design-dark.yml` is the index |
+| `workbench-visual.test.ts` | A screenshot of each page of `dist/design/workbench.json` and of each site page, 1280 pixels (px) wide, in the dark mode and in the light mode. A fixture page is also 375 and 768 px wide. Also the hover state and the focus state of each component that has a link, a button or a field in its first fixture, and the print view of three pages. `toHaveScreenshot` fails on a difference of more than 1% of the pixels. A design page shows 2400 px or less of its height, and a site page shows its first 800 px, so the files stay small. A fixture page shows only the box of its content and a margin of 16 px, so a change to a small component is more than 1% of the image. The hover and focus images also show only that box. The test runs only on Linux CI, on the pinned `ubuntu-24.04` image, because the font rendering of each machine differs. It also fails on each problem that `watch` finds, so a page without its style sheet does not become a baseline |
+| `__snapshots__/` | The visual baselines that Linux CI made, for example `design-components-badge-default-375-dark.png` and `home-1280-light.png`. A file of a page that is gone makes the test fail |
 | `behaviour.test.ts` | The `T` key and the mode button on `/design/`, the filters on `/design/patterns/filtered-table/` and Copy on `/design/patterns/code-copy/` |
 | `panel.test.ts` | The key `D` opens the theme panel on `/design/` and on the home page. A change of a colour token and a space token shows in the computed style, with no CSP or Trusted Types violation. The `#design` address part opens the panel |
 | `ds.test.ts` | `ds shot` and `ds diff` of `odere_ds` with a real browser: two shots of one page are equal, and a shot in the dark mode is different |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 
-- **Run:** `make web-e2e`. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.
+- **Run:** `make web-e2e`. `E2E_ARGS` passes more options to Playwright, for example `E2E_ARGS="--shard=1/2"`, as CI does. It builds the site, then `playwright.config.ts` serves `web/dist` with `astro preview` on `127.0.0.1`, port 4391. Set `E2E_PORT` to use another port.
 - **Browser:** install Chromium once with `npx playwright install chromium` in `web/`. CI installs it in the `web-e2e` task.
 - **Update the tree files:** after a change to a design page, run `make web-build`, then `npx playwright test e2e/workbench.test.ts --update-snapshots=changed` in `web/`. A new page gets its files on a local run. CI writes no file. Delete the files of a removed page. Read the diff of `aria/` before the commit: each change must come from the change to the page.
 - **Titles:** each test title starts with a requirement ID. `scripts/web_trace.py` checks the titles.
 - **Data:** the tests use the synthetic data of the export only, and no outside host.
+
+### Update the visual baselines
+
+A change to the look of a page also changes its baselines. Only Linux CI makes them. CI never commits a file.
+
+1. Delete the old files of each changed page from `__snapshots__/`, then push.
+2. The `web-e2e` task of CI fails. Each of its 2 shards writes the missing baselines and attaches them to the run as the `visual-baselines-1` and `visual-baselines-2` artifacts.
+3. Download them: `gh run download <run-id> -p 'visual-baselines-*' -D /tmp/baselines`, then copy `/tmp/baselines/*/*.png` into `web/e2e/__snapshots__/`.
+4. Look at each image, then commit the images. The reviewer reads each changed image.
+
+A change to the site data also changes the baselines of the site pages. The `e2e-results-<shard>` artifacts hold the actual image and the difference image of each failed comparison. Delete the files of a removed page.
