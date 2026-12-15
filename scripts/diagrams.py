@@ -350,12 +350,12 @@ def modules() -> str:
 
 
 CALL_LANES = (
-    ("Middleware", "secure/auth.py", "ehr"),
-    ("Service", "pipeline/service.py", "svc"),
-    ("Chain", "pipeline/wiring.py", "svc"),
+    ("Auth middleware", "secure/auth.py", "ehr"),
+    ("Composition root", "pipeline/service.py", "svc"),
+    ("Fallback chain", "pipeline/wiring.py", "svc"),
     ("Retry, breaker", "resilience/", "ext"),
-    ("Gateway", "gateway/door.py", "ai"),
-    ("Limit", "resilience/limit.py", "ext"),
+    ("One model door", "gateway/door.py", "ai"),
+    ("Time limit", "resilience/limit.py", "ext"),
     ("Model", "gateway/clients.py", "ai"),
 )
 CALL = (
@@ -364,13 +364,13 @@ CALL = (
     Message(1, 2, "_extract"),
     Message(2, 3, "first_good, then retry"),
     Message(3, 4, "Breakers.call, extract"),
-    Note(4, "Gateway.call", ("1 find_pii", "2 allowed_host", "3 observe.model_step")),
+    Note(4, "Gateway.call", ("1 masked text: find_pii", "2 guard: allowed_host", "3 metrics: model_step")),
     Message(4, 5, "call_with_limit"),
     Message(5, 6, "masked text"),
     Message(6, 5, "text"),
     Message(5, 4, "answer or TimedOut"),
     Message(4, 3, "answer or fault code"),
-    Note(3, "Classify", ("RETRY_TABLE", "BREAKER_FAULTS")),
+    Note(3, "Classify the fault code", ("RETRY_TABLE", "BREAKER_FAULTS")),
     Message(3, 2, "answer or last fault"),
     Message(2, 1, "extraction or fault"),
     Note(1, "Audit line", ("pipeline/trail.py",)),

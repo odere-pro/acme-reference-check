@@ -104,7 +104,7 @@ uv run refgap check data/synthetic/bundle-08.json
 | `AUDIT_HMAC_KEY` or `AUDIT_HMAC_KEY_ID` is not set | 3 | `audit_key_missing` |
 | The audit line cannot be written | 4 | `audit_write_failed` on stderr, no result |
 
-The options are `--checklist`, `--models`, `--audit`, `--user`, `--provider` and `--model`. Run the command from the repo root, because it reads `models.yaml` from the current folder.
+The options are `--checklist`, `--models`, `--audit`, `--user`, `--provider` and `--model`. The command finds `models.yaml` in the repo root, so it runs from each folder.
 
 ### Pick the model
 

@@ -19,6 +19,20 @@ The EHR calls a check service when the GP signs. Only masked text leaves the ser
 - The model has no tools. Code keeps a quote only when it is in the sent text.
 - The audit line holds IDs, codes, counts, hashes and times. It holds no text.
 
+## Patterns
+
+The table gives the label of each pattern on the diagrams.
+
+{{diagram: module-layout}}
+
+{{diagram: model-call}}
+
+{{patterns}}
+
+{{diagram: retry-timeline}}
+
+{{diagram: circuit-breaker}}
+
 ## Integration
 
 - **FHIR R4:** the service reads the record with the token of the GP.

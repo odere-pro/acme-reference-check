@@ -4,15 +4,17 @@ import argparse
 import csv
 import html
 import io
+import json
 import re
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import site_charts
 import yaml
 from build_site import ROOT, Widgets, after_heading, body_of, csv_block, csv_link, file_url, md, part_of, read
-from site_code import colour_shell
+from site_code import colour_json, colour_shell
 
 STATUSES = ("present", "missing", "unclear", "stated_absent", "conflict", "outdated")
 MAKE_TARGET = re.compile(r"^([\w-]+):.*?## (.+)$", re.M)
@@ -36,6 +38,14 @@ def code(text: str) -> str:
     return colour_shell(f'<pre><code class="language-bash">{html.escape(text)}</code></pre>')
 
 
+def masked_json(node: Any, hide: Callable[[str], str]) -> Any:
+    if isinstance(node, dict):
+        return {key: masked_json(value, hide) for key, value in node.items()}
+    if isinstance(node, list):
+        return [masked_json(value, hide) for value in node]
+    return hide(node) if isinstance(node, str) else node
+
+
 def masked_note(case_id: str, bundle: str) -> str:
     from bundle.adapter import load_bundle
     from privacy.mask import mask
@@ -44,9 +54,14 @@ def masked_note(case_id: str, bundle: str) -> str:
     meds = "".join(f"<li>{html.escape(m.text)} ({m.status})</li>" for m in referral.medications) or "<li>None</li>"
     labs = "".join(f"<li>{html.escape(x.code)}, {x.effective}</li>" for x in referral.labs) or "<li>None</li>"
     text = html.escape(mask(referral.text, referral.identity).text)
+    raw = json.loads((ROOT / bundle).read_text(encoding="utf-8"))
+    shown = masked_json(raw, lambda value: str(mask(value, referral.identity).text))
+    source = colour_json(json.dumps(shown, indent=2, ensure_ascii=False))
     return (
-        f'<template id="note-{case_id}"><h4>Referral text, masked</h4><blockquote>{text}</blockquote>'
-        f"<h4>Medicines in the record</h4><ul>{meds}</ul><h4>Labs in the record</h4><ul>{labs}</ul></template>"
+        f'<template id="note-{case_id}"><div class="case-view"><div><h4>Referral text, masked</h4>'
+        f"<blockquote>{text}</blockquote><h4>Medicines in the record</h4><ul>{meds}</ul>"
+        f"<h4>Labs in the record</h4><ul>{labs}</ul></div><div><h4>Input: the FHIR bundle, masked</h4>"
+        f'<pre class="bundle"><code class="language-json">{source}</code></pre></div></div></template>'
     )
 
 
@@ -300,6 +315,11 @@ def faq() -> str:
     return "".join(out)
 
 
+def patterns() -> str:
+    part = part_of(read("docs/patterns.md"), "Patterns on the diagrams")
+    return md("\n".join(line for line in part.splitlines() if line.startswith("|")), "docs")
+
+
 def legend() -> str:
     chips = "".join(f'<span class="status {s}">{s}</span>' for s in STATUSES)
     return f'<p class="legend status-legend">{chips}</p>'
@@ -327,5 +347,6 @@ def widgets(csvs: dict[str, str], schema: dict[str, Any]) -> Widgets:
         "latency": lambda _: latency(csvs),
         "signals": lambda _: chart("signals", site_charts.bullets),
         "faq": lambda _: faq(),
+        "patterns": lambda _: patterns(),
         "todos": lambda _: todos(),
     }

@@ -25,7 +25,7 @@ The files in this folder and in `adr/` are living docs.
 | `diagrams/*.svg` | The diagrams, written by `make diagrams` from `scripts/diagrams.py`. Do not edit an SVG file. Edit the spec in the script |
 | `guide-models.md` | How to pick the model of a run, local or OpenRouter, the start checks, the fallback to the local model, the time values and how to see which model answered |
 | `dx.md` | The developer experience (DX) best practices and how the rules are enforced. The site shows a short version |
-| `faq.md` | The questions of 5 roles with short answers and sources. The site tab 5 |
+| `faq.md` | The questions of 3 roles with short answers and sources. The site tab 5 |
 | `author.md` | The 3 links of the author that each page of the site shows |
 | `test-plan.md` | Where each test lives, one outcome test for each Must, the failure paths and the golden test |
 | `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |

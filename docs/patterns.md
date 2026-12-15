@@ -35,13 +35,32 @@ Each code cell has the form `path::name`. The gate in `make test` fails when a p
 | Authentication middleware | `src/secure/auth.py::BasicAuthMiddleware`, `src/secure/auth.py::BasicAuth`, `src/api/app.py::create_app` | [ADR 0015](adr/0015-api-access.md) | `src/api/tests/test_auth.py::test_outcome_no_header_gives_401_and_no_audit_line` |
 | Metrics from events | `src/observe/log.py::event`, `src/observe/metrics.py::MetricRow`, `src/pipeline/meters.py::METRICS_TABLE`, `src/observe/step.py::model_step` | [ADR 0016](adr/0016-metrics.md) | `src/pipeline/tests/test_metrics_table.py::test_each_event_in_the_code_has_one_row_and_each_row_has_an_event` |
 
-## Diagrams
+## Patterns on the diagrams
 
 ![Module layout: the entry points, the composition root, the boundary, the core and the operations layer](diagrams/module-layout.svg)
 
 ![Model call: the patterns on the path of one check](diagrams/model-call.svg)
 
-- Each lane of the model call names its file. The middleware, the retry, the breaker and the time limit wrap the gateway. The core does not see them.
+- Each lane of the model call gives a pattern and its file. The middleware, the retry, the breaker and the time limit wrap the gateway. The core does not see them.
+
+Each row gives one pattern, the diagram that shows it, the label to find on that diagram and how the check uses the pattern there. The gate `scripts/tests/test_patterns_doc.py` fails when a pattern of the map has no row, or when the label is not on the diagram.
+
+| Pattern | Diagram | Label | How the check uses it |
+|---|---|---|---|
+| Composition root | `module-layout` | "Composition root" | `pipeline` joins the features. `cli` and `api` call only `service.run` |
+| Ports and fakes | `module-layout` | "Boundary" | The boundary band holds the adapters. A core feature asks for a port. The composition root gives the adapter, and a test gives the fake |
+| One model door | `model-call` | "One model door" | Each model call goes through `Gateway.call` |
+| Masked text type | `data-flow` | "masked text only" | The mask sends only masked text to the AI Gateway |
+| Error codes and fault groups | `model-call` | "Classify the fault code" | Each fault comes back as a code. The retry table and the breaker table read the code |
+| Configuration at the boundary | `module-layout` | "settings and policies" | The entry points read the environment and `models.yaml` once. The core gets the values |
+| Operations layer | `module-layout` | "Operations layer (ADR 0013)" | `observe`, `secure` and `resilience` import no package of the app |
+| Time limit | `retry-timeline` | "10 s limit, ADR 0002" | Each try and each wait stays inside the 10 s limit |
+| Retry with backoff | `retry-timeline` | "wait 0.5 s" | A retry waits longer after each fault |
+| Circuit breaker | `circuit-breaker` | "Half-open" | 3 faults open the breaker. After 30 s, 1 trial call closes it or opens it again |
+| Fallback chain | `ai-unavailable` | "fallback call" | After a fault of the OpenRouter model, the local model answers |
+| Guard checks | `model-call` | "2 guard: allowed_host" | The gateway refuses a host that is not in the allowlist |
+| Authentication middleware | `model-call` | "Auth middleware" | `BasicAuth.check` refuses a wrong header with 401 and writes no audit line |
+| Metrics from events | `model-call` | "3 metrics: model_step" | Each model call gives one event, and the metrics come from the events |
 
 ## Use and extend each pattern
 

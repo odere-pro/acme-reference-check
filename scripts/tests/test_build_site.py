@@ -235,7 +235,7 @@ def test_the_practices_part_has_the_dx_page_and_the_faq_is_part_7(site: Path) ->
     assert "Developer experience" in practices and "blast radius" in practices
     assert 'class="qa"' not in practices
     page = part(site, "faq")
-    roles = ("Engineering manager", "Product manager", "Tech lead", "AI engineer", "General practitioner")
+    roles = ("General practitioner", "AI engineer", "Tech lead")
     assert all(re.search(rf"<h2[^>]*>{r}", page) for r in roles)
     assert re.search(r'<p class="q"><b>Q1:</b>.*?</p><p class="a"><b>A1:</b>', page)
 
@@ -249,7 +249,7 @@ def test_each_file_reference_links_to_the_repo_on_github(site: Path) -> None:
         assert '<span class="ref">' not in page, file
         for path in re.findall(r"(?<!\">)<code>([\w./-]+\.(?:md|py|yaml|json))</code>(?!</a>)", page):
             assert not (ROOT / path).is_file(), f"{file}: {path} has no link"
-    assert "acme-reference-check/blob/main/docs/guardrails.md" in part(site, "faq")
+    assert "acme-reference-check/blob/main/docs/usage.md" in part(site, "faq")
 
 
 def test_the_models_table_shows_only_the_models_that_pass(site: Path) -> None:
@@ -324,3 +324,25 @@ def test_the_brief_parts_show_the_talk_minutes_of_the_brief(site: Path) -> None:
         (5, "Practices", 6),
     ):
         assert f'data-part="{number}">{number} {label} · {minutes} min</a>' in text
+
+
+def test_the_architecture_doc_and_the_site_show_each_diagram(site: Path) -> None:
+    names = sorted(f.stem for f in (ROOT / "docs" / "diagrams").glob("*.svg"))
+    doc = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+    assert [n for n in names if f"](diagrams/{n}.svg)" not in doc] == []
+    assert [n for n in names if f'id="figure-{n}"' not in page(site)] == []
+    assert "Auth middleware" in part(site, "architecture") and "<td>Circuit breaker</td>" in part(site, "architecture")
+
+
+@pytest.mark.req("B-M42")
+def test_each_case_shows_its_masked_bundle_with_colours(site: Path) -> None:
+    page = part(site, "data")
+    note = page.split('<template id="note-case-01">', 1)[1].split("</template>", 1)[0]
+    assert '<code class="language-json">' in note
+    assert '<span class="tok-key">"resourceType"</span>' in note
+    assert "[PNR-1]" in note and "[NAME-1]" in note
+    from bundle.adapter import load_bundle
+
+    identity = load_bundle(ROOT / "data" / "synthetic" / "bundle-01.json").identity
+    values = identity.names + identity.pnrs + identity.phones + identity.addresses
+    assert [v for v in values if v in page] == []

@@ -67,3 +67,43 @@ def test_the_reference_gate_finds_each_broken_form(tmp_path: Path) -> None:
         "src/a/none.py",
         "none.yaml",
     ]
+
+
+SVG_TEXT = re.compile(r"<text[^>]*>([^<]*)</text>")
+
+
+def section(text: str, heading: str) -> str:
+    start = text.index(f"\n## {heading}\n")
+    end = text.find("\n## ", start + 1)
+    return text[start : end if end > 0 else len(text)]
+
+
+def table_rows(text: str) -> list[list[str]]:
+    lines = [line for line in text.splitlines() if line.startswith("| ")]
+    return [[c.strip() for c in line.strip("|").split(" | ")] for line in lines[1:]]
+
+
+def diagram_problems(text: str, diagrams: Path) -> list[str]:
+    mapped = [row[0] for row in table_rows(section(text, "Pattern map"))]
+    shown = table_rows(section(text, "Patterns on the diagrams"))
+    problems = [f"{p}: no diagram row" for p in mapped if p not in [row[0] for row in shown]]
+    for pattern, diagram, label, *_ in shown:
+        svg = diagrams / f"{diagram.strip('`')}.svg"
+        labels = [t.strip() for t in SVG_TEXT.findall(svg.read_text(encoding="utf-8"))] if svg.is_file() else []
+        if label.strip('"') not in labels:
+            problems.append(f"{pattern}: {label} is not on {diagram}")
+    return problems
+
+
+def test_each_pattern_has_a_label_on_a_diagram() -> None:
+    assert diagram_problems(PATTERNS_DOC.read_text(encoding="utf-8"), PATTERNS_DOC.parent / "diagrams") == []
+
+
+def test_the_diagram_gate_finds_a_missing_row_and_a_wrong_label(tmp_path: Path) -> None:
+    (tmp_path / "d.svg").write_text("<svg><text x='1'>Door</text></svg>", encoding="utf-8")
+    text = (
+        "\n## Pattern map\n\n| Pattern | Code |\n|---|---|\n| A | x |\n| B | y |\n"
+        "\n## Patterns on the diagrams\n\n| Pattern | Diagram | Label | Use |\n|---|---|---|---|\n"
+        '| A | `d` | "Gate" | z |\n'
+    )
+    assert diagram_problems(text, tmp_path) == ["B: no diagram row", 'A: "Gate" is not on `d`']

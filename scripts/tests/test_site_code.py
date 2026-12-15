@@ -1,5 +1,5 @@
 import pytest
-from site_code import colour_line, colour_shell
+from site_code import colour_json, colour_line, colour_shell
 
 pytestmark = pytest.mark.req("B-M40")
 
@@ -20,3 +20,12 @@ def test_only_shell_blocks_are_coloured() -> None:
     out = colour_shell(shell + other)
     assert '<span class="tok-cmd">git</span> clone &lt;repo URL&gt; repo' in out
     assert other in out
+
+
+@pytest.mark.req("B-M42")
+def test_each_part_of_a_json_text_gets_its_colour() -> None:
+    out = colour_json('{"a": "x<y", "n": -1.5, "ok": true, "none": null, "list": ["b"]}')
+    assert out.startswith('{<span class="tok-key">"a"</span>: <span class="tok-string">"x&lt;y"</span>')
+    assert '<span class="tok-num">-1.5</span>' in out
+    assert '<span class="tok-lit">true</span>' in out and '<span class="tok-lit">null</span>' in out
+    assert '[<span class="tok-string">"b"</span>]' in out
