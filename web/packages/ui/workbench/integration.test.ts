@@ -110,4 +110,17 @@ describe("workbench integration", () => {
     const { plugins } = setup(workbench({ csp: undefined }));
     expect(settingsOf(plugins)).toMatchObject({ panel: true, csp: "" });
   });
+
+  it("R-S6 gives no source folder when the setup has no configuration", () => {
+    const plugins: Plugin[] = [];
+    const hook = workbench().hooks["astro:config:setup"] as unknown as (
+      options: object,
+    ) => void;
+    hook({
+      injectRoute: () => undefined,
+      updateConfig: (config: { vite: { plugins: Plugin[] } }) =>
+        plugins.push(...config.vite.plugins),
+    });
+    expect(settingsOf(plugins)).toMatchObject({ srcDir: "" });
+  });
 });

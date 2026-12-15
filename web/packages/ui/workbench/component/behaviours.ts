@@ -2,9 +2,9 @@ export type Key = { key: string; does: string };
 
 export type Use = { name: string; does: string; keys: Key[] };
 
-const IMPORT = /behaviours\/([a-z-]+)\.ts/g;
+const IMPORT = /["'][^"'\n]*\/behaviours\/([a-z-]+)\.ts["']/g;
 
-const ROW = /^\| `([a-z-]+)\.ts` \| (.+?) \|$/gm;
+const ROW = /^\|\s*`([a-z-]+)\.ts`\s*\|\s*([^|]*?)\s*\|/gm;
 
 export const behavioursOf = (source: string) =>
   [

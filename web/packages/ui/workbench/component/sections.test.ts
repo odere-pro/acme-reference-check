@@ -73,7 +73,14 @@ describe("workbench component sections", () => {
       (cell) => cell.textContent,
     );
     expect(cells[0]).toBe("mode.ts");
-    expect(doc.querySelector("#keyboard")?.textContent).toContain("Enter");
+    expect(
+      [...doc.querySelectorAll("#keyboard tbody tr td:first-child")].map(
+        (cell) => cell.textContent,
+      ),
+    ).toEqual(["Enter, Space", "T"]);
+    expect(doc.querySelector("#keyboard caption")?.textContent).toBe(
+      "The keys that ModeSwitch handles",
+    );
   });
 
   it("R-S6 says that a component uses no behaviour and handles no key", async () => {

@@ -1,12 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 
-const CODE = /\.(astro|ts|tsx|js|mjs|md|mdx)$/;
+const CODE = /\.(astro|ts|tsx|js|mjs|mdx)$/;
 
-const IMPORT = /import\s+(type\s+)?\{([^}]*)\}\s*from\s*["']odere_ds["']/g;
+const COMMENT = /\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm;
+
+const IMPORT =
+  /import\s+(type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*["']odere_ds["']/g;
 
 const imported = (text: string) =>
-  [...text.matchAll(IMPORT)]
+  [...text.replace(COMMENT, "$1").matchAll(IMPORT)]
     .filter((found) => !found[1])
     .flatMap((found) => (found[2] ?? "").split(","))
     .map((part) => part.trim())
@@ -31,7 +34,7 @@ export const readSite = (srcDir: string): Record<string, string> => {
   const root = join(srcDir, "..");
   return Object.fromEntries(
     readdirSync(srcDir, { recursive: true, encoding: "utf8" })
-      .filter((path) => CODE.test(path) && !path.includes(".test."))
+      .filter((path) => CODE.test(path) && !basename(path).includes(".test."))
       .map((path) => join(srcDir, path))
       .map((path) => [relative(root, path), readFileSync(path, "utf8")]),
   );

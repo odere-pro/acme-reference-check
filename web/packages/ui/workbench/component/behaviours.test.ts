@@ -16,12 +16,23 @@ import { a } from "../../behaviours/charts.ts";
 import { b } from "../../behaviours/copy.ts";`),
     ).toEqual(["charts", "copy"]);
     expect(behavioursOf("<p>No script</p>")).toEqual([]);
+    expect(
+      behavioursOf(`// see behaviours/mode.ts
+import { c } from "../../behaviours/copy";`),
+    ).toEqual([]);
   });
 
   it("R-S6 reads what each behaviour does from the table of behaviours/AGENTS.md", () => {
     expect(aboutOf(agents)).toEqual({
       copy: "Copies the text of a code block",
       mode: "Switches the mode and stores it under theme",
+    });
+  });
+
+  it("R-S6 reads the second cell of a row with extra spaces or a third column", () => {
+    expect(aboutOf("|  `a.ts`  |  x  |\n| `b.ts` | y | z |")).toEqual({
+      a: "x",
+      b: "y",
     });
   });
 
