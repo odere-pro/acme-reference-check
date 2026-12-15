@@ -51,25 +51,22 @@ def note_parts(bundle: str) -> dict[str, Any]:
     from privacy.mask import mask
 
     referral = load_bundle(ROOT / bundle)
+    raw = json.loads((ROOT / bundle).read_text(encoding="utf-8"))
+    shown = masked_json(raw, lambda value: str(mask(value, referral.identity).text))
     return {
         "text": str(mask(referral.text, referral.identity).text),
         "medications": [{"text": m.text, "status": m.status} for m in referral.medications],
         "labs": [{"code": x.code, "effective": x.effective.isoformat()} for x in referral.labs],
+        "bundle": json.dumps(shown, indent=2, ensure_ascii=False),
     }
 
 
 def masked_note(case_id: str, bundle: str) -> str:
-    from bundle.adapter import load_bundle
-    from privacy.mask import mask
-
     note = note_parts(bundle)
-    referral = load_bundle(ROOT / bundle)
     meds = "".join(f"<li>{html.escape(m['text'])} ({m['status']})</li>" for m in note["medications"]) or "<li>None</li>"
     labs = "".join(f"<li>{html.escape(x['code'])}, {x['effective']}</li>" for x in note["labs"]) or "<li>None</li>"
     text = html.escape(note["text"])
-    raw = json.loads((ROOT / bundle).read_text(encoding="utf-8"))
-    shown = masked_json(raw, lambda value: str(mask(value, referral.identity).text))
-    source = colour_json(json.dumps(shown, indent=2, ensure_ascii=False))
+    source = colour_json(note["bundle"])
     return (
         f'<template id="note-{case_id}"><div class="case-view"><div><h4>Referral text, masked</h4>'
         f"<blockquote>{text}</blockquote><h4>Medicines in the record</h4><ul>{meds}</ul>"

@@ -5,11 +5,11 @@ import Markdown from "../presentation/Markdown.astro";
 type Props = { part: "patterns" | "pattern_why" };
 const { part } = Astro.props;
 const HEADING = {
-  patterns: "",
-  pattern_why: "Why each pattern",
+  patterns: undefined,
+  pattern_why: { id: "why-each-pattern", text: "Why each pattern" },
 };
 const heading = HEADING[part];
 ---
 
-{heading && <h3>{heading}</h3>}
+{heading && <h3 id={heading.id}>{heading.text}</h3>}
 <Markdown markdown={siteData.architecture[part]} base="docs" />

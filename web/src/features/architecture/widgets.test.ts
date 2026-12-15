@@ -62,7 +62,7 @@ describe("architecture widgets", () => {
     expect(patterns).not.toContain("<h3>");
     expect(patterns).toContain("<td>Gateway</td>");
     const why = await render(PatternWhy);
-    expect(why).toContain("<h3>Why each pattern</h3>");
+    expect(why).toContain('<h3 id="why-each-pattern">Why each pattern</h3>');
     expect(why).toContain("<td>One door</td>");
     const sidecar = await render(Sidecar);
     expect(sidecar).toContain("<h3>The sidecar and the kernel</h3>");

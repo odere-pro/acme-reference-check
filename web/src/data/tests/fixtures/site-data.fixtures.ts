@@ -128,11 +128,13 @@ export const siteData: Partial<SiteData> = {
       text: "Referral to cardiology for [NAME-1].",
       medications: [{ text: "Drug A 5 mg", status: "active" }],
       labs: [],
+      bundle: '{ "fullUrl": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000001" }',
     },
     "case-02": {
       text: "Short note.",
       medications: [],
       labs: [{ code: "lab-1", effective: "2026-01-02" }],
+      bundle: "{}",
     },
   },
   faq: [

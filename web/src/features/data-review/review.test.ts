@@ -27,6 +27,7 @@ const note = {
   text: "Referral for [NAME-1], [PNR-1].",
   medications: [{ text: "Ramipril 5 mg", status: "active" as const }],
   labs: [{ code: "2345-7", effective: "2026-10-14" }],
+  bundle: "{}",
 };
 
 describe("data review", () => {
@@ -36,9 +37,15 @@ describe("data review", () => {
       text: "Referral for [NAME-1], [PNR-1].",
       medications: ["Ramipril 5 mg (active)"],
       labs: ["2345-7, 2026-10-14"],
+      bundle: "{}",
     });
     expect(
-      noteView("case-02", { text: "t", medications: [], labs: [] }),
+      noteView("case-02", {
+        text: "t",
+        medications: [],
+        labs: [],
+        bundle: "{}",
+      }),
     ).toMatchObject({ medications: ["None"], labs: ["None"] });
   });
 

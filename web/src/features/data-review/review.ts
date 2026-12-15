@@ -7,6 +7,7 @@ export type NoteView = {
   text: string;
   medications: string[];
   labs: string[];
+  bundle: string;
 };
 export type Facets = { filters: string[] };
 
@@ -18,6 +19,7 @@ export function noteView(id: string, note: Note): NoteView {
     text: note.text,
     medications: medications.length > 0 ? medications : ["None"],
     labs: labs.length > 0 ? labs : ["None"],
+    bundle: note.bundle,
   };
 }
 

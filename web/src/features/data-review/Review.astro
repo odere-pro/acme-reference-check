@@ -30,20 +30,26 @@ const notes = reviewNotes(rows, siteData.notes);
   <div class="case-view" data-case-panel aria-live="polite" hidden></div>
   {notes.map((note) => (
     <template id={note.id}>
-      <h4>Referral text, masked</h4>
-      <blockquote>{note.text}</blockquote>
-      <h4>Medicines in the record</h4>
-      <ul>
-        {note.medications.map((line) => (
-          <li>{line}</li>
-        ))}
-      </ul>
-      <h4>Labs in the record</h4>
-      <ul>
-        {note.labs.map((line) => (
-          <li>{line}</li>
-        ))}
-      </ul>
+      <div>
+        <h4>Referral text, masked</h4>
+        <blockquote>{note.text}</blockquote>
+        <h4>Medicines in the record</h4>
+        <ul>
+          {note.medications.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+        <h4>Labs in the record</h4>
+        <ul>
+          {note.labs.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h4>Input: the FHIR bundle, masked</h4>
+        <pre class="bundle" tabindex="0"><code>{note.bundle}</code></pre>
+      </div>
     </template>
   ))}
 </div>
@@ -64,7 +70,23 @@ const notes = reviewNotes(rows, siteData.notes);
     background: var(--ui-color-raised);
   }
   .case-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--ui-gap-16);
     padding: var(--ui-space-1) var(--ui-gap-16);
     background: var(--ui-color-raised);
+  }
+  .bundle {
+    max-height: var(--ui-size-tail);
+    margin: 0;
+    overflow: auto;
+    font-size: var(--ui-size-font-ui);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (width <= 767px) {
+    .case-view {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

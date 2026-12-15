@@ -19,13 +19,13 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `review.ts` | `reviewNotes` gives one masked note for each case and stops when a note is missing. `facets` lists the filter values in the order of the old page: All, PASS, FAIL, then each tag as it first comes. |
 | `verdicts.ts` | `markVerdicts` gives a cell such as `0.950 PASS` the class `good` or `bad` and a badge |
 | `tones.ts` | The Badge tone of each result and status word, the filter labels and the table head with spaces |
-| `Review.astro` | The `{{review}}` widget: the FilterBar, the DataTable of the cases, one `template` with the masked note of each case, and the CSV link |
+| `Review.astro` | The `{{review}}` widget: the FilterBar, the DataTable of the cases, one `template` with the masked note and the masked FHIR bundle of each case, and the CSV link |
 | `cases.ts` | `bindCases`: a click, or the Enter key or the space key, on a case row shows its note in the panel under the table. A second click hides it. The open row has the `data-open` attribute, because axe does not allow `aria-expanded` on a table row. The panel is `aria-live` |
 | `Evals.astro` | The `{{evals}}` widget: the DataTable of each eval metric with a Badge for each status, and the CSV link |
 | `widgets.test.ts` | The review and evals widgets with the Astro Container API, the synthetic site data and a CSV mock |
 | `cases.dom.test.ts` | `bindCases` in happy-dom |
 | `review.test.ts` | The notes, the filters, the label and the verdict marks |
 
-- **Masked notes:** a note shows only the text of `notes.json`, which `scripts/site_export.py` masks with `privacy.mask`. The schema in `web/src/data/schema.ts` refuses a note with a personal identity number. Do not read a bundle here.
+- **Masked notes:** a note shows only the text of `notes.json`, which `scripts/site_export.py` masks with `privacy.mask`. The `bundle` field is the JSON of the FHIR bundle, with each text value masked. The schema in `web/src/data/schema.ts` refuses a note or a bundle with a personal identity number. The schema ignores the resource UUIDs of a bundle, because a UUID is not an identity number. Do not read a bundle file here.
 
 - **Check:** `npx vitest run src/features/data-review` in `web/`.

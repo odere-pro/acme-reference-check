@@ -2,11 +2,19 @@
   "case-01": {
     "text": "Referral for 19121212-1212.",
     "medications": [],
-    "labs": []
+    "labs": [],
+    "bundle": "{}"
   },
   "case-02": {
     "text": "Referral for 121212 1212.",
     "medications": [],
-    "labs": []
+    "labs": [],
+    "bundle": "{}"
+  },
+  "case-03": {
+    "text": "t",
+    "medications": [],
+    "labs": [],
+    "bundle": "{ \"value\": \"19121212-1212\" }"
   }
 }

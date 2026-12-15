@@ -113,6 +113,19 @@ def test_each_note_is_the_masked_text_of_its_bundle(out: Path) -> None:
     assert "[NAME-1]" in json.dumps(notes)
 
 
+def test_each_note_holds_its_bundle_with_each_identity_value_masked(out: Path) -> None:
+    cases = yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text(encoding="utf-8"))["cases"]
+    notes = load(out, "notes")
+    assert isinstance(notes, dict)
+    for case in cases:
+        identity = load_bundle(ROOT / case["bundle"]).identity
+        shown = notes[case["id"]]["bundle"]
+        assert json.loads(shown)["entry"]
+        values = [*identity.names, *identity.pnrs, *identity.phones, *identity.addresses]
+        assert [v for v in values if v.strip() and v in shown] == []
+    assert "[PNR-1]" in json.dumps(notes)
+
+
 def test_the_author_data_names_the_repo_and_each_link(out: Path) -> None:
     author = load(out, "author")
     assert isinstance(author, dict)

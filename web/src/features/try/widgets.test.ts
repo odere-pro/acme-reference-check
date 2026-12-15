@@ -25,6 +25,9 @@ describe("try widgets", () => {
 
   it("R-S4 splits the models into the pass table and the other table", async () => {
     const html = await render(Models);
+    expect(html).toMatch(
+      /<h3 id="models-that-do-not-pass"[^>]*>Models that do not pass/,
+    );
     const [passed = "", rest = ""] = html.split("Models that do not pass");
     expect(passed).toContain("<code>local/model-a</code>");
     expect(passed).toContain("USD in / 1M");

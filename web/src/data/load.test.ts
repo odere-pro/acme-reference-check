@@ -7,6 +7,7 @@ const note = {
   text: "Referral for [NAME-1], [PNR-1].",
   medications: [{ text: "Ramipril 5 mg", status: "active" }],
   labs: [{ code: "2345-7", effective: "2026-10-14" }],
+  bundle: '{ "fullUrl": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000001" }',
 };
 const evalRow = {
   split: "all",
@@ -152,6 +153,18 @@ describe("site data loader", () => {
     expect(() => parseDataset("notes", bad)).toThrow(
       "unmasked personal identity number",
     );
+  });
+
+  it("R-S4 fails the build when the masked bundle holds an unmasked personal identity number", () => {
+    expect(() =>
+      parseDataset("notes", { "case-03": unmaskedNote["case-03"] }),
+    ).toThrow("the bundle holds an unmasked personal identity number");
+  });
+
+  it("R-S4 accepts the resource UUIDs of a masked bundle", () => {
+    expect(parseDataset("notes", { "case-01": note })).toEqual({
+      "case-01": note,
+    });
   });
 
   it("R-S4 fails the build when the usage text holds an unmasked personal identity number", () => {
