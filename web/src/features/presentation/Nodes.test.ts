@@ -1,7 +1,9 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { UiNode } from "../../lib/nodes";
 import Nodes from "./Nodes.astro";
+
+vi.mock("./components", () => ({ widgetComponents: {} }));
 
 const text = (value: string): UiNode => ({ type: "text", value });
 const el = (

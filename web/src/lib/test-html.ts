@@ -16,3 +16,7 @@ export function html(nodes: UiNode[]): string {
     })
     .join("");
 }
+
+export function withoutScope(markup: string): string {
+  return markup.replace(/ data-astro-cid-\w+/g, "");
+}

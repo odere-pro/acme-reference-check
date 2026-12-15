@@ -1,0 +1,17 @@
+---
+import { CopyButton } from "odere_ds";
+import { siteData } from "../../data";
+import Markdown from "../presentation/Markdown.astro";
+import { pullCommands } from "./pulls";
+
+const { primary, others } = pullCommands(siteData.pulls);
+const copy = { label: "Copy", done: "Copied", failed: "Select the text" };
+---
+
+<CopyButton {...copy}>
+  <pre><code class="language-bash">{primary}</code></pre>
+</CopyButton>
+<Markdown markdown="The other local models of `models.yaml`:" />
+<CopyButton {...copy}>
+  <pre><code class="language-bash">{others}</code></pre>
+</CopyButton>

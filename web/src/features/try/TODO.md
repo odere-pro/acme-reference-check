@@ -10,4 +10,4 @@ timestamp: 2026-12-15T01:38:54Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Render the model tables with the Table and Badge components and the pull commands with the code block, and map `{{models}}` and `{{pulls}}` | The components come with cards W6 and W7 of `docs/plan/astro/TASKS.md`. `web/packages/ui/index.ts` does not export them yet | developer |
+| Render the model tables with the Table component of `odere_ds` | The Table component takes text cells only. The model tables need a code cell and a Badge cell, so `Models.astro` writes its own `table` | developer |
