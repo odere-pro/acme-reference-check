@@ -65,9 +65,7 @@ To test the real model end to end, run `make test-model`. `make test` and `make 
 | The bundle is not valid or not found | 2 | `{"error_code": "bad_bundle"}` |
 | `AUDIT_HMAC_KEY` is not set | 3 | `audit_key_missing` |
 
-The command reads `models.yaml` from the current folder. From another folder, it stops with exit code 1. [`src/config/TODO.md`](src/config/TODO.md) has the open item.
-
-For the demo steps, see [docs/presentation/demo.md](docs/presentation/demo.md).
+The command finds `models.yaml` in the repo root, so it runs from each folder.
 
 ## Run the API
 
@@ -87,7 +85,7 @@ The guide [docs/usage.md](docs/usage.md) has the details of the CLI, the API, th
 | `data/` | The synthetic FHIR bundles |
 | `eval/` | The labelled cases, the thresholds and the results of the real-model runs |
 | `spec/` | The requirements, the compiled spec, the decisions, the regulations and the models |
-| `docs/` | The design, the test plan, the decision records, the presentation and the agent reviews |
+| `docs/` | The design, the test plan and the decision records |
 | `scripts/` | The tools that check the docs and the folder structure, and the tools that build the site |
 
 ## Site

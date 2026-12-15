@@ -64,5 +64,5 @@
 <g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)"><path d="M215 142V216"/><path d="M605 142V216"/><path d="M410 282V356"/><path d="M410 422V496"/></g>
 <g fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"><path d="M780 110H818"/><path d="M780 250H818"/><path d="M779 390H818"/></g>
 <g font-size="12" fill="#4a5560"><text x="784" y="100">use</text></g>
-<g font-size="12" fill="#5c6166"><text x="840" y="540">Imports no package of this app.</text><text x="840" y="560">A project can copy each folder.</text></g>
+<g font-size="12" fill="#5c6166"><text x="840" y="512">Imports no package of this app.</text><text x="840" y="530">A project can copy each folder.</text><text x="840" y="548">Its codes are members of kernel.Code.</text><text x="840" y="566">kernel clocks match its Clock protocol.</text></g>
 </svg>

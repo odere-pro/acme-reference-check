@@ -104,7 +104,7 @@ uv run refgap check data/synthetic/bundle-08.json
 | `AUDIT_HMAC_KEY` or `AUDIT_HMAC_KEY_ID` is not set | 3 | `audit_key_missing` |
 | The audit line cannot be written | 4 | `audit_write_failed` on stderr, no result |
 
-The options are `--checklist`, `--models`, `--audit`, `--user`, `--provider` and `--model`. Run the command from the repo root, because it reads `models.yaml` from the current folder.
+The options are `--checklist`, `--models`, `--audit`, `--user`, `--provider` and `--model`. The command finds `models.yaml` in the repo root, so it runs from each folder.
 
 ### Pick the model
 
@@ -213,7 +213,7 @@ The project used the plugins of the **agentic-dev-kit** marketplace, commit `708
 | `pii-guard` | Hooks and a scan for personal data | The hooks stop personal data before it reaches a log, a commit or the agent. The scan finds 0 PII-shaped strings outside synthetic data | `make pii-scan`, [docs/guardrails.md](guardrails.md) |
 | `gateway-guard` | A hook that stops a model call outside `src/gateway` | One model door without a review of each import. The AI inventory finds 0 call sites outside the gateway | `make ai-inventory`, [docs/guardrails.md](guardrails.md) |
 | `eval-kit` | The eval runner, the label check and the frozen test split | One command runs the 20 cases 5 times against a rules-only baseline | `make eval`, [eval/RESULTS.md](../eval/RESULTS.md) |
-| `team-build` | Role agents and a task-file runner | Planned cards for each role. The stage sessions did not have the role agents | Slide 10 of [docs/presentation/slides.md](presentation/slides.md) |
+| `team-build` | Role agents and a task-file runner | Planned cards for each role. The stage sessions did not have the role agents | None |
 
 **Developer experience (DX).**
 

@@ -14,6 +14,12 @@ TOKEN = re.compile(
     re.M,
 )
 KINDS = ("comment", "string", "var", "flag", "op")
+JSON_TOKEN = re.compile(
+    r'(?P<key>"(?:[^"\\]|\\.)*"(?=\s*:))'
+    r'|(?P<string>"(?:[^"\\]|\\.)*")'
+    r"|(?P<num>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)"
+    r"|(?P<lit>\b(?:true|false|null)\b)"
+)
 
 
 def span(kind: str, text: str) -> str:
@@ -46,3 +52,13 @@ def colour_shell(rendered: str) -> str:
         return f'<pre><code class="language-bash">{lines}</code></pre>'
 
     return BLOCK.sub(block, rendered)
+
+
+def colour_json(text: str) -> str:
+    out, at = [], 0
+    for found in JSON_TOKEN.finditer(text):
+        out.append(html.escape(text[at : found.start()], quote=False))
+        out.append(span(found.lastgroup or "string", found.group(0)))
+        at = found.end()
+    out.append(html.escape(text[at:], quote=False))
+    return "".join(out)

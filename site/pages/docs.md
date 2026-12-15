@@ -72,7 +72,6 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 
 - [How a change flows](../../CONTRIBUTING.md)
 - [The changes of each release](../../CHANGELOG.md)
-- [The agent review of the validate diffs](../../docs/reviews/agent-review.md)
 
 ### Practices
 

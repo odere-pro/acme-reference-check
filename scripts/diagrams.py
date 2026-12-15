@@ -344,18 +344,26 @@ def modules() -> str:
         paths(["M215 142V216", "M605 142V216", "M410 282V356", "M410 422V496"]),
         paths(["M780 110H818", "M780 250H818", "M779 390H818"], dash=True),
         labels([(784, 100, "use")]),
-        labels([(840, 540, "Imports no package of this app."), (840, 560, "A project can copy each folder.")], MUTED),
+        labels(
+            [
+                (840, 512, "Imports no package of this app."),
+                (840, 530, "A project can copy each folder."),
+                (840, 548, "Its codes are members of kernel.Code."),
+                (840, 566, "kernel clocks match its Clock protocol."),
+            ],
+            MUTED,
+        ),
     ]
     return frame(1170, 600, "Module layout: the features and the operations layer", "\n".join(checked(MODULES, body)))
 
 
 CALL_LANES = (
-    ("Middleware", "secure/auth.py", "ehr"),
-    ("Service", "pipeline/service.py", "svc"),
-    ("Chain", "pipeline/wiring.py", "svc"),
+    ("Auth middleware", "secure/auth.py", "ehr"),
+    ("Composition root", "pipeline/service.py", "svc"),
+    ("Fallback chain", "pipeline/wiring.py", "svc"),
     ("Retry, breaker", "resilience/", "ext"),
-    ("Gateway", "gateway/door.py", "ai"),
-    ("Limit", "resilience/limit.py", "ext"),
+    ("One model door", "gateway/door.py", "ai"),
+    ("Time limit", "resilience/limit.py", "ext"),
     ("Model", "gateway/clients.py", "ai"),
 )
 CALL = (
@@ -364,13 +372,13 @@ CALL = (
     Message(1, 2, "_extract"),
     Message(2, 3, "first_good, then retry"),
     Message(3, 4, "Breakers.call, extract"),
-    Note(4, "Gateway.call", ("1 find_pii", "2 allowed_host", "3 observe.model_step")),
+    Note(4, "Gateway.call", ("1 masked text: find_pii", "2 guard: allowed_host", "3 metrics: model_step")),
     Message(4, 5, "call_with_limit"),
     Message(5, 6, "masked text"),
     Message(6, 5, "text"),
     Message(5, 4, "answer or TimedOut"),
     Message(4, 3, "answer or fault code"),
-    Note(3, "Classify", ("RETRY_TABLE", "BREAKER_FAULTS")),
+    Note(3, "Classify the fault code", ("RETRY_TABLE", "BREAKER_FAULTS")),
     Message(3, 2, "answer or last fault"),
     Message(2, 1, "extraction or fault"),
     Note(1, "Audit line", ("pipeline/trail.py",)),

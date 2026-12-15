@@ -18,30 +18,49 @@ timestamp: 2026-12-14T19:00:00Z
 
 Each code cell has the form `path::name`. The gate in `make test` fails when a path or a name does not exist. Thus a rename in the code must also change this file.
 
-| Pattern | Code | Decision | Gate |
-|---|---|---|---|
-| Composition root | `src/pipeline/wiring.py::Deps`, `src/pipeline/service.py::run` | [ADR 0009](adr/0009-one-use-case-service.md) | The import contracts of ADR 0003 and ADR 0009 in `pyproject.toml` |
-| Ports and fakes | `src/kernel/ports.py::Clock`, `src/kernel/fakes.py::FixedClock`, `src/extract/ports.py::ModelDoor`, `src/gateway/ports.py::ModelClient`, `src/audit/ports.py::AuditSink`, `src/api/ports.py::FeedbackSink` | [ADR 0008](adr/0008-ports-and-fakes.md) | `src/pipeline/tests/test_architecture.py::test_each_port_has_a_fake_a_contract_test_and_a_narrow_interface` |
-| One model door | `src/gateway/door.py::Gateway.call` | [ADR 0001](adr/0001-rules-decide-model-extracts.md) | `src/gateway/tests/test_one_door.py::test_no_model_door_outside_the_gateway` |
-| Masked text type | `src/privacy/mask.py::MaskedText`, `src/privacy/mask.py::mask` | [ADR 0012](adr/0012-masked-text-type.md) | `src/pipeline/tests/test_architecture.py::test_only_privacy_makes_masked_text_and_the_model_gets_only_masked_text` |
-| Error codes and fault groups | `src/kernel/codes.py::Code`, `src/kernel/codes.py::FAULT_GROUPS`, `src/cli/exits.py::EXIT_CODES`, `src/api/status.py::HTTP_STATUS` | [ADR 0010](adr/0010-error-codes-and-end-states.md) | `src/kernel/tests/test_codes.py::test_each_code_is_in_exactly_one_fault_group_or_is_ok` |
-| Configuration at the boundary | `src/config/settings.py::Settings.from_env`, `src/resilience/config.py::RetryPolicy.from_mapping` | [ADR 0011](adr/0011-configuration.md) | `src/pipeline/tests/test_architecture.py::test_only_the_entry_points_read_the_environment` |
-| Operations layer | `src/observe/`, `src/secure/`, `src/resilience/` | [ADR 0013](adr/0013-operations-layer.md) | The 3 import contracts of ADR 0013 in `pyproject.toml`, and `src/pipeline/tests/test_architecture.py::test_the_operation_modules_read_no_environment_and_no_file` |
-| Time limit | `src/resilience/limit.py::call_with_limit` | [ADR 0002](adr/0002-model-time-limit-10s.md) | `src/resilience/tests/test_limit.py::test_outcome_a_slow_call_gives_time_out` |
-| Retry with backoff | `src/resilience/retry.py::retry`, `src/resilience/config.py::backoff`, `src/pipeline/wiring.py::RETRY_TABLE` | [ADR 0014](adr/0014-resilience-policy.md) | `src/pipeline/tests/test_retry.py::test_outcome_a_model_that_stays_down_gives_a_degraded_result_inside_the_limit` |
-| Circuit breaker | `src/resilience/breaker.py::Breakers`, `src/pipeline/wiring.py::BREAKER_FAULTS` | [ADR 0014](adr/0014-resilience-policy.md) | `src/pipeline/tests/test_breaker.py::test_outcome_after_n_faults_the_next_check_skips_the_model_with_circuit_open` |
-| Fallback chain | `src/resilience/retry.py::first_good`, `src/pipeline/wiring.py::_extract`, `src/config/loader.py::attempts` | [ADR 0007](adr/0007-model-choice-and-local-fallback.md) | `src/pipeline/tests/test_architecture.py::test_one_loop_runs_the_chain_and_the_chain_comes_from_config` |
-| Guard checks | `src/secure/checks.py::allowed_host`, `src/secure/checks.py::has_local_route`, `src/secure/checks.py::size_ok` | [ADR 0004](adr/0004-local-http-api.md) | `src/secure/tests/test_checks.py::test_a_host_must_be_in_the_allowlist` |
-| Authentication middleware | `src/secure/auth.py::BasicAuthMiddleware`, `src/secure/auth.py::BasicAuth`, `src/api/app.py::create_app` | [ADR 0015](adr/0015-api-access.md) | `src/api/tests/test_auth.py::test_outcome_no_header_gives_401_and_no_audit_line` |
-| Metrics from events | `src/observe/log.py::event`, `src/observe/metrics.py::MetricRow`, `src/pipeline/meters.py::METRICS_TABLE`, `src/observe/step.py::model_step` | [ADR 0016](adr/0016-metrics.md) | `src/pipeline/tests/test_metrics_table.py::test_each_event_in_the_code_has_one_row_and_each_row_has_an_event` |
+| Pattern | Why | Code | Decision | Gate |
+|---|---|---|---|---|
+| Composition root | One flow runs each check, so the CLI and the API give the same result and the same audit line | `src/pipeline/wiring.py::Deps`, `src/pipeline/service.py::run` | [ADR 0009](adr/0009-one-use-case-service.md) | The import contracts of ADR 0003 and ADR 0009 in `pyproject.toml` |
+| Ports and fakes | A test gives a fake for each file, clock, model and audit log, so each test is fixed and uses no network | `src/kernel/ports.py::Clock`, `src/kernel/fakes.py::FixedClock`, `src/extract/ports.py::ModelDoor`, `src/gateway/ports.py::ModelClient`, `src/audit/ports.py::AuditSink`, `src/api/ports.py::FeedbackSink` | [ADR 0008](adr/0008-ports-and-fakes.md) | `src/pipeline/tests/test_architecture.py::test_each_port_has_a_fake_a_contract_test_and_a_narrow_interface` |
+| One model door | Each model call passes one gate: the check for personal data, the host allowlist, the time limit and the metrics | `src/gateway/door.py::Gateway.call` | [ADR 0001](adr/0001-rules-decide-model-extracts.md) | `src/gateway/tests/test_one_door.py::test_no_model_door_outside_the_gateway` |
+| Masked text type | The type check stops text that is not masked before it gets to the model. The gateway check stays as the second guard | `src/privacy/mask.py::MaskedText`, `src/privacy/mask.py::mask` | [ADR 0012](adr/0012-masked-text-type.md) | `src/pipeline/tests/test_architecture.py::test_only_privacy_makes_masked_text_and_the_model_gets_only_masked_text` |
+| Error codes and fault groups | Each fault has one code, so the exit code, the HTTP status and the audit line agree | `src/kernel/codes.py::Code`, `src/kernel/codes.py::FAULT_GROUPS`, `src/cli/exits.py::EXIT_CODES`, `src/api/status.py::HTTP_STATUS` | [ADR 0010](adr/0010-error-codes-and-end-states.md) | `src/kernel/tests/test_codes.py::test_each_code_is_in_exactly_one_fault_group_or_is_ok` |
+| Configuration at the boundary | Only the entry points read the environment and the files, so the core gets values and stays easy to test | `src/config/settings.py::Settings.from_env`, `src/resilience/config.py::RetryPolicy.from_mapping` | [ADR 0011](adr/0011-configuration.md) | `src/pipeline/tests/test_architecture.py::test_only_the_entry_points_read_the_environment` |
+| Operations layer | A sidecar in the process: the retry, the guards and the metrics stay out of the core, and a project can copy one module. A sidecar process adds a process, a network call and a deployment | `src/observe/`, `src/secure/`, `src/resilience/` | [ADR 0013](adr/0013-operations-layer.md) | The 3 import contracts of ADR 0013 in `pyproject.toml`, and `src/pipeline/tests/test_architecture.py::test_the_operation_modules_read_no_environment_and_no_file` |
+| Time limit | The GP never waits more than 10 s. After the limit the check gives the rules-only result | `src/resilience/limit.py::call_with_limit` | [ADR 0002](adr/0002-model-time-limit-10s.md) | `src/resilience/tests/test_limit.py::test_outcome_a_slow_call_gives_time_out` |
+| Retry with backoff | A short fault of the model gets a new try, and each wait stays inside the 10 s limit | `src/resilience/retry.py::retry`, `src/resilience/config.py::backoff`, `src/pipeline/wiring.py::RETRY_TABLE` | [ADR 0014](adr/0014-resilience-policy.md) | `src/pipeline/tests/test_retry.py::test_outcome_a_model_that_stays_down_gives_a_degraded_result_inside_the_limit` |
+| Circuit breaker | After repeated faults a check skips the model at once and does not wait for the limit | `src/resilience/breaker.py::Breakers`, `src/pipeline/wiring.py::BREAKER_FAULTS` | [ADR 0014](adr/0014-resilience-policy.md) | `src/pipeline/tests/test_breaker.py::test_outcome_after_n_faults_the_next_check_skips_the_model_with_circuit_open` |
+| Fallback chain | When the OpenRouter model fails, the local model answers, so the check keeps its model step | `src/resilience/retry.py::first_good`, `src/pipeline/wiring.py::_extract`, `src/config/loader.py::attempts` | [ADR 0007](adr/0007-model-choice-and-local-fallback.md) | `src/pipeline/tests/test_architecture.py::test_one_loop_runs_the_chain_and_the_chain_comes_from_config` |
+| Guard checks | A wrong host, a wrong route or a large body stops before the check starts | `src/secure/checks.py::allowed_host`, `src/secure/checks.py::has_local_route`, `src/secure/checks.py::size_ok` | [ADR 0004](adr/0004-local-http-api.md) | `src/secure/tests/test_checks.py::test_a_host_must_be_in_the_allowlist` |
+| Authentication middleware | A wrong credential stops before a check, so the API writes no audit line for it | `src/secure/auth.py::BasicAuthMiddleware`, `src/secure/auth.py::BasicAuth`, `src/api/app.py::create_app` | [ADR 0015](adr/0015-api-access.md) | `src/api/tests/test_auth.py::test_outcome_no_header_gives_401_and_no_audit_line` |
+| Metrics from events | One event feeds the log and the metric, so they cannot disagree, and each metric label is a token | `src/observe/log.py::event`, `src/observe/metrics.py::MetricRow`, `src/pipeline/meters.py::METRICS_TABLE`, `src/observe/step.py::model_step` | [ADR 0016](adr/0016-metrics.md) | `src/pipeline/tests/test_metrics_table.py::test_each_event_in_the_code_has_one_row_and_each_row_has_an_event` |
 
-## Diagrams
+## Patterns on the diagrams
 
 ![Module layout: the entry points, the composition root, the boundary, the core and the operations layer](diagrams/module-layout.svg)
 
 ![Model call: the patterns on the path of one check](diagrams/model-call.svg)
 
-- Each lane of the model call names its file. The middleware, the retry, the breaker and the time limit wrap the gateway. The core does not see them.
+- Each lane of the model call gives a pattern and its file. The middleware, the retry, the breaker and the time limit wrap the gateway. The core does not see them.
+
+Each row gives one pattern, the diagram that shows it, the label to find on that diagram and how the check uses the pattern there. The gate `scripts/tests/test_patterns_doc.py` fails when a pattern of the map has no row, or when the label is not on the diagram.
+
+| Pattern | Diagram | Label | How the check uses it |
+|---|---|---|---|
+| Composition root | `module-layout` | "Composition root" | `pipeline` joins the features. `cli` and `api` call only `service.run` |
+| Ports and fakes | `module-layout` | "Boundary" | The boundary band holds the adapters. A core feature asks for a port. The composition root gives the adapter, and a test gives the fake |
+| One model door | `model-call` | "One model door" | Each model call goes through `Gateway.call` |
+| Masked text type | `data-flow` | "masked text only" | The mask sends only masked text to the AI Gateway |
+| Error codes and fault groups | `model-call` | "Classify the fault code" | Each fault comes back as a code. The retry table and the breaker table read the code |
+| Configuration at the boundary | `module-layout` | "settings and policies" | The entry points read the environment and `models.yaml` once. The core gets the values |
+| Operations layer | `module-layout` | "Operations layer (ADR 0013)" | `observe`, `secure` and `resilience` import no package of the app |
+| Time limit | `retry-timeline` | "10 s limit, ADR 0002" | Each try and each wait stays inside the 10 s limit |
+| Retry with backoff | `retry-timeline` | "wait 0.5 s" | A retry waits longer after each fault |
+| Circuit breaker | `circuit-breaker` | "Half-open" | 3 faults open the breaker. After 30 s, 1 trial call closes it or opens it again |
+| Fallback chain | `ai-unavailable` | "fallback call" | After a fault of the OpenRouter model, the local model answers |
+| Guard checks | `model-call` | "2 guard: allowed_host" | The gateway refuses a host that is not in the allowlist |
+| Authentication middleware | `model-call` | "Auth middleware" | `BasicAuth.check` refuses a wrong header with 401 and writes no audit line |
+| Metrics from events | `model-call` | "3 metrics: model_step" | Each model call gives one event, and the metrics come from the events |
 
 ## Use and extend each pattern
 

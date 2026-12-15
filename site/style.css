@@ -125,6 +125,9 @@ pre code { background: none; padding: 0; }
 .tok-var { color: var(--s2); }
 .tok-op { color: var(--muted); }
 .tok-comment { color: var(--muted); font-style: italic; }
+.tok-key { color: var(--link); }
+.tok-num { color: var(--s3); }
+.tok-lit { color: var(--s2); }
 .terminal { background: #0b0b0b; color: #e6e6e6; }
 blockquote { margin: 16px 0; padding: 4px 0 4px 16px; box-shadow: inset 2px 0 var(--accent); color: var(--muted); }
 .source { color: var(--muted); font: 12px var(--mono); }
@@ -174,6 +177,9 @@ figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
 .review tr.case.PASS td:first-child { box-shadow: inset 2px 0 var(--pass); }
 .review tr.detail td { background: var(--raised); padding: 8px 16px; }
 .review tr.detail h4, .review tr.detail h5 { margin: 8px 0 4px; }
+.case-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+.case-view pre.bundle { max-height: 32rem; overflow: auto; margin: 0; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 800px) { .case-view { grid-template-columns: 1fr; } }
 .copy {
   position: absolute; top: 8px; right: 8px; padding: 2px 6px; font: 11px var(--mono);
   text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--raised);

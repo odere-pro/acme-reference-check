@@ -15,7 +15,6 @@ timestamp: 2026-12-08T21:06:42Z
 | Measured on | `make check` on 2026-12-10, after the namespace entry in `devkit.toml`, in a session worktree. The run checks only its own checkout |
 | Counts line | `regcheck: ANSWERED 18, PASS 31, SKIP 7; no violations found by these 31 checks.` |
 | Answers | [reg-review.md](reg-review.md) |
-| Next file | [docs/presentation/slides.md](presentation/slides.md), slide 9 |
 
 ## Counts per regulation
 

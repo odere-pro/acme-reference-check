@@ -17,7 +17,6 @@ The target for a warm check is 2 s at the 95th percentile (p95), and the model s
 | Decision | [ADR 0001](adr/0001-rules-decide-model-extracts.md): rules decide, the model only extracts. [ADR 0002](adr/0002-model-time-limit-10s.md): hard limit of 10 s for the model step, target of 2 s. [ADR 0007](adr/0007-model-choice-and-local-fallback.md): model choice and local fallback |
 | Regulations | [regulations-result.md](regulations-result.md) |
 | Lint | `uv run python scripts/spec_lint.py --sources docs/architecture.md` |
-| Next file | [docs/presentation/slides.md](presentation/slides.md), slides 7 and 8 |
 
 ## Target product
 
@@ -57,6 +56,18 @@ The first diagram is the normal path. The second diagram is the rules-only path.
 ![Data flow: a sequence from the EHR to the findings card](diagrams/data-flow.svg)
 
 ![AI unavailable: the check gives the rules-only result](diagrams/ai-unavailable.svg)
+
+### Inside the check service
+
+The module layout shows the features and the operations layer. The model call shows the patterns on the path of one check. The retry timeline and the circuit breaker show the resilience policy ([ADR 0014](adr/0014-resilience-policy.md)). The table "Patterns on the diagrams" in [patterns.md](patterns.md) gives the label of each pattern on each diagram.
+
+![Module layout: the entry points, the composition root, the boundary, the core and the operations layer](diagrams/module-layout.svg)
+
+![Model call: the patterns on the path of one check](diagrams/model-call.svg)
+
+![Retry with backoff inside the 10 s limit](diagrams/retry-timeline.svg)
+
+![Circuit breaker: the 3 states of one model](diagrams/circuit-breaker.svg)
 
 ## Data flow
 
@@ -132,6 +143,8 @@ The targets are mine. The brief does not set them. The cost comes from `uv run p
 ## Test, release, monitor
 
 The output of the model is not deterministic. Thus code checks each answer, a fixed eval set gates each release, and monitoring uses counts from the audit line only.
+
+![CI/CD: the gate on each commit, the checks of the owner and the site](diagrams/ci-cd.svg)
 
 ### Test
 
