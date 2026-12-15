@@ -32,7 +32,7 @@ Each component has an `AGENTS.md` file with its props. See [components/AGENTS.md
 
 - Give each table a `caption`.
 - List the number columns in the `numeric` prop of `Table`. These columns align to the right, so the digits line up.
-- The head of `Table` stays at the top when the reader scrolls.
+- A wide table scrolls to the side in its own box, so the page does not get wider.
 - `DataTable` shows a known cell value as a badge, from the `badges` prop. The `tagColumns` prop gives the tags for `FilterBar`.
 - Give the `DataTable` an `id`, and give the same value to the `target` prop of `FilterBar`.
 - The first chip of `FilterBar` shows all rows. Give it the value `""`.
@@ -40,13 +40,13 @@ Each component has an `AGENTS.md` file with its props. See [components/AGENTS.md
 ### Charts
 
 - `BarChart` and `BulletChart` are inline scalable vector graphics (SVG) that the build makes. The maths is in `behaviours/charts.ts`.
-- Give each chart a `title` for a screen reader and a `unit` for its numbers.
+- Give each chart a `title` for a screen reader. Give the unit of the numbers with the `unit` prop of `BarChart` and the `unit` field of each row of `BulletChart`.
 - Use the series colours `color.series.1` and the next steps in their order. Do not choose a colour for its meaning.
-- `color.done` shows a measured or finished value. `color.on-bar` is the text colour on a bar.
+- `color.done` shows a measured or finished value. `color.on-bar` is for text on a bar. No component uses it yet, but the contrast test checks it on `color.done`.
 - A target is a dashed line or a dashed mark, so the reader does not need the colour to find it.
-- Add a `Legend` when a chart has more than one series. Each key of the legend names one colour.
+- `BarChart` and `BulletChart` draw their own `Legend`. Do not add a second one. Use `Legend` alone only for a chart that has no legend of its own.
 - Put a chart in a `Figure` to give it a caption.
-- The `bar` tokens set the height, the grid and the dot pattern of the bars.
+- The `bar` tokens set the height and the dot pattern of `ProgressBar`. The charts set the size of their bars in `behaviours/charts.ts`.
 
 ### Badges and states
 
@@ -62,7 +62,7 @@ Each component has an `AGENTS.md` file with its props. See [components/AGENTS.md
 
 ### Numbers
 
-- The site formats each value before it gives the value to a component. A component does not round a number.
+- The site formats each value of `StatTiles` and `Table` before it gives the value to the component. The charts show a number with `general` from `behaviours/charts.ts`.
 - Use `percent` from the package for a percent. It rounds half to even.
 - Give the unit after each number.
 - Show a missing value as a word in the label, for example "No data". Do not show 0 for a missing value.

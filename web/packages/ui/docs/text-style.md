@@ -10,13 +10,13 @@ timestamp: 2026-12-15T13:54:58Z
 
 ## Why
 
-Many readers do not read English as their first language. A screen reader and a translation tool give a better result from short and plain sentences. Architecture decision record (ADR) [0006](../../../../docs/adr/0006-simplified-technical-english.md) makes STE the rule for all text.
+Many readers do not read English as their first language. A screen reader and a translation tool give a better result from short and plain sentences. STE is a controlled language of the aerospace industry. It gives one word for one meaning and a short sentence for one idea.
 
 ## How
 
 ### Gate
 
-- `make lint-style` checks each Markdown file. It sets the maximum length of a sentence and of a paragraph, and it lists the vague words. No file turns the lint off.
+- Run an STE lint on each Markdown file of the package. The lint sets the maximum length of a sentence and of a paragraph, and it lists the vague words. No file turns the lint off.
 - The lint does not read the text in props and fixtures. The reviewer checks that text.
 
 ### Sentences
@@ -39,7 +39,7 @@ Many readers do not read English as their first language. A screen reader and a 
 - A button label is a verb: "Copy". A state label is a short word: "Pass", "Fail".
 - A label for a screen reader names the action and the result. `ModeSwitch` uses the shown text, a colon and the action from `toDark` or `toLight`.
 - A count text uses a template, for example the `count` prop of `FilterBar` with `{shown}` and `{total}`.
-- Give the unit after each number with the `unit` prop of a chart.
+- Give the unit after each number. A chart takes the unit as a prop or as a field of each row.
 - Use `percent` from the package for a percent. It rounds half to even (`behaviours/charts.ts`).
 
 ### Markdown files of the package

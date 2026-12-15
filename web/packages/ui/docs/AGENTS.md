@@ -10,7 +10,7 @@ timestamp: 2026-12-15T13:54:58Z
 
 ## Why
 
-Architecture decision record (ADR) [0026](../../../../docs/adr/0026-design-system-workbench.md) makes the workbench read `docs/*.md` of the package for the text of its guideline pages. Thus the text moves with the package and has one home.
+The workbench of the package reads `docs/*.md` for the text of its guideline pages. Thus the text moves with the package and has one home.
 
 ## How
 

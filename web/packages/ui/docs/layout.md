@@ -21,7 +21,7 @@ Each page has the same frame, the same text width and the same rhythm on each sc
 - `width.frame` sets the maximum width of the main content. `width.measure` sets the maximum width of a text block in `Part` and `DocLayout`.
 - `size.gutter` sets the side space of the main slot, between two `gap` tokens.
 - `size.tail` gives empty space after the last part, so the last section can scroll to the top.
-- `layer.sticky` is the layer of each sticky part.
+- `layer.sticky` puts the left slot of `Frame` over the content on a mobile screen.
 
 ### Screens
 
@@ -36,7 +36,7 @@ The `breakpoint` tokens name the screens. A `screen-` set changes some tokens be
 
 - Below `breakpoint.laptop`, `Frame` hides the right column.
 - Below `breakpoint.mobile`, `Frame` shows one column. The left slot stays at the top.
-- On paper, `theme/print.css` shows one column and hides the side columns.
+- On paper, `Frame` shows one column and hides the side columns. `theme/print.css` removes the padding of the page.
 - A CSS `@media` rule cannot read a CSS variable. The build writes the breakpoint values into the `@media` rules of `tokens/tokens.css`. A component that needs a `@media` rule uses the same widths.
 
 ### Space
@@ -53,8 +53,8 @@ The `breakpoint` tokens name the screens. A `screen-` set changes some tokens be
 
 ### Type
 
-- The `size.font.step-` tokens are a type scale from the golden ratio, `ratio.phi`. `step-0` is the body text.
+- The `size.font.step-` tokens are the type scale. `step-0` is the body text. Each step is a fixed value, not a calculation.
 - `size.heading.1`, `size.heading.2` and `size.heading.lead` point at the steps. `screen-mobile` makes them smaller.
-- The `size.font.` tokens with a name, for example `size.font.table` and `size.font.label`, are fixed sizes for one use.
-- `leading.text` sets the line height of the body text. The other `leading` tokens are for headings, labels and badges.
+- The `size.font.` tokens with a name, for example `size.font.table` and `size.font.sm`, are fixed sizes outside the scale. Some are for one part, and some are shared.
+- `leading.text` sets the line height of the body text, from `ratio.phi`. The other `leading` tokens set the line height of headings, side columns, labels and badges.
 - `font.sans` is the body font. `font.mono` is the font of code, labels, badges and the side columns.

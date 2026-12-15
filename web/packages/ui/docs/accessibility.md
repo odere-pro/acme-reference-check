@@ -16,11 +16,11 @@ Some readers use only a keyboard, a screen reader or a high zoom. The package gi
 
 ### Gates
 
-| Rule | Gate | Source |
-|---|---|---|
-| No serious or critical WCAG 2.2 AA issue on a page, in each mode | axe in `make web-e2e` | `web/e2e/a11y.test.ts`, see `web/e2e/AGENTS.md` |
-| Each text colour has a contrast of 4.5:1 or more on its ground, in each mode | The contrast test in `npm test` | `tokens/contrast.ts` and `tokens/contrast.test.ts` |
-| The keys and the buttons work in a browser | The behaviour test in `make web-e2e` | `web/e2e/behaviour.test.ts` |
+| Rule | Gate |
+|---|---|
+| Each text colour has a contrast of 4.5:1 or more on its ground, in the dark mode and in the light mode | The contrast test in `npm test`: `tokens/contrast.ts` and `tokens/contrast.test.ts` |
+| No serious or critical WCAG 2.2 AA issue on a page, in each mode | A site that uses the package runs axe with the WCAG 2.2 AA tags on each built page |
+| The keys and the buttons work in a browser | A site that uses the package runs a browser test on its pages |
 
 axe does not find each issue. Also do the checks below by hand on the workbench.
 
@@ -29,13 +29,13 @@ axe does not find each issue. Also do the checks below by hand on the workbench.
 - A text colour needs a contrast of 4.5:1 or more on `color.bg`, `color.surface` and `color.raised` (WCAG 1.4.3). This applies to `color.text`, `color.muted`, `color.link`, `color.accent` and the state colours `color.pass`, `color.fail`, `color.warn` and `color.neutral`. The test also checks `color.on-bar` on `color.done`.
 - `color.faint` is for lines and quiet marks only. Do not use it for text that the reader must read.
 - A mark that gives meaning needs a contrast of 3:1 or more on its ground (WCAG 1.4.11). This applies to the focus ring, a chart bar, a target line and the boundary of a control. The contrast test does not check these marks. Check them by eye in each mode.
-- The `print` set gives the colours on paper. It keeps the same contrast rule.
+- The `print` set gives the colours on paper. The contrast test does not check it. Check a change of a `print` colour by hand.
 
 ### Keyboard
 
 - Use a native element for each control: `a` for a link, `button` for an action, `progress` for a progress bar. A native element gets the focus and the keys with no script.
 - The tab order follows the order of the source. Do not set a positive `tabindex`.
-- The key `T` switches the mode (`ModeSwitch`, `behaviours/mode.ts`). The key works only with no modifier key and outside a text field (WCAG 2.1.4). The `shortcut` prop changes the key.
+- The key `T` switches the mode (`ModeSwitch`, `behaviours/mode.ts`). The key works only with no Alt, Ctrl or Meta key and outside a text field (WCAG 2.1.4). The `shortcut` prop changes the key.
 - A new one-key shortcut obeys the same rule as `T`.
 
 ### Focus

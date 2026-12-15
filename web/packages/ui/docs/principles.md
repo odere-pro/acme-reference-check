@@ -34,7 +34,7 @@ A designer can change the full look in one file. Another site can use the packag
 
 ### 4. Strict Content Security Policy
 
-- The site sends a strict CSP with each page. The workbench pages obey the same CSP. See architecture decision record (ADR) 0026.
+- The site sends a strict CSP with each page. The workbench pages of the package obey the same CSP.
 - Do not write a `style` attribute or an inline event handler.
 - A behaviour builds nodes with `createElement` and `textContent`. It does not use `innerHTML`.
 
