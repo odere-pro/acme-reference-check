@@ -22,7 +22,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `Review.astro` | The `{{review}}` widget: the FilterBar, the DataTable of the cases, one `template` with the masked note of each case, and the CSV link |
 | `cases.ts` | `bindCases`: a click, or the Enter key or the space key, on a case row shows its note in the panel under the table. A second click hides it |
 | `Evals.astro` | The `{{evals}}` widget: the DataTable of each eval metric with a Badge for each status, and the CSV link |
-| `widgets.test.ts` | The review, evals and signals widgets with the Astro Container API, the synthetic site data and a CSV mock |
+| `widgets.test.ts` | The review and evals widgets with the Astro Container API, the synthetic site data and a CSV mock |
 | `cases.dom.test.ts` | `bindCases` in happy-dom |
 | `review.test.ts` | The notes, the filters, the label and the verdict marks |
 

@@ -2,7 +2,6 @@ import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it, vi } from "vitest";
 import { withoutScope } from "../../lib/test-html";
-import Signals from "../practices/Signals.astro";
 import Evals from "./Evals.astro";
 import Review from "./Review.astro";
 import { filterLabel, spacedHead } from "./tones";
@@ -23,7 +22,7 @@ async function render(component: AstroComponentFactory): Promise<string> {
   return withoutScope(await container.renderToString(component));
 }
 
-describe("data and practices widgets", () => {
+describe("data widgets", () => {
   it("R-S4 writes the filter labels and the table head with spaces", () => {
     expect(["PASS", "FAIL", "stated_absent"].map(filterLabel)).toEqual([
       "Pass",
@@ -56,15 +55,5 @@ describe("data and practices widgets", () => {
     const html = await render(Evals);
     expect(html).toMatch(/data-tone="neutral"[^>]*>\s*REPORT/);
     expect(html).toContain("data/evals.csv");
-  });
-
-  it("R-S4 draws the signals against their targets", async () => {
-    const html = await render(Signals);
-    expect(html).toContain(
-      "Signals: the baseline of this repo against the target",
-    );
-    expect(html).toContain("Lines of a change");
-    expect(html).toContain("Baseline here");
-    expect(html).toContain("data/signals.csv");
   });
 });
