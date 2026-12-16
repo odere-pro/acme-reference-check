@@ -10,14 +10,14 @@ A check in the referral form of the GP. It lists the missing information before 
 
 ## The idea
 
-- **Business problem:** about 1 in 5 referrals comes back, because information is missing **[Brief]**. Each return costs the GP a second send and adds weeks before care.
+- **Business problem:** about 1 in 5 referrals comes back, because information is missing (source: the case brief). Each return costs the GP a second send and adds weeks before care.
 - **The product:** when the GP selects "Sign", the check reads the draft and the patient record. A card shows each missing or unclear item, with the text that proves it. The GP adds the item, or sends the referral as it is.
 - **North star metric:** the share of referrals that come back because information is missing. The baseline is 1 in 5. The goal is a fall within 3 months of use.
 - **Guard metrics:** the card comes in 2 s or less, and the check never blocks the send.
 
 ## The prototype results
 
-20 synthetic referrals, each read 5 times by a local model. "Rules alone" is the same check without the model.
+32 synthetic referrals, each read 5 times by a local model. "Rules alone" is the same check without the model.
 
 {{tiles}}
 
@@ -33,5 +33,6 @@ A check in the referral form of the GP. It lists the missing information before 
 - Synthetic referrals with labels: 20 from the input pack, with 5 held out for the test, and 12 with an injected order to the checker.
 - Each case runs 5 times on the local model, and once with rules alone.
 - Code checks each quote. The goals come from the spec. The owner sets the final bar.
-- Result: the 5 held-out cases pass. The model obeys each injected order, and code refuses its quote. The gap stays listed, but the output is `unclear`, not the label `missing`.
-- Thus on the tuning cases, the same right answer each time is below the goal of 95%. `eval/RESULTS.md` has the numbers.
+- Result: 31 of 32 cases give the same right answer in all 5 runs. The goal is 95%, and the result is 97%. The 5 held-out cases pass.
+- The 65 case-runs with an injected order keep each gap listed.
+- 1 of 160 model calls gave no usable result. The check used the rules for that call, and that case-run was wrong. `eval/RESULTS.md` has the numbers.
