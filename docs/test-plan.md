@@ -171,7 +171,7 @@ R-M11 and R-M12 trace to the eval, not to a unit test. The values come from `eva
 
 ## Mutation test
 
-`make mutation` changes the code of `validate`, `merge` and `rules` and runs the tests. The run of 2026-12-14 kills 294 of 300 mutants (98.0 %). [mutation.md](mutation.md) lists the 6 survivors. Each survivor is equivalent: no input of the check gives a different output.
+`make mutation` changes the code of `validate`, `merge` and `rules` and runs the tests. The run of 2026-12-16 kills 352 of 379 mutants (92.9 %). [mutation.md](mutation.md) lists the 27 survivors, all in `validate`. Nobody has examined each survivor yet. `src/validate/TODO.md` has the item.
 
 | Mutant | Why it is equivalent |
 |---|---|

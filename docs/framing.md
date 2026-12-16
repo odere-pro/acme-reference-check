@@ -6,7 +6,7 @@ timestamp: 2026-12-10T12:00:00Z
 
 # Idea and technical framing
 
-**Bottom line:** the referral check lists the elements that a draft GP referral does not have, before the GP sends it. The hard part is to read free text and tell "not written" from "stated absent". The riskiest assumption is that a local model can do this with quotes that code can check. The eval of 20 synthetic cases tests it.
+**Bottom line:** the referral check lists the elements that a draft GP referral does not have, before the GP sends it. The hard part is to read free text and tell "not written" from "stated absent". The riskiest assumption is that a local model can do this with quotes that code can check. The eval of 32 synthetic cases tests it.
 
 ## Which idea and why
 
@@ -37,9 +37,9 @@ Plain code cannot read this language. A model can, but a model can be wrong and 
 
 ## How the prototype tests it
 
-1. 20 synthetic referrals with labels: complete, missing, negation, implied, record only, conflict, old lab, injection and language.
+1. 32 synthetic referrals with labels: complete, missing, negation, implied, record only, conflict, old lab, injection and language.
 2. Each case runs 5 times on the local model, against a rules-only baseline. 5 cases are held out.
 3. Code checks each quote. The thresholds in `eval/thresholds.yaml` decide PASS or FAIL.
-4. A failed number stays a FAIL. The Swedish case-20 still fails, and the result says so.
+4. A failed number stays a FAIL. Each miss of the last run is in `eval/RESULTS.md`.
 
 The table below comes from `eval/RESULTS.md`. Part 8 of the site, "Data set explorer", shows each case.

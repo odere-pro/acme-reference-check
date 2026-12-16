@@ -58,7 +58,7 @@ Install 5 tools, then check a synthetic referral with the CLI or the API.
 
 ### The models you can use
 
-The file `models.yaml` lists the 4 models that the gateway can call. A benchmark ran each model on the 20 synthetic cases, 5 times. A model passes with 3 conditions:
+The file `models.yaml` lists the 4 models that the gateway can call. A benchmark of 7-8 December ran each model on the 20 synthetic cases, 5 times. A model passes with 3 conditions:
 
 - 19 of 20 cases or more with the same right answer in each run
 - 8 of 40 false alarms or less
