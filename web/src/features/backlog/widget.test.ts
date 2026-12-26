@@ -18,7 +18,7 @@ describe("backlog widget", () => {
     const html = await render(Todos);
     expect(html).toContain("<h2>The code</h2>");
     expect(html).toContain(
-      '<li class="todo"><a href="https://github.com/example/repo/blob/main/src/TODO.md" target="_blank" rel="noopener"><code>src</code></a>: Fix the <strong>parser</strong></li>',
+      '<li class="todo"><a href="https://github.com/example/repo/blob/main/src/TODO.md" target="_blank" rel="noopener" class="ui-link"><code>src</code></a>: Fix the <strong>parser</strong></li>',
     );
   });
 });

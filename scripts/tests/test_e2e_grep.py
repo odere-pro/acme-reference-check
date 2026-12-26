@@ -12,10 +12,10 @@ pytestmark = pytest.mark.req("R-S7")
     [
         None,
         [],
-        {"e2e": ["@ds:Badge"]},
-        {"full": True, "e2e": ["@ds:Badge"]},
+        {"e2e": ["@page:home"]},
+        {"full": True, "e2e": ["@page:home"]},
         {"full": False, "e2e": ["all"]},
-        {"full": False, "e2e": "@ds:Badge"},
+        {"full": False, "e2e": "@page:home"},
         {"full": False, "e2e": ["@other:x"]},
         {"full": False, "e2e": [3]},
     ],
@@ -29,10 +29,10 @@ def test_empty_list_selects_none() -> None:
 
 
 def test_tags_match_whole_tags_only() -> None:
-    grep = re.compile(e2e_grep.selection({"full": False, "e2e": ["@ds:Badge", "@page:home", "@ds:Badge"]}))
-    assert grep.search("R-S6 x @page:design @ds:Badge")
+    grep = re.compile(e2e_grep.selection({"full": False, "e2e": ["@page:docs-dx", "@page:home", "@page:docs-dx"]}))
+    assert grep.search("R-S6 x @page:docs @page:docs-dx")
     assert grep.search("R-S4 y @page:home @page:docs")
-    assert not grep.search("R-S6 z @ds:BadgeGroup")
+    assert not grep.search("R-S6 z @page:docs-dx-more")
     assert not grep.search("R-S6 z @page:home-x")
 
 

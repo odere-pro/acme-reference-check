@@ -10,7 +10,7 @@ timestamp: 2026-12-15T00:49:58Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted. [ADR 0027](0027-site-uses-ui-components-kit.md) replaces the design system package |
 | Date | 2026-12-15 |
 | Requirement | R-S4, R-S5, R-S6 |
 | Source | `web/`, `scripts/site_export.py`, `.github/workflows/pages.yml` |

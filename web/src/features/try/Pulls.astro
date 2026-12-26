@@ -1,11 +1,16 @@
 ---
-import { CopyButton } from "odere_ds";
+import CopyButton from "@odere-pro/ui-components-kit-astro/CopyButton.astro";
 import { siteData } from "../../data";
 import Markdown from "../presentation/Markdown.astro";
 import { pullCommands } from "./pulls";
 
 const { primary, others } = pullCommands(siteData.pulls);
-const copy = { label: "Copy", done: "Copied", failed: "Select the text" };
+const copy = {
+  label: "Copy",
+  done: "Copied",
+  error: "Select the text",
+  errorLabel: "Error",
+};
 ---
 
 <CopyButton {...copy}>

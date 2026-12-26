@@ -20,7 +20,7 @@ describe("try widgets", () => {
     expect(html).toContain("ollama pull model-a:4b");
     expect(html).toContain("ollama pull model-c:2b\nollama pull model-d:1b");
     expect(html).toContain("The other local models of");
-    expect(html.match(/data-ui-copy/g)).toHaveLength(2);
+    expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(2);
   });
 
   it("R-S4 splits the models into the pass table and the other table", async () => {
@@ -28,7 +28,9 @@ describe("try widgets", () => {
     expect(html).toMatch(
       /<h3 id="models-that-do-not-pass"[^>]*>Models that do not pass/,
     );
-    const [passed = "", rest = ""] = html.split("Models that do not pass");
+    const [passed = "", rest = ""] = html.split(
+      /<h3 id="models-that-do-not-pass"[^>]*>/,
+    );
     expect(passed).toContain("<code>local/model-a</code>");
     expect(passed).toContain("USD in / 1M");
     expect(passed).not.toContain("cloud/model-b");
@@ -36,8 +38,8 @@ describe("try widgets", () => {
     expect(rest.indexOf("local/model-c")).toBeLessThan(
       rest.indexOf("cloud/model-b"),
     );
-    expect(rest).toMatch(/data-tone="warn"[^>]*>\s*Too slow/);
-    expect(rest).toMatch(/data-tone="fail"[^>]*>\s*Fail/);
+    expect(rest).toMatch(/data-tone="warn"[^>]*>.*?<span>Too slow/);
+    expect(rest).toMatch(/data-tone="fail"[^>]*>.*?<span>Fail/);
     expect(rest).toContain("data/models.csv");
   });
 });

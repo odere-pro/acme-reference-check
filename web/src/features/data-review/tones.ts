@@ -1,4 +1,6 @@
-import type { BadgeTone } from "odere_ds";
+import type { BadgeProps } from "@odere-pro/ui-components-kit-core";
+
+export type BadgeTone = NonNullable<BadgeProps["tone"]>;
 
 export const RESULT_TONES: Record<string, BadgeTone> = {
   PASS: "pass",

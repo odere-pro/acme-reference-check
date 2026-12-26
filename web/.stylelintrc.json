@@ -39,10 +39,7 @@
       "customSyntax": "postcss-html"
     },
     {
-      "files": [
-        "src/features/architecture/Diagram.astro",
-        "src/features/presentation/Prose.astro"
-      ],
+      "files": ["src/features/architecture/Diagram.astro"],
       "rules": {
         "function-disallowed-list": [
           "rgb",
@@ -82,6 +79,23 @@
         "color-no-hex": null,
         "no-descending-specificity": null,
         "property-disallowed-list": ["/^(?!--diagram-)/"]
+      }
+    },
+    {
+      "files": [
+        "src/layouts/site-frame.css",
+        "src/features/architecture/diagram-colours.css"
+      ],
+      "rules": {
+        "unit-allowed-list": ["%", "fr", "s", "ms", "px"],
+        "media-feature-name-unit-allowed-list": {
+          "/^(?!width$)/": []
+        },
+        "at-rule-disallowed-list": ["supports"],
+        "declaration-property-unit-allowed-list": {
+          "/.*/": ["%", "fr", "s", "ms"]
+        },
+        "no-descending-specificity": null
       }
     }
   ]

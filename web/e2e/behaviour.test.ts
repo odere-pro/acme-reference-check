@@ -10,28 +10,27 @@ import {
   saveMode,
 } from "./mode";
 import { DIST } from "./pages";
-import { dsTag, tagsFor } from "./tags";
+import { tagsFor } from "./tags";
 import { watch } from "./watch";
 
-const home = (...names: string[]) => ({
-  tag: [...tagsFor(""), ...names.map(dsTag)],
-});
+const home = { tag: tagsFor("") };
 
 const other = (mode: Mode): Mode => (mode === "dark" ? "light" : "dark");
 
 const switchTo = (mode: Mode): RegExp => new RegExp(`Switch to ${mode} mode`);
 
 const background = (page: Page): Promise<string> =>
-  page
-    .getByRole("main")
-    .evaluate((node) => getComputedStyle(node).backgroundColor);
+  page.evaluate(() => {
+    const painted = getComputedStyle(document.documentElement);
+    return painted.backgroundColor;
+  });
 
 for (const mode of MODES) {
   const next = other(mode);
 
   test(
     `R-S4 the mode button changes the ${mode} mode of the system, and the page keeps the choice after a reload`,
-    home("ModeSwitch"),
+    home,
     async ({ page }) => {
       await page.emulateMedia({ colorScheme: mode });
       await page.goto("");
@@ -54,13 +53,16 @@ for (const mode of MODES) {
 }
 
 test(
-  "R-S4 the mode key switches the mode, but not in a text field",
-  home("ModeSwitch"),
+  "R-S4 the mode key switches the mode on the focused button only",
+  home,
   async ({ page }) => {
     await saveMode(page, "light");
     await page.goto("");
     await expectMode(page, "light");
     await pressModeKey(page);
+    await expectMode(page, "dark");
+    await modeSwitch(page).blur();
+    await page.keyboard.press("t");
     await expectMode(page, "dark");
     await page.evaluate(() => {
       const field = document.createElement("input");
@@ -82,7 +84,7 @@ const caseTable = (page: Page): Locator =>
 const caseRows = (page: Page): Locator =>
   caseTable(page)
     .getByRole("row")
-    .filter({ has: page.getByRole("cell") });
+    .filter({ has: page.getByRole("rowheader") });
 
 const chips = (page: Page): Locator =>
   page.getByRole("group", { name: "Filter" }).getByRole("button");
@@ -90,7 +92,7 @@ const chips = (page: Page): Locator =>
 const cellsOf = (page: Page): Promise<string[][]> =>
   caseRows(page).evaluateAll((rows) =>
     rows.map((row) =>
-      [...row.querySelectorAll("td")].map((cell) =>
+      [...row.querySelectorAll("th, td")].map((cell) =>
         (cell.textContent ?? "").trim(),
       ),
     ),
@@ -106,7 +108,7 @@ const csvRows = (name: string): number =>
 
 test(
   "R-S4 each case filter shows only the cases with its tag and counts them",
-  home("FilterBar", "DataTable"),
+  home,
   async ({ page }) => {
     await page.goto("");
     const heads = await caseTable(page)
@@ -154,7 +156,7 @@ test(
 
 test(
   "R-S4 a case row opens its referral and its record, and a second click closes them",
-  home("DataTable"),
+  home,
   async ({ page }) => {
     const found = await watch(page);
     await page.goto("");
@@ -192,7 +194,7 @@ const blockOf = (button: Locator): Locator =>
 
 test(
   "R-S4 each Copy button puts its command on the clipboard and says so",
-  home("CopyButton"),
+  home,
   async ({ page, context }) => {
     const found = await watch(page);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -219,7 +221,7 @@ test(
 
 test(
   "R-S4 Copy tells the reader to select the text when the clipboard refuses",
-  home("CopyButton"),
+  home,
   async ({ page }) => {
     await page.addInitScript(() => {
       navigator.clipboard.writeText = () => Promise.reject(new Error("no"));
@@ -249,7 +251,7 @@ const current = (page: Page, links: Locator): Locator =>
 
 test(
   "R-S4 the part counter, the part link, the address and the progress bar follow the scroll",
-  home("PartNav", "ProgressBar"),
+  home,
   async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("");
@@ -283,7 +285,7 @@ test(
 
 test(
   "R-S4 the contents list marks the section on the screen",
-  home("Toc"),
+  home,
   async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("");
@@ -308,7 +310,7 @@ test(
 
 test(
   "R-S4 each Download CSV link gives its data file",
-  home(),
+  home,
   async ({ page }) => {
     await page.goto("");
     const links = page.getByRole("link", { name: "Download CSV" });

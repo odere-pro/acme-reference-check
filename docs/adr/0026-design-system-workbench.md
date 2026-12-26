@@ -10,7 +10,7 @@ timestamp: 2026-12-15T09:48:04Z
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Superseded by [ADR 0027](0027-site-uses-ui-components-kit.md) |
 | Date | 2026-12-15 |
 | Requirement | R-S6 |
 | Source | `docs/adr/0025-astro-site-and-design-system.md`, `web/packages/ui/catalogue.ts`, `web/src/catalogue/Catalogue.astro` |

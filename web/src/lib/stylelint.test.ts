@@ -6,7 +6,7 @@ const WEB = join(import.meta.dirname, "..", "..");
 const PAGE = "src/pages/x.astro";
 const DIAGRAM = "src/features/architecture/Diagram.astro";
 const COLOURS = "src/features/architecture/diagram-colours.css";
-const PROSE = "src/features/presentation/Prose.astro";
+const FRAME = "src/layouts/site-frame.css";
 const REVIEW = "src/features/data-review/Review.astro";
 const MIX = "color: color-mix(in srgb, var(--ui-color-pass) 10%, transparent);";
 
@@ -80,18 +80,12 @@ describe("the Stylelint gate of the site", () => {
     ).toEqual([]);
   });
 
-  it("R-S6 keeps the package on its own rules", async () => {
-    expect(await rules("packages/ui/theme/x.css", "margin: 4px;")).toEqual([]);
-  });
-
-  it("R-S6 lets the listed files mix tokens and nothing else", async () => {
-    for (const file of [DIAGRAM, PROSE]) {
-      expect(await rules(file, MIX)).toEqual([]);
-      expect(await rules(file, "color: #fff;")).toContain("color-no-hex");
-      expect(await rules(file, "color: rgb(0 0 0);")).toContain(
-        "function-disallowed-list",
-      );
-    }
+  it("R-S6 lets the diagram mix its colours and nothing else", async () => {
+    expect(await rules(DIAGRAM, MIX)).toEqual([]);
+    expect(await rules(DIAGRAM, "color: #fff;")).toContain("color-no-hex");
+    expect(await rules(DIAGRAM, "color: rgb(0 0 0);")).toContain(
+      "function-disallowed-list",
+    );
   });
 
   it("R-S6 lets the diagram colours file set only the values of the diagram", async () => {
@@ -101,6 +95,18 @@ describe("the Stylelint gate of the site", () => {
     );
     expect(await rules(COLOURS, "--other: #ededed;")).toContain(
       "property-disallowed-list",
+    );
+  });
+
+  it("R-S6 lets the site frame use px only in a container width", async () => {
+    const css = (value: string) =>
+      sheet(
+        FRAME,
+        `@container x (width < 880px) {\n  .x {\n    ${value}\n  }\n}\n`,
+      );
+    expect(await css("width: 100%;")).toEqual([]);
+    expect(await css("margin: 4px;")).toContain(
+      "declaration-property-unit-allowed-list",
     );
   });
 

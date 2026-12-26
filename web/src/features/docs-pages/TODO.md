@@ -10,5 +10,5 @@ timestamp: 2026-12-15T02:02:03Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Render the docs pages with DocLayout and Toc, and remove the plain navigation of `src/pages/docs/[...slug].astro` | The layouts come with a later card of the Astro plan of ADR 0025. `web/packages/ui/index.ts` does not export them yet | developer |
+| Add a contents list to the docs pages | `src/pages/docs/[...slug].astro` uses the Frame with the list of docs on the left. The right column is empty | developer |
 | Link a doc to its docs page, not to GitHub | `src/lib/repo-links.ts` links each repo file to GitHub, also a doc that has a docs page | owner |

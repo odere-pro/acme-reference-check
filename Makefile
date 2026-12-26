@@ -17,7 +17,7 @@ SAFE_ENV := env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY -u OPENROUTER_API_KEY -u 
 .PHONY: help setup fmt lint type test test-run test-fast test-model bench probe check diagrams \
         lint-code lint-tests lint-style lint-structure lint-layers pii-scan secrets docs slice-check mutation \
         route regcheck verify-changed privacy-check lint-frontmatter lint-context eval eval-check label-check test-hash ai-inventory demo-check api run \
-        bundle trace web-setup web-build web-lint web-test web-verify web-data web-pack-check web-e2e ds-serve ds
+        bundle trace web-setup web-build web-lint web-test web-verify web-data web-e2e
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-15s %s\n", $$1, $$2}'
@@ -188,21 +188,12 @@ web-e2e: web-build ## Playwright: axe, the CSP and Trusted Types check, the beha
 	pnpm --dir web run e2e $(E2E_ARGS)
 
 .PHONY: web-e2e-changed
-web-e2e-changed: ## Playwright on the @page: and @ds: tags of out/plan.json: all when the plan is full or missing, none when it selects no tag
+web-e2e-changed: ## Playwright on the @page: tags of out/plan.json: all when the plan is full or missing, none when it selects no tag
 	@sel="$$($(UV) python scripts/e2e_grep.py out/plan.json)"; \
 	if [ "$$sel" = "none" ]; then echo "no e2e test selected"; \
 	else $(MAKE) --no-print-directory web-build && \
 	  if [ "$$sel" = "all" ]; then pnpm --dir web run e2e $(E2E_ARGS); \
 	  else echo "e2e grep: $$sel"; pnpm --dir web exec playwright test --grep "$$sel" $(E2E_ARGS); fi; fi
-
-ds-serve: web-data ## Build the site, serve web/dist on 127.0.0.1 and build again after a change: make ds-serve ARGS="--once"
-	node web/packages/ui/cli/cli-serve.ts $(ARGS)
-
-ds: ## The ds command of odere_ds on web/src: make ds ARGS="list", ARGS="show Badge --json", ARGS="check". See web/packages/ui/cli/AGENTS.md
-	@cd web && node packages/ui/cli/cli-ds.ts $(ARGS)
-
-web-pack-check: ## Pack odere_ds and build a fixture app against the tarball only
-	bash scripts/web_pack_check.sh
 
 .PHONY: hooks
 hooks: ## Install the git hooks of lefthook.yml in this clone: pre-commit lints the staged files, pre-push runs make verify

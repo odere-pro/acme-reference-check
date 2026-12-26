@@ -86,7 +86,7 @@ describe("data review", () => {
       { type: "text", value: "x" },
     ];
     expect(html(markVerdicts(nodes))).toBe(
-      '<tr><td class="good">0.950 <span class="badge PASS">PASS</span></td><td class="bad">0.900 <span class="badge FAIL">FAIL</span></td><td>pass_k</td></tr>x',
+      '<tr><td>0.950 <span class="badge PASS">PASS</span></td><td>0.900 <span class="badge FAIL">FAIL</span></td><td>pass_k</td></tr>x',
     );
   });
 });

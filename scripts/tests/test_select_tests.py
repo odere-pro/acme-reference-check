@@ -96,10 +96,8 @@ def test_a_script_that_imports_the_change_selects_its_tests(tree: Selector) -> N
 
 
 def test_a_web_file_sets_vitest_and_its_e2e_tags(tree: Selector) -> None:
-    assert plan_of(tree, "web/packages/ui/components/Badge/Badge.astro")["e2e"] == ["@ds:Badge"]
-    assert plan_of(tree, "web/packages/ui/layouts/Frame/Frame.astro")["e2e"] == ["@ds:Frame"]
     assert plan_of(tree, "web/src/pages/index.astro")["e2e"] == ["@page:home"]
-    plan = plan_of(tree, "web/src/lib/url.ts", "web/packages/ui/components/Badge/x.ts")
+    plan = plan_of(tree, "web/src/lib/url.ts", "web/src/pages/index.astro")
     assert plan["vitest"] and plan["e2e"] == ["all"] and plan["python"] == []
 
 

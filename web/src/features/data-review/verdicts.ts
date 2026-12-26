@@ -19,10 +19,8 @@ export function markVerdicts(nodes: UiNode[]): UiNode[] {
       attrs: { class: `badge ${verdict}` },
       children: [{ type: "text", value: verdict }],
     };
-    const tone = verdict === "PASS" ? "good" : "bad";
     return {
       ...node,
-      attrs: { ...node.attrs, class: tone },
       children: [{ type: "text", value: `${value} ` }, badge],
     };
   });

@@ -10,7 +10,7 @@ timestamp: 2026-12-15T01:47:57Z
 
 ## Why
 
-Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of the design system package. The reference tables are Markdown on purpose. The Table component of `odere_ds` takes text cells only. These tables need code cells and links to repo files.
+Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of `ui-components-kit`. The reference tables are Markdown on purpose. These tables need code cells and links to repo files, and Markdown gives both.
 
 ## How
 

@@ -1,4 +1,0 @@
-- main:
-  - heading "CodeCopy" [level=1]
-  - text: npm run build
-  - button "Copy"

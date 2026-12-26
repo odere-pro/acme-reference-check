@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-PREFIXES = ("@page:", "@ds:")
+PREFIX = "@page:"
 
 
 def selection(plan: object) -> str:
@@ -15,7 +15,7 @@ def selection(plan: object) -> str:
     tags = plan.get("e2e")
     if not isinstance(tags, list) or tags == ["all"]:
         return "all"
-    if not all(isinstance(tag, str) and tag.startswith(PREFIXES) for tag in tags):
+    if not all(isinstance(tag, str) and tag.startswith(PREFIX) for tag in tags):
         return "all"
     if not tags:
         return "none"

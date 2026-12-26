@@ -36,15 +36,17 @@ describe("data widgets", () => {
 
   it("R-S4 shows the cases with the filters, the status badges and one masked note for each case", async () => {
     const html = await render(Review);
-    expect(html).toContain('data-target="review-cases"');
-    expect(html).toContain('data-count="{shown} of {total} cases"');
-    expect(html).toContain('data-value aria-pressed="true">All');
-    expect(html).toMatch(/data-value="stated_absent"[^>]*>stated absent/);
-    expect(html).toContain('<tr data-tags="FAIL conflict">');
-    expect(html).toMatch(/data-tone="warn"[^>]*>\s*stated_absent/);
+    expect(html).toContain('data-table="review-cases"');
+    expect(html).toContain('data-count="{shown} of {total} {caption}"');
+    expect(html).toContain('aria-pressed="true" data-value>');
+    expect(html).toMatch(
+      /data-value="stated_absent"[^>]*><span data-part="label">stated absent/,
+    );
+    expect(html).toContain('<tr data-values="FAIL conflict">');
+    expect(html).toMatch(/data-tone="warn"[^>]*>.*?<span>stated_absent/);
     expect(html).toContain('<template id="note-case-01">');
     expect(html).toContain(
-      "<blockquote>Referral to cardiology for [NAME-1].</blockquote>",
+      '<blockquote class="ui-quote">Referral to cardiology for [NAME-1].</blockquote>',
     );
     expect(html).toContain("<li>Drug A 5 mg (active)</li>");
     expect(html).toContain("<li>lab-1, 2026-01-02</li>");
@@ -57,7 +59,7 @@ describe("data widgets", () => {
 
   it("R-S4 shows each eval metric with a badge and the CSV link", async () => {
     const html = await render(Evals);
-    expect(html).toMatch(/data-tone="neutral"[^>]*>\s*REPORT/);
+    expect(html).toMatch(/data-tone="neutral"[^>]*><span>REPORT/);
     expect(html).toContain("data/evals.csv");
   });
 });

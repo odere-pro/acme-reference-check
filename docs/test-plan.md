@@ -193,7 +193,7 @@ The selector reads the files that changed between `BASE` and the working tree. I
 | Step | Changed file | Selected tests |
 |---|---|---|
 | 1 | A global file of `full` in `[select]` of `devkit.toml`, for example `pyproject.toml`, `uv.lock`, a `conftest.py`, the `Makefile` or `.github/**` | The full suite |
-| 2 | A file in `web/` | The Vitest tests and the e2e tags of the file: `@ds:<Name>` for a component or a layout of `web/packages/ui/`, `@page:home` for the home page, all e2e tests for other web files |
+| 2 | A file in `web/` | The Vitest tests and the e2e tags of the file: `@page:home` for the home page, all e2e tests for other web files |
 | 3 | A file in a tests folder | That test file. Another file in the folder selects the full folder. A test with the pytest mark `eval` and a file in `eval/tests/` select no test |
 | 4 | A Python module in `src/` or `scripts/` | Each tests folder that imports the module or a module that imports it. The import graph of `src/` comes from `grimp` |
 | 5 | A path of `rules` in `[select]` of `devkit.toml` | The tests, the Vitest flag and the e2e tags of the first rule that matches. The `modules` of a rule go through the import graph of step 4 |
@@ -212,7 +212,7 @@ The selector reads the files that changed between `BASE` and the working tree. I
 | `full` | `true` when the full suite runs |
 | `python` | The pytest paths: tests folders or test files. When `full` is `true`, it lists each tests folder except `eval/tests` |
 | `vitest` | `true` when the Vitest tests of `web/` run |
-| `e2e` | The Playwright tags `@page:<slug>` and `@ds:<Name>`, `["all"]` for all e2e tests, or `[]` for no e2e test |
+| `e2e` | The Playwright tags `@page:<slug>`, `["all"]` for all e2e tests, or `[]` for no e2e test |
 | `reasons` | One row for each changed file: `path`, `rule` (the step that matched) and `selects` (what the file selected) |
 | `base` | The git reference of the compare |
 

@@ -1,5 +1,11 @@
 ---
+import Badge from "@odere-pro/ui-components-kit-astro/Badge.astro";
+import "@odere-pro/ui-components-kit-css/components/link.css";
+import "@odere-pro/ui-components-kit-css/components/list.css";
+import "@odere-pro/ui-components-kit-css/components/quote.css";
+import "@odere-pro/ui-components-kit-css/components/table.css";
 import type { UiNode } from "../../lib/nodes";
+import { RESULT_TONES } from "../data-review/tones";
 import Widget from "./Widget.astro";
 
 type Props = { nodes: UiNode[] };
@@ -15,17 +21,44 @@ const VOID = new Set([
   "track",
   "wbr",
 ]);
+const KIT: Record<string, string> = {
+  a: "ui-link",
+  blockquote: "ui-quote",
+  ol: "ui-list",
+  ul: "ui-list",
+};
+const classOf = (tag: string, own: string | true | undefined) =>
+  [KIT[tag], own].filter((name) => typeof name === "string").join(" ") ||
+  undefined;
+const badgeOf = (node: UiNode): string | undefined => {
+  if (node.type !== "element" || node.tag !== "span") return undefined;
+  const [kind, value] = String(node.attrs["class"] ?? "").split(" ");
+  return kind === "badge" ? value : undefined;
+};
 ---
 
 {nodes.map((node) => {
   if (node.type === "text") return node.value;
   if (node.type === "widget")
     return <Widget name={node.name} arg={node.arg} caption={node.caption} />;
+  const badge = badgeOf(node);
+  if (badge !== undefined)
+    return <Badge label={badge} tone={RESULT_TONES[badge] ?? "neutral"} />;
   const Tag = node.tag;
   if (VOID.has(node.tag)) return <Tag {...node.attrs} />;
+  const name = classOf(node.tag, node.attrs["class"]);
+  const kit = name === undefined ? {} : { class: name };
   const focus = node.tag === "pre" ? { tabindex: "0" } : {};
+  if (node.tag === "table")
+    return (
+      <div class="ui-table" role="group" aria-label="Table" tabindex="0">
+        <table {...node.attrs}>
+          <Astro.self nodes={node.children} />
+        </table>
+      </div>
+    );
   return (
-    <Tag {...node.attrs} {...focus}>
+    <Tag {...node.attrs} {...focus} {...kit}>
       <Astro.self nodes={node.children} />
     </Tag>
   );

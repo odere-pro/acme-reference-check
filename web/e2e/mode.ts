@@ -3,8 +3,8 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export const MODES = ["dark", "light"] as const;
 export type Mode = (typeof MODES)[number];
 
-const ATTRIBUTE = "data-theme";
-const STORAGE_KEY = "theme";
+const ATTRIBUTE = "data-mode";
+const STORAGE_KEY = "odere-pro-mode";
 const KEY = "t";
 
 export const saveMode = async (page: Page, mode: Mode): Promise<void> => {
@@ -21,4 +21,4 @@ export const modeSwitch = (page: Page): Locator =>
   page.getByRole("button", { name: /(Dark|Light): / });
 
 export const pressModeKey = (page: Page): Promise<void> =>
-  page.keyboard.press(KEY);
+  modeSwitch(page).press(KEY);

@@ -1,13 +1,13 @@
 ---
-import {
-  ModeSwitch,
-  Part,
-  PartNav,
-  ProgressBar,
-  Section,
-  Toc,
-  Frame as UiFrame,
-} from "odere_ds";
+import Kicker from "@odere-pro/ui-components-kit-astro/Kicker.astro";
+import ModeSwitch from "@odere-pro/ui-components-kit-astro/ModeSwitch.astro";
+import Part from "@odere-pro/ui-components-kit-astro/Part.astro";
+import PartNav from "@odere-pro/ui-components-kit-astro/PartNav.astro";
+import ProgressBar from "@odere-pro/ui-components-kit-astro/ProgressBar.astro";
+import Section from "@odere-pro/ui-components-kit-astro/Section.astro";
+import Toc from "@odere-pro/ui-components-kit-astro/Toc.astro";
+import UiFrame from "@odere-pro/ui-components-kit-astro/Frame.astro";
+import "@odere-pro/ui-components-kit-css/components/markdown.css";
 import { siteData } from "../data";
 import { homeParts } from "../features/presentation/home";
 import Nodes from "../features/presentation/Nodes.astro";
@@ -17,6 +17,11 @@ import Frame from "../layouts/Frame.astro";
 const TITLE = "Referral completeness check";
 const BRAND = "Referral gap check";
 const parts = await homeParts();
+const navParts = parts.map(({ id, number, label }) => ({
+  id,
+  number,
+  label: label.replace(`${number} `, ""),
+}));
 const first = parts[0]?.id ?? "";
 ---
 
@@ -27,18 +32,19 @@ const first = parts[0]?.id ?? "";
         <a href={`#${first}`}>{BRAND}</a>
         <p class="label">Prototype. Synthetic data only.</p>
       </div>
-      <PartNav label="Parts" counter="Part {part} of {total}" parts={parts}>
-        <ProgressBar
-          value={0}
-          label="Part of the page read"
-          text="0%"
-          template="{percent}%"
-        />
-      </PartNav>
+      <PartNav label="Parts" parts={navParts} />
+      <ProgressBar
+        value={0}
+        label="Part of the page read"
+        text="0%"
+        template="{percent}%"
+        detail={`Part 1 of ${parts.length}`}
+        detailTemplate="Part {part} of {total}"
+      />
       <div class="foot">
         <p class="author">
           {siteData.author.links.map((link) => (
-            <a href={link.url} target="_blank" rel="noopener">
+            <a class="ui-link" href={link.url} target="_blank" rel="noopener">
               {link.name}
             </a>
           ))}
@@ -54,6 +60,7 @@ const first = parts[0]?.id ?? "";
     <Prose>
       {parts.map((part) => (
         <Part
+          class="ui-markdown"
           id={part.id}
           number={part.number}
           kicker={part.kicker}
@@ -70,6 +77,7 @@ const first = parts[0]?.id ?? "";
       ))}
     </Prose>
     <Fragment slot="right">
+      <Kicker text="In this part" aria-hidden="true" />
       {parts.map((part) => (
         <Toc part={part.number} label="In this part" items={part.sections} />
       ))}
@@ -80,36 +88,26 @@ const first = parts[0]?.id ?? "";
 <style>
   .brand a {
     color: var(--ui-color-text);
-    font: var(--ui-font-weight-semibold) var(--ui-size-font-step-0) /
-      var(--ui-leading-snug) var(--ui-font-sans);
+    font-weight: var(--ui-type-h4-weight);
     text-decoration: none;
   }
   .label {
-    margin: var(--ui-gap-6) 0 0;
+    margin: var(--ui-space-2) 0 0;
     color: var(--ui-color-muted);
-    font-size: var(--ui-size-font-label);
-    text-transform: uppercase;
-    letter-spacing: var(--ui-tracking-caps);
-  }
-  :global([data-ui-progress]) {
-    margin-top: auto;
+    font-size: var(--ui-type-small-size);
+    line-height: var(--ui-type-small-line-height);
   }
   .foot {
     display: flex;
-    flex-direction: column;
-    gap: var(--ui-space-1);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
   }
   .author {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ui-gap-4) var(--ui-gap-16);
+    gap: var(--ui-space-2) var(--ui-space-4);
     margin: 0;
-  }
-  .author a {
-    color: var(--ui-color-muted);
-    text-decoration: none;
-  }
-  .author a:hover {
-    color: var(--ui-color-accent);
   }
 </style>
