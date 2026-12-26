@@ -40,6 +40,6 @@ describe("try widgets", () => {
     );
     expect(rest).toMatch(/data-tone="warn"[^>]*>.*?<span>Too slow/);
     expect(rest).toMatch(/data-tone="fail"[^>]*>.*?<span>Fail/);
-    expect(rest).toContain("data/models.csv");
+    expect(html).not.toContain(".csv");
   });
 });

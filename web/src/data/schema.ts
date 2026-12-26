@@ -81,14 +81,6 @@ export const schemas = {
       baseline_misses: decimal,
     }),
   ),
-  cases: z.array(
-    z.strictObject({
-      id: caseId,
-      split: z.enum(["dev", "test"]),
-      tag: text,
-      elements_not_present: decimal,
-    }),
-  ),
   latency: z
     .array(z.strictObject({ step: text.min(1), budget_s: decimal.min(1) }))
     .min(1),

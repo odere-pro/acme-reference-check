@@ -23,8 +23,7 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `markdown.ts` | `markdownNodes` renders Markdown to nodes with the repo links of `web/src/lib/markdown.ts`. `inlineNodes` removes the one paragraph around a short text |
 | `Markdown.astro` | Renders a Markdown text of the site data as nodes, with no `set:html` |
 | `Prose.astro` | The block around the part text. It styles the code blocks and the questions and answers of the FAQ. The other styles come from `ui-components-kit` |
-| `Source.astro` | The "Download CSV" link of one CSV file of the site data |
-| `markdown.test.ts` | The repo links, the inline text, the prose block and the CSV link |
+| `markdown.test.ts` | The repo links, the inline text and the prose block |
 | `home.ts` | `homeParts` reads each part in the order of the `parts` site data. It gives the kicker, the title, the lead, the text before the first `h2`, and one section for each `h2`. It expands `{{faq}}`, `{{todos}}` and `{{sidecar}}` to nodes first, because their `h2` headings are sections. It gives each part, section, `h3` and `h4` a unique id, as the old page did |
 | `home.test.ts` | The ids, the sections and the parts of `home.ts` |
 | `diagrams.test.ts` | The `web/src/pages/diagrams/[name].svg.ts` page: the static paths of `docs/diagrams/` and the SVG response |

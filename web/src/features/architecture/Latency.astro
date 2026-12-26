@@ -1,7 +1,6 @@
 ---
 import BarChart from "@odere-pro/ui-components-kit-astro/BarChart.astro";
 import { siteData } from "../../data";
-import Source from "../presentation/Source.astro";
 import { latencyProps } from "./latency";
 
 const { steps, target, measured } = latencyProps(
@@ -25,4 +24,3 @@ const texts = {
   unit="s"
   texts={texts}
 />
-<Source name="latency" />

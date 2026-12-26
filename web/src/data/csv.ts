@@ -4,7 +4,7 @@ const files = import.meta.glob<string>("./*.csv", {
   import: "default",
 });
 
-export const csvFiles: Record<string, string> = Object.fromEntries(
+const csvFiles: Record<string, string> = Object.fromEntries(
   Object.entries(files).map(([path, text]) => [path.slice(2, -4), text]),
 );
 

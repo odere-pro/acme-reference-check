@@ -12,7 +12,7 @@ def names(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
     dist = tmp_path_factory.mktemp("dist")
     (dist / "data").mkdir()
     (dist / "index.html").write_text("<!doctype html>", encoding="utf-8")
-    (dist / "data" / "evals.csv").write_text("suite\n", encoding="utf-8")
+    (dist / "data" / "evals.json").write_text("[]\n", encoding="utf-8")
     out = tmp_path_factory.mktemp("bundle") / "bundle.zip"
     listed = bundle("HEAD", out, dist=dist)
     with zipfile.ZipFile(out) as zipped:
@@ -21,7 +21,7 @@ def names(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
 
 
 def test_the_bundle_holds_the_cases_the_results_and_the_site(names: list[str]) -> None:
-    for name in ("eval/cases.yaml", "eval/RESULTS.md", "web/dist/index.html", "web/dist/data/evals.csv"):
+    for name in ("eval/cases.yaml", "eval/RESULTS.md", "web/dist/index.html", "web/dist/data/evals.json"):
         assert name in names
     assert any(name.startswith("data/synthetic/") for name in names)
 

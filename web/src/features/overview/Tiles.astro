@@ -1,7 +1,6 @@
 ---
 import StatTiles from "@odere-pro/ui-components-kit-astro/StatTiles.astro";
 import { siteData } from "../../data";
-import Source from "../presentation/Source.astro";
 import { tiles } from "./tiles";
 
 const shown = tiles(siteData.key, siteData.evals).map((tile) => ({
@@ -13,4 +12,3 @@ const shown = tiles(siteData.key, siteData.evals).map((tile) => ({
 ---
 
 <StatTiles tiles={shown} />
-<Source name="key" />
