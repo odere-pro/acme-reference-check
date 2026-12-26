@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { expectMode, saveMode } from "./mode";
 import { tagsFor } from "./tags";
 
 const FOLDER = join(import.meta.dirname, "..", "..", "docs", "diagrams");
@@ -54,11 +55,11 @@ for (const path of pages) {
     `R-S4 /${path} draws each diagram with no light colour in dark mode`,
     { tag: tagsFor(path) },
     async ({ page }) => {
-      await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+      await saveMode(page, "dark");
       await page.goto(path);
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await expectMode(page, "dark");
       await expect(page.locator('img[src*="diagrams"]')).toHaveCount(0);
-      const svgs = page.locator(".diagram svg");
+      const svgs = page.locator('[id^="figure-"] svg');
       expect(await svgs.count()).toBeGreaterThan(0);
       const colours = await svgs.evaluateAll((roots) =>
         roots.flatMap((root) =>

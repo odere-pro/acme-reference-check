@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { eachPage, watch } from "./pages";
+import { modeSwitch } from "./mode";
+import { eachPage } from "./pages";
 import { tagsFor } from "./tags";
+import { watch } from "./watch";
 
 eachPage((path) => {
   test(
@@ -10,8 +12,8 @@ eachPage((path) => {
       const found = await watch(page);
       await page.goto(path);
       await page.waitForLoadState("networkidle");
-      await page.keyboard.press("t");
-      for (const button of await page.locator("[data-value]").all())
+      for (const button of await modeSwitch(page).all()) await button.click();
+      for (const button of await page.locator("button[aria-pressed]").all())
         await button.click();
       expect(found.problems).toEqual([]);
     },

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { watch } from "./pages";
 import { dsTag, tagsFor } from "./tags";
+import { watch } from "./watch";
 
 for (const path of ["design/", ""]) {
   test(
