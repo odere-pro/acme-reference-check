@@ -15,6 +15,7 @@ import { docImages } from "../../features/docs-pages/images";
 import Nodes from "../../features/presentation/Nodes.astro";
 import Prose from "../../features/presentation/Prose.astro";
 import Frame from "../../layouts/Frame.astro";
+import SideColumns from "../../layouts/SideColumns.astro";
 import { markdownRenderer } from "../../lib/markdown";
 import { toNodes } from "../../lib/nodes";
 import { kindIn, repoRoot } from "../../lib/repo-files";
@@ -63,6 +64,7 @@ const nodes = docImages(
 ---
 
 <Frame title={link.title}>
+  <SideColumns sides={["left"]} />
   <UiFrame leftLabel="Docs" rightLabel="Outline">
     <nav class="docs" slot="left" aria-label="Docs">
       {groups.map((group) => (

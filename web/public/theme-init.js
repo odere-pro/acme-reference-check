@@ -17,3 +17,15 @@ try {
 } catch {
   delete root.dataset.mode;
 }
+
+try {
+  for (const side of ["left", "right"]) {
+    const share = localStorage.getItem(`site-${side}-share`);
+    if (share !== null && /^(\d{1,2}|100)$/.test(share))
+      root.style.setProperty(`--site-${side}-share`, String(share / 100));
+    if (localStorage.getItem(`site-${side}-closed`) === "true")
+      root.dataset[`${side}Closed`] = "";
+  }
+} catch {
+  delete root.dataset.leftClosed;
+}

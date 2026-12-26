@@ -13,6 +13,7 @@ import { homeParts } from "../features/presentation/home";
 import Nodes from "../features/presentation/Nodes.astro";
 import Prose from "../features/presentation/Prose.astro";
 import Frame from "../layouts/Frame.astro";
+import SideColumns from "../layouts/SideColumns.astro";
 
 const TITLE = "Referral completeness check";
 const BRAND = "Referral gap check";
@@ -26,6 +27,7 @@ const first = parts[0]?.id ?? "";
 ---
 
 <Frame title={TITLE}>
+  <SideColumns sides={["left", "right"]} />
   <UiFrame leftLabel="Parts" rightLabel="Sections of this part">
     <Fragment slot="left">
       <div class="brand">

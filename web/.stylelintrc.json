@@ -84,6 +84,7 @@
     {
       "files": [
         "src/layouts/site-frame.css",
+        "src/layouts/side-columns.css",
         "src/features/architecture/diagram-colours.css"
       ],
       "rules": {

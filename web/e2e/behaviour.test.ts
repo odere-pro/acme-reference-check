@@ -368,3 +368,68 @@ test(
     ]);
   },
 );
+
+test(
+  "R-S6 a side column changes its width and closes, and the page keeps both after a reload",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 900 });
+    await page.goto("");
+    const main = page.getByRole("main");
+    const width = async (): Promise<number> =>
+      (await main.boundingBox())?.width ?? 0;
+    const edge = page.getByRole("separator", {
+      name: "Width of the left column",
+    });
+    const first = await width();
+    expect(first / 1700).toBeGreaterThan(0.7);
+
+    const box = await edge.boundingBox();
+    if (!box) throw new Error("the edge has no box");
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, 500);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, 500, { steps: 4 });
+    await page.mouse.up();
+    const dragged = await width();
+    expect(Math.abs(first - dragged - 60)).toBeLessThan(3);
+
+    await edge.press("Home");
+    const wide = await width();
+    expect(wide).toBeGreaterThan(first);
+    await edge.click({ position: { x: box.width / 2, y: 300 } });
+    expect(await width()).toBeLessThan(wide);
+    await edge.press("Home");
+
+    for (const side of ["left", "right"]) {
+      const toggle = page.getByRole("button", {
+        name: `Show the ${side} column`,
+      });
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    }
+    await expect(partLinks(page)).toHaveCount(0);
+    const closed = await width();
+    expect(closed).toBeGreaterThan(wide + 300);
+
+    await page.reload();
+    expect(await width()).toBe(closed);
+    await page.getByRole("button", { name: "Show the left column" }).click();
+    await page.getByRole("button", { name: "Show the right column" }).click();
+    expect(await width()).toBe(wide);
+  },
+);
+
+test(
+  "R-S6 a narrow page has no control of the side columns and shows the parts, also when the column is closed",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    await page.getByRole("button", { name: "Show the left column" }).click();
+    await page.setViewportSize({ width: 700, height: 900 });
+    await expect(page.getByRole("separator")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /column/ })).toHaveCount(0);
+    await expect(partLinks(page).first()).toBeVisible();
+  },
+);

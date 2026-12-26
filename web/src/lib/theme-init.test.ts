@@ -10,18 +10,24 @@ const SCRIPT = readFileSync(
 interface Root {
   classes: string[];
   dataset: Record<string, string>;
+  styles: Record<string, string>;
 }
 
 function run(
   stored: Record<string, string>,
   getItem = (key: string): string | null => stored[key] ?? null,
 ): Root {
-  const root: Root = { classes: [], dataset: {} };
+  const root: Root = { classes: [], dataset: {}, styles: {} };
   runInNewContext(SCRIPT, {
     document: {
       documentElement: {
         classList: { add: (name: string) => root.classes.push(name) },
         dataset: root.dataset,
+        style: {
+          setProperty: (name: string, value: string) => {
+            root.styles[name] = value;
+          },
+        },
       },
     },
     localStorage: {
@@ -66,5 +72,24 @@ describe("theme-init", () => {
     });
     expect(root.classes).toEqual(["js"]);
     expect(root.dataset).toEqual({});
+  });
+
+  it("R-S6 applies the saved width and state of each side column", () => {
+    const root = run({
+      "site-left-share": "55",
+      "site-right-share": "100",
+      "site-left-closed": "false",
+      "site-right-closed": "true",
+    });
+    expect(root.styles).toEqual({
+      "--site-left-share": "0.55",
+      "--site-right-share": "1",
+    });
+    expect(root.dataset).toEqual({ rightClosed: "" });
+  });
+
+  it("R-S6 ignores a saved width that is not a number from 0 to 100", () => {
+    for (const share of ["", "-1", "101", "1e2", "wide"])
+      expect(run({ "site-left-share": share }).styles).toEqual({});
   });
 });
