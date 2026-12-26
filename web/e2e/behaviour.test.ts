@@ -283,6 +283,38 @@ test(
   },
 );
 
+for (const width of [1280, 700]) {
+  test(
+    `R-S6 the current part has no line, and its text does not move, at ${width} px`,
+    home,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("");
+      const links = partLinks(page);
+      await expect(current(page, links)).toHaveCount(1);
+      const looks = await links.evaluateAll((nodes) =>
+        nodes.slice(0, 2).map((node) => {
+          const style = getComputedStyle(node);
+          return {
+            line: style.borderInlineStartWidth,
+            padding: style.paddingInlineStart,
+            margin: style.marginInlineStart,
+            isCurrent: node.hasAttribute("aria-current"),
+            color: style.color,
+          };
+        }),
+      );
+      const [first, second] = looks;
+      expect([first?.isCurrent, second?.isCurrent]).toEqual([true, false]);
+      expect(first?.line).toBe("0px");
+      expect(first?.padding).toBe(second?.padding);
+      expect(first?.margin).toBe(second?.margin);
+      expect(first?.color).not.toBe(second?.color);
+    },
+  );
+}
+
 test(
   "R-S4 the contents list marks the section on the screen",
   home,

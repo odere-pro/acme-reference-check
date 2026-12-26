@@ -2,6 +2,11 @@
   --site-bar: calc(var(--ui-space-9) + var(--ui-space-6));
 }
 
+.ui-frame > [data-slot="left"] > .ui-part-nav .ui-link[aria-current] {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
 @container ui-frame (width >= 880px) {
   .ui-frame > [data-slot="left"] {
     display: flex;
@@ -46,6 +51,11 @@
   .ui-frame > [data-slot="left"] > .ui-part-nav > ol > li {
     flex: none;
     min-block-size: 0;
+  }
+
+  .ui-frame > [data-slot="left"] > .ui-part-nav .ui-link[aria-current] {
+    padding-inline-start: var(--ui-space-2);
+    margin-inline-start: calc(-1 * var(--ui-space-2));
   }
 
   .ui-frame > main {
