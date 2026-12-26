@@ -192,14 +192,14 @@ importers:
         specifier: 7.4.0
         version: 7.4.0
       '@odere-pro/ui-components-kit-astro':
-        specifier: 0.4.0
-        version: 0.4.0(astro@7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1))
+        specifier: 0.5.0
+        version: 0.5.0(astro@7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1))
       '@odere-pro/ui-components-kit-core':
-        specifier: 0.4.0
-        version: 0.4.0
+        specifier: 0.5.0
+        version: 0.5.0
       '@odere-pro/ui-components-kit-css':
-        specifier: 0.4.0
-        version: 0.4.0
+        specifier: 0.5.0
+        version: 0.5.0
       astro:
         specifier: 7.5.1
         version: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1)
@@ -273,7 +273,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.3(@types/node@26.6.12)(yaml@2.9.1))
-
 
 packages:
 
@@ -928,30 +927,30 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
 
-  '@odere-pro/ui-components-kit-astro@0.4.0':
-    resolution: {integrity: sha512-z3LqCyNJZg5kfoxPnzQUQIVwJVcgh1wIW258KiDxRqa6irn+UexkbW5O+qiAHdoemmaNpoDAcEkVwRBYyKBUwg==}
+  '@odere-pro/ui-components-kit-astro@0.5.0':
+    resolution: {integrity: sha512-uhMf/qkL5E5niRUYanlJGxsVFsirrB40Up6YWG8dOphjfeI4u/xJ/7mUg8QbjK4UZvCp7Xa0qRWc+qd8xNttEQ==}
     engines: {node: '>=22'}
     peerDependencies:
       astro: ^7.0.0
 
-  '@odere-pro/ui-components-kit-core@0.4.0':
-    resolution: {integrity: sha512-KwXn+EZKx1mUGNgETi/cneTPt6b4Ws62CD0tmnwFtm3YDrTJcibD/ItK98+zctdZc+26qLg4RHykOm7+3o3jRA==}
+  '@odere-pro/ui-components-kit-core@0.5.0':
+    resolution: {integrity: sha512-kR7jFel1DhnaP9YfKdmlDXqv/yM0UtIASIN+UDTpb6QBs9VP7YuvUPQC0OPxdnTe20BzNv5AxR7vZO9fm6skdQ==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-css@0.4.0':
-    resolution: {integrity: sha512-l15/kBRL0hBjZwAl4soYXCBf/MjHFr1BBHduul05UbSzm+CbpkFzG46YzSZg3LE4IChy3SHSbQKVyCKztf7lMw==}
+  '@odere-pro/ui-components-kit-css@0.5.0':
+    resolution: {integrity: sha512-CuvfYAbHZ10rR7Xj7j/jOU46/vXD/cQH4BZyY3DsDOSqXWYd8r0IYr0if7W0RnFDS9mxOvffbOfrDqzW7DVZIQ==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-icons@0.4.0':
-    resolution: {integrity: sha512-ZtwWUCAcJjytcNjjxytPA2alBISrwvr3DiJhd7sfrfuJbjvNo1gHss6Ema3KyRXo6eJ/bH+bPKnj2vXw/M0UQg==}
+  '@odere-pro/ui-components-kit-icons@0.5.0':
+    resolution: {integrity: sha512-LutIcyJCAduFXs56fCCQYlk2WvvDvT1Ig2+jN5sRZdte6kKYJakgl+4PQIIDHohm81A2ihf72zmf3iGMIqvo5A==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-markdown@0.4.0':
-    resolution: {integrity: sha512-o17JZ4lcZCdGAUICD+K87A4gu5JZNrM71QllhWOWUbWMfMsQG05eD1vSQLETOvrmnqMBBua+HXb8uaxpKPnOtQ==}
+  '@odere-pro/ui-components-kit-markdown@0.5.0':
+    resolution: {integrity: sha512-sI9vM+4zWSNHMr+/onpl93+FkKnWMuE/3g08tuK1v4KWQLJ19LWFMk0VZ07vAI8Rb9cbcBdI5fREdl0JgKCITQ==}
     engines: {node: '>=22'}
 
-  '@odere-pro/ui-components-kit-tokens@0.4.0':
-    resolution: {integrity: sha512-zcFuRB308QpSrKVUjKenTpKawXnNOAQgGOLUtebXDVC2HKGgQ+pUmLmiu2naiFhITDtoxB/rYQzDq+ph2VQEDQ==}
+  '@odere-pro/ui-components-kit-tokens@0.5.0':
+    resolution: {integrity: sha512-2faXaAGpjZQjOdAL5p+O1ZfCqlkucGOP4zu1gKxlC4pz5xqhlDRJP7McZkswKdihoINztFRL2nQqcHFZQu/h4A==}
     engines: {node: '>=22'}
 
   '@oslojs/encoding@1.1.0':
@@ -1800,10 +1799,6 @@ packages:
     resolution: {integrity: sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw==}
     engines: {node: '>=20.0.0'}
 
-  has-flag@4.0.0:
-    resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
-    engines: {node: '>=8'}
-
   hashery@1.5.1:
     resolution: {integrity: sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==}
     engines: {node: '>=20'}
@@ -2597,10 +2592,6 @@ packages:
   suf-log@2.5.3:
     resolution: {integrity: sha512-KvC8OPjzdNOe+xQ4XWJV2whQA0aM1kGVczMQ8+dStAO6KfEB140JEVQ9dE76ONZ0/Ylf67ni4tILPJB41U0eow==}
 
-  supports-color@7.2.0:
-    resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
-    engines: {node: '>=8'}
-
   svgo@4.1.0:
     resolution: {integrity: sha512-bkxnTg1kSU0guhIBmibA6UUhrQmPVA1XsQLN+ylCd+UWzbnLkySOcXpyk1mrl05f+pcaCx2eHb+sp6BgMZWX+Q==}
     engines: {node: '>=16'}
@@ -3274,33 +3265,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@astrojs/markdown-remark@7.4.0(supports-color@7.2.0)':
-    dependencies:
-      '@astrojs/internal-helpers': 0.14.0
-      '@astrojs/prism': 4.1.2
-      '@mdx-js/mdx': 3.1.1(supports-color@7.2.0)
-      acorn: 8.19.2
-      estree-util-visit: 2.0.0
-      github-slugger: 2.0.0
-      hast-util-from-html: 2.1.0
-      hast-util-to-html: 9.0.7
-      hast-util-to-text: 4.0.5
-      mdast-util-definitions: 6.0.0
-      rehype-raw: 7.0.0
-      rehype-stringify: 10.0.1
-      remark-gfm: 4.0.1(supports-color@7.2.0)
-      remark-parse: 11.0.0(supports-color@7.2.0)
-      remark-rehype: 11.1.2
-      remark-smartypants: 3.1.0
-      source-map: 0.8.0
-      unified: 11.0.5
-      unist-util-remove-position: 5.0.0
-      unist-util-visit: 5.2.0
-      unist-util-visit-parents: 6.1.0
-      vfile: 6.0.3
-    transitivePeerDependencies:
-      - supports-color
-
   '@astrojs/markdown-satteri@0.5.0':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
@@ -3733,36 +3697,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@mdx-js/mdx@3.1.1(supports-color@7.2.0)':
-    dependencies:
-      '@types/estree': 1.0.11
-      '@types/estree-jsx': 1.0.5
-      '@types/hast': 3.0.5
-      '@types/mdx': 2.0.14
-      acorn: 8.19.2
-      collapse-white-space: 2.1.0
-      devlop: 1.1.0
-      estree-util-is-identifier-name: 3.0.0
-      estree-util-scope: 1.0.1
-      estree-walker: 3.0.3
-      hast-util-to-jsx-runtime: 2.3.7(supports-color@7.2.0)
-      markdown-extensions: 2.0.0
-      recma-build-jsx: 1.0.0
-      recma-jsx: 1.0.1(acorn@8.19.2)
-      recma-stringify: 1.0.0
-      rehype-recma: 1.0.0(supports-color@7.2.0)
-      remark-mdx: 3.1.1(supports-color@7.2.0)
-      remark-parse: 11.0.0(supports-color@7.2.0)
-      remark-rehype: 11.1.2
-      source-map: 0.7.6
-      unified: 11.0.5
-      unist-util-position-from-estree: 2.0.0
-      unist-util-stringify-position: 4.0.0
-      unist-util-visit: 5.2.0
-      vfile: 6.0.3
-    transitivePeerDependencies:
-      - supports-color
-
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:
       '@emnapi/core': 2.0.0-beta.3
@@ -3790,25 +3724,25 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@odere-pro/ui-components-kit-astro@0.4.0(astro@7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1))':
+  '@odere-pro/ui-components-kit-astro@0.5.0(astro@7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1))':
     dependencies:
-      '@odere-pro/ui-components-kit-core': 0.4.0
-      '@odere-pro/ui-components-kit-css': 0.4.0
-      '@odere-pro/ui-components-kit-icons': 0.4.0
-      '@odere-pro/ui-components-kit-markdown': 0.4.0
+      '@odere-pro/ui-components-kit-core': 0.5.0
+      '@odere-pro/ui-components-kit-css': 0.5.0
+      '@odere-pro/ui-components-kit-icons': 0.5.0
+      '@odere-pro/ui-components-kit-markdown': 0.5.0
       astro: 7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@odere-pro/ui-components-kit-core@0.4.0': {}
+  '@odere-pro/ui-components-kit-core@0.5.0': {}
 
-  '@odere-pro/ui-components-kit-css@0.4.0':
+  '@odere-pro/ui-components-kit-css@0.5.0':
     dependencies:
-      '@odere-pro/ui-components-kit-tokens': 0.4.0
+      '@odere-pro/ui-components-kit-tokens': 0.5.0
 
-  '@odere-pro/ui-components-kit-icons@0.4.0': {}
+  '@odere-pro/ui-components-kit-icons@0.5.0': {}
 
-  '@odere-pro/ui-components-kit-markdown@0.4.0':
+  '@odere-pro/ui-components-kit-markdown@0.5.0':
     dependencies:
       github-slugger: 2.0.0
       mdast-util-from-markdown: 2.1.0
@@ -3817,7 +3751,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@odere-pro/ui-components-kit-tokens@0.4.0': {}
+  '@odere-pro/ui-components-kit-tokens@0.5.0': {}
 
   '@oslojs/encoding@1.1.0': {}
 
@@ -4234,97 +4168,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  astro@7.5.1(@astrojs/markdown-remark@7.4.0(supports-color@7.2.0))(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1):
-    dependencies:
-      '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.76.0)
-      '@astrojs/internal-helpers': 0.14.0
-      '@astrojs/markdown-satteri': 0.5.0
-      '@astrojs/runtime': 0.1.4
-      '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.6(@typescript-eslint/types@8.76.0)(vite@8.4.3(@types/node@26.6.12)(yaml@2.9.1))
-      '@capsizecss/unpack': 4.0.1
-      '@clack/prompts': 1.9.0
-      '@oslojs/encoding': 1.1.0
-      am-i-vibing: 0.5.0
-      aria-query: 5.3.2
-      axobject-query: 4.1.0
-      ci-info: 4.5.0
-      cookie: 2.0.2
-      devalue: 6.0.4
-      diff: 9.0.0
-      dset: 3.1.4
-      es-module-lexer: 3.0.6
-      flattie: 1.1.1
-      fontace: 0.4.1
-      get-tsconfig: 5.0.0-beta.7
-      github-slugger: 2.0.0
-      html-escaper: 3.0.3
-      http-cache-semantics: 4.3.0
-      jsonc-parser: 3.3.1
-      magic-string: 1.4.5
-      magicast: 0.5.5
-      mri: 1.2.0
-      mrmime: 2.0.1
-      neotraverse: 1.0.2
-      obug: 3.0.0
-      p-limit: 7.3.3
-      p-queue: 10.0.0
-      package-manager-detector: 1.10.0
-      piccolore: 0.1.3
-      picomatch: 4.0.7
-      rolldown: 1.4.0
-      shiki: 4.6.1
-      smol-toml: 1.9.1
-      svgo: 4.1.0
-      tinyclip: 1.0.3
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      tinyps: 0.5.2
-      ultrahtml: 1.7.0
-      unifont: 1.1.0
-      unstorage: 1.17.6
-      verkit: 0.5.0
-      vite: 8.4.3(@types/node@26.6.12)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.3(@types/node@26.6.12)(yaml@2.9.1))
-      xxhash-wasm: 1.1.0
-      zod: 4.6.7
-    optionalDependencies:
-      '@astrojs/markdown-remark': 7.4.0(supports-color@7.2.0)
-      sharp: 0.35.6(@types/node@26.6.12)
-    transitivePeerDependencies:
-      - '@azure/app-configuration'
-      - '@azure/cosmos'
-      - '@azure/data-tables'
-      - '@azure/identity'
-      - '@azure/keyvault-secrets'
-      - '@azure/storage-blob'
-      - '@capacitor/preferences'
-      - '@deno/kv'
-      - '@netlify/blobs'
-      - '@planetscale/database'
-      - '@types/node'
-      - '@typescript-eslint/types'
-      - '@upstash/redis'
-      - '@vercel/blob'
-      - '@vercel/functions'
-      - '@vercel/kv'
-      - '@vitejs/devtools'
-      - aws4fetch
-      - db0
-      - esbuild
-      - idb-keyval
-      - ioredis
-      - jiti
-      - less
-      - sass
-      - sass-embedded
-      - stylus
-      - sugarss
-      - terser
-      - tsx
-      - uploadthing
-      - yaml
-
   astro@7.5.1(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.76.0)
@@ -4524,12 +4367,6 @@ snapshots:
   debug@4.4.3:
     dependencies:
       ms: 2.1.3
-
-  debug@4.4.3(supports-color@7.2.0):
-    dependencies:
-      ms: 2.1.3
-    optionalDependencies:
-      supports-color: 7.2.0
 
   decode-named-character-reference@1.3.0:
     dependencies:
@@ -4836,8 +4673,6 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  has-flag@4.0.0: {}
-
   hashery@1.5.1:
     dependencies:
       hookified: 1.15.1
@@ -4903,27 +4738,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  hast-util-to-estree@3.1.4(supports-color@7.2.0):
-    dependencies:
-      '@types/estree': 1.0.11
-      '@types/estree-jsx': 1.0.5
-      '@types/hast': 3.0.5
-      comma-separated-tokens: 2.0.3
-      devlop: 1.1.0
-      estree-util-attach-comments: 3.0.0
-      estree-util-is-identifier-name: 3.0.0
-      hast-util-whitespace: 3.0.0
-      mdast-util-mdx-expression: 2.0.1(supports-color@7.2.0)
-      mdast-util-mdx-jsx: 3.2.2(supports-color@7.2.0)
-      mdast-util-mdxjs-esm: 2.0.1(supports-color@7.2.0)
-      property-information: 7.2.0
-      space-separated-tokens: 2.0.2
-      style-to-object: 2.0.2
-      unist-util-position: 5.0.0
-      zwitch: 2.0.4
-    transitivePeerDependencies:
-      - supports-color
-
   hast-util-to-html@9.0.7:
     dependencies:
       '@types/hast': 3.0.5
@@ -4950,26 +4764,6 @@ snapshots:
       mdast-util-mdx-expression: 2.0.1
       mdast-util-mdx-jsx: 3.2.2
       mdast-util-mdxjs-esm: 2.0.1
-      property-information: 7.2.0
-      space-separated-tokens: 2.0.2
-      style-to-object: 2.0.2
-      unist-util-position: 5.0.0
-      vfile-message: 4.0.4
-    transitivePeerDependencies:
-      - supports-color
-
-  hast-util-to-jsx-runtime@2.3.7(supports-color@7.2.0):
-    dependencies:
-      '@types/estree': 1.0.11
-      '@types/hast': 3.0.5
-      '@types/unist': 3.0.3
-      comma-separated-tokens: 2.0.3
-      devlop: 1.1.0
-      estree-util-is-identifier-name: 3.0.0
-      hast-util-whitespace: 3.0.0
-      mdast-util-mdx-expression: 2.0.1(supports-color@7.2.0)
-      mdast-util-mdx-jsx: 3.2.2(supports-color@7.2.0)
-      mdast-util-mdxjs-esm: 2.0.1(supports-color@7.2.0)
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
       style-to-object: 2.0.2
@@ -5186,23 +4980,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-from-markdown@2.1.0(supports-color@7.2.0):
-    dependencies:
-      '@types/mdast': 4.0.4
-      '@types/unist': 3.0.3
-      decode-named-character-reference: 1.3.0
-      devlop: 1.1.0
-      mdast-util-to-string: 4.0.0
-      micromark: 4.0.3(supports-color@7.2.0)
-      micromark-util-decode-numeric-character-reference: 2.0.2
-      micromark-util-decode-string: 2.0.1
-      micromark-util-normalize-identifier: 2.0.1
-      micromark-util-symbol: 2.0.1
-      micromark-util-types: 2.0.3
-      unist-util-stringify-position: 4.0.0
-    transitivePeerDependencies:
-      - supports-color
-
   mdast-util-gfm-autolink-literal@2.1.2:
     dependencies:
       '@types/mdast': 4.0.4
@@ -5221,28 +4998,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-gfm-footnote@2.1.0(supports-color@7.2.0):
-    dependencies:
-      '@types/mdast': 4.0.4
-      devlop: 1.1.0
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
-      mdast-util-to-markdown: 2.2.6
-      micromark-util-normalize-identifier: 2.0.1
-    transitivePeerDependencies:
-      - supports-color
-
   mdast-util-gfm-strikethrough@2.0.1:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0
-      mdast-util-to-markdown: 2.2.6
-    transitivePeerDependencies:
-      - supports-color
-
-  mdast-util-gfm-strikethrough@2.0.1(supports-color@7.2.0):
-    dependencies:
-      '@types/mdast': 4.0.4
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
@@ -5259,32 +5018,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-gfm-table@2.0.1(supports-color@7.2.0):
-    dependencies:
-      '@types/mdast': 4.0.4
-      devlop: 1.1.0
-      markdown-table: 3.1.0
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
-      mdast-util-to-markdown: 2.2.6
-      mdast-util-to-string: 4.0.0
-      unist-util-visit: 5.2.0
-    transitivePeerDependencies:
-      - supports-color
-
   mdast-util-gfm-task-list-item@2.0.1:
     dependencies:
       '@types/mdast': 4.0.4
       devlop: 1.1.0
       mdast-util-from-markdown: 2.1.0
-      mdast-util-to-markdown: 2.2.6
-    transitivePeerDependencies:
-      - supports-color
-
-  mdast-util-gfm-task-list-item@2.0.1(supports-color@7.2.0):
-    dependencies:
-      '@types/mdast': 4.0.4
-      devlop: 1.1.0
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
@@ -5301,18 +5039,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-gfm@3.1.0(supports-color@7.2.0):
-    dependencies:
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
-      mdast-util-gfm-autolink-literal: 2.1.2
-      mdast-util-gfm-footnote: 2.1.0(supports-color@7.2.0)
-      mdast-util-gfm-strikethrough: 2.0.1(supports-color@7.2.0)
-      mdast-util-gfm-table: 2.0.1(supports-color@7.2.0)
-      mdast-util-gfm-task-list-item: 2.0.1(supports-color@7.2.0)
-      mdast-util-to-markdown: 2.2.6
-    transitivePeerDependencies:
-      - supports-color
-
   mdast-util-mdx-expression@2.0.1:
     dependencies:
       '@types/estree-jsx': 1.0.5
@@ -5320,17 +5046,6 @@ snapshots:
       '@types/mdast': 4.0.4
       devlop: 1.1.0
       mdast-util-from-markdown: 2.1.0
-      mdast-util-to-markdown: 2.2.6
-    transitivePeerDependencies:
-      - supports-color
-
-  mdast-util-mdx-expression@2.0.1(supports-color@7.2.0):
-    dependencies:
-      '@types/estree-jsx': 1.0.5
-      '@types/hast': 3.0.5
-      '@types/mdast': 4.0.4
-      devlop: 1.1.0
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
@@ -5352,39 +5067,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-mdx-jsx@3.2.2(supports-color@7.2.0):
-    dependencies:
-      '@types/estree-jsx': 1.0.5
-      '@types/hast': 3.0.5
-      '@types/mdast': 4.0.4
-      '@types/unist': 3.0.3
-      ccount: 2.0.1
-      devlop: 1.1.0
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
-      mdast-util-to-markdown: 2.2.6
-      parse-entities: 4.0.2
-      stringify-entities: 4.0.5
-      unist-util-stringify-position: 4.0.0
-      vfile-message: 4.0.4
-    transitivePeerDependencies:
-      - supports-color
-
   mdast-util-mdx@3.0.0:
     dependencies:
       mdast-util-from-markdown: 2.1.0
       mdast-util-mdx-expression: 2.0.1
       mdast-util-mdx-jsx: 3.2.2
       mdast-util-mdxjs-esm: 2.0.1
-      mdast-util-to-markdown: 2.2.6
-    transitivePeerDependencies:
-      - supports-color
-
-  mdast-util-mdx@3.0.0(supports-color@7.2.0):
-    dependencies:
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
-      mdast-util-mdx-expression: 2.0.1(supports-color@7.2.0)
-      mdast-util-mdx-jsx: 3.2.2(supports-color@7.2.0)
-      mdast-util-mdxjs-esm: 2.0.1(supports-color@7.2.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
@@ -5396,17 +5084,6 @@ snapshots:
       '@types/mdast': 4.0.4
       devlop: 1.1.0
       mdast-util-from-markdown: 2.1.0
-      mdast-util-to-markdown: 2.2.6
-    transitivePeerDependencies:
-      - supports-color
-
-  mdast-util-mdxjs-esm@2.0.1(supports-color@7.2.0):
-    dependencies:
-      '@types/estree-jsx': 1.0.5
-      '@types/hast': 3.0.5
-      '@types/mdast': 4.0.4
-      devlop: 1.1.0
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
       mdast-util-to-markdown: 2.2.6
     transitivePeerDependencies:
       - supports-color
@@ -5720,29 +5397,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  micromark@4.0.3(supports-color@7.2.0):
-    dependencies:
-      '@types/debug': 4.1.13
-      debug: 4.4.3(supports-color@7.2.0)
-      decode-named-character-reference: 1.3.0
-      devlop: 1.1.0
-      micromark-core-commonmark: 2.0.4
-      micromark-factory-space: 2.1.0
-      micromark-util-character: 2.1.1
-      micromark-util-chunked: 2.0.1
-      micromark-util-combine-extensions: 2.0.1
-      micromark-util-decode-numeric-character-reference: 2.0.2
-      micromark-util-edit-map: 1.0.0
-      micromark-util-encode: 2.0.1
-      micromark-util-normalize-identifier: 2.0.1
-      micromark-util-resolve-all: 2.0.1
-      micromark-util-sanitize-uri: 2.0.1
-      micromark-util-subtokenize: 2.1.0
-      micromark-util-symbol: 2.0.1
-      micromark-util-types: 2.0.3
-    transitivePeerDependencies:
-      - supports-color
-
   minimatch@11.0.13:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
@@ -5966,14 +5620,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  rehype-recma@1.0.0(supports-color@7.2.0):
-    dependencies:
-      '@types/estree': 1.0.11
-      '@types/hast': 3.0.5
-      hast-util-to-estree: 3.1.4(supports-color@7.2.0)
-    transitivePeerDependencies:
-      - supports-color
-
   rehype-stringify@10.0.1:
     dependencies:
       '@types/hast': 3.0.5
@@ -5991,27 +5637,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  remark-gfm@4.0.1(supports-color@7.2.0):
-    dependencies:
-      '@types/mdast': 4.0.4
-      mdast-util-gfm: 3.1.0(supports-color@7.2.0)
-      micromark-extension-gfm: 3.0.0
-      remark-parse: 11.0.0(supports-color@7.2.0)
-      remark-stringify: 11.0.0
-      unified: 11.0.5
-    transitivePeerDependencies:
-      - supports-color
-
   remark-mdx@3.1.1:
     dependencies:
       mdast-util-mdx: 3.0.0
-      micromark-extension-mdxjs: 3.0.0
-    transitivePeerDependencies:
-      - supports-color
-
-  remark-mdx@3.1.1(supports-color@7.2.0):
-    dependencies:
-      mdast-util-mdx: 3.0.0(supports-color@7.2.0)
       micromark-extension-mdxjs: 3.0.0
     transitivePeerDependencies:
       - supports-color
@@ -6020,15 +5648,6 @@ snapshots:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0
-      micromark-util-types: 2.0.3
-      unified: 11.0.5
-    transitivePeerDependencies:
-      - supports-color
-
-  remark-parse@11.0.0(supports-color@7.2.0):
-    dependencies:
-      '@types/mdast': 4.0.4
-      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
       micromark-util-types: 2.0.3
       unified: 11.0.5
     transitivePeerDependencies:
@@ -6264,10 +5883,6 @@ snapshots:
   suf-log@2.5.3:
     dependencies:
       s.color: 0.0.15
-
-  supports-color@7.2.0:
-    dependencies:
-      has-flag: 4.0.0
 
   svgo@4.1.0:
     dependencies:

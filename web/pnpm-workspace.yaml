@@ -5,3 +5,5 @@ strictDepBuilds: true
 allowBuilds: {}
 overrides:
   domutils: 4.1.2
+minimumReleaseAgeExclude:
+  - "@odere-pro/ui-components-kit-*"

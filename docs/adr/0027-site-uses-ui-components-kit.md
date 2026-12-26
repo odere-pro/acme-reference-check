@@ -40,7 +40,7 @@ Option 3. The site will obey these rules:
 - The `/design/` pages, the theme panel, the `ds` command and the `ui-change` skill go away. An old link to `/design/` gives a 404 page.
 - The key `T` changes the mode only while the mode button has the focus. This is the rule of the package.
 - The site has the fonts and the colours of the package. In the light mode, a diagram shows as a white panel on a grey page.
-- The wait of 24 hours for a new package version stays on in pnpm. An update of the package waits for one day.
+- pnpm waits for 24 hours before it installs a new version of a package. The packages `@odere-pro/ui-components-kit-*` are the one exception, because the owner of this repo publishes them. A bad release of these packages thus reaches the site with no wait.
 - A change to a component goes to the repo of the package first, then to this repo as a new version.
 
 ## Enforcement

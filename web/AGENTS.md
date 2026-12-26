@@ -18,7 +18,7 @@ Architecture decision record (ADR) [0025](../docs/adr/0025-astro-site-and-design
 |---|---|
 | `.nvmrc` | The Node.js version: 26, the active long-term support (LTS) line |
 | `package.json`, `pnpm-lock.yaml` | The exact versions of the tools, and the pnpm version in `packageManager` |
-| `pnpm-workspace.yaml` | The install rules of pnpm: exact versions on add, a stop on a wrong Node.js version or a missing peer dependency, and no build script of a dependency. `allowBuilds` is the allow list of build scripts. It is empty, because no dependency needs its build script |
+| `pnpm-workspace.yaml` | The install rules of pnpm: exact versions on add, a stop on a wrong Node.js version or a missing peer dependency, no build script of a dependency, and no wait of 24 hours for a new version of `@odere-pro/ui-components-kit-*` (ADR 0027). `allowBuilds` is the allow list of build scripts. It is empty, because no dependency needs its build script |
 | `.npmrc` | The registry. pnpm reads only the registry and the login keys from this file, so the install rules are in `pnpm-workspace.yaml` |
 | `tsconfig.json` | TypeScript in the strictest mode of Astro |
 | `eslint.config.mjs` | ESLint: the Astro rules, the strict TypeScript rules, no unsafe HTML, no `innerHTML` and no `set:html` |
