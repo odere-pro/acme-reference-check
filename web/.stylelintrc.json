@@ -75,6 +75,14 @@
           "/.*/": ["%", "fr", "s", "ms"]
         }
       }
+    },
+    {
+      "files": ["src/features/architecture/diagram-colours.css"],
+      "rules": {
+        "color-no-hex": null,
+        "no-descending-specificity": null,
+        "property-disallowed-list": ["/^(?!--diagram-)/"]
+      }
     }
   ]
 }

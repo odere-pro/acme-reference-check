@@ -226,12 +226,22 @@ def latency_rows(architecture_file: Path) -> list[dict[str, str]]:
     return [{"step": c[0], "budget_s": c[1]} for c in table_rows(part)[1:] if c[0] != "Sum"]
 
 
+def baseline_text(cell: str, guardrails: str, mutation: str) -> str:
+    if cell == "Measured PR signals table":
+        return next(row[1] for row in table_rows(guardrails) if row[0] == "Median changed lines per PR")
+    if cell == "[mutation.md](mutation.md)":
+        return next(line for line in mutation.splitlines() if line.startswith("- Score:"))
+    return cell
+
+
 def signal_rows(guardrails_file: Path) -> list[dict[str, str]]:
     text = guardrails_file.read_text(encoding="utf-8")
+    mutation = (guardrails_file.parent / "mutation.md").read_text(encoding="utf-8")
     part = text[text.index("### How we know the practices work") :]
     rows = []
     for cells in table_rows(part[: part.index("\n### ", 10)])[1:]:
-        target, value = NUMBER.search(cells[1]), NUMBER.search(cells[2])
+        target = NUMBER.search(cells[1])
+        value = NUMBER.search(baseline_text(cells[2], text, mutation))
         if target and value and float(target.group()) > 0:
             unit = "%" if "%" in cells[1] else "lines"
             rows.append({"signal": cells[0], "value": value.group(), "target": target.group(), "unit": unit})
