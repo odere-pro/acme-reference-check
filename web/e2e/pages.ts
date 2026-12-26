@@ -16,8 +16,6 @@ export const pages: string[] = htmlFiles(DIST)
   .map((path) => (path === "" ? "" : `${path}/`))
   .sort();
 
-export const sitePages = pages.filter((path) => !path.startsWith("design/"));
-
 export const eachPage = (body: (path: string) => void): void => {
   if (pages.length === 0) throw new Error("dist has no pages: build first");
   pages.forEach(body);

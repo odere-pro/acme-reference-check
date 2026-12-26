@@ -1,7 +1,7 @@
 ---
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Figure } from "odere_ds";
+import Figure from "@odere-pro/ui-components-kit-astro/Figure.astro";
 import { repoRoot } from "../../lib/repo-files";
 import Nodes from "../presentation/Nodes.astro";
 import { diagram } from "./diagrams";
@@ -19,13 +19,17 @@ const caption = docCaption ?? found.caption;
 ---
 
 <div class="diagram" id={id}>
-  <Figure alt={caption} caption={caption}>
+  <Figure caption={caption}>
     <Nodes nodes={nodes} />
   </Figure>
 </div>
 
 <style>
   .diagram :global(svg) {
+    display: block;
+    width: calc(100% + 2 * var(--diagram-bleed));
+    height: auto;
+    margin-inline: calc(-1 * var(--diagram-bleed));
     font-family: var(--diagram-font);
   }
   .diagram :global([fill="#1d1f21"]) {

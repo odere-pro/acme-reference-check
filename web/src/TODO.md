@@ -12,7 +12,7 @@ Each item is one exception in an `overrides` entry of `web/.stylelintrc.json`. R
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Replace the tints of `features/architecture/Diagram.astro` with colours | The diagram fills mix `--diagram-` colours with `color-mix`. The result does not change with a token of the design system | developer |
-| Move the colours of `features/architecture/diagram-colours.css` to the design system | The design system has no component that changes the colours of a diagram with the mode. The file holds hex colours, and the gate allows only `--diagram-` properties in it | owner |
-| Move the 2 `color-mix` cell colours of `features/presentation/Prose.astro` to tokens | The `td.good` and `td.bad` cells mix `--ui-color-pass` and `--ui-color-fail` with `transparent` at `--ui-mix-cell`. `odere_ds` has no token for a cell colour | developer |
-| Remove the `767px` breakpoint of `features/data-review/Review.astro` | A media query cannot use `var()`. The package also writes `767px` in each media query. The exception allows `px` only as the value `767px` of a `width` media feature | developer |
+| Replace the tints of `features/architecture/Diagram.astro` with colours | The diagram fills mix `--diagram-` colours with `color-mix`. The result is the same as on the old site | developer |
+| Move the colours of `features/architecture/diagram-colours.css` to the package | `ui-components-kit` has no component that changes the colours of a diagram with the mode. The file holds hex colours, and the gate allows only `--diagram-` properties in it | owner |
+| Remove the `px` widths of `layouts/site-frame.css`, `layouts/side-columns.css`, `features/architecture/diagram-colours.css` and `features/data-review/Review.astro` | A container query and a media query cannot use `var()`. The exceptions allow `px` only in the condition of a query | developer |
+| Remove `layouts/SideColumns.astro`, its files and the rule of the current part in `layouts/site-frame.css` | `ui-components-kit` 0.5.0 has no narrow, movable or closed side column, and it draws a line at the current part. The owner asked for the same change in the package | owner |

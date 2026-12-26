@@ -23,9 +23,6 @@ export const storedShots = (): string[] =>
     ? readdirSync(SNAPSHOTS).filter((name) => name.endsWith(".png"))
     : [];
 
-export const isDesignShot = (name: string): boolean =>
-  name.startsWith("design-");
-
 export async function open(
   page: Page,
   info: TestInfo,

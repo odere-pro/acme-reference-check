@@ -95,7 +95,7 @@ def test_run_steps_skips_e2e_when_none_selected(tmp_path: Path) -> None:
 
 
 def test_run_steps_runs_e2e_when_selected_and_installed(tmp_path: Path) -> None:
-    plan = {**SUBSET, "e2e": ["@ds:Badge"]}
+    plan = {**SUBSET, "e2e": ["@page:home"]}
     fake = Fake(tmp_path / "plan.json", plan, set())
     rows = verify_run.run_steps("main", True, fake.run, fake.clock, fake.plan_path, True)
     assert rows[-1][0] == "web-e2e-changed" and rows[-1][2] == "PASS"

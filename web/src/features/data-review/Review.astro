@@ -1,5 +1,6 @@
 ---
-import { DataTable, FilterBar } from "odere_ds";
+import DataTable from "@odere-pro/ui-components-kit-astro/DataTable.astro";
+import FilterBar from "@odere-pro/ui-components-kit-astro/FilterBar.astro";
 import { siteData } from "../../data";
 import { csvOf } from "../../data/csv";
 import Source from "../presentation/Source.astro";
@@ -16,31 +17,34 @@ const notes = reviewNotes(rows, siteData.notes);
 
 <div class="review">
   <FilterBar
-    target="review-cases"
+    table="review-cases"
     label="Filter"
-    count="{shown} of {total} cases"
+    count="{shown} of {total} {caption}"
     filters={filters}
   />
   <DataTable
     csv={spacedHead(csvOf("review"))}
     id="review-cases"
+    caption="cases"
+    captionHidden
+    compact
     badges={STATUS_TONES}
-    tagColumns={["result", "tags"]}
+    filterColumns={["result", "tags"]}
   />
   <div class="case-view" data-case-panel aria-live="polite" hidden></div>
   {notes.map((note) => (
     <template id={note.id}>
       <div>
         <h4>Referral text, masked</h4>
-        <blockquote>{note.text}</blockquote>
+        <blockquote class="ui-quote">{note.text}</blockquote>
         <h4>Medicines in the record</h4>
-        <ul>
+        <ul class="ui-list">
           {note.medications.map((line) => (
             <li>{line}</li>
           ))}
         </ul>
         <h4>Labs in the record</h4>
-        <ul>
+        <ul class="ui-list">
           {note.labs.map((line) => (
             <li>{line}</li>
           ))}
@@ -66,21 +70,20 @@ const notes = reviewNotes(rows, siteData.notes);
   .review :global(#review-cases tbody tr[tabindex]) {
     cursor: pointer;
   }
-  .review :global(#review-cases tbody tr[data-open] td) {
-    background: var(--ui-color-raised);
+  .review :global(#review-cases tbody tr[data-open] > *) {
+    background: var(--ui-color-surface);
   }
   .case-view {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: var(--ui-gap-16);
-    padding: var(--ui-space-1) var(--ui-gap-16);
-    background: var(--ui-color-raised);
+    gap: var(--ui-space-4);
+    padding: var(--ui-space-3) var(--ui-space-4);
+    background: var(--ui-color-surface);
   }
   .bundle {
-    max-height: var(--ui-size-tail);
+    max-height: calc(4 * var(--ui-space-9));
     margin: 0;
     overflow: auto;
-    font-size: var(--ui-size-font-ui);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }

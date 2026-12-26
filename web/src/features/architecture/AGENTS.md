@@ -10,7 +10,7 @@ timestamp: 2026-12-15T01:38:54Z
 
 ## Why
 
-Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of the design system package.
+Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of `ui-components-kit`.
 
 ## How
 
@@ -20,7 +20,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `latency.ts` | `latencyProps`: the steps, the sum, the target from `docs/architecture.md` and the measured p95 |
 | `nfr.ts` | `markNfr` makes the words Target and Measured bold in each cell |
 | `Diagram.astro` | The `{{diagram: name}}` widget: the SVG of `docs/diagrams/<name>.svg` in a Figure, with its title as the caption, or with the `caption` that a doc gives. With a caption, the ids have the prefix `doc-`, so a diagram can show 2 times on the home page with no repeated id. The style maps each colour of the SVG to a colour of `diagram-colours.css`, so the diagram follows the mode. The docs pages show their diagrams through this widget too, so the colour map has one home |
-| `diagram-colours.css` | The colours of the diagrams for the dark mode, the light mode and print |
+| `diagram-colours.css` | The colours of the diagrams for the dark mode, the light mode and print, and how far a diagram goes into the margin of the page |
 | `Nfr.astro` | The `{{nfr}}` widget: the NFR table with the marks of `nfr.ts`, and the `Sources:` line |
 | `Latency.astro` | The `{{latency}}` widget: the BarChart of the latency budget, the target and the measured p95, and the CSV link |
 | `Design.astro`, `Patterns.astro`, `PatternWhy.astro` | The `{{patterns}}` and `{{pattern_why}}` widgets: the Markdown of the `architecture` site data. `{{pattern_why}}` has the heading "Why each pattern", and `{{patterns}}` has no heading |

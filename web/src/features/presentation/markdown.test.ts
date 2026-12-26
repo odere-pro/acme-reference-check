@@ -43,6 +43,8 @@ describe("presentation Markdown", () => {
       withoutScope(
         await container.renderToString(Source, { props: { name: "evals" } }),
       ),
-    ).toMatch(/<a href="\/[^"]*data\/evals\.csv" download>Download CSV<\/a>/);
+    ).toMatch(
+      /<a class="ui-link" href="\/[^"]*data\/evals\.csv" download>Download CSV<\/a>/,
+    );
   });
 });

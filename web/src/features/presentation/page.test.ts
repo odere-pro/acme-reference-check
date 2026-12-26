@@ -16,14 +16,16 @@ describe("home page", () => {
     expect(html).toContain('<a href="#part-idea">Referral gap check</a>');
     expect(html).toContain('data-part-link="2"');
     expect(html).toContain('data-text="Part {part} of {total}"');
-    expect(html).toMatch(/<section class="part" id="part-faq" data-part="2">/);
-    expect(html).toContain(
-      '<section class="section" id="for-users" data-section>',
+    expect(html).toMatch(
+      /<section (?=[^>]*id="part-faq")(?=[^>]*data-part="2")[^>]*>/,
     );
-    expect(html).toContain(
-      '<nav class="toc" data-toc="2" aria-label="In this part">',
+    expect(html).toMatch(
+      /<section (?=[^>]*id="for-users")(?=[^>]*data-section)[^>]*>/,
     );
-    expect(html).toContain('<a href="#for-reviewers">For reviewers</a>');
+    expect(html).toMatch(
+      /<nav (?=[^>]*aria-label="In this part")(?=[^>]*data-toc="2")[^>]*>/,
+    );
+    expect(html).toContain('href="#for-reviewers"');
     expect(html).toContain("data-ui-mode");
     expect(html).toContain('href="https://example.org/blog"');
     expect(html).toContain("<h1>Idea and technical framing</h1>");

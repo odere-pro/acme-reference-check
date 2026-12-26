@@ -2,11 +2,10 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { MODES } from "./mode";
-import { sitePages } from "./pages";
-import { dsTag, tagsFor } from "./tags";
+import { pages } from "./pages";
+import { tagsFor } from "./tags";
 import {
   HEIGHT,
-  isDesignShot,
   open,
   pageBox,
   PRINT_CAP,
@@ -24,7 +23,7 @@ const diagrams = readdirSync(DIAGRAMS)
 
 const expected = [
   ...MODES.flatMap((mode) => [
-    ...sitePages.map((path) => shotName(path, WIDE, mode)),
+    ...pages.map((path) => shotName(path, WIDE, mode)),
     ...diagrams.map((name) => shotName("", "figure", name, WIDE, mode)),
   ]),
   ...PRINT.map((path) => shotName(path, "print")),
@@ -32,10 +31,10 @@ const expected = [
 
 test(
   "R-S4 the visual test has the home page, the docs pages and the 8 diagrams",
-  { tag: tagsFor(...sitePages) },
+  { tag: tagsFor(...pages) },
   () => {
-    expect(sitePages).toContain("");
-    expect(sitePages).toContain("docs/system-design/");
+    expect(pages).toContain("");
+    expect(pages).toContain("docs/system-design/");
     expect(diagrams).toHaveLength(8);
     expect(new Set(expected).size).toBe(expected.length);
   },
@@ -43,17 +42,15 @@ test(
 
 test(
   "R-S4 the snapshot folder has no baseline of a site page or a diagram that is gone",
-  { tag: tagsFor(...sitePages) },
+  { tag: tagsFor(...pages) },
   () => {
     const known = new Set(expected);
-    expect(
-      storedShots().filter((name) => !isDesignShot(name) && !known.has(name)),
-    ).toEqual([]);
+    expect(storedShots().filter((name) => !known.has(name))).toEqual([]);
   },
 );
 
 for (const mode of MODES) {
-  for (const path of sitePages) {
+  for (const path of pages) {
     test(
       `R-S4 /${path} matches its visual baseline in ${mode} mode`,
       { tag: tagsFor(path) },
@@ -73,7 +70,7 @@ for (const mode of MODES) {
   for (const name of diagrams) {
     test(
       `R-S4 the diagram ${name} matches its visual baseline in ${mode} mode`,
-      { tag: [...tagsFor(""), dsTag("Figure")] },
+      { tag: tagsFor("") },
       async ({ page }, info) => {
         await page.setViewportSize({ width: WIDE, height: HEIGHT });
         const found = await open(page, info, "", mode);

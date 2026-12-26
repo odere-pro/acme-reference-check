@@ -1,9 +1,0 @@
-@media print {
-  body {
-    display: block;
-  }
-
-  main {
-    padding: 0;
-  }
-}

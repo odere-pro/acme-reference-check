@@ -30,8 +30,8 @@ describe("architecture widgets", () => {
     const html = await render(Diagram, { arg: "data-flow" });
     expect(html).toMatch(/^<div class="diagram" id="figure-data-flow">/);
     expect(html).toContain('<marker id="data-flow-a"');
-    expect(html).toContain(
-      "<figcaption>Data flow: what crosses each line</figcaption>",
+    expect(html).toMatch(
+      /<figcaption[^>]*>Data flow: what crosses each line<\/figcaption>/,
     );
   });
 
@@ -40,7 +40,9 @@ describe("architecture widgets", () => {
       arg: "data-flow",
       caption: "Data flow: a sequence",
     });
-    expect(html).toContain("<figcaption>Data flow: a sequence</figcaption>");
+    expect(html).toMatch(
+      /<figcaption[^>]*>Data flow: a sequence<\/figcaption>/,
+    );
     expect(html).toMatch(/^<div class="diagram" id="figure-doc-data-flow">/);
     expect(html).toContain('<marker id="doc-data-flow-a"');
   });
@@ -62,8 +64,9 @@ describe("architecture widgets", () => {
   it("R-S4 draws the latency budget with the target and the measured p95", async () => {
     const html = await render(Latency);
     expect(html).toContain("Latency budget against the target");
-    expect(html).toContain("Model call, measured p95: 1.62 s");
-    expect(html).toContain("Target 2 s");
+    expect(html).toMatch(
+      /Model call, measured p95<\/th>\s*<td>1\.62 s<\/td>\s*<td>2 s<\/td>/,
+    );
     expect(html).toContain("data/latency.csv");
   });
 

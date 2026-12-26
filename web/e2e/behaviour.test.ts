@@ -10,28 +10,27 @@ import {
   saveMode,
 } from "./mode";
 import { DIST } from "./pages";
-import { dsTag, tagsFor } from "./tags";
+import { tagsFor } from "./tags";
 import { watch } from "./watch";
 
-const home = (...names: string[]) => ({
-  tag: [...tagsFor(""), ...names.map(dsTag)],
-});
+const home = { tag: tagsFor("") };
 
 const other = (mode: Mode): Mode => (mode === "dark" ? "light" : "dark");
 
 const switchTo = (mode: Mode): RegExp => new RegExp(`Switch to ${mode} mode`);
 
 const background = (page: Page): Promise<string> =>
-  page
-    .getByRole("main")
-    .evaluate((node) => getComputedStyle(node).backgroundColor);
+  page.evaluate(() => {
+    const painted = getComputedStyle(document.documentElement);
+    return painted.backgroundColor;
+  });
 
 for (const mode of MODES) {
   const next = other(mode);
 
   test(
     `R-S4 the mode button changes the ${mode} mode of the system, and the page keeps the choice after a reload`,
-    home("ModeSwitch"),
+    home,
     async ({ page }) => {
       await page.emulateMedia({ colorScheme: mode });
       await page.goto("");
@@ -54,13 +53,16 @@ for (const mode of MODES) {
 }
 
 test(
-  "R-S4 the mode key switches the mode, but not in a text field",
-  home("ModeSwitch"),
+  "R-S4 the mode key switches the mode on the focused button only",
+  home,
   async ({ page }) => {
     await saveMode(page, "light");
     await page.goto("");
     await expectMode(page, "light");
     await pressModeKey(page);
+    await expectMode(page, "dark");
+    await modeSwitch(page).blur();
+    await page.keyboard.press("t");
     await expectMode(page, "dark");
     await page.evaluate(() => {
       const field = document.createElement("input");
@@ -82,7 +84,7 @@ const caseTable = (page: Page): Locator =>
 const caseRows = (page: Page): Locator =>
   caseTable(page)
     .getByRole("row")
-    .filter({ has: page.getByRole("cell") });
+    .filter({ has: page.getByRole("rowheader") });
 
 const chips = (page: Page): Locator =>
   page.getByRole("group", { name: "Filter" }).getByRole("button");
@@ -90,7 +92,7 @@ const chips = (page: Page): Locator =>
 const cellsOf = (page: Page): Promise<string[][]> =>
   caseRows(page).evaluateAll((rows) =>
     rows.map((row) =>
-      [...row.querySelectorAll("td")].map((cell) =>
+      [...row.querySelectorAll("th, td")].map((cell) =>
         (cell.textContent ?? "").trim(),
       ),
     ),
@@ -106,7 +108,7 @@ const csvRows = (name: string): number =>
 
 test(
   "R-S4 each case filter shows only the cases with its tag and counts them",
-  home("FilterBar", "DataTable"),
+  home,
   async ({ page }) => {
     await page.goto("");
     const heads = await caseTable(page)
@@ -154,7 +156,7 @@ test(
 
 test(
   "R-S4 a case row opens its referral and its record, and a second click closes them",
-  home("DataTable"),
+  home,
   async ({ page }) => {
     const found = await watch(page);
     await page.goto("");
@@ -192,7 +194,7 @@ const blockOf = (button: Locator): Locator =>
 
 test(
   "R-S4 each Copy button puts its command on the clipboard and says so",
-  home("CopyButton"),
+  home,
   async ({ page, context }) => {
     const found = await watch(page);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -219,7 +221,7 @@ test(
 
 test(
   "R-S4 Copy tells the reader to select the text when the clipboard refuses",
-  home("CopyButton"),
+  home,
   async ({ page }) => {
     await page.addInitScript(() => {
       navigator.clipboard.writeText = () => Promise.reject(new Error("no"));
@@ -249,7 +251,7 @@ const current = (page: Page, links: Locator): Locator =>
 
 test(
   "R-S4 the part counter, the part link, the address and the progress bar follow the scroll",
-  home("PartNav", "ProgressBar"),
+  home,
   async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("");
@@ -281,9 +283,41 @@ test(
   },
 );
 
+for (const width of [1280, 700]) {
+  test(
+    `R-S6 the current part has no line, and its text does not move, at ${width} px`,
+    home,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("");
+      const links = partLinks(page);
+      await expect(current(page, links)).toHaveCount(1);
+      const looks = await links.evaluateAll((nodes) =>
+        nodes.slice(0, 2).map((node) => {
+          const style = getComputedStyle(node);
+          return {
+            line: style.borderInlineStartWidth,
+            padding: style.paddingInlineStart,
+            margin: style.marginInlineStart,
+            isCurrent: node.hasAttribute("aria-current"),
+            color: style.color,
+          };
+        }),
+      );
+      const [first, second] = looks;
+      expect([first?.isCurrent, second?.isCurrent]).toEqual([true, false]);
+      expect(first?.line).toBe("0px");
+      expect(first?.padding).toBe(second?.padding);
+      expect(first?.margin).toBe(second?.margin);
+      expect(first?.color).not.toBe(second?.color);
+    },
+  );
+}
+
 test(
   "R-S4 the contents list marks the section on the screen",
-  home("Toc"),
+  home,
   async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("");
@@ -308,7 +342,7 @@ test(
 
 test(
   "R-S4 each Download CSV link gives its data file",
-  home(),
+  home,
   async ({ page }) => {
     await page.goto("");
     const links = page.getByRole("link", { name: "Download CSV" });
@@ -332,5 +366,181 @@ test(
       "review.csv",
       "signals.csv",
     ]);
+  },
+);
+
+test(
+  "R-S6 a side column changes its width and closes, and the page keeps both after a reload",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 900 });
+    await page.goto("");
+    const main = page.getByRole("main");
+    const width = async (): Promise<number> =>
+      (await main.boundingBox())?.width ?? 0;
+    const edge = page.getByRole("separator", {
+      name: "Width of the left column",
+    });
+    const first = await width();
+    expect(first / 1700).toBeGreaterThan(0.7);
+
+    const box = await edge.boundingBox();
+    if (!box) throw new Error("the edge has no box");
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, 500);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, 500, { steps: 4 });
+    await page.mouse.up();
+    const dragged = await width();
+    expect(Math.abs(first - dragged - 60)).toBeLessThan(3);
+
+    await edge.press("Home");
+    const wide = await width();
+    expect(wide).toBeGreaterThan(first);
+    await edge.click({ position: { x: box.width / 2, y: 300 } });
+    expect(await width()).toBeLessThan(wide);
+    await edge.press("Home");
+
+    for (const side of ["left", "right"]) {
+      const toggle = page.getByRole("button", {
+        name: `Show the ${side} column`,
+      });
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    }
+    await expect(partLinks(page)).toHaveCount(0);
+    const closed = await width();
+    expect(closed).toBeGreaterThan(wide + 300);
+
+    await page.reload();
+    expect(await width()).toBe(closed);
+    await page.getByRole("button", { name: "Show the left column" }).click();
+    await page.getByRole("button", { name: "Show the right column" }).click();
+    expect(await width()).toBe(wide);
+  },
+);
+
+test(
+  "R-S6 a narrow page has no control of the side columns and shows the parts, also when the column is closed",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    await page.getByRole("button", { name: "Show the left column" }).click();
+    await page.setViewportSize({ width: 700, height: 900 });
+    await expect(page.getByRole("separator")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /column/ })).toHaveCount(0);
+    await expect(partLinks(page).first()).toBeVisible();
+  },
+);
+
+test(
+  "R-S4 the print view shows each diagram inside the page",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("");
+    await page.emulateMedia({ media: "print" });
+    const boxes = await page
+      .locator("figure svg")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+      );
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const { left, right } of boxes) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(1280);
+    }
+  },
+);
+
+const columnToggle = (page: Page, side: string): Locator =>
+  page.getByRole("button", { name: `Show the ${side} column` });
+
+test(
+  "R-S6 the button of the narrowest left column does not cover the name of the site",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("");
+    await page
+      .getByRole("separator", { name: "Width of the left column" })
+      .press("Home");
+    const button = await columnToggle(page, "left").boundingBox();
+    const right = await page
+      .getByRole("link", { name: "Referral gap check" })
+      .evaluate((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().right;
+      });
+    expect(right).toBeLessThanOrEqual(button?.x ?? 0);
+  },
+);
+
+test(
+  "R-S6 a control of a side column shows only when it can close the column",
+  home,
+  async ({ page }) => {
+    for (const width of [880, 889, 894, 900, 1266, 1275, 1280, 1300]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("");
+      for (const side of ["left", "right"]) {
+        const toggle = columnToggle(page, side);
+        const from = side === "left" ? 894 : 1280;
+        await expect(toggle).toBeVisible({ visible: width >= from });
+        if (width < from) continue;
+        const column = page.locator(`aside[data-slot="${side}"]`);
+        await expect(column, `${side} at ${width}`).toBeVisible();
+        await toggle.click();
+        await expect(column, `${side} at ${width}`).toBeHidden();
+        await toggle.click();
+      }
+    }
+  },
+);
+
+test(
+  "R-S6 the label of the synthetic data stays on the screen while the left column is closed",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("");
+    const label = page
+      .getByText("Prototype. Synthetic data only.")
+      .filter({ visible: true });
+    await expect(label).toHaveCount(1);
+    await columnToggle(page, "left").click();
+    await expect(label).toHaveCount(1);
+    await contents(page).getByRole("link").nth(2).click();
+    await expect(label).toBeInViewport();
+    const id = new URL(page.url()).hash.slice(1);
+    const heading = page.locator(`[id="${id}"]`);
+    await expect(heading).toBeInViewport();
+    const text = await heading.boundingBox();
+    const box = await label.boundingBox();
+    if (!text || !box) throw new Error("no box");
+    expect(text.y).toBeGreaterThanOrEqual(box.y + box.height);
+  },
+);
+
+test(
+  "R-S6 the links of the docs list use the full width of the left column",
+  { tag: tagsFor("docs/system-design/") },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("docs/system-design/");
+    const column = page.locator('aside[data-slot="left"]');
+    const inner = await column.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return (
+        node.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+      );
+    });
+    const item = await column.getByRole("listitem").first().boundingBox();
+    expect(Math.abs((item?.width ?? 0) - inner)).toBeLessThan(1);
   },
 );

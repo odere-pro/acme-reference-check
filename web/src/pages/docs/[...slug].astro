@@ -1,6 +1,8 @@
 ---
 import { getCollection } from "astro:content";
-import { Frame as UiFrame } from "odere_ds";
+import Link from "@odere-pro/ui-components-kit-astro/Link.astro";
+import UiFrame from "@odere-pro/ui-components-kit-astro/Frame.astro";
+import "@odere-pro/ui-components-kit-css/components/markdown.css";
 import { siteData } from "../../data";
 import {
   docNodes,
@@ -11,7 +13,9 @@ import {
 } from "../../features/docs-pages/nav";
 import { docImages } from "../../features/docs-pages/images";
 import Nodes from "../../features/presentation/Nodes.astro";
+import Prose from "../../features/presentation/Prose.astro";
 import Frame from "../../layouts/Frame.astro";
+import SideColumns from "../../layouts/SideColumns.astro";
 import { markdownRenderer } from "../../lib/markdown";
 import { toNodes } from "../../lib/nodes";
 import { kindIn, repoRoot } from "../../lib/repo-files";
@@ -60,29 +64,53 @@ const nodes = docImages(
 ---
 
 <Frame title={link.title}>
+  <SideColumns sides={["left"]} />
   <UiFrame leftLabel="Docs" rightLabel="Outline">
-    <nav slot="left" aria-label="Docs">
+    <nav class="docs" slot="left" aria-label="Docs">
       {groups.map((group) => (
         <section>
           <h2>{group.folder}</h2>
           <ul>
             {group.links.map((item) => (
               <li>
-                <a
+                <Link
                   href={item.href}
-                  aria-current={item.slug === link.slug ? "page" : undefined}
-                >
-                  {item.title}
-                </a>
+                  label={item.title}
+                  current={item.slug === link.slug}
+                />
               </li>
             ))}
           </ul>
         </section>
       ))}
     </nav>
-    <div>
+    <Prose>
       <p>{link.description}</p>
-      <Nodes nodes={nodes} />
-    </div>
+      <div class="ui-markdown">
+        <Nodes nodes={nodes} />
+      </div>
+    </Prose>
   </UiFrame>
 </Frame>
+
+<style>
+  .docs h2 {
+    margin: 0 0 var(--ui-space-3);
+    color: var(--ui-color-muted);
+    font-size: var(--ui-type-label-size);
+    line-height: var(--ui-type-label-line-height);
+    letter-spacing: var(--ui-type-label-letter-spacing);
+    text-transform: uppercase;
+  }
+  .docs section + section {
+    margin-top: var(--ui-space-6);
+  }
+  .docs ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .docs li + li {
+    margin-top: var(--ui-space-3);
+  }
+</style>

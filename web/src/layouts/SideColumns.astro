@@ -1,0 +1,42 @@
+---
+import "./side-columns.css";
+import type { Side } from "./side-columns";
+
+interface Props {
+  sides: Side[];
+}
+
+const { sides } = Astro.props;
+const ICONS = { left: "◧", right: "◨" };
+---
+
+<div class="site-columns" role="group" aria-label="Side columns">
+  {sides.map((side) => (
+    <>
+      <button
+        type="button"
+        data-column-toggle={side}
+        aria-label={`Show the ${side} column`}
+        aria-expanded="true"
+      >
+        <span aria-hidden="true">{ICONS[side]}</span>
+      </button>
+      <div
+        role="separator"
+        tabindex="0"
+        data-column-handle={side}
+        aria-label={`Width of the ${side} column`}
+        aria-orientation="vertical"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      />
+    </>
+  ))}
+</div>
+
+<script>
+  import { bindSideColumns } from "./side-columns";
+
+  bindSideColumns(window);
+</script>

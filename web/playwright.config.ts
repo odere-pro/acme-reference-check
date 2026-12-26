@@ -8,7 +8,6 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env["CI"],
   retries: 0,
-  snapshotPathTemplate: "{testDir}/aria/{arg}{ext}",
   expect: {
     toHaveScreenshot: {
       pathTemplate: "{testDir}/__snapshots__/{arg}{ext}",

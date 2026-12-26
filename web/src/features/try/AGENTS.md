@@ -10,7 +10,7 @@ timestamp: 2026-12-15T01:38:54Z
 
 ## Why
 
-Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of the design system package.
+Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-and-design-system.md) keeps the project facts out of the design system. A feature maps the export data to the props of a component of `ui-components-kit`.
 
 ## How
 
@@ -23,5 +23,4 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `widgets.test.ts` | Renders the 2 widgets with the Astro Container API and the synthetic site data |
 | `models.test.ts` | The order of the results, the badges, the columns and the pull commands |
 
-- **Model table style:** `.models` sets `display: table`. Its scoped selector is more specific than `.prose :global(table)` of `presentation/Prose.astro`, so the model tables fill the width.
 - **Check:** `pnpm exec vitest run src/features/try` in `web/`.

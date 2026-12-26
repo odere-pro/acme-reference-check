@@ -239,7 +239,7 @@ jobs:
             echo "no visual test failed"
             exit 0
           fi
-          pnpm exec playwright test e2e/workbench-visual.test.ts e2e/site-visual.test.ts --update-snapshots=missing --reporter=dot || true
+          pnpm exec playwright test e2e/site-visual.test.ts --update-snapshots=missing --reporter=dot || true
           mkdir -p "${RUNNER_TEMP}/visual-baselines"
           git ls-files --others --exclude-standard e2e/__snapshots__ | while read -r file; do
             cp "${file}" "${RUNNER_TEMP}/visual-baselines/"

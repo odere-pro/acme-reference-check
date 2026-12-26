@@ -19,7 +19,6 @@ ROOT = Path(__file__).resolve().parents[1]
 EVAL_NOTE = "run `make eval-check` locally"
 FIXED_HOMES = ("scripts/tests", "data/tests", "ops/tests")
 HOME = re.compile(r"^(src/[^/]+/tests|scripts/tests|data/tests|ops/tests|eval/tests)/")
-COMPONENT = re.compile(r"^web/packages/ui/(?:components|layouts)/([^/]+)/")
 Importers = Callable[[str], set[str]]
 FAULTS = (
     BaseError,
@@ -177,9 +176,6 @@ class Selector:
         plan.add(path, "test file", python=[path])
 
     def web(self, path: str, plan: Plan) -> None:
-        component = COMPONENT.match(path)
-        if component:
-            return plan.add(path, "design system component or layout", vitest=True, e2e=[f"@ds:{component.group(1)}"])
         if path == "web/src/pages/index.astro":
             return plan.add(path, "site page", vitest=True, e2e=["@page:home"])
         plan.add(path, "web file", vitest=True, e2e=["all"])
