@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const WEB = join(import.meta.dirname, "..", "..");
 const PAGE = "src/pages/x.astro";
 const DIAGRAM = "src/features/architecture/Diagram.astro";
+const COLOURS = "src/features/architecture/diagram-colours.css";
 const PROSE = "src/features/presentation/Prose.astro";
 const REVIEW = "src/features/data-review/Review.astro";
 const MIX = "color: color-mix(in srgb, var(--ui-color-pass) 10%, transparent);";
@@ -91,6 +92,16 @@ describe("the Stylelint gate of the site", () => {
         "function-disallowed-list",
       );
     }
+  });
+
+  it("R-S6 lets the diagram colours file set only the values of the diagram", async () => {
+    expect(await rules(COLOURS, "--diagram-text: #ededed;")).toEqual([]);
+    expect(await rules(COLOURS, "color: #ededed;")).toContain(
+      "property-disallowed-list",
+    );
+    expect(await rules(COLOURS, "--other: #ededed;")).toContain(
+      "property-disallowed-list",
+    );
   });
 
   it("R-S6 lets Review use px only in its 767px width breakpoint", async () => {

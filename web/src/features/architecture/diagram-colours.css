@@ -1,0 +1,52 @@
+.diagram {
+  --diagram-font: system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+  --diagram-tint: 14%;
+}
+
+:root .diagram {
+  --diagram-text: #ededed;
+  --diagram-muted: #8a8a8a;
+  --diagram-surface: #171717;
+  --diagram-raised: #1f1f1f;
+  --diagram-faint: #4d4d4d;
+  --diagram-pass: #5fbf87;
+  --diagram-fail: #e5675f;
+  --diagram-model: #b39ddb;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .diagram {
+    --diagram-text: #171717;
+    --diagram-muted: #5f5f5f;
+    --diagram-surface: #fff;
+    --diagram-raised: #f3f3f2;
+    --diagram-faint: #b8b8b8;
+    --diagram-pass: #187444;
+    --diagram-fail: #c23a32;
+    --diagram-model: #6b4fb3;
+  }
+}
+
+[data-theme="light"] .diagram {
+  --diagram-text: #171717;
+  --diagram-muted: #5f5f5f;
+  --diagram-surface: #fff;
+  --diagram-raised: #f3f3f2;
+  --diagram-faint: #b8b8b8;
+  --diagram-pass: #187444;
+  --diagram-fail: #c23a32;
+  --diagram-model: #6b4fb3;
+}
+
+@media print {
+  :root:not([data-theme]) .diagram,
+  [data-theme] .diagram {
+    --diagram-text: #171717;
+    --diagram-muted: #5f5f5f;
+    --diagram-surface: #fff;
+    --diagram-raised: #f3f3f2;
+    --diagram-faint: #b8b8b8;
+    --diagram-pass: #187444;
+    --diagram-fail: #c23a32;
+  }
+}

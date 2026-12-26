@@ -5,6 +5,7 @@ import { Figure } from "odere_ds";
 import { repoRoot } from "../../lib/repo-files";
 import Nodes from "../presentation/Nodes.astro";
 import { diagram } from "./diagrams";
+import "./diagram-colours.css";
 
 type Props = { arg: string; caption?: string | undefined };
 const { arg, caption: docCaption } = Astro.props;
@@ -25,57 +26,57 @@ const caption = docCaption ?? found.caption;
 
 <style>
   .diagram :global(svg) {
-    font-family: var(--ui-font-sans);
+    font-family: var(--diagram-font);
   }
   .diagram :global([fill="#1d1f21"]) {
-    fill: var(--ui-color-text);
+    fill: var(--diagram-text);
   }
   .diagram :global(:is([fill="#5c6166"], [fill="#4a5560"])) {
-    fill: var(--ui-color-muted);
+    fill: var(--diagram-muted);
   }
   .diagram :global([fill="#ffffff"]) {
-    fill: var(--ui-color-surface);
+    fill: var(--diagram-surface);
   }
   .diagram :global(:is([fill="#f3f6f9"], [fill="#f7f8f9"])) {
-    fill: var(--ui-color-raised);
+    fill: var(--diagram-raised);
   }
   .diagram :global([fill="#f6f1fb"]) {
     fill: color-mix(
       in srgb,
-      var(--ui-color-series-2) var(--ui-mix-tint),
-      var(--ui-color-surface)
+      var(--diagram-model) var(--diagram-tint),
+      var(--diagram-surface)
     );
   }
   .diagram :global([fill="#eef6f1"]) {
     fill: color-mix(
       in srgb,
-      var(--ui-color-pass) var(--ui-mix-tint),
-      var(--ui-color-surface)
+      var(--diagram-pass) var(--diagram-tint),
+      var(--diagram-surface)
     );
   }
   .diagram :global([fill="#fff6f5"]) {
     fill: color-mix(
       in srgb,
-      var(--ui-color-fail) var(--ui-mix-tint),
-      var(--ui-color-surface)
+      var(--diagram-fail) var(--diagram-tint),
+      var(--diagram-surface)
     );
   }
   .diagram :global([fill="#b3261e"]) {
-    fill: var(--ui-color-fail);
+    fill: var(--diagram-fail);
   }
   .diagram :global(:is([stroke="#4a5560"], [stroke="#8aa3b8"])) {
-    stroke: var(--ui-color-muted);
+    stroke: var(--diagram-muted);
   }
   .diagram :global([stroke="#c9d3dc"]) {
-    stroke: var(--ui-color-faint);
+    stroke: var(--diagram-faint);
   }
   .diagram :global(:is([stroke="#6fa784"], [stroke="#9cc9ad"])) {
-    stroke: var(--ui-color-pass);
+    stroke: var(--diagram-pass);
   }
   .diagram :global([stroke="#b19cd0"]) {
-    stroke: var(--ui-color-series-2);
+    stroke: var(--diagram-model);
   }
   .diagram :global(:is([stroke="#b3261e"], [stroke="#d68b84"])) {
-    stroke: var(--ui-color-fail);
+    stroke: var(--diagram-fail);
   }
 </style>
