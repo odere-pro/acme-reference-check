@@ -52,4 +52,4 @@ Option 3. The site will obey these rules:
 | A site style has no colour and no size of its own | Stylelint in `make web-lint` | A style outside the exceptions of `web/src/TODO.md` has a hex colour, a colour function or a length unit |
 | Each page has the strict CSP | `scripts/csp_check.py` in `make web-verify` | A page has a different CSP meta tag or inline code |
 | Each page obeys WCAG 2.2 AA | `web/e2e/a11y.test.ts` in `make web-e2e` | axe finds a serious or critical issue |
-| The behaviour stays | `web/e2e/behaviour.test.ts` in `make web-e2e` | The mode, a filter, a case row, Copy, the part counter or a download does not work |
+| The behaviour stays | `web/e2e/behaviour.test.ts` in `make web-e2e` | The mode, a filter, a case row, Copy, the part counter, a side column or a download does not work |

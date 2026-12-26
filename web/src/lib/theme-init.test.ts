@@ -16,6 +16,9 @@ interface Root {
 function run(
   stored: Record<string, string>,
   getItem = (key: string): string | null => stored[key] ?? null,
+  setItem = (key: string, value: string): void => {
+    stored[key] = value;
+  },
 ): Root {
   const root: Root = { classes: [], dataset: {}, styles: {} };
   runInNewContext(SCRIPT, {
@@ -32,9 +35,7 @@ function run(
     },
     localStorage: {
       getItem,
-      setItem: (key: string, value: string) => {
-        stored[key] = value;
-      },
+      setItem,
       removeItem: (key: string) => {
         Reflect.deleteProperty(stored, key);
       },
@@ -60,6 +61,13 @@ describe("theme-init", () => {
     const stored = { theme: "light", "odere-pro-mode": "dark" };
     expect(run(stored).dataset).toEqual({ mode: "dark" });
     expect(stored).toEqual({ "odere-pro-mode": "dark" });
+  });
+
+  it("R-S5 applies the mode of the old site when the storage is full", () => {
+    const root = run({ theme: "light" }, undefined, () => {
+      throw new Error("full");
+    });
+    expect(root.dataset).toEqual({ mode: "light" });
   });
 
   it("R-S5 ignores an unknown saved mode", () => {

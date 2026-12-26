@@ -17,6 +17,7 @@ import SideColumns from "../layouts/SideColumns.astro";
 
 const TITLE = "Referral completeness check";
 const BRAND = "Referral gap check";
+const DATA_LABEL = "Prototype. Synthetic data only.";
 const parts = await homeParts();
 const navParts = parts.map(({ id, number, label }) => ({
   id,
@@ -32,7 +33,7 @@ const first = parts[0]?.id ?? "";
     <Fragment slot="left">
       <div class="brand">
         <a href={`#${first}`}>{BRAND}</a>
-        <p class="label">Prototype. Synthetic data only.</p>
+        <p class="label">{DATA_LABEL}</p>
       </div>
       <PartNav label="Parts" parts={navParts} />
       <ProgressBar
@@ -61,6 +62,7 @@ const first = parts[0]?.id ?? "";
       </div>
     </Fragment>
     <Prose>
+      <p class="left-closed-label">{DATA_LABEL}</p>
       {parts.map((part) => (
         <Part
           class="ui-markdown"

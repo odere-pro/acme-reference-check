@@ -453,3 +453,72 @@ test(
     }
   },
 );
+
+const columnToggle = (page: Page, side: string): Locator =>
+  page.getByRole("button", { name: `Show the ${side} column` });
+
+test(
+  "R-S6 the button of the narrowest left column does not cover the name of the site",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("");
+    await page
+      .getByRole("separator", { name: "Width of the left column" })
+      .press("Home");
+    const button = await columnToggle(page, "left").boundingBox();
+    const right = await page
+      .getByRole("link", { name: "Referral gap check" })
+      .evaluate((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().right;
+      });
+    expect(right).toBeLessThanOrEqual(button?.x ?? 0);
+  },
+);
+
+test(
+  "R-S6 a control of a side column shows only when it can close the column",
+  home,
+  async ({ page }) => {
+    for (const width of [880, 889, 894, 900, 1266, 1275, 1280, 1300]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("");
+      for (const side of ["left", "right"]) {
+        const toggle = columnToggle(page, side);
+        if (!(await toggle.isVisible())) continue;
+        const column = page.locator(`aside[data-slot="${side}"]`);
+        await expect(column, `${side} at ${width}`).toBeVisible();
+        await toggle.click();
+        await expect(column, `${side} at ${width}`).toBeHidden();
+        await toggle.click();
+      }
+    }
+  },
+);
+
+test(
+  "R-S6 the label of the synthetic data stays on the screen while the left column is closed",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("");
+    const label = page
+      .getByText("Prototype. Synthetic data only.")
+      .filter({ visible: true });
+    await expect(label).toHaveCount(1);
+    await columnToggle(page, "left").click();
+    await expect(label).toHaveCount(1);
+    await contents(page).getByRole("link").nth(2).click();
+    await expect(label).toBeInViewport();
+    const id = new URL(page.url()).hash.slice(1);
+    const heading = page.locator(`[id="${id}"]`);
+    await expect(heading).toBeInViewport();
+    const text = await heading.boundingBox();
+    const box = await label.boundingBox();
+    if (!text || !box) throw new Error("no box");
+    expect(text.y).toBeGreaterThanOrEqual(box.y + box.height);
+  },
+);

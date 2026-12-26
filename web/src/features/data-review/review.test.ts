@@ -69,7 +69,7 @@ describe("data review", () => {
     });
   });
 
-  it("R-S4 marks each verdict cell good or bad with a badge", () => {
+  it("R-S4 marks the verdict of each cell with a badge", () => {
     const cell = (value: string): UiNode => ({
       type: "element",
       tag: "td",

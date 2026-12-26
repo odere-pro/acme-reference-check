@@ -17,7 +17,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | File | What it holds |
 |---|---|
 | `review.ts` | `reviewNotes` gives one masked note for each case and stops when a note is missing. `facets` lists the filter values in the order of the old page: All, PASS, FAIL, then each tag as it first comes. |
-| `verdicts.ts` | `markVerdicts` gives a cell such as `0.950 PASS` the class `good` or `bad` and a badge |
+| `verdicts.ts` | `markVerdicts` shows the verdict of a cell such as `0.950 PASS` as a badge |
 | `tones.ts` | The Badge tone of each result and status word, the filter labels and the table head with spaces |
 | `Review.astro` | The `{{review}}` widget: the FilterBar, the DataTable of the cases, one `template` with the masked note and the masked FHIR bundle of each case, and the CSV link |
 | `cases.ts` | `bindCases`: a click, or the Enter key or the space key, on a case row shows its note in the panel under the table. A second click hides it. The open row has the `data-open` attribute, because axe does not allow `aria-expanded` on a table row. The panel is `aria-live` |
