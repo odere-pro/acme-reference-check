@@ -1,5 +1,5 @@
 :root {
-  --site-left-share: 0.35;
+  --site-left-share: 0.4;
   --site-right-share: 0.1;
   --site-column-min: calc(var(--ui-space-9) + var(--ui-space-6));
   --site-column-range: calc(var(--ui-space-9) + var(--ui-space-7));

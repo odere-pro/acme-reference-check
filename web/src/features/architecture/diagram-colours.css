@@ -42,6 +42,7 @@
 @media print {
   :root:not([data-mode]) .diagram,
   [data-mode] .diagram {
+    --diagram-bleed: 0%;
     --diagram-text: #171717;
     --diagram-muted: #5f5f5f;
     --diagram-surface: #fff;

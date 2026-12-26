@@ -433,3 +433,23 @@ test(
     await expect(partLinks(page).first()).toBeVisible();
   },
 );
+
+test(
+  "R-S4 the print view shows each diagram inside the page",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("");
+    await page.emulateMedia({ media: "print" });
+    const boxes = await page
+      .locator("figure svg")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+      );
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const { left, right } of boxes) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(1280);
+    }
+  },
+);
