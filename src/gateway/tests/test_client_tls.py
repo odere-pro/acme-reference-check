@@ -93,7 +93,7 @@ def test_the_agent_client_of_a_route_with_a_pair_calls_through_the_pair_client(
 
     def made(cert: str, key: str) -> httpx2.AsyncClient:
         sent.append((cert, key))
-        return httpx2.AsyncClient(transport=httpx2.MockTransport(answer))
+        return httpx2.AsyncClient(transport=httpx2.MockTransport(answer))  # lint-tests: ok a mock transport
 
     monkeypatch.setattr(clients, "tls_client", made)
     entry, route = _gateway(*pair)
