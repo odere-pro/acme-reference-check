@@ -487,7 +487,9 @@ test(
       await page.goto("");
       for (const side of ["left", "right"]) {
         const toggle = columnToggle(page, side);
-        if (!(await toggle.isVisible())) continue;
+        const from = side === "left" ? 894 : 1280;
+        await expect(toggle).toBeVisible({ visible: width >= from });
+        if (width < from) continue;
         const column = page.locator(`aside[data-slot="${side}"]`);
         await expect(column, `${side} at ${width}`).toBeVisible();
         await toggle.click();
@@ -520,5 +522,25 @@ test(
     const box = await label.boundingBox();
     if (!text || !box) throw new Error("no box");
     expect(text.y).toBeGreaterThanOrEqual(box.y + box.height);
+  },
+);
+
+test(
+  "R-S6 the links of the docs list use the full width of the left column",
+  { tag: tagsFor("docs/system-design/") },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("docs/system-design/");
+    const column = page.locator('aside[data-slot="left"]');
+    const inner = await column.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return (
+        node.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+      );
+    });
+    const item = await column.getByRole("listitem").first().boundingBox();
+    expect(Math.abs((item?.width ?? 0) - inner)).toBeLessThan(1);
   },
 );

@@ -122,7 +122,10 @@
     display: block;
   }
 
-  .js .ui-frame > [data-slot="left"] > :first-child {
+  .js
+    .ui-frame
+    > [data-slot="left"]
+    :is(.brand, .docs > section:first-child > h2) {
     padding-inline-end: var(--ui-height-control);
   }
 }
