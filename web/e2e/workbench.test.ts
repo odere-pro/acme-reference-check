@@ -2,10 +2,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { axe } from "../packages/ui/cli/probe.ts";
-import { DIST, watch } from "./pages";
+import { expectMode, MODES, saveMode } from "./mode";
+import { DIST } from "./pages";
 import { tagsFor } from "./tags";
+import { watch } from "./watch";
 
-const MODES = ["dark", "light"] as const;
 const ARIA = join(import.meta.dirname, "aria");
 
 const data = JSON.parse(
@@ -35,10 +36,10 @@ for (const mode of MODES) {
       { tag: tagsFor(`design/${path}`) },
       async ({ page }) => {
         const found = await watch(page);
-        await page.addInitScript((m) => localStorage.setItem("theme", m), mode);
+        await saveMode(page, mode);
         const response = await page.goto(`design/${path}`);
         expect(response?.status()).toBe(200);
-        await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
+        await expectMode(page, mode);
         await page.waitForLoadState("networkidle");
         expect(await axe(page)).toEqual([]);
         const main = page.locator("main");

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { watch } from "./pages";
 import { tagsFor } from "./tags";
+import { watch } from "./watch";
 
 test(
   "R-S4 the home page loads with its title, the CSP meta tag and the mode script",

@@ -1,24 +1,28 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, type TestInfo, test } from "@playwright/test";
-import { DIST, pages, type Watch, watch } from "./pages";
+import { expect, type Page, test } from "@playwright/test";
+import { MODES } from "./mode";
+import { DIST } from "./pages";
 import { dsTag, tagsFor } from "./tags";
+import {
+  type Clip,
+  HEIGHT,
+  isDesignShot,
+  open,
+  pageBox,
+  shotName,
+  storedShots,
+  WIDE,
+} from "./visual";
 
-const MODES = ["dark", "light"] as const;
 const WIDTHS = [375, 768, 1280] as const;
-const WIDE = 1280;
-const HEIGHT = 800;
 const DESIGN_CAP = 2400;
 const STATES = ["hover", "focus"] as const;
 const FOCUSABLE = "a[href], button, input, select, textarea";
-const PRINT = ["design/foundations/print/", "", "docs/system-design/"];
+const PRINT = "design/foundations/print/";
 const MARGIN = 16;
-const SNAPSHOTS = join(import.meta.dirname, "__snapshots__");
-const REASON =
-  "The visual baselines come from Linux CI only, because the font rendering of each machine differs";
 
 type Component = { name: string; fixtures: { page: string }[] };
-type Clip = { x: number; y: number; width: number; height: number };
 
 if (!existsSync(join(DIST, "design", "workbench.json")))
   throw new Error("dist has no design/workbench.json: build first");
@@ -28,7 +32,6 @@ const data = JSON.parse(
 ) as { pages: string[]; components: Component[] };
 
 const designPages = data.pages.map((path) => `design/${path}`);
-const sitePages = pages.filter((path) => !path.startsWith("design/"));
 
 const fixturePages = new Set(
   data.components.flatMap((component) =>
@@ -50,15 +53,9 @@ const interactive = data.components.filter((component) =>
   ),
 );
 
-const shotName = (path: string, ...parts: (string | number)[]) => {
-  const names = path.split("/").filter(Boolean);
-  return `${[...(names.length > 0 ? names : ["home"]), ...parts].join("-")}.png`;
-};
-
-const allPages = [...designPages, ...sitePages];
 const expected = [
   ...MODES.flatMap((mode) => [
-    ...allPages.flatMap((path) =>
+    ...designPages.flatMap((path) =>
       widths(path).map((width) => shotName(path, width, mode)),
     ),
     ...interactive.flatMap((component) =>
@@ -67,25 +64,8 @@ const expected = [
       ),
     ),
   ]),
-  ...PRINT.map((path) => shotName(path, "print")),
+  shotName(PRINT, "print"),
 ];
-
-async function open(
-  page: Page,
-  info: TestInfo,
-  path: string,
-  mode: string,
-): Promise<Watch> {
-  info.skip(process.platform !== "linux" || !process.env["CI"], REASON);
-  const found = await watch(page);
-  await page.addInitScript((m) => localStorage.setItem("theme", m), mode);
-  const response = await page.goto(path);
-  expect(response?.status()).toBe(200);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => document.fonts.ready);
-  return found;
-}
 
 const contentBox = (page: Page): Promise<Clip | null> =>
   page.evaluate((margin) => {
@@ -106,14 +86,6 @@ const contentBox = (page: Page): Promise<Clip | null> =>
     };
   }, MARGIN);
 
-async function pageBox(page: Page, cap: number): Promise<Clip> {
-  const width = page.viewportSize()?.width ?? 0;
-  const height = await page.evaluate(
-    () => document.documentElement.scrollHeight,
-  );
-  return { x: 0, y: 0, width, height: Math.min(height, cap) };
-}
-
 async function shoot(page: Page, name: string, path: string, cap: number) {
   const clip =
     (fixturePages.has(path) ? await contentBox(page) : null) ??
@@ -122,31 +94,28 @@ async function shoot(page: Page, name: string, path: string, cap: number) {
 }
 
 test(
-  "R-S6 the visual test has design pages, site pages and interactive components",
-  { tag: tagsFor(...allPages) },
+  "R-S6 the visual test has design pages and interactive components",
+  { tag: tagsFor(...designPages) },
   () => {
     expect(designPages.length).toBeGreaterThan(1);
-    expect(sitePages).toContain("");
     expect(interactive.length).toBeGreaterThan(0);
     expect(new Set(expected).size).toBe(expected.length);
   },
 );
 
 test(
-  "R-S6 the snapshot folder has no baseline of a page that is gone",
-  { tag: tagsFor(...allPages) },
+  "R-S6 the snapshot folder has no baseline of a design page that is gone",
+  { tag: tagsFor(...designPages) },
   () => {
-    const stored = existsSync(SNAPSHOTS)
-      ? readdirSync(SNAPSHOTS).filter((name) => name.endsWith(".png"))
-      : [];
     const known = new Set(expected);
-    expect(stored.filter((name) => !known.has(name))).toEqual([]);
+    expect(
+      storedShots().filter((name) => isDesignShot(name) && !known.has(name)),
+    ).toEqual([]);
   },
 );
 
 for (const mode of MODES) {
-  for (const path of allPages) {
-    const cap = path.startsWith("design/") ? DESIGN_CAP : HEIGHT;
+  for (const path of designPages) {
     test(
       `R-S6 /${path} matches its visual baselines at each width in ${mode} mode`,
       { tag: tagsFor(path) },
@@ -155,7 +124,7 @@ for (const mode of MODES) {
         for (const width of widths(path)) {
           await page.setViewportSize({ width, height: HEIGHT });
           await page.waitForLoadState("networkidle");
-          await shoot(page, shotName(path, width, mode), path, cap);
+          await shoot(page, shotName(path, width, mode), path, DESIGN_CAP);
         }
         expect(found.problems).toEqual([]);
       },
@@ -185,16 +154,14 @@ for (const mode of MODES) {
   }
 }
 
-for (const path of PRINT) {
-  test(
-    `R-S6 /${path} matches its visual baseline in the print view`,
-    { tag: tagsFor(path) },
-    async ({ page }, info) => {
-      await page.setViewportSize({ width: WIDE, height: HEIGHT });
-      await page.emulateMedia({ media: "print" });
-      const found = await open(page, info, path, "light");
-      await shoot(page, shotName(path, "print"), path, DESIGN_CAP);
-      expect(found.problems).toEqual([]);
-    },
-  );
-}
+test(
+  `R-S6 /${PRINT} matches its visual baseline in the print view`,
+  { tag: tagsFor(PRINT) },
+  async ({ page }, info) => {
+    await page.setViewportSize({ width: WIDE, height: HEIGHT });
+    await page.emulateMedia({ media: "print" });
+    const found = await open(page, info, PRINT, "light");
+    await shoot(page, shotName(PRINT, "print"), PRINT, DESIGN_CAP);
+    expect(found.problems).toEqual([]);
+  },
+);
