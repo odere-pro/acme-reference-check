@@ -1,87 +1,336 @@
-import { expect, test } from "@playwright/test";
-import { watch } from "./pages";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import {
+  expectMode,
+  type Mode,
+  MODES,
+  modeSwitch,
+  pressModeKey,
+  saveMode,
+} from "./mode";
+import { DIST } from "./pages";
 import { dsTag, tagsFor } from "./tags";
+import { watch } from "./watch";
+
+const home = (...names: string[]) => ({
+  tag: [...tagsFor(""), ...names.map(dsTag)],
+});
+
+const other = (mode: Mode): Mode => (mode === "dark" ? "light" : "dark");
+
+const switchTo = (mode: Mode): RegExp => new RegExp(`Switch to ${mode} mode`);
+
+const background = (page: Page): Promise<string> =>
+  page
+    .getByRole("main")
+    .evaluate((node) => getComputedStyle(node).backgroundColor);
+
+for (const mode of MODES) {
+  const next = other(mode);
+
+  test(
+    `R-S4 the mode button changes the ${mode} mode of the system, and the page keeps the choice after a reload`,
+    home("ModeSwitch"),
+    async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      await page.goto("");
+      const button = modeSwitch(page);
+      await expect(button).toHaveAccessibleName(switchTo(next));
+      const before = await background(page);
+      await button.click();
+      await expectMode(page, next);
+      await expect(button).toHaveAccessibleName(switchTo(mode));
+      await expect.poll(() => background(page)).not.toBe(before);
+      const after = await background(page);
+      await page.reload();
+      await expectMode(page, next);
+      await expect(button).toHaveAccessibleName(switchTo(mode));
+      expect(await background(page)).toBe(after);
+      await page.goto("docs/usage/");
+      await expectMode(page, next);
+    },
+  );
+}
 
 test(
-  "R-S6 the T key switches the mode and the page keeps it after a reload",
-  { tag: [...tagsFor("design/"), dsTag("ModeSwitch")] },
+  "R-S4 the mode key switches the mode, but not in a text field",
+  home("ModeSwitch"),
   async ({ page }) => {
-    await page.goto("design/");
-    const root = page.locator("html");
-    const before = await root.getAttribute("data-theme");
-    await page.keyboard.press("t");
-    const after = await root.getAttribute("data-theme");
-    expect(after).not.toBe(before);
-    expect(["dark", "light"]).toContain(after);
-    await page.reload();
-    await expect(root).toHaveAttribute("data-theme", after ?? "");
-  },
-);
-
-test(
-  "R-S6 the mode button switches the mode and its label",
-  { tag: [...tagsFor("design/"), dsTag("ModeSwitch")] },
-  async ({ page }) => {
-    await page.goto("design/");
-    const button = page.locator("[data-ui-mode]").first();
-    const label = await button.getAttribute("aria-label");
-    await button.click();
-    await expect(button).not.toHaveAttribute("aria-label", label ?? "");
-  },
-);
-
-test(
-  "R-S6 the T key does nothing in a text field",
-  { tag: [...tagsFor("design/"), dsTag("ModeSwitch")] },
-  async ({ page }) => {
-    await page.goto("design/");
-    const root = page.locator("html");
-    const before = await root.getAttribute("data-theme");
+    await saveMode(page, "light");
+    await page.goto("");
+    await expectMode(page, "light");
+    await pressModeKey(page);
+    await expectMode(page, "dark");
     await page.evaluate(() => {
       const field = document.createElement("input");
-      field.id = "e2e-field";
-      document.body.append(field);
+      field.setAttribute("aria-label", "Test field");
+      document.body.prepend(field);
     });
-    await page.locator("#e2e-field").press("t");
-    expect(await root.getAttribute("data-theme")).toBe(before);
+    const field = page.getByRole("textbox", { name: "Test field" });
+    await field.press("t");
+    await expect(field).toHaveValue("t");
+    await expectMode(page, "dark");
   },
 );
 
+const caseTable = (page: Page): Locator =>
+  page.getByRole("table").filter({
+    has: page.getByRole("columnheader", { name: "clinical question" }),
+  });
+
+const caseRows = (page: Page): Locator =>
+  caseTable(page)
+    .getByRole("row")
+    .filter({ has: page.getByRole("cell") });
+
+const chips = (page: Page): Locator =>
+  page.getByRole("group", { name: "Filter" }).getByRole("button");
+
+const cellsOf = (page: Page): Promise<string[][]> =>
+  caseRows(page).evaluateAll((rows) =>
+    rows.map((row) =>
+      [...row.querySelectorAll("td")].map((cell) =>
+        (cell.textContent ?? "").trim(),
+      ),
+    ),
+  );
+
+const tagOf = (label: string): string =>
+  ({ Pass: "PASS", Fail: "FAIL" })[label] ?? label.replaceAll(" ", "_");
+
+const csvRows = (name: string): number =>
+  readFileSync(join(DIST, "data", `${name}.csv`), "utf8")
+    .trim()
+    .split("\n").length - 1;
+
 test(
-  "R-S6 a filter shows only the rows with its tag and counts them",
-  { tag: [...tagsFor("design/patterns/filtered-table/"), dsTag("FilterBar")] },
+  "R-S4 each case filter shows only the cases with its tag and counts them",
+  home("FilterBar", "DataTable"),
   async ({ page }) => {
-    await page.goto("design/patterns/filtered-table/");
-    const bar = page.locator('[data-ui-filters][data-target="runs"]');
-    const rows = page.locator("#runs tbody tr");
-    await bar.getByRole("button", { name: "Fail" }).click();
-    await expect(rows.and(page.locator(":visible"))).toHaveCount(1);
-    await expect(bar.locator("output")).toHaveText("1 of 3 runs");
-    await expect(bar.getByRole("button", { name: "Fail" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    await page.goto("");
+    const heads = await caseTable(page)
+      .getByRole("columnheader")
+      .allTextContents();
+    const at = ["tags", "result"].map((name) => heads.indexOf(name));
+    expect(at).not.toContain(-1);
+    const all = await cellsOf(page);
+    expect(all).toHaveLength(csvRows("review"));
+    const count = (shown: number) =>
+      page.getByText(`${shown} of ${all.length} cases`, { exact: true });
+    await expect(count(all.length)).toBeVisible();
+    const labels = (await chips(page).allTextContents()).map((label) =>
+      label.trim(),
     );
-    await bar.getByRole("button", { name: "All" }).click();
-    await expect(bar.locator("output")).toHaveText("3 of 3 runs");
+    expect(labels.slice(0, 3)).toEqual(["All", "Pass", "Fail"]);
+    let narrowed = 0;
+    for (const label of [...labels.slice(1), "All"]) {
+      const wanted = all
+        .filter(
+          (cells) =>
+            label === "All" ||
+            at.some((i) => cells[i]?.split(" ").includes(tagOf(label))),
+        )
+        .map((cells) => cells[0]);
+      await page
+        .getByRole("group", { name: "Filter" })
+        .getByRole("button", { name: label, exact: true })
+        .click();
+      await expect(count(wanted.length)).toBeVisible();
+      expect(
+        (await cellsOf(page)).map((cells) => cells[0]),
+        label,
+      ).toEqual(wanted);
+      await expect(
+        page
+          .getByRole("group", { name: "Filter" })
+          .getByRole("button", { pressed: true }),
+      ).toHaveText([label]);
+      if (wanted.length > 0 && wanted.length < all.length) narrowed += 1;
+    }
+    expect(narrowed).toBeGreaterThan(1);
   },
 );
 
 test(
-  "R-S6 Copy puts the code on the clipboard and says so",
-  { tag: [...tagsFor("design/patterns/code-copy/"), dsTag("CopyButton")] },
+  "R-S4 a case row opens its referral and its record, and a second click closes them",
+  home("DataTable"),
+  async ({ page }) => {
+    const found = await watch(page);
+    await page.goto("");
+    const title = page.getByRole("heading", { name: "Referral text, masked" });
+    const record = page.getByRole("heading", {
+      name: "Input: the FHIR bundle, masked",
+    });
+    const text = page.getByRole("blockquote").filter({ hasText: "Referral" });
+    const first = caseRows(page).nth(0);
+    const second = caseRows(page).nth(2);
+    await expect(title).toHaveCount(0);
+    await first.click();
+    await expect(title).toBeVisible();
+    await expect(record).toBeVisible();
+    const shown = (await text.textContent()) ?? "";
+    expect(shown).not.toBe("");
+    await second.click();
+    await expect(title).toHaveCount(1);
+    await expect(text).not.toHaveText(shown);
+    await second.click();
+    await expect(title).toHaveCount(0);
+    await first.press("Enter");
+    await expect(text).toHaveText(shown);
+    await first.press("Space");
+    await expect(title).toHaveCount(0);
+    expect(found.problems).toEqual([]);
+  },
+);
+
+const copyButtons = (page: Page): Locator =>
+  page.getByRole("button", { name: /Copy|Copied|Select the text/ });
+
+const blockOf = (button: Locator): Locator =>
+  button.locator("xpath=ancestor::*[.//pre][1]//pre");
+
+test(
+  "R-S4 each Copy button puts its command on the clipboard and says so",
+  home("CopyButton"),
   async ({ page, context }) => {
     const found = await watch(page);
-    await page.clock.install({ time: new Date("2026-12-15T00:00:00Z") });
-    await page.goto("design/patterns/code-copy/");
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    const button = page.locator('[data-ui-copy][data-done="Copied"]');
-    await button.click();
-    await expect(button).toHaveText("Copied");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "npm run build",
-    );
-    await page.clock.runFor(1500);
-    await expect(button).toHaveText("Copy");
+    await page.clock.install({ time: new Date("2026-12-15T00:00:00Z") });
+    await page.goto("");
+    await page.clock.pauseAt(new Date("2026-12-15T01:00:00Z"));
+    const copied: string[] = [];
+    for (const button of await copyButtons(page).all()) {
+      await expect(button).toHaveText("Copy");
+      const command = ((await blockOf(button).textContent()) ?? "").trim();
+      await button.click();
+      await expect(button).toHaveText("Copied");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        command,
+      );
+      await page.clock.runFor(5000);
+      await expect(button).toHaveText("Copy");
+      copied.push(command);
+    }
+    expect(copied[0]).toMatch(/^ollama pull \S+$/);
     expect(found.problems).toEqual([]);
+  },
+);
+
+test(
+  "R-S4 Copy tells the reader to select the text when the clipboard refuses",
+  home("CopyButton"),
+  async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("no"));
+    });
+    await page.clock.install({ time: new Date("2026-12-15T00:00:00Z") });
+    await page.goto("");
+    await page.clock.pauseAt(new Date("2026-12-15T01:00:00Z"));
+    const button = copyButtons(page).first();
+    await button.click();
+    await expect(button).toContainText("Select the text");
+  },
+);
+
+const partLinks = (page: Page): Locator =>
+  page.getByRole("navigation", { name: "Parts" }).getByRole("link");
+
+const contents = (page: Page): Locator =>
+  page.getByRole("navigation", { name: "In this part" });
+
+const scrollTo = (page: Page, top: number): Promise<void> =>
+  page.evaluate((y) => {
+    window.scrollTo(0, y);
+  }, top);
+
+const current = (page: Page, links: Locator): Locator =>
+  links.and(page.locator("[aria-current]"));
+
+test(
+  "R-S4 the part counter, the part link, the address and the progress bar follow the scroll",
+  home("PartNav", "ProgressBar"),
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("");
+    const links = partLinks(page);
+    const names = (await links.allTextContents()).map((name) => name.trim());
+    expect(names.length).toBeGreaterThan(1);
+    const counter = (part: number) =>
+      page.getByText(`Part ${part} of ${names.length}`, { exact: true });
+    const progress = page.getByRole("progressbar", {
+      name: "Part of the page read",
+    });
+    await expect(counter(1)).toBeVisible();
+    await expect(progress).toHaveJSProperty("value", 0);
+    for (const [i, name] of names.entries()) {
+      const link = links.nth(i);
+      await link.click();
+      await expect(counter(i + 1)).toBeVisible();
+      await expect(current(page, links)).toHaveText([name]);
+      await expect(contents(page)).toHaveCount(1);
+      await expect(page).toHaveURL(
+        new RegExp(`${await link.getAttribute("href")}$`),
+      );
+    }
+    await scrollTo(page, Number.MAX_SAFE_INTEGER);
+    await expect(progress).toHaveJSProperty("value", 100);
+    await scrollTo(page, 0);
+    await expect(counter(1)).toBeVisible();
+    await expect(progress).toHaveJSProperty("value", 0);
+  },
+);
+
+test(
+  "R-S4 the contents list marks the section on the screen",
+  home("Toc"),
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("");
+    const part = partLinks(page).nth(2);
+    await part.click();
+    await expect(part).toHaveAttribute("aria-current");
+    const links = contents(page).getByRole("link");
+    const names = (await links.allTextContents()).map((name) => name.trim());
+    expect(names.length).toBeGreaterThan(2);
+    for (const i of [2, 0, 1]) {
+      const id = (await links.nth(i).getAttribute("href"))?.slice(1);
+      await page.locator(`[id="${id}"]`).evaluate((node) => {
+        const top = node.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, top - 80);
+      });
+      await expect(current(page, links)).toHaveText([names[i] ?? ""]);
+    }
+    await links.nth(2).click();
+    await expect(current(page, links)).toHaveText([names[2] ?? ""]);
+  },
+);
+
+test(
+  "R-S4 each Download CSV link gives its data file",
+  home(),
+  async ({ page }) => {
+    await page.goto("");
+    const links = page.getByRole("link", { name: "Download CSV" });
+    const names: string[] = [];
+    for (const link of await links.all()) {
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        link.click(),
+      ]);
+      const name = download.suggestedFilename();
+      names.push(name);
+      expect(readFileSync(await download.path(), "utf8"), name).toBe(
+        readFileSync(join(DIST, "data", name), "utf8"),
+      );
+    }
+    expect(names.sort()).toEqual([
+      "evals.csv",
+      "key.csv",
+      "latency.csv",
+      "models.csv",
+      "review.csv",
+      "signals.csv",
+    ]);
   },
 );
