@@ -102,11 +102,3 @@ def test_a_model_without_a_benchmark_result_stops_the_build(tmp_path: Path) -> N
     with pytest.raises(ValueError, match="no benchmark result") as error:
         model_rows(models, ROOT / "spec" / "04-models.md")
     assert error.value.args[1] == "local/new"
-
-
-def test_the_signals_follow_the_doc_to_the_measured_numbers(tables: dict[str, list[dict[str, str]]]) -> None:
-    guardrails = (ROOT / "docs" / "guardrails.md").read_text(encoding="utf-8")
-    score = (ROOT / "docs" / "mutation.md").read_text(encoding="utf-8").split("- Score: ")[1].split(" ")[0]
-    median = guardrails.split("| Median changed lines per PR | ")[1].split(" ")[0]
-    found = [(r["value"], r["target"], r["unit"]) for r in tables["signals"]]
-    assert found == [(median, "300", "lines"), (score, "80", "%")]

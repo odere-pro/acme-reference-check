@@ -18,24 +18,30 @@ async function render(nodes: UiNode[]): Promise<string> {
 }
 
 describe("Nodes.astro", () => {
-  it("R-S4 renders void elements with no end tag, and a code block that the keyboard can scroll", async () => {
+  it("R-S4 renders void elements with no end tag", async () => {
     const html = await render([
       el("p", {}, text("a"), el("br", {}), text("b")),
       el("hr", {}),
       el("img", { src: "a.svg", alt: "A" }),
       el("input", { type: "checkbox", checked: true, disabled: true }),
-      el(
-        "pre",
-        {},
-        el("code", { class: "language-bash" }, text("make check\n")),
-      ),
     ]);
     expect(html).toContain('<p>a<br/>b</p><hr/><img src="a.svg" alt="A"/>');
     expect(html).toContain('<input type="checkbox" checked disabled/>');
-    expect(html).toContain(
-      '<pre tabindex="0"><code class="language-bash">make check\n</code></pre>',
-    );
     expect(html).not.toMatch(/<\/(br|hr|img|input)>|style=|<script/);
+  });
+
+  it("R-S4 gives each code block a Copy button", async () => {
+    const block = (code: string): UiNode =>
+      el("pre", {}, el("code", { class: "language-bash" }, text(code)));
+    const html = await render([
+      block("make api\n"),
+      el("ol", {}, el("li", {}, block("make check\n"))),
+    ]);
+    expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(2);
+    expect(html.match(/data-label="Copy"/g)).toHaveLength(2);
+    expect(html).toContain(
+      '<pre><code class="language-bash">make api\n</code></pre>',
+    );
   });
 
   it("R-S4 escapes the text of a node", async () => {

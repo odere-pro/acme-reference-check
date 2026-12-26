@@ -5,7 +5,6 @@ import type { UiNode } from "../../lib/nodes";
 import { repoRoot } from "../../lib/repo-files";
 import { markWidgets, partText } from "../../lib/segments";
 import { sidecarNodes } from "../architecture/nodes";
-import { todoNodes } from "../backlog/nodes";
 import { faqNodes } from "../faq/nodes";
 import { markdownNodes, PARTS_BASE } from "./markdown";
 
@@ -24,7 +23,6 @@ export type HomePart = {
 const SECTION_WIDGETS: Record<string, () => Promise<UiNode[]>> = {
   faq: faqNodes,
   sidecar: sidecarNodes,
-  todos: todoNodes,
 };
 
 export function textOf(nodes: UiNode[]): string {

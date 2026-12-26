@@ -13,7 +13,7 @@ timestamp: 2026-12-10T10:23:09Z
 | Status | Accepted |
 | Date | 2026-12-10 |
 | Requirement | None. The tools of development do not change the behaviour of the product |
-| Source | `.claude/settings.json`, `docs/dx.md`, `AGENTS.md` (layers L1 and L4) |
+| Source | `.claude/settings.json`, `docs/usage.md`, `AGENTS.md` (layers L1 and L4) |
 
 ## Context
 

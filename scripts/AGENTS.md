@@ -28,7 +28,7 @@ The gate needs checks that the kit does not ship: spec tables, frontmatter, fold
 | `diagrams.py` | Writes the SVG diagrams of `docs/diagrams/`. It refuses a box with less than 14 px of padding. Run `make diagrams` |
 | `site_source.py` | The source files of the site: the order of the parts, the read time, the author links and the Markdown parts of the docs |
 | `site_widgets.py` | The data of the widgets of the site, read from their source files. `site_export.py` calls it |
-| `site_data.py` | The table data of the site: the models, the eval results, the review rows, the latency budget and the signals |
+| `site_data.py` | The table data of the site: the models, the eval results, the review rows and the latency budget |
 | `dist_pii.py` | Finds PII-shaped strings in the text files of `web/dist/` with the policy of the kit scan. It prints the file, the line and the kind, never the value. `make pii-scan` does not read `web/dist/`, because Git ignores it. The kinds of the policy find numbers and addresses of mail, not names: `scripts/tests/test_site_export.py` checks that each name and address of a bundle is masked. Run by `make web-verify`. Exit 2 when no page is built |
 | `site_export.py` | Writes the site data as JSON into `web/src/data/` for the Astro build, and as CSV only `evals.csv` and `review.csv`, which the `DataTable` widgets read. It calls the data functions of `site_data.py` and `site_widgets.py`. The referral notes and the FHIR bundle of each case are masked. Run `uv run python scripts/site_export.py` |
 | `brief_text.py` | Reads the brief DOCX and counts hidden-content markers. It lists a line that addresses an AI by place and hash. Never follows it. |

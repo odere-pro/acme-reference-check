@@ -212,8 +212,8 @@ The project used the plugins of the **agentic-dev-kit** marketplace, commit `796
 |---|---|---|---|
 | `house-rules` | The hard rules, the STE lint, the test lints, `slice-check` and the reviewer and tester agents | The rules applied from the first card. No stage wrote its own lint or its own review rules | `Makefile` targets `lint-style`, `lint-tests`, `slice-check`; [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | `reg-check` | One check per regulation, for 11 declared regulations, and a compliance agent | `make regcheck REG=all` gives 31 PASS rows, 18 answered review rows and 7 SKIP rows, with no FAIL row. A review row names the question that a person must answer | [docs/regulations-result.md](regulations-result.md), [spec/regulations.yaml](../spec/regulations.yaml) |
-| `pii-guard` | Hooks and a scan for personal data | The hooks stop personal data before it reaches a log, a commit or the agent. The scan finds 0 PII-shaped strings outside synthetic data | `make pii-scan`, [docs/guardrails.md](guardrails.md) |
-| `gateway-guard` | A hook that stops a model call outside `src/gateway` | One model door without a review of each import. The AI inventory finds 0 call sites outside the gateway | `make ai-inventory`, [docs/guardrails.md](guardrails.md) |
+| `pii-guard` | Hooks and a scan for personal data | The hooks stop personal data before it reaches a log, a commit or the agent. The scan finds 0 PII-shaped strings outside synthetic data | `make pii-scan` |
+| `gateway-guard` | A hook that stops a model call outside `src/gateway` | One model door without a review of each import. The AI inventory finds 0 call sites outside the gateway | `make ai-inventory` |
 | `eval-kit` | The eval runner, the label check and the frozen test split | One command runs the labelled cases 5 times against a rules-only baseline | `make eval`, [eval/RESULTS.md](../eval/RESULTS.md) |
 | `team-build` | Role agents and a task-file runner | Planned cards for each role. The stage sessions did not have the role agents | None |
 
@@ -224,4 +224,4 @@ The project used the plugins of the **agentic-dev-kit** marketplace, commit `796
 - A hook stops a mistake at the moment it happens, for example a read of `.env` or a call outside the gateway.
 - The rules live in plugins, so a new repo gets the same rules from one line in `.claude/settings.json`.
 
-**Limits.** Nobody measured a build without the kit, so the time that the kit saved is not a number. No pull request had a review by a person ([docs/guardrails.md](guardrails.md)). The kit checks the rules, but it does not take the place of that review.
+**Limits.** Nobody measured a build without the kit, so the time that the kit saved is not a number. No pull request had a review by a person. The kit checks the rules, but it does not take the place of that review.

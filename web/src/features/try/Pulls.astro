@@ -1,22 +1,12 @@
 ---
-import CopyButton from "@odere-pro/ui-components-kit-astro/CopyButton.astro";
 import { siteData } from "../../data";
+import CodeBlock from "../presentation/CodeBlock.astro";
 import Markdown from "../presentation/Markdown.astro";
 import { pullCommands } from "./pulls";
 
 const { primary, others } = pullCommands(siteData.pulls);
-const copy = {
-  label: "Copy",
-  done: "Copied",
-  error: "Select the text",
-  errorLabel: "Error",
-};
 ---
 
-<CopyButton {...copy}>
-  <pre><code class="language-bash">{primary}</code></pre>
-</CopyButton>
+<CodeBlock command={primary} />
 <Markdown markdown="The other local models of `models.yaml`:" />
-<CopyButton {...copy}>
-  <pre><code class="language-bash">{others}</code></pre>
-</CopyButton>
+<CodeBlock command={others} />

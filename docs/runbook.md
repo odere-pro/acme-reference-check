@@ -12,7 +12,7 @@ timestamp: 2026-12-14T19:25:11Z
 |---|---|
 | Requirement | R-M10 |
 | Regulations | NIS2-04, HSLF-04, HSLF-05 in `docs/reg-review.md` |
-| Source | `docs/architecture.md` (Monitor and Roll back), `docs/guardrails.md`, [ADR 0011](adr/0011-configuration.md), [ADR 0014](adr/0014-resilience-policy.md), `src/audit/line.py` |
+| Source | `docs/architecture.md` (Monitor and Roll back), [ADR 0011](adr/0011-configuration.md), [ADR 0014](adr/0014-resilience-policy.md), `src/audit/line.py` |
 | Status | Prototype. [ops/alerts.yaml](../ops/alerts.yaml) holds the alert rules of the alarms that read a metric of the code. No Alertmanager is set up yet |
 
 ## Alert table
@@ -41,7 +41,7 @@ Use this path for each High alert, for each outage that a GP sees, and for each 
 1. **Find.** The receiver reads the alert. The receiver opens an incident record with the alarm name, the time and the request IDs. The record holds no referral text.
 2. **Contain.** When the model step is the cause, turn the model step off ([Roll back](#roll-back)). When a route other than the AI Gateway route sends data, stop the service.
 3. **Assess.** Find out which data the service sent and to which host. Use the audit lines and the request IDs. Do not copy record text into the incident record.
-4. **Tell.** For a possible breach of personal data, tell information security at once. Assess the breach with the data protection officer within 72 h. 72 h is the GDPR limit to tell the supervisory authority. The source is `docs/guardrails.md`, the full-stack developer row. The clock starts when the team first knows of the breach. Write that time in the incident record.
+4. **Tell.** For a possible breach of personal data, tell information security at once. Assess the breach with the data protection officer within 72 h. 72 h is the GDPR limit to tell the supervisory authority. The source is GDPR article 33. The clock starts when the team first knows of the breach. Write that time in the incident record.
 5. **Report.** For a significant incident, the operations team follows the NIS2 report process of the company `[Assumption]`.
 6. **Recover.** Fix the cause. Run `make eval` or the daily probe before the model step goes on again.
 7. **Learn.** Write the cause and the fix in the incident record. Add a test or an alert when one was missing.

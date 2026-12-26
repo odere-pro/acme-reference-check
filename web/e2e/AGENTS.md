@@ -28,6 +28,7 @@ Unit tests do not run the bundled scripts in a browser with the strict Content S
 | `visual.ts` | The helpers of the visual test: the file names, the sizes and `open`. The visual test runs only on Linux CI, on the pinned `ubuntu-24.04` image, because the font rendering of each machine differs. `toHaveScreenshot` fails on a difference of more than 1% of the pixels, if the test sets no other limit. A visual test also fails on each problem that `watch` finds, so a page without its style sheet does not become a baseline |
 | `__snapshots__/` | The visual baselines that Linux CI made, for example `home-1280-light.png` and `home-figure-data-flow-1280-dark.png`. A file of a page or a diagram that is gone makes the test fail |
 | `behaviour.test.ts` | The behaviours of the home page: the mode button and the saved mode, the mode key, the case filters and their count, a case row, Copy, the part counter, the contents list, the side columns and the absence of CSV files. The tests select by role and visible text, not by a class or a `data-*` name of the design system. Thus they stay the same when the design system changes |
+| `width.test.ts` | On each page, each block of the main column has the full width of the column, at 1920, 1440 and 375 px |
 | `tables.test.ts` | On each page, a link of 14 characters or less in a table stays on one line, for example `ADR 0009`. The test opens each page at 1440, 768 and 375 px |
 | `budget.test.ts` | The sum of the gzip sizes of the scripts of each page is 30 KB or less |
 

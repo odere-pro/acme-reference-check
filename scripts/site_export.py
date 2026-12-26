@@ -26,12 +26,11 @@ from site_widgets import (
     pull_ids,
     sidecar_md,
     strip_examples,
-    todo_groups,
     usage_parts,
 )
 
 OUT = ROOT / "web" / "src" / "data"
-TABLE_SETS = ("models", "evals", "key", "review", "latency", "signals")
+TABLE_SETS = ("models", "evals", "key", "review", "latency")
 CSV_SETS = ("evals", "review")
 DATASETS = (
     *TABLE_SETS,
@@ -39,7 +38,6 @@ DATASETS = (
     "make",
     "cli",
     "pulls",
-    "todos",
     "faq",
     "notes",
     "author",
@@ -91,7 +89,6 @@ def datasets(csvs: dict[str, str]) -> dict[str, Any]:
         "make": make_rows(),
         "cli": cli_data(),
         "pulls": pull_ids(),
-        "todos": todo_groups(),
         "faq": faq_items(),
         "notes": notes(),
         "author": {"repo": repo_url(), "branch": BRANCH, "links": [{"name": n, "url": u} for n, u in author_rows()]},

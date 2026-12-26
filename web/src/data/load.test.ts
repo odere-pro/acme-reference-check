@@ -56,9 +56,6 @@ const good: Record<string, unknown> = {
     },
   ],
   latency: [{ step: "Model call", budget_s: "2.0" }],
-  signals: [
-    { signal: "PR size", value: "182.5", target: "300", unit: "lines" },
-  ],
   openapi: {
     openapi: "3.1.0",
     info: {},
@@ -73,14 +70,6 @@ const good: Record<string, unknown> = {
     variables: [],
   },
   pulls: { primary: "gemma4:e4b", others: ["qwen3.5:4b"] },
-  todos: [
-    {
-      title: "The project",
-      items: [
-        { folder: "root", source: "TODO.md", base: ".", item: "An item" },
-      ],
-    },
-  ],
   faq: [{ number: 1, role: "PM", question: "Q?", answer: "A." }],
   notes: { "case-01": note },
   parts: [{ name: "index", label: "Idea", minutes: 3 }],
@@ -180,10 +169,8 @@ describe("site data loader", () => {
 
   it("R-S4 fails the build when a number field holds text", () => {
     expect(() =>
-      parseDataset("signals", [
-        { signal: "s", value: "many", target: "300", unit: "lines" },
-      ]),
-    ).toThrow("0.value");
+      parseDataset("latency", [{ step: "Model call", budget_s: "many" }]),
+    ).toThrow("0.budget_s");
   });
 
   it("R-S4 fails the build when a note holds an unmasked personal identity number", () => {

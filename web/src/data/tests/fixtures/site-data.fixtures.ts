@@ -94,9 +94,6 @@ export const siteData: Partial<SiteData> = {
     sidecar:
       "The kernel runs in the same process.\n\n## Pipeline\n\nThe steps.\n\n### Fallback path\n\nThe path.",
   },
-  signals: [
-    { signal: "Lines of a change", value: "120", target: "300", unit: "lines" },
-  ],
   review: [
     {
       id: "case-01",
@@ -150,19 +147,6 @@ export const siteData: Partial<SiteData> = {
       role: "For reviewers",
       question: "Q three?",
       answer: "A three.",
-    },
-  ],
-  todos: [
-    {
-      title: "The code",
-      items: [
-        {
-          folder: "src",
-          source: "src/TODO.md",
-          base: "src",
-          item: "Fix the **parser**",
-        },
-      ],
     },
   ],
   openapi: {

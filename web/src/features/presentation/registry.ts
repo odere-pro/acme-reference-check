@@ -15,9 +15,7 @@ export const widgetNames = [
   "pattern_why",
   "sidecar",
   "latency",
-  "signals",
   "faq",
-  "todos",
 ] as const;
 
 export type WidgetName = (typeof widgetNames)[number];

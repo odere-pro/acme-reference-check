@@ -24,12 +24,10 @@ The files in this folder and in `adr/` are living docs. The sub-folder `plan/` s
 | `framing.md` | Part 1 in full: the idea, the core technical problem and the riskiest assumption. `web/src/content/parts/index.md` is the short version |
 | `diagrams/*.svg` | The diagrams, written by `make diagrams` from `scripts/diagrams.py`. Do not edit an SVG file. Edit the spec in the script |
 | `guide-models.md` | How to pick the model of a run, local or OpenRouter, the start checks, the fallback to the local model, the time values and how to see which model answered |
-| `dx.md` | The developer experience (DX) best practices and how the rules are enforced. The site shows a short version |
 | `faq.md` | The questions of 3 roles with short answers and sources. The site tab 5 |
 | `author.md` | The 3 links of the author that each page of the site shows |
 | `test-plan.md` | Where each test lives, one outcome test for each Must, the failure paths and the golden test |
 | `architecture.md` | The data flow, the integration assumptions and the table of non-functional requirements (NFR) |
-| `guardrails.md` | The guardrails, each with a command, an exit code and a measured baseline |
 | `runbook.md` | The alert table, the incident path with the 72 h clock, the outage steps, the audit log review, the restart steps and the time source |
 | `regulations-result.md` | The result of `make regcheck REG=all`, now and at stage 9 |
 | `reg-review.md` | The written answers to the regulation rules that a person must review, with file and line cites |

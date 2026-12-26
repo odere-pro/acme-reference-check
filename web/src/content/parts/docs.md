@@ -68,12 +68,7 @@ The API is for tests on this computer only. It binds to 127.0.0.1, uses the loca
 - [ADR 0002: the hard limit of 10 s and the target of 2 s](../../../../docs/adr/0002-model-time-limit-10s.md)
 - [ADR 0007: the model choice and the local fallback](../../../../docs/adr/0007-model-choice-and-local-fallback.md)
 
-### How I built it
+### The repo and its rules
 
 - [How a change flows](../../../../CONTRIBUTING.md)
-
-### Practices
-
-- [The guardrails in full](../../../../docs/guardrails.md)
-- [The developer experience in full](../../../../docs/dx.md)
 - [The FAQ](../../../../docs/faq.md)

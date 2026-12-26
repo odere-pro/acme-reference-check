@@ -214,7 +214,9 @@ test(
       await expect(button).toHaveText("Copy");
       copied.push(command);
     }
-    expect(copied[0]).toMatch(/^ollama pull \S+$/);
+    expect(copied).toHaveLength(await page.locator("main pre:visible").count());
+    expect(copied).toContain("make api");
+    expect(copied).toContainEqual(expect.stringMatching(/^ollama pull \S+$/));
     expect(found.problems).toEqual([]);
   },
 );

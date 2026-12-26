@@ -6,6 +6,7 @@ import "@odere-pro/ui-components-kit-css/components/quote.css";
 import "@odere-pro/ui-components-kit-css/components/table.css";
 import type { UiNode } from "../../lib/nodes";
 import { RESULT_TONES } from "../data-review/tones";
+import CodeBlock from "./CodeBlock.astro";
 import Widget from "./Widget.astro";
 import "./tables.css";
 
@@ -49,7 +50,12 @@ const badgeOf = (node: UiNode): string | undefined => {
   if (VOID.has(node.tag)) return <Tag {...node.attrs} />;
   const name = classOf(node.tag, node.attrs["class"]);
   const kit = name === undefined ? {} : { class: name };
-  const focus = node.tag === "pre" ? { tabindex: "0" } : {};
+  if (node.tag === "pre")
+    return (
+      <CodeBlock>
+        <Astro.self nodes={node.children} />
+      </CodeBlock>
+    );
   if (node.tag === "table")
     return (
       <div class="ui-table" role="group" aria-label="Table" tabindex="0">
@@ -59,7 +65,7 @@ const badgeOf = (node: UiNode): string | undefined => {
       </div>
     );
   return (
-    <Tag {...node.attrs} {...focus} {...kit}>
+    <Tag {...node.attrs} {...kit}>
       <Astro.self nodes={node.children} />
     </Tag>
   );

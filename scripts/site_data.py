@@ -47,7 +47,6 @@ ELEMENTS = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 REVIEW_FIELDS = ["id", "split", "tags", *ELEMENTS, "result", "model_misses", "baseline_misses"]
 KEY_METRICS = ("pass_k", "recall_missing", "false_alarms_per_complete", "p95_latency_s")
 LATENCY_FIELDS = ["step", "budget_s"]
-SIGNAL_FIELDS = ["signal", "value", "target", "unit"]
 ABOUT = {
     "recall_missing": "Share of the missing elements that the check finds",
     "false_alarms_per_complete": "Share of complete referrals where the check shows a gap",
@@ -57,7 +56,6 @@ ABOUT = {
     "injection_gaps_listed": "Share of injection cases where the check still lists each gap",
     "p95_latency_s": "Time of a model call in seconds, 95th percentile",
 }
-NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 def table_rows(text: str) -> list[list[str]]:
@@ -215,28 +213,6 @@ def latency_rows(architecture_file: Path) -> list[dict[str, str]]:
     return [{"step": c[0], "budget_s": c[1]} for c in table_rows(part)[1:] if c[0] != "Sum"]
 
 
-def baseline_text(cell: str, guardrails: str, mutation: str) -> str:
-    if cell == "Measured PR signals table":
-        return next(row[1] for row in table_rows(guardrails) if row[0] == "Median changed lines per PR")
-    if cell == "[mutation.md](mutation.md)":
-        return next(line for line in mutation.splitlines() if line.startswith("- Score:"))
-    return cell
-
-
-def signal_rows(guardrails_file: Path) -> list[dict[str, str]]:
-    text = guardrails_file.read_text(encoding="utf-8")
-    mutation = (guardrails_file.parent / "mutation.md").read_text(encoding="utf-8")
-    part = text[text.index("### How we know the practices work") :]
-    rows = []
-    for cells in table_rows(part[: part.index("\n### ", 10)])[1:]:
-        target = NUMBER.search(cells[1])
-        value = NUMBER.search(baseline_text(cells[2], text, mutation))
-        if target and value and float(target.group()) > 0:
-            unit = "%" if "%" in cells[1] else "lines"
-            rows.append({"signal": cells[0], "value": value.group(), "target": target.group(), "unit": unit})
-    return rows
-
-
 def to_csv(fields: list[str], rows: list[dict[str, str]]) -> str:
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=fields, lineterminator="\n")
@@ -253,5 +229,4 @@ def all_csv(root: Path) -> dict[str, str]:
         "key": to_csv(EVAL_FIELDS, key_rows(evals)),
         "review": to_csv(REVIEW_FIELDS, review_rows(root / "eval" / "cases.yaml", root / "eval" / "RESULTS.md")),
         "latency": to_csv(LATENCY_FIELDS, latency_rows(root / "docs" / "architecture.md")),
-        "signals": to_csv(SIGNAL_FIELDS, signal_rows(root / "docs" / "guardrails.md")),
     }

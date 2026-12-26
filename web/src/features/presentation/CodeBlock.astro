@@ -1,0 +1,15 @@
+---
+import CopyButton from "@odere-pro/ui-components-kit-astro/CopyButton.astro";
+
+type Props = { command?: string };
+const { command } = Astro.props;
+---
+
+<CopyButton
+  label="Copy"
+  done="Copied"
+  error="Select the text"
+  errorLabel="Error"
+>
+  <pre>{command === undefined ? <slot /> : <code class="language-bash">{command}</code>}</pre>
+</CopyButton>

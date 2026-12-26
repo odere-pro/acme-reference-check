@@ -46,7 +46,7 @@ An operator must see each model call, each fallback to the local model and each 
   - `breaker_open` and `breaker_closed` have the model name only.
   - `check_done` and the audit line share one random `request_id`.
 - **Run:** `uv run pytest src/observe -q`.
-- **Docs:** [docs/usage.md](../../docs/usage.md) and [docs/dx.md](../../docs/dx.md).
+- **Docs:** [docs/usage.md](../../docs/usage.md).
 
 - **Patterns:** [docs/patterns.md](../../docs/patterns.md) gives the patterns of this module, their gates and the steps to extend them.
 

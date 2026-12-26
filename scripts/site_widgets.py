@@ -111,67 +111,6 @@ def latency_target() -> float:
     return float(target.group(1))
 
 
-TODO_GROUPS = (
-    ("The project", ("", "spec", "docs")),
-    ("The code", ("src", "src/audit", "src/bundle", "src/cli", "src/config", "src/extract")),
-    (
-        "More code",
-        (
-            "src/gateway",
-            "src/kernel",
-            "src/merge",
-            "src/observe",
-            "src/pipeline",
-            "src/privacy",
-            "src/resilience",
-            "src/secure",
-            "src/rules",
-            "src/validate",
-        ),
-    ),
-    ("Data and eval", ("data", "eval")),
-    (
-        "The site",
-        (
-            "web",
-            "web/src",
-            "web/src/features/presentation",
-            "web/src/features/overview",
-            "web/src/features/try",
-            "web/src/features/architecture",
-            "web/src/features/practices",
-            "web/src/features/data-review",
-            "web/src/features/reference",
-            "web/src/features/backlog",
-            "web/src/features/faq",
-            "web/src/features/docs-pages",
-        ),
-    ),
-)
-
-TODO_POINTED = ("src/api",)
-
-
-def todo_rows(folder: str) -> list[tuple[str, str]]:
-    text = read(f"{folder}/TODO.md" if folder else "TODO.md")
-    rows = [line.strip().strip("|").split(" | ") for line in text.splitlines() if line.startswith("| ")]
-    return [(r[0].strip(), r[1].strip()) for r in rows[1:] if len(r) >= 2]
-
-
-def todo_groups() -> list[dict[str, Any]]:
-    return [
-        {
-            "title": title,
-            "items": [
-                {"folder": f or "root", "source": f"{f}/TODO.md" if f else "TODO.md", "base": f or ".", "item": i}
-                for f in folders
-                for i, _ in todo_rows(f)
-            ],
-        }
-        for title, folders in TODO_GROUPS
-    ]
-
-
 def faq_items() -> list[dict[str, Any]]:
     _, *groups = read("docs/faq.md").split("\n## ")
     items: list[dict[str, Any]] = []
