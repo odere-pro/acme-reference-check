@@ -1,0 +1,3 @@
+.ui-table td a[href*="/adr/"]:not(:has(code)) {
+  white-space: nowrap;
+}
