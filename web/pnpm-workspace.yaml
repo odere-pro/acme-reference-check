@@ -5,3 +5,5 @@ engineStrict: true
 strictPeerDependencies: true
 strictDepBuilds: true
 allowBuilds: {}
+overrides:
+  domutils: 4.1.2
