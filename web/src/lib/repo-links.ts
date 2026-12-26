@@ -9,7 +9,7 @@ export type RepoLinks = {
   kindOf: (path: string) => PathKind;
 };
 
-const KEEP = /^(https?:\/\/|mailto:|#|data\/|[\w-]+\.(html|json|csv|svg)$)/;
+const KEEP = /^(https?:\/\/|mailto:|#|[\w-]+\.(html|json|svg)$)/;
 const CODE_PATH = /^[\w./@-]*[./][\w./@-]*$/;
 const BADGES = new Set(["PASS", "FAIL", "REPORT", "SKIP", "REVIEW"]);
 

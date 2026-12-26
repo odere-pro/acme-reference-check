@@ -54,12 +54,12 @@ describe("data widgets", () => {
     expect(html).toContain(
       '<pre class="bundle" tabindex="0"><code>{ &quot;fullUrl&quot;: &quot;urn:uuid:7f1c0a52-0001-4a00-8000-000000000001&quot; }</code></pre>',
     );
-    expect(html).toContain("data/review.csv");
+    expect(html).not.toContain(".csv");
   });
 
-  it("R-S4 shows each eval metric with a badge and the CSV link", async () => {
+  it("R-S4 shows each eval metric with a badge and no CSV link", async () => {
     const html = await render(Evals);
     expect(html).toMatch(/data-tone="neutral"[^>]*><span>REPORT/);
-    expect(html).toContain("data/evals.csv");
+    expect(html).not.toContain(".csv");
   });
 });

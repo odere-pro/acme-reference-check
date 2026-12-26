@@ -20,6 +20,6 @@ describe("practices widgets", () => {
     );
     expect(html).toContain("Lines of a change");
     expect(html).toContain("Baseline here");
-    expect(html).toContain("data/signals.csv");
+    expect(html).not.toContain(".csv");
   });
 });

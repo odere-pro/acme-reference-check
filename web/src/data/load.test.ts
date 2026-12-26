@@ -55,9 +55,6 @@ const good: Record<string, unknown> = {
       baseline_misses: "10",
     },
   ],
-  cases: [
-    { id: "case-01", split: "dev", tag: "complete", elements_not_present: "0" },
-  ],
   latency: [{ step: "Model call", budget_s: "2.0" }],
   signals: [
     { signal: "PR size", value: "182.5", target: "300", unit: "lines" },

@@ -8,13 +8,13 @@ vi.mock(
 );
 
 describe("Tiles.astro", () => {
-  it("R-S4 shows each key metric as a tile and links the CSV", async () => {
+  it("R-S4 shows each key metric as a tile and links no CSV file", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(Tiles);
     expect(html).toContain("Missing information found");
     expect(html).toContain("98%");
     expect(html).toContain("39 of 40 missing elements, over the 5 runs");
     expect(html).toContain("Rules alone: 100% · Goal: 20% or less");
-    expect(html).toMatch(/href="\/[^"]*data\/key\.csv" download/);
+    expect(html).not.toContain(".csv");
   });
 });

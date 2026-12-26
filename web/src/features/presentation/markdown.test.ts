@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { withoutScope } from "../../lib/test-html";
 import { inlineNodes, markdownNodes } from "./markdown";
 import Prose from "./Prose.astro";
-import Source from "./Source.astro";
 
 vi.mock(
   "../../data",
@@ -31,7 +30,7 @@ describe("presentation Markdown", () => {
     expect(await inlineNodes("a\n\nb")).toHaveLength(3);
   });
 
-  it("R-S4 wraps the text in the prose block and links a CSV file", async () => {
+  it("R-S4 wraps the text in the prose block", async () => {
     const container = await AstroContainer.create();
     const html = withoutScope(
       await container.renderToString(Prose, {
@@ -39,12 +38,5 @@ describe("presentation Markdown", () => {
       }),
     );
     expect(html).toMatch(/<div class="prose"><p>x<\/p><\/div>/);
-    expect(
-      withoutScope(
-        await container.renderToString(Source, { props: { name: "evals" } }),
-      ),
-    ).toMatch(
-      /<a class="ui-link" href="\/[^"]*data\/evals\.csv" download>Download CSV<\/a>/,
-    );
   });
 });

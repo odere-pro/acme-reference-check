@@ -3,7 +3,6 @@ import DataTable from "@odere-pro/ui-components-kit-astro/DataTable.astro";
 import FilterBar from "@odere-pro/ui-components-kit-astro/FilterBar.astro";
 import { siteData } from "../../data";
 import { csvOf } from "../../data/csv";
-import Source from "../presentation/Source.astro";
 import { facets, reviewNotes } from "./review";
 import { filterLabel, spacedHead, STATUS_TONES } from "./tones";
 
@@ -57,7 +56,6 @@ const notes = reviewNotes(rows, siteData.notes);
     </template>
   ))}
 </div>
-<Source name="review" />
 
 <script>
   import { bindCases } from "./cases";

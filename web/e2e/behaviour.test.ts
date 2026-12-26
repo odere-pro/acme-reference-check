@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
@@ -101,10 +101,10 @@ const cellsOf = (page: Page): Promise<string[][]> =>
 const tagOf = (label: string): string =>
   ({ Pass: "PASS", Fail: "FAIL" })[label] ?? label.replaceAll(" ", "_");
 
-const csvRows = (name: string): number =>
-  readFileSync(join(DIST, "data", `${name}.csv`), "utf8")
-    .trim()
-    .split("\n").length - 1;
+const caseCount = (): number => {
+  const file = join(import.meta.dirname, "..", "..", "eval", "cases.yaml");
+  return readFileSync(file, "utf8").match(/\bid: case-/g)?.length ?? 0;
+};
 
 test(
   "R-S4 each case filter shows only the cases with its tag and counts them",
@@ -117,7 +117,7 @@ test(
     const at = ["tags", "result"].map((name) => heads.indexOf(name));
     expect(at).not.toContain(-1);
     const all = await cellsOf(page);
-    expect(all).toHaveLength(csvRows("review"));
+    expect(all).toHaveLength(caseCount());
     const count = (shown: number) =>
       page.getByText(`${shown} of ${all.length} cases`, { exact: true });
     await expect(count(all.length)).toBeVisible();
@@ -341,31 +341,15 @@ test(
 );
 
 test(
-  "R-S4 each Download CSV link gives its data file",
+  "R-S4 the site links no CSV file and publishes none",
   home,
   async ({ page }) => {
     await page.goto("");
-    const links = page.getByRole("link", { name: "Download CSV" });
-    const names: string[] = [];
-    for (const link of await links.all()) {
-      const [download] = await Promise.all([
-        page.waitForEvent("download"),
-        link.click(),
-      ]);
-      const name = download.suggestedFilename();
-      names.push(name);
-      expect(readFileSync(await download.path(), "utf8"), name).toBe(
-        readFileSync(join(DIST, "data", name), "utf8"),
-      );
-    }
-    expect(names.sort()).toEqual([
-      "evals.csv",
-      "key.csv",
-      "latency.csv",
-      "models.csv",
-      "review.csv",
-      "signals.csv",
-    ]);
+    await expect(caseTable(page)).toBeVisible();
+    await expect(page.getByRole("link", { name: /csv/i })).toHaveCount(0);
+    const files = readdirSync(DIST, { recursive: true, encoding: "utf8" });
+    expect(files).toContain("index.html");
+    expect(files.filter((file) => file.endsWith(".csv"))).toEqual([]);
   },
 );
 

@@ -1,7 +1,6 @@
 ---
 import BulletChart from "@odere-pro/ui-components-kit-astro/BulletChart.astro";
 import { siteData } from "../../data";
-import Source from "../presentation/Source.astro";
 import { SIGNAL_LEGEND, signals } from "./signals";
 
 const texts = {
@@ -17,4 +16,3 @@ const texts = {
   rows={signals(siteData.signals)}
   texts={texts}
 />
-<Source name="signals" />

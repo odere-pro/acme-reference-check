@@ -67,7 +67,7 @@ describe("architecture widgets", () => {
     expect(html).toMatch(
       /Model call, measured p95<\/th>\s*<td>1\.62 s<\/td>\s*<td>2 s<\/td>/,
     );
-    expect(html).toContain("data/latency.csv");
+    expect(html).not.toContain(".csv");
   });
 
   it("R-S4 renders the pattern tables and the sidecar text with their headings", async () => {

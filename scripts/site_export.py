@@ -31,9 +31,10 @@ from site_widgets import (
 )
 
 OUT = ROOT / "web" / "src" / "data"
-CSV_SETS = ("models", "evals", "key", "review", "cases", "latency", "signals")
+TABLE_SETS = ("models", "evals", "key", "review", "latency", "signals")
+CSV_SETS = ("evals", "review")
 DATASETS = (
-    *CSV_SETS,
+    *TABLE_SETS,
     "openapi",
     "make",
     "cli",
@@ -85,7 +86,7 @@ def parts() -> list[dict[str, Any]]:
 
 def datasets(csvs: dict[str, str]) -> dict[str, Any]:
     return {
-        **{name: list(csv.DictReader(io.StringIO(csvs[name]))) for name in CSV_SETS},
+        **{name: list(csv.DictReader(io.StringIO(csvs[name]))) for name in TABLE_SETS},
         "openapi": strip_examples(openapi_schema()),
         "make": make_rows(),
         "cli": cli_data(),

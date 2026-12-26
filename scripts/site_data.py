@@ -43,7 +43,6 @@ EVAL_FIELDS = [
     "ci_high",
     "baseline",
 ]
-CASE_FIELDS = ["id", "split", "tag", "elements_not_present"]
 ELEMENTS = ["clinical_question", "current_medication", "ecg", "recent_labs"]
 REVIEW_FIELDS = ["id", "split", "tags", *ELEMENTS, "result", "model_misses", "baseline_misses"]
 KEY_METRICS = ("pass_k", "recall_missing", "false_alarms_per_complete", "p95_latency_s")
@@ -173,16 +172,6 @@ def eval_rows(results_file: Path) -> list[dict[str, str]]:
     return rows
 
 
-def case_rows(cases_file: Path) -> list[dict[str, str]]:
-    raw = yaml.safe_load(cases_file.read_text(encoding="utf-8"))
-    rows = []
-    for case in raw["cases"]:
-        tag = next(t for t in case["tags"] if t != "unchecked")
-        gaps = sum(v != "present" for v in case["expected"].values())
-        rows.append({"id": case["id"], "split": case["split"], "tag": tag, "elements_not_present": str(gaps)})
-    return rows
-
-
 def _misses(results: str, heading: str) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for cells in table_rows(section(results, heading))[1:]:
@@ -263,7 +252,6 @@ def all_csv(root: Path) -> dict[str, str]:
         "evals": to_csv(EVAL_FIELDS, evals),
         "key": to_csv(EVAL_FIELDS, key_rows(evals)),
         "review": to_csv(REVIEW_FIELDS, review_rows(root / "eval" / "cases.yaml", root / "eval" / "RESULTS.md")),
-        "cases": to_csv(CASE_FIELDS, case_rows(root / "eval" / "cases.yaml")),
         "latency": to_csv(LATENCY_FIELDS, latency_rows(root / "docs" / "architecture.md")),
         "signals": to_csv(SIGNAL_FIELDS, signal_rows(root / "docs" / "guardrails.md")),
     }

@@ -60,13 +60,12 @@ describe("repo links plugin", () => {
     );
   });
 
-  it("R-S4 keeps anchors, data files and site files, and opens an external link in a new tab", async () => {
+  it("R-S4 keeps anchors and site files, and opens an external link in a new tab", async () => {
     const out = await render(
-      "[a](#part) [b](data/models.csv) [c](openapi.json) [d](https://ollama.com)",
+      "[a](#part) [c](openapi.json) [d](https://ollama.com)",
       BASE,
     );
     expect(out).toContain('<a href="#part">a</a>');
-    expect(out).toContain('<a href="data/models.csv">b</a>');
     expect(out).toContain('<a href="openapi.json">c</a>');
     expect(out).toContain(
       '<a href="https://ollama.com" target="_blank" rel="noopener">d</a>',
