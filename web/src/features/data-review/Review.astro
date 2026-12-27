@@ -68,6 +68,10 @@ const notes = reviewNotes(rows, siteData.notes);
   .review :global(#review-cases tr[data-values] > td:not(:nth-child(9))) {
     white-space: nowrap;
   }
+  .review :global(#review-cases tr[data-values] > td:nth-child(9):not(:empty)) {
+    min-inline-size: var(--site-cell-long);
+    padding-block: var(--ui-space-2);
+  }
   .review :global(#review-cases tbody tr[tabindex]) {
     cursor: pointer;
   }

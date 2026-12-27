@@ -46,8 +46,8 @@ describe("try models", () => {
       "Open weights",
       "Maker",
       "Retention",
-      "USD in / 1M",
-      "USD out / 1M",
+      "USD\u00a0in /\u00a01M",
+      "USD\u00a0out /\u00a01M",
       "Why",
     ]);
     expect(FAILED_COLUMNS.map((c) => c.key)).toEqual(["name", "result", "why"]);

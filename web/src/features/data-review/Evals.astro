@@ -17,4 +17,8 @@ import { RESULT_TONES } from "./tones";
   :global(.evals tbody td:not(:nth-child(4))) {
     white-space: nowrap;
   }
+  :global(.evals tbody td:nth-child(4)) {
+    min-inline-size: var(--site-cell-long);
+    padding-block: var(--ui-space-2);
+  }
 </style>

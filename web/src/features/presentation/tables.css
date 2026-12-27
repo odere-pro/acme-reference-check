@@ -5,3 +5,17 @@
 .ui-table tbody > tr > th {
   white-space: nowrap;
 }
+
+.ui-table {
+  --site-cell-long: calc(1.5 * var(--ui-space-9));
+}
+
+.ui-table td.long {
+  min-inline-size: var(--site-cell-long);
+}
+
+@media print {
+  .ui-table {
+    --site-cell-long: 0;
+  }
+}

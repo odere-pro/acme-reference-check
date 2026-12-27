@@ -56,7 +56,7 @@ describe("architecture widgets", () => {
   it("R-S4 marks the NFR cells and lists the sources", async () => {
     const html = await render(Nfr);
     expect(html).toContain(
-      "<td><strong>Target:</strong> 2 s or less.<br/><strong>Measured:</strong> 1.6 s</td>",
+      '<td class="long"><strong>Target:</strong> 2 s or less.<br/><strong>Measured:</strong> 1.6 s</td>',
     );
     expect(html).toMatch(/Sources: .*eval\/cost\.py.*docs\/architecture\.md/);
   });

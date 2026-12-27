@@ -12,8 +12,8 @@ export const MODEL_COLUMNS: Column[] = [
   { key: "open_weights", label: "Open weights", kind: "" },
   { key: "maker", label: "Maker", kind: "" },
   { key: "retention", label: "Retention", kind: "" },
-  { key: "usd_in", label: "USD in / 1M", kind: "num" },
-  { key: "usd_out", label: "USD out / 1M", kind: "num" },
+  { key: "usd_in", label: "USD\u00a0in /\u00a01M", kind: "num" },
+  { key: "usd_out", label: "USD\u00a0out /\u00a01M", kind: "num" },
   { key: "why", label: "Why", kind: "why" },
 ];
 export const FAILED_COLUMNS: Column[] = [

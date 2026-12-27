@@ -66,7 +66,7 @@ describe("plain nodes", () => {
     );
   });
 
-  it("R-S4 keeps a short table cell on one line, but not a long one", () => {
+  it("R-S4 keeps a short table cell on one line and marks a long one", () => {
     const long = "a cell with more text than the limit of one line";
     const root: Root = {
       type: "root",
@@ -77,7 +77,7 @@ describe("plain nodes", () => {
       ],
     };
     expect(html(toNodes(root))).toBe(
-      `<td class="nowrap"><code>refgap check</code></td><td>${long}</td><td></td>`,
+      `<td class="nowrap"><code>refgap check</code></td><td class="long">${long}</td><td></td>`,
     );
   });
 

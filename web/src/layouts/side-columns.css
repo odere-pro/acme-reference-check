@@ -35,18 +35,21 @@
   border-radius: var(--ui-radius-control);
   background: var(--ui-color-side);
   color: var(--ui-color-muted);
-  font-family: var(--ui-font-sans);
-  font-size: var(--ui-type-h4-size);
   cursor: pointer;
 }
 
-.site-columns > button > span {
-  display: inline-block;
+.site-columns > button > svg {
+  display: block;
+  margin: auto;
 }
 
-:root[data-left-closed] [data-column-toggle="left"] > span,
-:root[data-right-closed] [data-column-toggle="right"] > span {
+.site-columns > [data-column-toggle="right"] > svg {
   scale: -1 1;
+}
+
+:root[data-left-closed] [data-column-toggle="left"] [data-panel],
+:root[data-right-closed] [data-column-toggle="right"] [data-panel] {
+  display: none;
 }
 
 .site-columns > button:hover {
