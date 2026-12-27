@@ -16,15 +16,15 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 
 | File | What it holds |
 |---|---|
-| `diagrams.ts` | `diagram` gives each id of an SVG a prefix with the diagram name and takes the caption from its `title`. An element outside the SVG allow list of `web/src/lib/nodes.ts` stops the build |
-| `latency.ts` | `latencyProps`: the steps, the sum, the target from `docs/architecture.md` and the measured p95 |
+| `diagrams.ts` | `diagram` gives each id of an SVG a prefix with the diagram name and takes the caption from its `title`. An element outside the SVG allow list of `web/src/lib/nodes.ts` stops the build. `figureLinks` changes each diagram widget into a link to the figure of that diagram |
+| `latency.ts` | `latencyProps`: the steps, the sum, the target from `docs/architecture.md` and the measured p95. `latencyBars`: the label of each bar with its value, the unit and the text of the target with its value |
 | `nfr.ts` | `markNfr` makes the words Target and Measured bold in each cell |
 | `Diagram.astro` | The `{{diagram: name}}` widget: the SVG of `docs/diagrams/<name>.svg` in a Figure, with its title as the caption, or with the `caption` that a doc gives. With a caption, the ids have the prefix `doc-`, so a diagram can show 2 times on the home page with no repeated id. The style maps each colour of the SVG to a colour of `diagram-colours.css`, so the diagram follows the mode. The docs pages show their diagrams through this widget too, so the colour map has one home |
 | `diagram-colours.css` | The colours of the diagrams for the dark mode, the light mode and print, and how far a diagram goes into the margin of the page |
 | `Nfr.astro` | The `{{nfr}}` widget: the NFR table with the marks of `nfr.ts`, and the `Sources:` line |
-| `Latency.astro` | The `{{latency}}` widget: the BarChart of the latency budget, the target and the measured p95 |
+| `Latency.astro` | The `{{latency}}` widget: the BarChart of the latency budget, the target and the measured p95. Each bar label has its value, the legend has the value of the target, and the number above the marked bar has the word "measured". The style sets the height of the plot |
 | `Design.astro`, `Patterns.astro`, `PatternWhy.astro` | The `{{patterns}}` and `{{pattern_why}}` widgets: the Markdown of the `architecture` site data. `{{pattern_why}}` has the heading "Why each pattern", and `{{patterns}}` has no heading |
-| `nodes.ts`, `Sidecar.astro` | The `{{sidecar}}` widget: `sidecarNodes` gives the heading and the Markdown of the sidecar as nodes. `docImages` shows its diagram paragraphs as `{{diagram}}` widgets. The sidecar text has `##` headings, and the page makes each one a section |
+| `nodes.ts`, `Sidecar.astro` | The `{{sidecar}}` widget: `sidecarNodes` gives the heading and the Markdown of the sidecar as nodes. `docImages` finds its diagram paragraphs, and `figureLinks` shows each one as a link to its figure, because the architecture part shows each diagram one time. The sidecar text has `##` headings, and the page makes each one a section |
 | `widgets.test.ts` | Each widget with the Astro Container API and the synthetic site data |
 | `architecture.test.ts` | The ids, the SVG attribute names, the latency props and the NFR marks |
 

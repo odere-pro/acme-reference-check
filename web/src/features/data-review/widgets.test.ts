@@ -45,6 +45,10 @@ describe("data widgets", () => {
     expect(html).toContain('<tr data-values="FAIL conflict">');
     expect(html).toMatch(/data-tone="warn"[^>]*>.*?<span>stated_absent/);
     expect(html).toContain('<template id="note-case-01">');
+    expect(html).toContain("<h3>case-01</h3>");
+    expect(html).toMatch(
+      /<button[^>]*data-case-close[^>]*>\s*<span data-part="label">Close/,
+    );
     expect(html).toContain(
       '<blockquote class="ui-quote">Referral to cardiology for [NAME-1].</blockquote>',
     );

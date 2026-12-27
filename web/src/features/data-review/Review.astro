@@ -1,4 +1,5 @@
 ---
+import Button from "@odere-pro/ui-components-kit-astro/Button.astro";
 import DataTable from "@odere-pro/ui-components-kit-astro/DataTable.astro";
 import FilterBar from "@odere-pro/ui-components-kit-astro/FilterBar.astro";
 import { siteData } from "../../data";
@@ -33,6 +34,10 @@ const notes = reviewNotes(rows, siteData.notes);
   <div class="case-view" data-case-panel aria-live="polite" hidden></div>
   {notes.map((note) => (
     <template id={note.id}>
+      <header>
+        <h3>{note.title}</h3>
+        <Button label="Close" data-case-close />
+      </header>
       <div>
         <h4>Referral text, masked</h4>
         <blockquote class="ui-quote">{note.text}</blockquote>
@@ -61,7 +66,10 @@ const notes = reviewNotes(rows, siteData.notes);
   import { bindCases } from "./cases";
   const table = document.getElementById("review-cases");
   const panel = document.querySelector<HTMLElement>("[data-case-panel]");
-  if (table && panel) bindCases(table, panel);
+  const bar = document.querySelector<HTMLElement>(
+    '[data-table="review-cases"]',
+  );
+  if (table && panel) bindCases(table, panel, bar);
 </script>
 
 <style>
@@ -78,12 +86,44 @@ const notes = reviewNotes(rows, siteData.notes);
   .review :global(#review-cases tbody tr[data-open] > *) {
     background: var(--ui-color-surface);
   }
+  .review :global(#review-cases tbody tr[tabindex] > th::before) {
+    content: "\25B8" / "";
+    display: inline-block;
+    margin-inline-end: var(--ui-space-2);
+    color: var(--ui-color-muted);
+  }
+  .review :global(#review-cases tbody tr[data-open] > th::before) {
+    content: "\25BE" / "";
+  }
+  .review :global(#review-cases tbody td:has(> .case-view)) {
+    padding: 0;
+  }
   .case-view {
+    position: sticky;
+    inset-inline-start: 0;
+    box-sizing: border-box;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     gap: var(--ui-space-4);
-    padding: var(--ui-space-3) var(--ui-space-4);
+    inline-size: var(--case-view-size, 100%);
+    padding: var(--ui-space-4);
     background: var(--ui-color-surface);
+  }
+  .case-view > header {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
+  }
+  .case-view :is(h3, h4) {
+    margin: 0;
+  }
+  .case-view h4 {
+    margin-block: var(--ui-space-4) var(--ui-space-2);
+  }
+  .case-view h4:first-child {
+    margin-block-start: 0;
   }
   .bundle {
     max-height: calc(4 * var(--ui-space-9));

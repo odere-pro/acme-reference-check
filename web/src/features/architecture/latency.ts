@@ -1,4 +1,7 @@
+import { charts } from "@odere-pro/ui-components-kit-core";
 import type { Dataset } from "../../data/schema";
+
+const UNIT = "s";
 
 export type LatencyProps = {
   steps: { label: string; seconds: number }[];
@@ -29,5 +32,22 @@ export function latencyProps(
     target,
     measured: Number(p95.model),
     modelBudget: model.seconds,
+  };
+}
+
+export type LatencyBars = {
+  steps: { label: string; value: number }[];
+  unit: string;
+  target: string;
+};
+
+export function latencyBars(props: LatencyProps): LatencyBars {
+  return {
+    steps: props.steps.map((step) => ({
+      label: `${step.label}, ${charts.withUnit(step.seconds, UNIT)}`,
+      value: step.seconds,
+    })),
+    unit: UNIT,
+    target: `Target ${charts.withUnit(props.target, UNIT)}`,
   };
 }

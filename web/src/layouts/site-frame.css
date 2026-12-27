@@ -7,11 +7,19 @@
   border-inline-start: 0;
 }
 
+.ui-part.ui-markdown:focus-visible {
+  outline: none;
+}
+
 @container ui-frame (width >= 880px) {
   .ui-frame > [data-slot="left"] {
     display: flex;
     flex-direction: column;
     padding-inline-end: var(--ui-space-4);
+  }
+
+  .ui-frame > main * {
+    scroll-margin-block-start: var(--ui-space-5);
   }
 
   .ui-frame > [data-slot="left"] > .ui-progress-bar {

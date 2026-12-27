@@ -1,26 +1,37 @@
 ---
 import BarChart from "@odere-pro/ui-components-kit-astro/BarChart.astro";
 import { siteData } from "../../data";
-import { latencyProps } from "./latency";
+import { latencyBars, latencyProps } from "./latency";
 
-const { steps, target, measured } = latencyProps(
+const props = latencyProps(
   siteData.latency,
   siteData.key,
   siteData.architecture.latency_target_s,
 );
+const bars = latencyBars(props);
 const texts = {
   budget: "Budget for each step",
   measured: "Model call, measured p95",
-  target: "Target",
+  marked: "measured",
+  target: bars.target,
   measuredKey: "Measured",
 };
 ---
 
-<BarChart
-  title="Latency budget against the target"
-  steps={steps.map((step) => ({ label: step.label, value: step.seconds }))}
-  target={target}
-  measured={measured}
-  unit="s"
-  texts={texts}
-/>
+<div class="latency">
+  <BarChart
+    title="Latency budget against the target"
+    steps={bars.steps}
+    target={props.target}
+    measured={props.measured}
+    unit={bars.unit}
+    texts={texts}
+  />
+</div>
+
+<style>
+  .latency :global(.ui-bar-chart > [data-part="plot"]) {
+    aspect-ratio: auto;
+    block-size: calc(2 * var(--ui-space-9));
+  }
+</style>
