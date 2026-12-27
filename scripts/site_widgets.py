@@ -81,10 +81,6 @@ def cli_rows() -> list[dict[str, str]]:
     return [*out, {"command": "refgap-api", "option": "none", "default": f"{HOST}:{PORT}", "help": api}]
 
 
-def cli_exit_lines() -> list[str]:
-    return [line for line in part_of(read("docs/usage.md"), "Use the CLI").splitlines() if line.startswith("|")]
-
-
 def make_rows() -> list[dict[str, str]]:
     found = MAKE_TARGET.findall((ROOT / "Makefile").read_text(encoding="utf-8"))
     return [{"target": t, "help": h} for t, h in found]

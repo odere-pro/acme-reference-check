@@ -19,7 +19,8 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `registry.ts` | The widget names and `widgetOf`, which refuses an unknown name |
 | `components.ts` | The component of each widget name. A widget with no component stops the build |
 | `Nodes.astro` | Renders the nodes of `web/src/lib/nodes.ts` as HTML elements, with no `set:html`. A `pre` becomes a `CodeBlock.astro`. A link, a list, a quote and a table get the class of their `ui-components-kit` component, and a status word becomes a Badge |
-| `CodeBlock.astro` | A code block with the CopyButton of `ui-components-kit`. A long line wraps, so the block does not scroll. Use it for each code block that a reader can copy |
+| `CodeBlock.astro` | A code block with the CopyButton of `ui-components-kit`. A long line wraps, so the block does not scroll. Use it for each code block that a reader can copy. The `name` tells a screen reader which code the button copies |
+| `code-name.ts` | `codeName` makes the name of a Copy button from the code: no comment lines, and 80 characters or less |
 | `Widget.astro` | Renders the component of one widget node, with its argument |
 | `markdown.ts` | `markdownNodes` renders Markdown to nodes with the repo links of `web/src/lib/markdown.ts`. `inlineNodes` removes the one paragraph around a short text |
 | `Markdown.astro` | Renders a Markdown text of the site data as nodes, with no `set:html` |

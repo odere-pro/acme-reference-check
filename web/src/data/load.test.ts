@@ -66,7 +66,6 @@ const good: Record<string, unknown> = {
     options: [
       { command: "refgap check", option: "bundle", default: "", help: "h" },
     ],
-    exits: [{ case: "The check ran", code: "0", output: "JSON" }],
   },
   pulls: { primary: "gemma4:e4b", others: ["qwen3.5:4b"] },
   faq: [{ number: 1, role: "PM", question: "Q?", answer: "A." }],

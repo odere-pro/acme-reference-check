@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 from site_data import all_csv
-from site_export import DATASETS, cli_table, export, main
+from site_export import DATASETS, export, main
 from site_source import PAGES, PARTS
 
 from bundle.adapter import load_bundle
@@ -61,20 +61,13 @@ def test_the_make_rows_are_the_targets_of_the_makefile(out: Path) -> None:
     assert all(r["help"] for r in rows)
 
 
-def test_the_cli_rows_hold_each_option_and_the_exit_codes(out: Path) -> None:
+def test_the_cli_rows_hold_each_option(out: Path) -> None:
     cli = load(out, "cli")
     assert isinstance(cli, dict)
     options = {r["option"] for r in cli["options"]}
     assert {"bundle", "--checklist", "--models", "--audit", "--user", "none"} <= options
     assert "refgap-api" in {r["command"] for r in cli["options"]}
     assert not [r for r in cli["options"] if str(ROOT) in r["default"]]
-    assert cli["exits"] and all(set(r) == {"case", "code", "output"} for r in cli["exits"])
-    assert {r["code"] for r in cli["exits"]} == {"0", "2", "3", "4"}
-
-
-def test_a_missing_cli_table_stops_the_export() -> None:
-    with pytest.raises(ValueError, match="no single table"):
-        cli_table(["| Case | Exit code | Output |", "|---|---|---|"], "| Variable | CLI option | Value when empty |")
 
 
 def test_the_pulls_start_with_the_default_local_model(out: Path) -> None:

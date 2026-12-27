@@ -202,16 +202,22 @@ test(
     await page.goto("");
     await page.clock.pauseAt(new Date("2026-12-15T01:00:00Z"));
     const copied: string[] = [];
+    const names = new Map<string, string>();
     for (const button of await copyButtons(page).all()) {
-      await expect(button).toHaveText("Copy");
+      const label = button.locator("[data-ui-copy-label]");
+      const name = (await button.textContent()) ?? "";
+      await expect(label).toHaveText("Copy");
       const command = ((await blockOf(button).textContent()) ?? "").trim();
+      expect(name.trim()).not.toBe("Copy");
+      expect(names.get(name) ?? command).toBe(command);
+      names.set(name, command);
       await button.click();
-      await expect(button).toHaveText("Copied");
+      await expect(label).toHaveText("Copied");
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
         command,
       );
       await page.clock.runFor(5000);
-      await expect(button).toHaveText("Copy");
+      await expect(label).toHaveText("Copy");
       copied.push(command);
     }
     expect(copied).toHaveLength(await page.locator("main pre:visible").count());

@@ -8,5 +8,9 @@ const block = (command: string) => `\`\`\`bash\n${command}\n\`\`\``;
 ---
 
 <Markdown markdown={block(primary)} />
-<Markdown markdown="The other local models of `models.yaml`:" />
-<Markdown markdown={block(others)} />
+{others !== "" && (
+  <>
+    <Markdown markdown="The other local models of `models.yaml`:" />
+    <Markdown markdown={block(others)} />
+  </>
+)}

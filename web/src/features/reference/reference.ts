@@ -51,18 +51,6 @@ export function cliTable(cli: Dataset<"cli">): Table {
   };
 }
 
-export function exitTable(cli: Dataset<"cli">): Table {
-  return {
-    head: ["Case", "Exit code", "Output"],
-    align: ["left", "right", "left"],
-    rows: cli.exits.map((row) => [
-      markdown(row.case),
-      plain(row.code),
-      markdown(row.output),
-    ]),
-  };
-}
-
 export function makeTable(make: Dataset<"make">): Table {
   const head = ["Target", "What it does"];
   return {

@@ -6,7 +6,7 @@ timestamp: 2026-12-15T01:47:57Z
 
 # web/src/features/reference
 
-**Bottom line:** `reference.ts` maps the OpenAPI schema, the CLI options, the exit codes and the make targets to table rows. The feature holds no number of its own. Each number comes from the export in `web/src/data/`.
+**Bottom line:** `reference.ts` maps the OpenAPI schema, the CLI options and the make targets to table rows. The feature holds no number of its own. Each number comes from the export in `web/src/data/`.
 
 ## Why
 
@@ -16,10 +16,10 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 
 | File | What it holds |
 |---|---|
-| `reference.ts` | `apiTable`, `cliTable`, `exitTable` and `makeTable` give the head, the alignment and the cells of each table. A cell shows as text, as code or as inline Markdown. `apiTable` also gives the OpenAPI version and the schema file for the note under the table |
+| `reference.ts` | `apiTable`, `cliTable` and `makeTable` give the head, the alignment and the cells of each table. A cell shows as text, as code or as inline Markdown. `apiTable` also gives the OpenAPI version and the schema file for the note under the table |
 | `markdown.ts` | `tableMarkdown` writes a table of `reference.ts` as a Markdown table. It escapes each text cell, and the `<` of a Markdown cell, so the Markdown renderer shows the text as it is |
 | `Openapi.astro` | The `{{openapi}}` widget: the table of the API paths and the link to the `openapi.json` file of the site |
-| `Cli.astro` | The `{{cli}}` widget: the table of the CLI options and the table of the exit codes |
+| `Cli.astro` | The `{{cli}}` widget: the table of the CLI options. The exit codes are only in `docs/usage.md` |
 | `Make.astro` | The `{{make}}` widget: the table of the make targets |
 | `Tests.astro` | The `{{tests}}` widget: the "Test it" part of `docs/usage.md` |
 | `reference.test.ts` | The map of each table |

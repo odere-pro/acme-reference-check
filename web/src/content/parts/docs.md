@@ -16,7 +16,7 @@ The test commands, the CLI and the API, then the links to the long docs of each 
 
 {{cli}}
 
-The usage guide lists the [environment variables](../../../../docs/usage.md#environment-variables).
+The usage guide has the [exit codes](../../../../docs/usage.md#use-the-cli) and the [environment variables](../../../../docs/usage.md#environment-variables).
 
 ### Each make target
 

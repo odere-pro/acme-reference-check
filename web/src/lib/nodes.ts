@@ -83,17 +83,16 @@ function textNodes(value: string): UiNode[] {
   });
 }
 
-function textLength(nodes: UiNode[]): number {
-  return nodes.reduce(
-    (sum, node) =>
-      sum +
-      (node.type === "text"
-        ? node.value.length
+export function textOf(nodes: UiNode[]): string {
+  return nodes
+    .map((node) =>
+      node.type === "text"
+        ? node.value
         : node.type === "element"
-          ? textLength(node.children)
-          : 0),
-    0,
-  );
+          ? textOf(node.children)
+          : "",
+    )
+    .join("");
 }
 
 function toNode(
@@ -118,7 +117,7 @@ function toNode(
   const keep = exact || inSvg || node.tagName === "code";
   const attrs = attrsOf(node.properties, next);
   const children = node.children.flatMap((child) => toNode(child, next, keep));
-  const length = node.tagName === "td" ? textLength(children) : 0;
+  const length = node.tagName === "td" ? textOf(children).length : 0;
   if (length > 0 && length <= CELL_LIMIT) attrs["class"] = "nowrap";
   return [{ type: "element", tag: node.tagName, attrs, children }];
 }
