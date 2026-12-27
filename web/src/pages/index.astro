@@ -9,7 +9,7 @@ import Toc from "@odere-pro/ui-components-kit-astro/Toc.astro";
 import UiFrame from "@odere-pro/ui-components-kit-astro/Frame.astro";
 import "@odere-pro/ui-components-kit-css/components/markdown.css";
 import { siteData } from "../data";
-import { homeParts } from "../features/presentation/home";
+import { anchorLabel, homeParts } from "../features/presentation/home";
 import Nodes from "../features/presentation/Nodes.astro";
 import Prose from "../features/presentation/Prose.astro";
 import Frame from "../layouts/Frame.astro";
@@ -73,8 +73,19 @@ const first = parts[0]?.id ?? "";
           lead={part.lead}
         >
           <Nodes nodes={part.intro} />
-          {part.sections.map((section) => (
+          {part.sections.map((section, at) => (
             <Section id={section.id} title={section.label}>
+              <Fragment slot="titleContent">
+                <span class="number">{`${part.number}.${at + 1}`}</span>{" "}
+                {section.label}{" "}
+                <a
+                  class="ui-link anchor"
+                  href={`#${section.id}`}
+                  aria-label={anchorLabel(section.label)}
+                >
+                  #
+                </a>
+              </Fragment>
               <Nodes nodes={section.nodes} />
             </Section>
           ))}
@@ -95,6 +106,9 @@ const first = parts[0]?.id ?? "";
     color: var(--ui-color-text);
     font-weight: var(--ui-type-h4-weight);
     text-decoration: none;
+  }
+  .number {
+    color: var(--ui-color-muted);
   }
   .label {
     margin: var(--ui-space-2) 0 0;

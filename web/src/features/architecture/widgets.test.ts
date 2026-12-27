@@ -58,7 +58,12 @@ describe("architecture widgets", () => {
     expect(html).toContain(
       '<td class="long"><strong>Target:</strong> 2 s or less.<br/><strong>Measured:</strong> 1.6 s</td>',
     );
-    expect(html).toMatch(/Sources: .*eval\/cost\.py.*docs\/architecture\.md/);
+    expect(html).toMatch(/<ol[^>]*aria-label="Sources"/);
+    expect(html.match(/<li[^>]*>/g)).toHaveLength(2);
+    expect(html).toMatch(
+      /<li[^>]*>.*eval\/cost\.py.*<\/li>\s*<li[^>]*>.*docs\/architecture\.md/s,
+    );
+    expect(html).not.toContain("Sources:");
   });
 
   it("R-S4 draws the latency budget with the target and the measured p95", async () => {

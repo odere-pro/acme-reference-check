@@ -60,10 +60,12 @@ describe("reference widgets", () => {
 
   it("R-S4 renders the CLI options and no exit codes", async () => {
     const html = await render(Cli);
-    expect(html).toContain("<code>--checklist</code>");
-    expect(html).toContain('<td class="nowrap">none</td>');
+    expect(html).toContain("<pre><code>refgap check --checklist</code></pre>");
+    expect(html).toContain("<pre><code>refgap-api</code></pre>");
+    expect(html.match(/<th>/g)).toHaveLength(3);
+    expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(2);
+    expect(html).not.toContain("none");
     expect(html).toContain("a | b");
-    expect(html).toContain("<code>refgap check</code>");
     expect(html).not.toContain("Exit code");
   });
 

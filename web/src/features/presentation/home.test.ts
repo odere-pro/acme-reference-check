@@ -38,7 +38,24 @@ describe("home page parts", () => {
       ["one-2", "One"],
     ]);
     expect(sections[0]?.nodes).toEqual([
-      { ...h("h3", "Sub"), attrs: { id: "sub" } },
+      {
+        ...h("h3", "Sub"),
+        attrs: { id: "sub" },
+        children: [
+          { type: "text", value: "Sub" },
+          { type: "text", value: " " },
+          {
+            type: "element",
+            tag: "a",
+            attrs: {
+              class: "anchor",
+              href: "#sub",
+              "aria-label": "Link to: Sub",
+            },
+            children: [{ type: "text", value: "#" }],
+          },
+        ],
+      },
     ]);
     expect(textOf([{ type: "widget", name: "x", arg: "" }])).toBe("");
   });

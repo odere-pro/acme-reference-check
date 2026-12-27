@@ -40,6 +40,24 @@
     gap: var(--ui-space-3);
     block-size: var(--site-bar);
     padding-inline-end: var(--ui-space-5);
+    background: transparent;
+    backdrop-filter: blur(var(--ui-space-3)) saturate(1.6);
+  }
+
+  .ui-frame > [data-slot="left"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ui-color-side);
+    border-block-end: var(--ui-border-width) solid var(--ui-color-line);
+    opacity: 0.6;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-frame > [data-slot="left"]::before {
+      opacity: 1;
+    }
   }
 
   .ui-frame > [data-slot="left"]::after,

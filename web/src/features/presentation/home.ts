@@ -49,15 +49,34 @@ export function unique(text: string, seen: Set<string>): string {
   return name;
 }
 
+export const anchorLabel = (title: string): string => `Link to: ${title}`;
+
 function withIds(node: UiNode, seen: Set<string>): UiNode {
   if (node.type !== "element") return node;
-  const attrs = /^h[34]$/.test(node.tag)
-    ? { ...node.attrs, id: unique(textOf(node.children), seen) }
-    : node.attrs;
+  const children = node.children.map((child) => withIds(child, seen));
+  if (!/^h[34]$/.test(node.tag)) return { ...node, children };
+  const title = textOf(node.children);
+  const id = unique(title, seen);
+  const link: UiNode[] =
+    node.tag === "h3"
+      ? [
+          { type: "text", value: " " },
+          {
+            type: "element",
+            tag: "a",
+            attrs: {
+              class: "anchor",
+              href: `#${id}`,
+              "aria-label": anchorLabel(title),
+            },
+            children: [{ type: "text", value: "#" }],
+          },
+        ]
+      : [];
   return {
     ...node,
-    attrs,
-    children: node.children.map((child) => withIds(child, seen)),
+    attrs: { ...node.attrs, id },
+    children: [...children, ...link],
   };
 }
 

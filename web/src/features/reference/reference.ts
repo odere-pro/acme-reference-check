@@ -38,13 +38,14 @@ export function apiTable(schema: Dataset<"openapi">): ApiTable {
 }
 
 export function cliTable(cli: Dataset<"cli">): Table {
-  const head = ["Command", "Option", "Default", "What it is"];
+  const head = ["Command", "Default", "What it is"];
+  const option = (name: string): string =>
+    name === "none" ? "" : name.startsWith("-") ? ` ${name}` : ` <${name}>`;
   return {
     head,
     align: left(head),
     rows: cli.options.map((row) => [
-      code(row.command),
-      row.option === "none" ? plain("none") : code(row.option),
+      code(`${row.command}${option(row.option)}`),
       row.default ? code(row.default) : plain(""),
       markdown(row.help),
     ]),

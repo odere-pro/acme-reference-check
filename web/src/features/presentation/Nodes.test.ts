@@ -46,6 +46,31 @@ describe("Nodes.astro", () => {
     );
   });
 
+  it("R-S4 gives a table cell that holds only a command a Copy button", async () => {
+    const cell = (...children: UiNode[]): UiNode =>
+      el("td", { class: "nowrap" }, ...children);
+    const code = (value: string): UiNode => el("code", {}, text(value));
+    const html = await render([
+      el(
+        "table",
+        {},
+        el(
+          "tr",
+          {},
+          cell(code("make check")),
+          cell(code("models.yaml")),
+          cell(text("Run "), code("make eval")),
+        ),
+      ),
+    ]);
+    expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(1);
+    expect(html).toContain("<pre><code>make check</code></pre>");
+    expect(html).not.toMatch(/class="[^"]*" class=/);
+    expect(html.match(/<td class="nowrap"/g)).toHaveLength(3);
+    expect(html).toContain('<td class="nowrap"><code>models.yaml</code></td>');
+    expect(html).toContain("Run <code>make eval</code>");
+  });
+
   it("R-S4 escapes the text of a node", async () => {
     expect(
       await render([el("p", {}, text("<script>x</script> & y"))]),

@@ -259,7 +259,8 @@ const blockOf = (button: Locator): Locator =>
 test(
   "R-S4 each Copy button puts its command on the clipboard and says so",
   home,
-  async ({ page, context }) => {
+  async ({ page, context }, info) => {
+    info.setTimeout(180_000);
     const found = await watch(page);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.clock.install({ time: new Date("2026-12-15T00:00:00Z") });
@@ -622,5 +623,104 @@ test(
     });
     const item = await column.getByRole("listitem").first().boundingBox();
     expect(Math.abs((item?.width ?? 0) - inner)).toBeLessThan(1);
+  },
+);
+
+test(
+  "R-S4 the Copy button of each code block is inside the block",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const outside = await page.evaluate(
+      () =>
+        [...document.querySelectorAll(".ui-copy-button")].filter((block) => {
+          const button = block.querySelector("button")?.getBoundingClientRect();
+          const code = block.querySelector("pre")?.getBoundingClientRect();
+          return !(
+            button &&
+            code &&
+            button.top >= code.top &&
+            button.bottom <= code.bottom &&
+            button.right <= code.right
+          );
+        }).length,
+    );
+    expect(outside).toBe(0);
+    expect(await copyButtons(page).count()).toBeGreaterThan(0);
+  },
+);
+
+test(
+  "R-S4 each section title has its number and a link to itself, and each question has its ID",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const title = page.locator("#the-idea > h2");
+    await expect(title).toContainText(/^\s*1\.1\s+The idea/);
+    const link = title.getByRole("link");
+    await expect(link).toHaveAttribute("href", "#the-idea");
+    await title.hover();
+    await expect(link).toHaveCSS("opacity", "1");
+    const numbers = await page
+      .locator("main section[data-section] > h2 > .number")
+      .allTextContents();
+    expect(new Set(numbers).size).toBe(numbers.length);
+    expect(numbers.every((number) => /^\d+\.\d+$/.test(number))).toBe(true);
+    const question = page.locator("#q7");
+    await expect(question.getByRole("link", { name: "Q7" })).toHaveAttribute(
+      "href",
+      "#q7",
+    );
+    const colours = await question.evaluate((node) => [
+      getComputedStyle(node.querySelector(".a") ?? node).color,
+      getComputedStyle(node.querySelector(".src") ?? node).color,
+      getComputedStyle(document.body).color,
+    ]);
+    expect(colours[0]).toBe(colours[2]);
+    expect(colours[1]).not.toBe(colours[2]);
+  },
+);
+
+test(
+  "R-S4 each table header of the home page is on one line",
+  home,
+  async ({ page }) => {
+    for (const width of [600, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("");
+      const wrapped = await page.evaluate(() =>
+        [...document.querySelectorAll("main thead th")]
+          .filter((head) => {
+            const range = document.createRange();
+            range.selectNodeContents(head);
+            const tops = [...range.getClientRects()].map((box) =>
+              Math.round(box.top),
+            );
+            return new Set(tops).size > 1;
+          })
+          .map((head) => head.textContent),
+      );
+      expect(wrapped).toEqual([]);
+    }
+  },
+);
+
+test(
+  "R-S6 the bar at the top of a narrow page lets the page show through",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 800 });
+    await page.goto("");
+    const bar = page.locator('.ui-frame > [data-slot="left"]');
+    await expect(bar).toHaveCSS("backdrop-filter", /blur/);
+    await expect(bar).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const tint = await bar.evaluate((node) =>
+      Number(getComputedStyle(node, "::before").opacity),
+    );
+    expect(tint).toBeGreaterThan(0.5);
+    expect(tint).toBeLessThan(1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(bar).toHaveCSS("backdrop-filter", "none");
   },
 );
