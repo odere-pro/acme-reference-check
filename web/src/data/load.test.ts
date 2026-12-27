@@ -67,7 +67,6 @@ const good: Record<string, unknown> = {
       { command: "refgap check", option: "bundle", default: "", help: "h" },
     ],
     exits: [{ case: "The check ran", code: "0", output: "JSON" }],
-    variables: [],
   },
   pulls: { primary: "gemma4:e4b", others: ["qwen3.5:4b"] },
   faq: [{ number: 1, role: "PM", question: "Q?", answer: "A." }],
@@ -81,7 +80,7 @@ const good: Record<string, unknown> = {
     sidecar: "The sidecar runs in the app process.",
   },
   data_review: { statuses: ["present"] },
-  usage: { tests: "Run `make test`.", api: "Start the API." },
+  usage: { tests: "Run `make test`." },
   author: {
     repo: "https://github.com/o/r",
     branch: "main",
@@ -156,7 +155,7 @@ describe("site data loader", () => {
   it("R-S4 fails the build when the usage text holds an unmasked personal identity number", () => {
     const [entry] = Object.values(unmaskedNote);
     const bad = entry?.text ?? "";
-    expect(() => parseDataset("usage", { tests: "t", api: bad })).toThrow(
+    expect(() => parseDataset("usage", { tests: bad })).toThrow(
       "unmasked personal identity number",
     );
   });

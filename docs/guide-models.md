@@ -15,11 +15,6 @@ timestamp: 2026-12-10T01:59:58Z
 3. The model comes from `--model`, else from `REFGAP_MODEL`, else from the `default_model` of the route.
 4. Before the first check, the start check (`preflight`) examines the choice. See [Start checks](#start-checks).
 
-| Variable | CLI option | Value when empty |
-|---|---|---|
-| `REFGAP_PROVIDER` | `--provider` | `local` |
-| `REFGAP_MODEL` | `--model` | The `default_model` of the route |
-
 - A CLI option wins over its variable.
 - The name of a route key in `key_env` must end with `_API_KEY`, such as `ROUTER_API_KEY`. A different name gives `bad_config`.
 - `src/config/settings.py` lists each variable that the app reads.

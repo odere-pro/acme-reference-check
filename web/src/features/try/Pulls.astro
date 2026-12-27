@@ -1,12 +1,12 @@
 ---
 import { siteData } from "../../data";
-import CodeBlock from "../presentation/CodeBlock.astro";
 import Markdown from "../presentation/Markdown.astro";
 import { pullCommands } from "./pulls";
 
 const { primary, others } = pullCommands(siteData.pulls);
+const block = (command: string) => `\`\`\`bash\n${command}\n\`\`\``;
 ---
 
-<CodeBlock command={primary} />
+<Markdown markdown={block(primary)} />
 <Markdown markdown="The other local models of `models.yaml`:" />
-<CodeBlock command={others} />
+<Markdown markdown={block(others)} />

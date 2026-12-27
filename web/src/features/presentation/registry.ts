@@ -6,7 +6,6 @@ export const widgetNames = [
   "cli",
   "make",
   "openapi",
-  "api",
   "review",
   "evals",
   "diagram",

@@ -70,7 +70,6 @@ def test_the_cli_rows_hold_each_option_and_the_exit_codes(out: Path) -> None:
     assert not [r for r in cli["options"] if str(ROOT) in r["default"]]
     assert cli["exits"] and all(set(r) == {"case", "code", "output"} for r in cli["exits"])
     assert {r["code"] for r in cli["exits"]} == {"0", "2", "3", "4"}
-    assert [r["variable"] for r in cli["variables"]] == ["`REFGAP_PROVIDER`", "`REFGAP_MODEL`"]
 
 
 def test_a_missing_cli_table_stops_the_export() -> None:
@@ -162,7 +161,7 @@ def test_the_data_review_holds_the_statuses(out: Path) -> None:
 def test_the_usage_parts_come_from_the_usage_doc(out: Path) -> None:
     usage = load(out, "usage")
     text = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
-    assert isinstance(usage, dict) and set(usage) == {"tests", "api"}
+    assert isinstance(usage, dict) and set(usage) == {"tests"}
     assert all(part.strip() and part.strip() in text for part in usage.values())
 
 

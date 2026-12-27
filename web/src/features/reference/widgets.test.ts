@@ -1,6 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it, vi } from "vitest";
-import Api from "./Api.astro";
 import Cli from "./Cli.astro";
 import Make from "./Make.astro";
 import { tableMarkdown } from "./markdown";
@@ -13,7 +12,7 @@ vi.mock(
   async () => import("../../data/tests/fixtures/site-data.fixtures"),
 );
 
-async function render(component: typeof Api): Promise<string> {
+async function render(component: typeof Cli): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(component);
 }
@@ -52,7 +51,7 @@ describe("reference widgets", () => {
 
   it("R-S4 renders the OpenAPI table and links the schema", async () => {
     const html = await render(Openapi);
-    expect(html).toContain("<td>POST</td>");
+    expect(html).toContain('<td class="nowrap">POST</td>');
     expect(html).toContain("<code>application/fhir+json</code>");
     expect(html).toContain("200, 422");
     expect(html).toContain("OpenAPI 3.1.0 schema");
@@ -62,17 +61,15 @@ describe("reference widgets", () => {
   it("R-S4 renders the CLI options and the exit codes", async () => {
     const html = await render(Cli);
     expect(html).toContain("<code>--checklist</code>");
-    expect(html).toContain("<td>none</td>");
+    expect(html).toContain('<td class="nowrap">none</td>');
     expect(html).toContain("a | b");
     expect(html).toContain("<code>refgap check</code>");
     expect(html).toMatch(/<td[^>]*>1<\/td>/);
-    expect(html).toContain("<th>Value when empty</th>");
   });
 
   it("R-S4 renders the make targets and the usage text", async () => {
     expect(await render(Make)).toContain("The gate &lt;all&gt;");
     expect(await render(Tests)).toContain("<th>Needs</th>");
-    expect(await render(Api)).toContain("<code>/check</code>");
   });
 
   it("R-S4 writes the OpenAPI schema as a JSON file", async () => {

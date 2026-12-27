@@ -35,4 +35,30 @@ eachPage((path) => {
       }
     },
   );
+
+  test(
+    `R-S4 each short table cell is on one line: /${path}`,
+    { tag: tagsFor(path) },
+    async ({ page }) => {
+      await page.goto(path);
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        const broken = await page
+          .locator(".ui-table tbody :is(td, th):visible")
+          .evaluateAll((cells) =>
+            cells
+              .filter((cell) => {
+                const range = document.createRange();
+                range.selectNodeContents(cell);
+                const line = parseFloat(getComputedStyle(cell).lineHeight);
+                const size = (cell.textContent ?? "").trim().length;
+                const height = range.getBoundingClientRect().height;
+                return size > 0 && size <= 32 && height > 1.6 * line;
+              })
+              .map((cell) => (cell.textContent ?? "").trim()),
+          );
+        expect(broken, `${width} px`).toEqual([]);
+      }
+    },
+  );
 });

@@ -63,17 +63,6 @@ export function exitTable(cli: Dataset<"cli">): Table {
   };
 }
 
-export function variableTable(cli: Dataset<"cli">): Table {
-  const head = ["Variable", "CLI option", "Value when empty"];
-  return {
-    head,
-    align: left(head),
-    rows: cli.variables.map((row) =>
-      [row.variable, row.option, row.empty].map(markdown),
-    ),
-  };
-}
-
 export function makeTable(make: Dataset<"make">): Table {
   const head = ["Target", "What it does"];
   return {

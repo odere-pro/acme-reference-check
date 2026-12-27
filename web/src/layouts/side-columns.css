@@ -40,6 +40,15 @@
   cursor: pointer;
 }
 
+.site-columns > button > span {
+  display: inline-block;
+}
+
+:root[data-left-closed] [data-column-toggle="left"] > span,
+:root[data-right-closed] [data-column-toggle="right"] > span {
+  scale: -1 1;
+}
+
 .site-columns > button:hover {
   color: var(--ui-color-text);
 }

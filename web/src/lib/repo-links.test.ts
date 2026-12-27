@@ -107,7 +107,9 @@ describe("repo links plugin", () => {
       "| Metric | Status |\n|---|---|\n| pass_k | PASS |",
       ".",
     );
-    expect(out).toContain('<td><span class="badge PASS">PASS</span></td>');
+    expect(out).toContain(
+      '<td class="nowrap"><span class="badge PASS">PASS</span></td>',
+    );
   });
 
   it("R-S4 drops raw HTML from the Markdown", async () => {

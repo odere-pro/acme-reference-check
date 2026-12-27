@@ -116,9 +116,6 @@ export const schemas = {
     exits: z
       .array(z.strictObject({ case: text, code: decimal.min(1), output: text }))
       .min(1),
-    variables: z.array(
-      z.strictObject({ variable: text, option: text, empty: text }),
-    ),
   }),
   pulls: z.strictObject({ primary: text.min(1), others: z.array(text.min(1)) }),
   faq: z.array(
@@ -162,7 +159,7 @@ export const schemas = {
   data_review: z.strictObject({
     statuses: z.array(status).min(1),
   }),
-  usage: z.strictObject({ tests: masked.min(1), api: masked.min(1) }),
+  usage: z.strictObject({ tests: masked.min(1) }),
   author: z.strictObject({
     repo: z.url(),
     branch: text.min(1),

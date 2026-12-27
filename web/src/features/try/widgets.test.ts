@@ -17,10 +17,13 @@ async function render(component: typeof Models): Promise<string> {
 describe("try widgets", () => {
   it("R-S4 shows the pull commands with a copy button", async () => {
     const html = await render(Pulls);
-    expect(html).toContain(
-      '<pre><code class="language-bash">ollama pull model-a:4b</code></pre>',
+    const commands = html.replace(/<\/?span[^>]*>/g, "");
+    expect(commands).toContain(
+      '<pre><code class="language-bash">ollama pull model-a:4b\n</code></pre>',
     );
-    expect(html).toContain("ollama pull model-c:2b\nollama pull model-d:1b");
+    expect(commands).toContain(
+      "ollama pull model-c:2b\nollama pull model-d:1b",
+    );
     expect(html).toContain("The other local models of");
     expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(2);
   });

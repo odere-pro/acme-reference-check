@@ -139,6 +139,4 @@ def sidecar_md() -> str:
 
 
 def usage_parts() -> dict[str, str]:
-    usage = read("docs/usage.md")
-    parts = (("tests", "Test it"), ("api", "Use the API"))
-    return {name: after_heading(part_of(usage, heading)) for name, heading in parts}
+    return {"tests": after_heading(part_of(read("docs/usage.md"), "Test it"))}

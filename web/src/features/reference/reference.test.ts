@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  apiTable,
-  cliTable,
-  exitTable,
-  makeTable,
-  variableTable,
-} from "./reference";
+import { apiTable, cliTable, exitTable, makeTable } from "./reference";
 
 const cli = {
   options: [
@@ -18,9 +12,6 @@ const cli = {
     },
   ],
   exits: [{ case: "Bad bundle", code: "2", output: "`bad_bundle`" }],
-  variables: [
-    { variable: "`REFGAP_MODEL`", option: "`--model`", empty: "The default" },
-  ],
 };
 
 describe("reference tables", () => {
@@ -73,24 +64,13 @@ describe("reference tables", () => {
     ]);
   });
 
-  it("R-S4 keeps the Markdown of the exit codes and the variables", () => {
+  it("R-S4 keeps the Markdown of the exit codes", () => {
     const exits = exitTable(cli);
     expect(exits.align).toEqual(["left", "right", "left"]);
     expect(exits.rows[0]).toEqual([
       { text: "Bad bundle", kind: "markdown" },
       { text: "2", kind: "text" },
       { text: "`bad_bundle`", kind: "markdown" },
-    ]);
-    const variables = variableTable(cli);
-    expect(variables.head).toEqual([
-      "Variable",
-      "CLI option",
-      "Value when empty",
-    ]);
-    expect(variables.rows[0]?.map((cell) => cell.kind)).toEqual([
-      "markdown",
-      "markdown",
-      "markdown",
     ]);
   });
 

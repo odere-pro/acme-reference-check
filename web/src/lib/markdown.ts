@@ -3,6 +3,7 @@ import {
   type MarkdownRenderer,
 } from "@astrojs/markdown-remark";
 import type { Root } from "hast";
+import { rehypeHighlight } from "./highlight";
 import { rehypeRepoLinks, type RepoLinks } from "./repo-links";
 
 export type Render = (markdown: string, base: string) => Promise<Root>;
@@ -32,6 +33,7 @@ export function markdownRenderer(links: Omit<RepoLinks, "base">): Render {
         remarkRehype: { allowDangerousHtml: false },
         rehypePlugins: [
           [rehypeRepoLinks, { ...links, base }],
+          rehypeHighlight,
           [rehypeKeep, sink],
         ],
       });

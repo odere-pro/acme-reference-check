@@ -16,20 +16,7 @@ The test commands, the CLI and the API, then the links to the long docs of each 
 
 {{cli}}
 
-### Environment variables
-
-Set them in `.env`. The file `.env.example` lists each one with its source.
-
-| Variable | What it does |
-|---|---|
-| `AUDIT_HMAC_KEY` | The key of the patient hash in the audit line. The check does not start without it |
-| `REFGAP_PROVIDER` | The route of the run. `--provider` wins over it. Default: `local` |
-| `REFGAP_MODEL` | The model of the run. `--model` wins over it. Default: the `default_model` of the route. OpenRouter always needs it |
-| `ROUTER_API_KEY` | The OpenRouter key, for an OpenRouter model |
-| `AI_GATEWAY_API_KEY` | The company AI Gateway key, only with `models.production.yaml` and `REFGAP_PROVIDER=ai_gateway` |
-| `REFGAP_LOG_LEVEL` | `debug`, `info`, `warning` or `error`. One JSON line for each event on stderr |
-| `REFGAP_TRACE` | `console` prints the trace spans, without the prompt or the answer |
-| `REFGAP_METRICS` | `console` prints the counters and the histograms of the events, with token labels only |
+The usage guide lists the [environment variables](../../../../docs/usage.md#environment-variables).
 
 ### Each make target
 
@@ -37,13 +24,9 @@ Set them in `.env`. The file `.env.example` lists each one with its source.
 
 ## API reference
 
-The API is for tests on this computer only. It binds to 127.0.0.1, uses the local model only and has no login.
+The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. The usage guide has the [HTTP status codes](../../../../docs/usage.md#http-status-codes), the headers and the access rules.
 
 {{openapi}}
-
-### Status codes, headers and the audit line
-
-{{api}}
 
 ## Read more
 
