@@ -58,13 +58,13 @@ describe("reference widgets", () => {
     expect(html).toMatch(/href="\/[^"]*openapi\.json"/);
   });
 
-  it("R-S4 renders the CLI options and the exit codes", async () => {
+  it("R-S4 renders the CLI options and no exit codes", async () => {
     const html = await render(Cli);
     expect(html).toContain("<code>--checklist</code>");
     expect(html).toContain('<td class="nowrap">none</td>');
     expect(html).toContain("a | b");
     expect(html).toContain("<code>refgap check</code>");
-    expect(html).toMatch(/<td[^>]*>1<\/td>/);
+    expect(html).not.toContain("Exit code");
   });
 
   it("R-S4 renders the make targets and the usage text", async () => {

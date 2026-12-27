@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiTable, cliTable, exitTable, makeTable } from "./reference";
+import { apiTable, cliTable, makeTable } from "./reference";
 
 const cli = {
   options: [
@@ -11,7 +11,6 @@ const cli = {
       help: "see `/docs`",
     },
   ],
-  exits: [{ case: "Bad bundle", code: "2", output: "`bad_bundle`" }],
 };
 
 describe("reference tables", () => {
@@ -61,16 +60,6 @@ describe("reference tables", () => {
         { text: "host:1", kind: "code" },
         { text: "see `/docs`", kind: "markdown" },
       ],
-    ]);
-  });
-
-  it("R-S4 keeps the Markdown of the exit codes", () => {
-    const exits = exitTable(cli);
-    expect(exits.align).toEqual(["left", "right", "left"]);
-    expect(exits.rows[0]).toEqual([
-      { text: "Bad bundle", kind: "markdown" },
-      { text: "2", kind: "text" },
-      { text: "`bad_bundle`", kind: "markdown" },
     ]);
   });
 

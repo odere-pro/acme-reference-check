@@ -9,11 +9,10 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from site_data import SEPARATOR, all_csv, table_rows
+from site_data import all_csv
 from site_source import BRANCH, PAGES, PARTS, ROOT, TALK_MINUTES, author_rows, read, read_minutes, repo_url
 from site_widgets import (
     STATUSES,
-    cli_exit_lines,
     cli_rows,
     faq_items,
     latency_target,
@@ -46,25 +45,10 @@ DATASETS = (
     "data_review",
     "usage",
 )
-EXIT_FIELDS = ("case", "code", "output")
-
-
-def cli_table(lines: list[str], header: str) -> list[list[str]]:
-    starts = [i for i, line in enumerate(lines) if line.startswith(header)]
-    if len(starts) != 1:
-        raise ValueError("docs/usage.md: the Use the CLI part has no single table with this header", header)
-    body = lines[starts[0] + 2 :]
-    ends = [i for i, line in enumerate(body[1:], 1) if SEPARATOR.match(line)]
-    return table_rows("\n".join(body[: ends[0] - 1] if ends else body))
 
 
 def cli_data() -> dict[str, Any]:
-    lines = cli_exit_lines()
-    exits = cli_table(lines, "| Case | Exit code | Output |")
-    return {
-        "options": cli_rows(),
-        "exits": [dict(zip(EXIT_FIELDS, r, strict=True)) for r in exits],
-    }
+    return {"options": cli_rows()}
 
 
 def notes() -> dict[str, Any]:

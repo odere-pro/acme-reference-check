@@ -4,8 +4,9 @@ import "@odere-pro/ui-components-kit-css/components/link.css";
 import "@odere-pro/ui-components-kit-css/components/list.css";
 import "@odere-pro/ui-components-kit-css/components/quote.css";
 import "@odere-pro/ui-components-kit-css/components/table.css";
-import type { UiNode } from "../../lib/nodes";
+import { textOf, type UiNode } from "../../lib/nodes";
 import { RESULT_TONES } from "../data-review/tones";
+import { codeName } from "./code-name";
 import CodeBlock from "./CodeBlock.astro";
 import Widget from "./Widget.astro";
 import "./code.css";
@@ -53,7 +54,7 @@ const badgeOf = (node: UiNode): string | undefined => {
   const kit = name === undefined ? {} : { class: name };
   if (node.tag === "pre")
     return (
-      <CodeBlock>
+      <CodeBlock name={codeName(textOf(node.children))}>
         <Astro.self nodes={node.children} />
       </CodeBlock>
     );

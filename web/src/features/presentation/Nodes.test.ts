@@ -39,6 +39,8 @@ describe("Nodes.astro", () => {
     ]);
     expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(2);
     expect(html.match(/data-label="Copy"/g)).toHaveLength(2);
+    expect(html).toMatch(/ui-visually-hidden[^>]*>\s*make api\s*</);
+    expect(html).toMatch(/ui-visually-hidden[^>]*>\s*make check\s*</);
     expect(html).toContain(
       '<pre><code class="language-bash">make api\n</code></pre>',
     );

@@ -1,5 +1,8 @@
 ---
 import CopyButton from "@odere-pro/ui-components-kit-astro/CopyButton.astro";
+
+type Props = { name: string };
+const { name } = Astro.props;
 ---
 
 <CopyButton
@@ -7,6 +10,7 @@ import CopyButton from "@odere-pro/ui-components-kit-astro/CopyButton.astro";
   done="Copied"
   error="Select the text"
   errorLabel="Error"
+  description={name}
 >
   <pre><slot /></pre>
 </CopyButton>

@@ -113,9 +113,6 @@ export const schemas = {
         }),
       )
       .min(1),
-    exits: z
-      .array(z.strictObject({ case: text, code: decimal.min(1), output: text }))
-      .min(1),
   }),
   pulls: z.strictObject({ primary: text.min(1), others: z.array(text.min(1)) }),
   faq: z.array(

@@ -66,7 +66,6 @@ export const siteData: Partial<SiteData> = {
       },
       { command: "refgap-api", option: "none", default: "", help: "a | b" },
     ],
-    exits: [{ case: "A gap", code: "1", output: "The findings" }],
   },
   make: [{ target: "check", help: "The gate <all>" }],
   parts: [

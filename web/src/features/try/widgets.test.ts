@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it, vi } from "vitest";
 import { withoutScope } from "../../lib/test-html";
 import Models from "./Models.astro";
+import { siteData } from "../../data";
 import Pulls from "./Pulls.astro";
 
 vi.mock(
@@ -26,6 +27,14 @@ describe("try widgets", () => {
     );
     expect(html).toContain("The other local models of");
     expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(2);
+  });
+
+  it("R-S4 shows one pull block when there is one local model", async () => {
+    const others = siteData.pulls.others.splice(0);
+    const html = await render(Pulls);
+    siteData.pulls.others.push(...others);
+    expect(html).not.toContain("The other local models of");
+    expect(html.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(1);
   });
 
   it("R-S4 splits the models into the pass table and the other table", async () => {
