@@ -12,7 +12,7 @@ const WIDGET_LIKE = /^\{\{[\s\S]*\}\}$/;
 const UNBROKEN =
   /(?<![\w/.-])((?:[A-Z][A-Z\d]*(?:-[A-Z]*\d+)+|[\w-]{1,20}-[\w-]{1,20}\.(?:json|md|py|ts|yaml))(?![\w/-]))/;
 const UNBROKEN_LIMIT = 24;
-export const CELL_LIMIT = 32;
+const CELL_LIMIT = 32;
 const UNSAFE_URL = /^\s*(javascript|vbscript|data):/i;
 const TAGS = new Set(
   "a blockquote br code del div em h1 h2 h3 h4 h5 h6 hr img input li ol p pre section span strong sup table tbody td th thead tr ul".split(
@@ -83,6 +83,11 @@ function textNodes(value: string): UiNode[] {
   });
 }
 
+export function cellClass(text: string): string | undefined {
+  if (text.length === 0) return undefined;
+  return text.length <= CELL_LIMIT ? "nowrap" : "long";
+}
+
 export function textOf(nodes: UiNode[]): string {
   return nodes
     .map((node) =>
@@ -117,8 +122,8 @@ function toNode(
   const keep = exact || inSvg || node.tagName === "code";
   const attrs = attrsOf(node.properties, next);
   const children = node.children.flatMap((child) => toNode(child, next, keep));
-  const length = node.tagName === "td" ? textOf(children).length : 0;
-  if (length > 0 && length <= CELL_LIMIT) attrs["class"] = "nowrap";
+  const cell = node.tagName === "td" ? cellClass(textOf(children)) : undefined;
+  if (cell !== undefined) attrs["class"] = cell;
   return [{ type: "element", tag: node.tagName, attrs, children }];
 }
 

@@ -2,7 +2,7 @@
 import Badge from "@odere-pro/ui-components-kit-astro/Badge.astro";
 import Table from "@odere-pro/ui-components-kit-astro/Table.astro";
 import { siteData } from "../../data";
-import { CELL_LIMIT } from "../../lib/nodes";
+import { cellClass } from "../../lib/nodes";
 import type { BadgeTone } from "../data-review/tones";
 import Markdown from "../presentation/Markdown.astro";
 import {
@@ -66,7 +66,7 @@ const tables = [
                   </th>
                 ) : (
                   <td
-                    class={m[c.key].length <= CELL_LIMIT ? "nowrap" : undefined}
+                    class={cellClass(m[c.key])}
                     data-num={c.kind === "num" ? "" : undefined}
                   >
                     {c.key === "result" ? (

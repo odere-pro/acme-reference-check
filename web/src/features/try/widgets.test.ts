@@ -46,7 +46,7 @@ describe("try widgets", () => {
       /<h3 id="models-that-do-not-pass"[^>]*>/,
     );
     expect(passed).toContain("<code>local/model-a</code>");
-    expect(passed).toContain("USD in / 1M");
+    expect(passed).toContain("USD\u00a0in /\u00a01M");
     expect(passed).not.toContain("cloud/model-b");
     expect(passed).toContain("zero data retention");
     expect(rest.indexOf("local/model-c")).toBeLessThan(

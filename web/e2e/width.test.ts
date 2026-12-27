@@ -61,4 +61,27 @@ eachPage((path) => {
       }
     },
   );
+
+  test(
+    `R-S4 each long table cell has a readable width: /${path}`,
+    { tag: tagsFor(path) },
+    async ({ page }) => {
+      await page.goto(path);
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        const squeezed = await page
+          .locator(".ui-table tbody td:visible")
+          .evaluateAll((cells) =>
+            cells
+              .filter(
+                (cell) =>
+                  (cell.textContent ?? "").trim().length > 32 &&
+                  cell.getBoundingClientRect().width < 200,
+              )
+              .map((cell) => (cell.textContent ?? "").trim()),
+          );
+        expect(squeezed, `${width} px`).toEqual([]);
+      }
+    },
+  );
 });

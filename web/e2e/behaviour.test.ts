@@ -471,23 +471,25 @@ test(
 );
 
 test(
-  "R-S6 the arrow of a side column points to the side that the column moves to",
+  "R-S6 the icon of a side column shows its side and if the column is open",
   home,
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("");
-    for (const [side, arrow] of [
-      ["left", "«"],
-      ["right", "»"],
+    for (const [side, scale] of [
+      ["left", "none"],
+      ["right", "-1 1"],
     ] as const) {
       const toggle = columnToggle(page, side);
-      const icon = toggle.locator("span");
-      await expect(icon).toHaveText(arrow);
-      await expect(icon).toHaveCSS("scale", "none");
+      const panel = toggle.locator("[data-panel]");
+      await expect(toggle.locator("svg")).toHaveCSS("scale", scale);
+      await expect(panel).toBeVisible();
       await toggle.click();
-      await expect(icon).toHaveCSS("scale", "-1 1");
+      await expect(panel).toBeHidden();
+      await page.reload();
+      await expect(panel).toBeHidden();
       await toggle.click();
-      await expect(icon).toHaveCSS("scale", "none");
+      await expect(panel).toBeVisible();
     }
   },
 );
