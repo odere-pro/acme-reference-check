@@ -29,7 +29,7 @@ A model call must not carry a name, a personal identity number, a phone number o
 - **Rules:** `find_pii` returns kinds and never values. Keep the placeholders stable: the same value gives the same placeholder.
 - **Run:** `make test`: runs the tests of this folder.
 - **Tests:** `src/privacy/tests/test_mask.py`: R-M4.
-- **Docs:** `docs/guardrails.md` and `docs/test-plan.md`.
+- **Docs:** `docs/test-plan.md`.
 
 ### Rules in the code
 

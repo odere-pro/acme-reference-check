@@ -52,6 +52,20 @@ describe("plain nodes", () => {
     );
   });
 
+  it("R-S4 keeps a short ID and a short file name on one line, but not in code", () => {
+    const name = "a-long-name-of-a-guide-to-models.md";
+    const root: Root = {
+      type: "root",
+      children: [
+        el("p", text("(R-M10, see guide-models.md) and rules-only")),
+        el("p", text(name), el("code", text("R-M10"))),
+      ],
+    };
+    expect(html(toNodes(root))).toBe(
+      `<p>(<span class="nowrap">R-M10</span>, see <span class="nowrap">guide-models.md</span>) and rules-only</p><p>${name}<code>R-M10</code></p>`,
+    );
+  });
+
   it("R-S4 drops inline style and event attributes, and maps data and aria names", () => {
     const props = {
       style: "color: red",

@@ -84,14 +84,6 @@ export const schemas = {
   latency: z
     .array(z.strictObject({ step: text.min(1), budget_s: decimal.min(1) }))
     .min(1),
-  signals: z.array(
-    z.strictObject({
-      signal: text.min(1),
-      value: decimal.min(1),
-      target: decimal.min(1),
-      unit: z.enum(["%", "lines"]),
-    }),
-  ),
   openapi: z.looseObject({
     openapi: text,
     paths: z.record(
@@ -129,19 +121,6 @@ export const schemas = {
     ),
   }),
   pulls: z.strictObject({ primary: text.min(1), others: z.array(text.min(1)) }),
-  todos: z.array(
-    z.strictObject({
-      title: text.min(1),
-      items: z.array(
-        z.strictObject({
-          folder: text,
-          source: text.regex(/TODO\.md$/),
-          base: text,
-          item: text.min(1),
-        }),
-      ),
-    }),
-  ),
   faq: z.array(
     z.strictObject({
       number: z.number().int().positive(),

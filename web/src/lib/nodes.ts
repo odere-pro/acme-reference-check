@@ -9,6 +9,9 @@ export type UiNode =
 
 const WIDGET = /^\{\{([\w-]+)(?:: ([^}]+))?\}\}$/;
 const WIDGET_LIKE = /^\{\{[\s\S]*\}\}$/;
+const UNBROKEN =
+  /(?<![\w/.-])((?:[A-Z][A-Z\d]*(?:-[A-Z]*\d+)+|[\w-]{1,20}-[\w-]{1,20}\.(?:json|md|py|ts|yaml))(?![\w/-]))/;
+const UNBROKEN_LIMIT = 24;
 const UNSAFE_URL = /^\s*(javascript|vbscript|data):/i;
 const TAGS = new Set(
   "a blockquote br code del div em h1 h2 h3 h4 h5 h6 hr img input li ol p pre section span strong sup table tbody td th thead tr ul".split(
@@ -62,8 +65,32 @@ function widgetOf(node: ElementContent): UiNode | null {
     : null;
 }
 
-function toNode(node: RootContent, schema: Schema = html): UiNode[] {
-  if (node.type === "text") return [{ type: "text", value: node.value }];
+function textNodes(value: string): UiNode[] {
+  return value.split(UNBROKEN).flatMap((part, at): UiNode[] => {
+    if (part === "") return [];
+    const text: UiNode = { type: "text", value: part };
+    return at % 2 === 1 && part.length <= UNBROKEN_LIMIT
+      ? [
+          {
+            type: "element",
+            tag: "span",
+            attrs: { class: "nowrap" },
+            children: [text],
+          },
+        ]
+      : [text];
+  });
+}
+
+function toNode(
+  node: RootContent,
+  schema: Schema = html,
+  exact = false,
+): UiNode[] {
+  if (node.type === "text")
+    return exact
+      ? [{ type: "text", value: node.value }]
+      : textNodes(node.value);
   if (node.type !== "element") return [];
   const inSvg = schema === svg || node.tagName === "svg";
   if (!(inSvg ? SVG_TAGS : TAGS).has(node.tagName)) {
@@ -74,12 +101,13 @@ function toNode(node: RootContent, schema: Schema = html): UiNode[] {
   const widget = inSvg ? null : widgetOf(node);
   if (widget) return [widget];
   const next = inSvg ? svg : html;
+  const keep = exact || inSvg || node.tagName === "code";
   return [
     {
       type: "element",
       tag: node.tagName,
       attrs: attrsOf(node.properties, next),
-      children: node.children.flatMap((child) => toNode(child, next)),
+      children: node.children.flatMap((child) => toNode(child, next, keep)),
     },
   ];
 }

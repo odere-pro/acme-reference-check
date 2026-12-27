@@ -18,18 +18,19 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 |---|---|
 | `registry.ts` | The widget names and `widgetOf`, which refuses an unknown name |
 | `components.ts` | The component of each widget name. A widget with no component stops the build |
-| `Nodes.astro` | Renders the nodes of `web/src/lib/nodes.ts` as HTML elements, with no `set:html`. A `pre` gets `tabindex="0"`, so the keyboard can scroll a wide code block. A link, a list, a quote and a table get the class of their `ui-components-kit` component, and a status word becomes a Badge |
+| `Nodes.astro` | Renders the nodes of `web/src/lib/nodes.ts` as HTML elements, with no `set:html`. A `pre` becomes a `CodeBlock.astro`. A link, a list, a quote and a table get the class of their `ui-components-kit` component, and a status word becomes a Badge |
+| `CodeBlock.astro` | A code block with the CopyButton of `ui-components-kit`. A long line wraps, so the block does not scroll. Use it for each code block that a reader can copy |
 | `Widget.astro` | Renders the component of one widget node, with its argument |
 | `markdown.ts` | `markdownNodes` renders Markdown to nodes with the repo links of `web/src/lib/markdown.ts`. `inlineNodes` removes the one paragraph around a short text |
 | `Markdown.astro` | Renders a Markdown text of the site data as nodes, with no `set:html` |
-| `Prose.astro` | The block around the part text. It styles the code blocks and the questions and answers of the FAQ. The other styles come from `ui-components-kit` |
+| `Prose.astro` | The block around the part text. It gives each element the full width of the main column: it sets the token `--ui-width-measure` to 100%. It also keeps a short ID or file name on one line, and it styles the questions and answers of the FAQ. The other styles come from `ui-components-kit` |
 | `markdown.test.ts` | The repo links, the inline text and the prose block |
-| `home.ts` | `homeParts` reads each part in the order of the `parts` site data. It gives the kicker, the title, the lead, the text before the first `h2`, and one section for each `h2`. It expands `{{faq}}`, `{{todos}}` and `{{sidecar}}` to nodes first, because their `h2` headings are sections. It gives each part, section, `h3` and `h4` a unique id, as the old page did |
+| `home.ts` | `homeParts` reads each part in the order of the `parts` site data. It gives the kicker, the title, the lead, the text before the first `h2`, and one section for each `h2`. It expands `{{faq}}` and `{{sidecar}}` to nodes first, because their `h2` headings are sections. It gives each part, section, `h3` and `h4` a unique id, as the old page did |
 | `home.test.ts` | The ids, the sections and the parts of `home.ts` |
 | `diagrams.test.ts` | The `web/src/pages/diagrams/[name].svg.ts` page: the static paths of `docs/diagrams/` and the SVG response |
 | `page.test.ts` | Renders `web/src/pages/index.astro` with the Astro Container API and the synthetic site data |
 | `tables.css` | Keeps a link to a decision record, such as `ADR 0009`, on one line in a table. A link that shows a file path can still wrap |
-| `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, code blocks, escaped text and a widget with no component |
+| `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, the Copy button of each code block, escaped text and a widget with no component |
 | `registry.test.ts` | Each name of each part page is in the registry, each registry name is on a page, and each name has a component |
 
 - **Add a widget:** add its name to `widgetNames`, then add its component to `widgetComponents`.

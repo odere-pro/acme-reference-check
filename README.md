@@ -90,7 +90,7 @@ The guide [docs/usage.md](docs/usage.md) has the details of the CLI, the API, th
 
 ## Site
 
-The presentation site is at <https://odere-pro.github.io/acme-reference-check/>. It holds the idea, the run steps, the design, the evals and the next steps. The next steps part lists each open item of each `TODO.md` file, by group, with a link to its file.
+The presentation site is at <https://odere-pro.github.io/acme-reference-check/>. It holds the idea, the run steps, the design, the docs, the questions and the evals. Each `TODO.md` file lists the open items of its folder.
 
 - `make web-build` builds the site into `web/dist` with Astro, from the repo files. See `web/AGENTS.md`.
 - On each push to `main`, the workflow `.github/workflows/pages.yml` runs the CI checks and `make web-verify`. That target builds the site, runs the PII scans and checks the Content Security Policy (CSP). Then the workflow deploys `web/dist` to GitHub Pages.

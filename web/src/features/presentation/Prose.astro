@@ -6,14 +6,14 @@
   @layer reset, tokens, base, components;
 
   @layer base {
-    .prose :global(pre) {
-      overflow-x: auto;
-      padding: var(--ui-space-4);
-      border: var(--ui-border-width) solid var(--ui-color-line);
-      border-radius: var(--ui-radius-control);
+    .prose {
+      --ui-width-measure: 100%;
     }
-    .prose :global(.qa) {
-      max-width: var(--ui-width-measure);
+    .prose :global(:is(p, li)) {
+      text-wrap: pretty;
+    }
+    .prose :global(.nowrap) {
+      white-space: nowrap;
     }
     .prose :global(.qa p) {
       margin: 0;

@@ -13,15 +13,12 @@ PARTS = [
     ("index", "Idea"),
     ("try", "Run and test"),
     ("architecture", "Architecture"),
-    ("built", "How I built it"),
-    ("practices", "Practices"),
     ("docs", "Docs"),
     ("faq", "FAQ"),
     ("data", "Data set explorer"),
-    ("next", "Next steps"),
 ]
 WORDS_PER_MIN = 200
-TALK_MINUTES = {"index": 3, "try": 10, "architecture": 7, "built": 4, "practices": 6}
+TALK_MINUTES = {"index": 3, "try": 10, "architecture": 7}
 BRANCH = "main"
 
 

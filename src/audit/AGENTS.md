@@ -59,7 +59,7 @@ A reviewer must see who ran a check and what it did, with no patient content in 
 - **Fail closed:** `write_line` raises `AuditWriteFailed` when it cannot write. `pipeline.service.run` then gives no output. The CLI exits 4, and the API answers 503 `audit_unavailable`.
 - **Run:** `make test`: runs the tests of this folder.
 - **Tests:** `src/audit/tests/test_audit.py`: R-M10.
-- **Docs:** `docs/system-design.md` and `docs/guardrails.md`.
+- **Docs:** `docs/system-design.md`.
 
 ### Rules in the code
 

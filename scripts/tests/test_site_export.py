@@ -9,7 +9,6 @@ import yaml
 from site_data import all_csv
 from site_export import DATASETS, cli_table, export, main
 from site_source import PAGES, PARTS
-from site_widgets import TODO_GROUPS
 
 from bundle.adapter import load_bundle
 from privacy.mask import mask
@@ -85,17 +84,6 @@ def test_the_pulls_start_with_the_default_local_model(out: Path) -> None:
     assert isinstance(pulls, dict)
     assert pulls["primary"] == raw["models"][raw["routes"]["local"]["default_model"]]["id"]
     assert pulls["primary"] not in pulls["others"]
-
-
-def test_each_todo_item_comes_from_its_todo_file(out: Path) -> None:
-    groups = load(out, "todos")
-    assert isinstance(groups, list)
-    assert [g["title"] for g in groups] == [title for title, _ in TODO_GROUPS]
-    for group in groups:
-        for item in group["items"]:
-            source = ROOT / item["source"]
-            assert item["source"].endswith("TODO.md")
-            assert item["item"] in source.read_text(encoding="utf-8")
 
 
 def test_each_faq_question_of_the_faq_doc_is_exported(out: Path) -> None:
