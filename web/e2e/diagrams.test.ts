@@ -50,6 +50,23 @@ test(
   },
 );
 
+test(
+  "R-S4 the home page shows each diagram one time, and each link to a figure has its figure",
+  { tag: tagsFor("") },
+  async ({ page }) => {
+    await page.goto("");
+    await expect(page.locator('[id^="figure-"]')).toHaveCount(files.length);
+    const links = page.locator('a[href^="#figure-"]');
+    expect(await links.count()).toBeGreaterThan(0);
+    const missing = await links.evaluateAll((nodes) =>
+      nodes
+        .map((node) => node.getAttribute("href") ?? "")
+        .filter((href) => document.getElementById(href.slice(1)) === null),
+    );
+    expect(missing).toEqual([]);
+  },
+);
+
 for (const path of pages) {
   test(
     `R-S4 /${path} draws each diagram with no light colour in dark mode`,

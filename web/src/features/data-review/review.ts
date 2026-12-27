@@ -4,6 +4,7 @@ type ReviewRow = Dataset<"review">[number];
 type Note = Dataset<"notes">[string];
 export type NoteView = {
   id: string;
+  title: string;
   text: string;
   medications: string[];
   labs: string[];
@@ -16,6 +17,7 @@ export function noteView(id: string, note: Note): NoteView {
   const labs = note.labs.map((lab) => `${lab.code}, ${lab.effective}`);
   return {
     id: `note-${id}`,
+    title: id,
     text: note.text,
     medications: medications.length > 0 ? medications : ["None"],
     labs: labs.length > 0 ? labs : ["None"],

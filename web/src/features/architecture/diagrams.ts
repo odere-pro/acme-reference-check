@@ -5,6 +5,30 @@ import { toNodes, type UiNode } from "../../lib/nodes";
 
 export type Diagram = { id: string; caption: string; nodes: UiNode[] };
 
+const figureId = (name: string): string => `figure-${name}`;
+
+export function figureLinks(nodes: UiNode[]): UiNode[] {
+  return nodes.map((node) => {
+    if (node.type === "element")
+      return { ...node, children: figureLinks(node.children) };
+    if (node.type !== "widget" || node.name !== "diagram") return node;
+    return {
+      type: "element",
+      tag: "p",
+      attrs: {},
+      children: [
+        { type: "text", value: "Diagram: " },
+        {
+          type: "element",
+          tag: "a",
+          attrs: { href: `#${figureId(node.arg)}` },
+          children: [{ type: "text", value: node.caption ?? node.arg }],
+        },
+      ],
+    };
+  });
+}
+
 function titleOf(tree: Root): string | null {
   let title: string | null = null;
   visit(tree, "element", (node: Element) => {
@@ -30,7 +54,7 @@ export function diagram(name: string, source: string): Diagram {
     }
   });
   return {
-    id: `figure-${name}`,
+    id: figureId(name),
     caption: titleOf(tree) ?? name,
     nodes: toNodes(tree),
   };

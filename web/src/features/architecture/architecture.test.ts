@@ -5,8 +5,8 @@ import type { Dataset } from "../../data/schema";
 import type { UiNode } from "../../lib/nodes";
 import { repoRoot } from "../../lib/repo-files";
 import { html } from "../../lib/test-html";
-import { diagram } from "./diagrams";
-import { latencyProps } from "./latency";
+import { diagram, figureLinks } from "./diagrams";
+import { latencyBars, latencyProps } from "./latency";
 import { markNfr } from "./nfr";
 
 const SVG = `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><title>Data flow</title><defs><marker id="arrow"><path d="M0 0"/></marker></defs><path d="M1 1" stroke-width="2" marker-end="url(#arrow)"/><text text-anchor="middle">A</text></svg>`;
@@ -59,6 +59,47 @@ describe("architecture", () => {
     expect(diagram("plain", "<svg></svg>").caption).toBe("plain");
   });
 
+  it("R-S4 links a diagram of the sidecar text to its figure, so the page shows it one time", () => {
+    const text: UiNode = { type: "text", value: "Steps." };
+    const list: UiNode = {
+      type: "element",
+      tag: "li",
+      attrs: {},
+      children: [{ type: "widget", name: "diagram", arg: "ci-cd" }],
+    };
+    const nodes: UiNode[] = [
+      text,
+      {
+        type: "widget",
+        name: "diagram",
+        arg: "data-flow",
+        caption: "Data flow",
+      },
+      { type: "widget", name: "nfr", arg: "" },
+      list,
+    ];
+    const link = (name: string, label: string): UiNode => ({
+      type: "element",
+      tag: "p",
+      attrs: {},
+      children: [
+        { type: "text", value: "Diagram: " },
+        {
+          type: "element",
+          tag: "a",
+          attrs: { href: `#figure-${name}` },
+          children: [{ type: "text", value: label }],
+        },
+      ],
+    });
+    expect(figureLinks(nodes)).toEqual([
+      text,
+      link("data-flow", "Data flow"),
+      { type: "widget", name: "nfr", arg: "" },
+      { ...list, children: [link("ci-cd", "ci-cd")] },
+    ]);
+  });
+
   it("R-S4 maps the latency budget, the target and the measured p95", () => {
     const rows = [
       { step: "Sign hook", budget_s: "0.05" },
@@ -72,6 +113,14 @@ describe("architecture", () => {
       target: 2,
       measured: 2.004,
       modelBudget: 1.5,
+    });
+    expect(latencyBars(latencyProps(rows, [p95], 2))).toEqual({
+      steps: [
+        { label: "Sign hook, 0.05 s", value: 0.05 },
+        { label: "Model call, 1.5 s", value: 1.5 },
+      ],
+      unit: "s",
+      target: "Target 2 s",
     });
     expect(() =>
       latencyProps([{ step: "Sign hook", budget_s: "1" }], [p95], 2),

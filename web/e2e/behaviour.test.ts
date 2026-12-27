@@ -186,6 +186,70 @@ test(
   },
 );
 
+test(
+  "R-S4 the note of a case opens on the screen, under its row, with the case ID and a close button",
+  home,
+  async ({ page }) => {
+    const found = await watch(page);
+    await page.goto("");
+    const row = caseRows(page).nth(0);
+    const id = ((await row.getByRole("rowheader").textContent()) ?? "").trim();
+    const total = await caseRows(page).count();
+    await row.click();
+    const title = page.getByRole("heading", { name: id, exact: true });
+    await expect(title).toBeInViewport();
+    await expect(row).toBeInViewport();
+    const gap = await row.evaluate(
+      (node) =>
+        (node.nextElementSibling?.getBoundingClientRect().top ?? -1) -
+        node.getBoundingClientRect().bottom,
+    );
+    expect(Math.abs(gap)).toBeLessThan(2);
+    await chips(page).nth(1).click();
+    await expect(title).toHaveCount(0);
+    await expect(
+      page.getByText(new RegExp(`^\\d+ of ${total} cases$`)),
+    ).toBeVisible();
+    await chips(page).nth(0).click();
+    await row.press("Enter");
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(title).toHaveCount(0);
+    await expect(row).toBeFocused();
+    expect(found.problems).toEqual([]);
+  },
+);
+
+test(
+  "R-S6 a part link from the keyboard puts the focus ring on the title of the part, not around the part",
+  home,
+  async ({ page }) => {
+    const found = await watch(page);
+    await page.goto("");
+    await page
+      .getByRole("navigation", { name: "Parts" })
+      .getByRole("link")
+      .nth(1)
+      .focus();
+    await page.keyboard.press("Enter");
+    const part = page.locator("main .ui-part").nth(1);
+    await expect(part).toBeFocused();
+    await expect(part).toBeInViewport();
+    const seen = await part.evaluate((node) => {
+      const title = node.querySelector("h1");
+      return {
+        keyboard: node.matches(":focus-visible"),
+        part: getComputedStyle(node).outlineStyle,
+        title: title ? getComputedStyle(title).outlineStyle : "",
+      };
+    });
+    expect(seen).toEqual({ keyboard: true, part: "none", title: "solid" });
+    await expect
+      .poll(() => part.evaluate((node) => node.getBoundingClientRect().top))
+      .toBeGreaterThan(8);
+    expect(found.problems).toEqual([]);
+  },
+);
+
 const copyButtons = (page: Page): Locator =>
   page.getByRole("button", { name: /Copy|Copied|Select the text/ });
 

@@ -34,6 +34,7 @@ describe("data review", () => {
   it("R-S4 shows the masked note of a case with its medicines and labs", () => {
     expect(noteView("case-01", note)).toEqual({
       id: "note-case-01",
+      title: "case-01",
       text: "Referral for [NAME-1], [PNR-1].",
       medications: ["Ramipril 5 mg (active)"],
       labs: ["2345-7, 2026-10-14"],
