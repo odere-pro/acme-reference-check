@@ -5,9 +5,16 @@ import { RESULT_TONES } from "./tones";
 ---
 
 <DataTable
+  class="evals"
   csv={csvOf("evals")}
   caption="Eval metrics"
   captionHidden
   compact
   badges={RESULT_TONES}
 />
+
+<style>
+  :global(.evals tbody td:not(:nth-child(4))) {
+    white-space: nowrap;
+  }
+</style>
