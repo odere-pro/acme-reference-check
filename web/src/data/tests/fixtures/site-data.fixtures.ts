@@ -55,7 +55,6 @@ export const siteData: Partial<SiteData> = {
   pulls: { primary: "model-a:4b", others: ["model-c:2b", "model-d:1b"] },
   usage: {
     tests: "| Command | Needs |\n|---|---|\n| `make check` | Nothing more |",
-    api: "Send a POST to `/check`. The answer has the status `200`.",
   },
   cli: {
     options: [
@@ -68,9 +67,6 @@ export const siteData: Partial<SiteData> = {
       { command: "refgap-api", option: "none", default: "", help: "a | b" },
     ],
     exits: [{ case: "A gap", code: "1", output: "The findings" }],
-    variables: [
-      { variable: "`REFGAP_MODEL`", option: "`--model`", empty: "The default" },
-    ],
   },
   make: [{ target: "check", help: "The gate <all>" }],
   parts: [

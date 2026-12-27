@@ -1,5 +1,6 @@
 ---
-import Usage from "./Usage.astro";
+import { siteData } from "../../data";
+import Markdown from "../presentation/Markdown.astro";
 ---
 
-<Usage part="tests" />
+<Markdown markdown={siteData.usage.tests} base="docs" />

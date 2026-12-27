@@ -47,7 +47,6 @@ DATASETS = (
     "usage",
 )
 EXIT_FIELDS = ("case", "code", "output")
-VARIABLE_FIELDS = ("variable", "option", "empty")
 
 
 def cli_table(lines: list[str], header: str) -> list[list[str]]:
@@ -62,11 +61,9 @@ def cli_table(lines: list[str], header: str) -> list[list[str]]:
 def cli_data() -> dict[str, Any]:
     lines = cli_exit_lines()
     exits = cli_table(lines, "| Case | Exit code | Output |")
-    variables = cli_table(lines, "| Variable | CLI option | Value when empty |")
     return {
         "options": cli_rows(),
         "exits": [dict(zip(EXIT_FIELDS, r, strict=True)) for r in exits],
-        "variables": [dict(zip(VARIABLE_FIELDS, r, strict=True)) for r in variables],
     }
 
 

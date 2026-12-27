@@ -29,7 +29,8 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `home.test.ts` | The ids, the sections and the parts of `home.ts` |
 | `diagrams.test.ts` | The `web/src/pages/diagrams/[name].svg.ts` page: the static paths of `docs/diagrams/` and the SVG response |
 | `page.test.ts` | Renders `web/src/pages/index.astro` with the Astro Container API and the synthetic site data |
-| `tables.css` | Keeps a link to a decision record, such as `ADR 0009`, on one line in a table. A link that shows a file path can still wrap |
+| `tables.css` | Keeps a link to a decision record, such as `ADR 0009`, and the head cell of each table row on one line. A link that shows a file path can still wrap |
+| `code.css` | The colours of the `code-` classes of `web/src/lib/highlight.ts`. Each mode uses only the tokens of `ui-components-kit` that have a contrast of 4.5 or more in that mode |
 | `Nodes.test.ts` | Renders `Nodes.astro` with the Astro Container API: void elements, the Copy button of each code block, escaped text and a widget with no component |
 | `registry.test.ts` | Each name of each part page is in the registry, each registry name is on a page, and each name has a component |
 

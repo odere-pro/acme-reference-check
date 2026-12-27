@@ -1,0 +1,52 @@
+:root {
+  --code-option: var(--ui-color-series-2);
+  --code-name: var(--ui-color-series-5);
+  --code-string: var(--ui-color-series-3);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-mode]) {
+    --code-option: var(--ui-color-series-1);
+    --code-name: var(--ui-color-series-1);
+    --code-string: var(--ui-color-series-4);
+  }
+}
+
+[data-mode="light"] {
+  --code-option: var(--ui-color-series-1);
+  --code-name: var(--ui-color-series-1);
+  --code-string: var(--ui-color-series-4);
+}
+
+@media print {
+  :root:not([data-mode]),
+  [data-mode] {
+    --code-option: var(--ui-color-series-1);
+    --code-name: var(--ui-color-series-1);
+    --code-string: var(--ui-color-series-4);
+  }
+}
+
+@layer components {
+  .code-command {
+    color: var(--ui-color-seal);
+  }
+
+  .code-option {
+    color: var(--code-option);
+  }
+
+  .code-variable,
+  .code-keyword {
+    color: var(--code-name);
+  }
+
+  .code-string,
+  .code-value {
+    color: var(--code-string);
+  }
+
+  .code-comment {
+    color: var(--ui-color-muted);
+  }
+}

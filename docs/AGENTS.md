@@ -18,7 +18,7 @@ The files in this folder and in `adr/` are living docs. The sub-folder `plan/` s
 
 | File | What it holds |
 |---|---|
-| `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line, the exit codes and the HTTP status codes |
+| `system-design.md` | The feature packages and their imports, the steps, the statuses, the audit line and the rules of the API |
 | `patterns.md` | The design patterns: the code, the ADR, the gate and the steps to extend each one. `scripts/tests/test_patterns_doc.py` checks each code reference |
 | `usage.md` | The guide for users: what the service does, how to test it, the CLI and the API. The site shows its test table and its API part |
 | `framing.md` | Part 1 in full: the idea, the core technical problem and the riskiest assumption. `web/src/content/parts/index.md` is the short version |

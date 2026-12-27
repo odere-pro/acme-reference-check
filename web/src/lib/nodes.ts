@@ -12,6 +12,7 @@ const WIDGET_LIKE = /^\{\{[\s\S]*\}\}$/;
 const UNBROKEN =
   /(?<![\w/.-])((?:[A-Z][A-Z\d]*(?:-[A-Z]*\d+)+|[\w-]{1,20}-[\w-]{1,20}\.(?:json|md|py|ts|yaml))(?![\w/-]))/;
 const UNBROKEN_LIMIT = 24;
+export const CELL_LIMIT = 32;
 const UNSAFE_URL = /^\s*(javascript|vbscript|data):/i;
 const TAGS = new Set(
   "a blockquote br code del div em h1 h2 h3 h4 h5 h6 hr img input li ol p pre section span strong sup table tbody td th thead tr ul".split(
@@ -82,6 +83,19 @@ function textNodes(value: string): UiNode[] {
   });
 }
 
+function textLength(nodes: UiNode[]): number {
+  return nodes.reduce(
+    (sum, node) =>
+      sum +
+      (node.type === "text"
+        ? node.value.length
+        : node.type === "element"
+          ? textLength(node.children)
+          : 0),
+    0,
+  );
+}
+
 function toNode(
   node: RootContent,
   schema: Schema = html,
@@ -102,14 +116,11 @@ function toNode(
   if (widget) return [widget];
   const next = inSvg ? svg : html;
   const keep = exact || inSvg || node.tagName === "code";
-  return [
-    {
-      type: "element",
-      tag: node.tagName,
-      attrs: attrsOf(node.properties, next),
-      children: node.children.flatMap((child) => toNode(child, next, keep)),
-    },
-  ];
+  const attrs = attrsOf(node.properties, next);
+  const children = node.children.flatMap((child) => toNode(child, next, keep));
+  const length = node.tagName === "td" ? textLength(children) : 0;
+  if (length > 0 && length <= CELL_LIMIT) attrs["class"] = "nowrap";
+  return [{ type: "element", tag: node.tagName, attrs, children }];
 }
 
 export function toNodes(root: Root): UiNode[] {

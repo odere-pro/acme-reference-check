@@ -1,9 +1,0 @@
----
-import { siteData } from "../../data";
-import Markdown from "../presentation/Markdown.astro";
-
-type Props = { part: keyof typeof siteData.usage };
-const { part } = Astro.props;
----
-
-<Markdown markdown={siteData.usage[part]} base="docs" />

@@ -198,30 +198,9 @@ The audit step writes one JSON line per check to `out/audit-<day>.jsonl`, one fi
 - The audit key `AUDIT_HMAC_KEY` and its ID `AUDIT_HMAC_KEY_ID` are required. A new key gets a new ID, so the lines of one patient join by `key_id` and the hash.
 - The audit key `AUDIT_HMAC_KEY` has no default. It has no default value. Without the key the check exits 3 with `audit_key_missing`. It then calls no model and writes no output.
 
-## Exit codes
+## Exit codes and HTTP status codes
 
-| Code | Meaning |
-|---:|---|
-| 0 | A result. It can have `degraded: true` |
-| 2 | Bad input: `bad_bundle` or `bad_checklist`. `[Assumption]`: S2 gives no code for a bad checklist. A failed start check: `bad_config`, `model_missing`, `key_missing`, `model_not_evaluated`, `bad_log_level`, `bad_trace_mode` or `bad_metrics_mode`. For the API also `remote_route_refused`, `api_auth_missing` or `bad_tls_config` |
-| 3 | `audit_key_missing` |
-| 4 | `audit_write_failed`: the audit line cannot be written, so the check gives no result ([ADR 0017](adr/0017-audit-fail-closed.md)) |
-
-## HTTP status codes
-
-The API in `src/api/` gives the same output as the CLI. A status code takes the place of the exit code.
-
-| Status | Body |
-|---:|---|
-| 200 | The result. It can have `degraded: true` |
-| 401 | `{"error_code": "unauthorized"}`: the access token or the basic authentication credential is missing or wrong |
-| 403 | `{"error_code": "no_care_relationship"}`: the clinician of the token has no care relationship with the patient |
-| 413 | `{"error_code": "body_too_large"}`: the body is over 1 MiB |
-| 415 | `{"error_code": "unsupported_media_type"}`: the media type is not `application/fhir+json` or `application/json` |
-| 422 | `{"error_code": "bad_bundle", "reason": ...}`. The reason is `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
-| 429 | `{"error_code": "rate_limited"}`: the caller sent too many requests. The `Retry-After` header gives the seconds to wait |
-| 500 | `{"error_code": "error"}` |
-| 503 | `{"error_code": "audit_unavailable"}`: the audit line cannot be written, so the API gives no result ([ADR 0017](adr/0017-audit-fail-closed.md)) |
+The API in `src/api/` gives the same output as the CLI. A status code takes the place of the exit code. The usage guide has the table of the [exit codes](usage.md#use-the-cli) and the table of the [HTTP status codes](usage.md#http-status-codes).
 
 - The API does not start without `AUDIT_HMAC_KEY` (exit 3) or with a model off a local `ollama` route (exit 2).
 - The API does not start without `REFGAP_API_USER` or `REFGAP_API_PASSWORD` (exit 2, `api_auth_missing`).

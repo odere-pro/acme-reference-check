@@ -2,6 +2,7 @@
 import Badge from "@odere-pro/ui-components-kit-astro/Badge.astro";
 import Table from "@odere-pro/ui-components-kit-astro/Table.astro";
 import { siteData } from "../../data";
+import { CELL_LIMIT } from "../../lib/nodes";
 import type { BadgeTone } from "../data-review/tones";
 import Markdown from "../presentation/Markdown.astro";
 import {
@@ -64,7 +65,10 @@ const tables = [
                     <code>{m.name}</code>
                   </th>
                 ) : (
-                  <td data-num={c.kind === "num" ? "" : undefined}>
+                  <td
+                    class={m[c.key].length <= CELL_LIMIT ? "nowrap" : undefined}
+                    data-num={c.kind === "num" ? "" : undefined}
+                  >
                     {c.key === "result" ? (
                       <Badge label={m.result} tone={TONE[badgeOf(m.result)]} />
                     ) : (

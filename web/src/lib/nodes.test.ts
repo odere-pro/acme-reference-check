@@ -66,6 +66,21 @@ describe("plain nodes", () => {
     );
   });
 
+  it("R-S4 keeps a short table cell on one line, but not a long one", () => {
+    const long = "a cell with more text than the limit of one line";
+    const root: Root = {
+      type: "root",
+      children: [
+        el("td", el("code", text("refgap check"))),
+        el("td", text(long)),
+        el("td"),
+      ],
+    };
+    expect(html(toNodes(root))).toBe(
+      `<td class="nowrap"><code>refgap check</code></td><td>${long}</td><td></td>`,
+    );
+  });
+
   it("R-S4 drops inline style and event attributes, and maps data and aria names", () => {
     const props = {
       style: "color: red",

@@ -465,6 +465,28 @@ test(
 );
 
 test(
+  "R-S6 the arrow of a side column points to the side that the column moves to",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("");
+    for (const [side, arrow] of [
+      ["left", "«"],
+      ["right", "»"],
+    ] as const) {
+      const toggle = columnToggle(page, side);
+      const icon = toggle.locator("span");
+      await expect(icon).toHaveText(arrow);
+      await expect(icon).toHaveCSS("scale", "none");
+      await toggle.click();
+      await expect(icon).toHaveCSS("scale", "-1 1");
+      await toggle.click();
+      await expect(icon).toHaveCSS("scale", "none");
+    }
+  },
+);
+
+test(
   "R-S6 a control of a side column shows only when it can close the column",
   home,
   async ({ page }) => {

@@ -81,7 +81,18 @@ Do these steps once. After them, each new terminal in the repo folder loads the 
 | `make check` | Each gate: lints, types, the offline tests with a fake model, the PII scan, the secret scan and the regulation checks | Nothing more |
 | `make demo-check` | The 5 demo steps give the expected findings, with a fake model | Nothing more |
 | `make test-model` | The check works end to end with the real local model | Ollama |
-| `make eval TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5` | The labelled cases of `eval/cases.yaml`, 5 runs each, against the rules-only baseline | Ollama |
+| `make eval` | The labelled cases of `eval/cases.yaml`, 5 runs each, against the rules-only baseline | Ollama |
+
+`make eval` needs its arguments:
+
+```bash
+make eval \
+  TASK=evaltask.task:run_check \
+  BASELINE=evaltask.task:run_rules_only \
+  SCORER=evaltask.scorer:score \
+  NOTES=evaltask.notes:app_notes \
+  RUNS=5
+```
 
 ## Use the CLI
 
@@ -97,35 +108,23 @@ uv run refgap check data/synthetic/bundle-08.json
 | The local model is down or slow | 0 | `degraded: true` |
 | The OpenRouter model is down or slow | 0 | The result of the local fallback model. If the local model also fails: `degraded: true` |
 | The bundle is not valid or not found | 2 | `{"error_code": "bad_bundle"}` |
+| The checklist is not valid `[Assumption]`: decision S2 gives no code for it | 2 | `{"error_code": "bad_checklist"}` |
 | The route or the model is not in `models.yaml` | 2 | `{"error_code": "bad_config"}` |
 | No model is given, and the route has no default model | 2 | `{"error_code": "model_missing"}` |
 | The route key is empty | 2 | `{"error_code": "key_missing"}` |
 | The OpenRouter model has no passing eval on `extract@v2` | 2 | `{"error_code": "model_not_evaluated"}` |
+| The log level, the trace mode or the metrics mode is not valid | 2 | `bad_log_level`, `bad_trace_mode` or `bad_metrics_mode` |
+| The API only: a model that is not local, no credential in the settings, or a bad TLS pair | 2 | `remote_route_refused`, `api_auth_missing` or `bad_tls_config` |
 | `AUDIT_HMAC_KEY` or `AUDIT_HMAC_KEY_ID` is not set | 3 | `audit_key_missing` |
-| The audit line cannot be written | 4 | `audit_write_failed` on stderr, no result |
+| The audit line cannot be written ([ADR 0017](adr/0017-audit-fail-closed.md)) | 4 | `audit_write_failed` on stderr, no result |
 
 The options are `--checklist`, `--models`, `--audit`, `--user`, `--provider` and `--model`. The command finds `models.yaml` in the repo root, so it runs from each folder.
 
 ### Pick the model
 
-The local model runs by default. An OpenRouter model runs on request, with the local default model as its fallback. A CLI option wins over its variable.
+The local model runs by default. An OpenRouter model runs on request, with the local default model as its fallback.
 
-| Variable | CLI option | Value when empty |
-|---|---|---|
-| `REFGAP_PROVIDER` | `--provider` | `local` |
-| `REFGAP_MODEL` | `--model` | The `default_model` of the route |
-
-The start check stops the start at the first fault, in this order. Each stop gives exit code 2 and an audit line with its code.
-
-1. The route is not in the models file: `bad_config`.
-2. No model is given, and the route has no `default_model`: `model_missing`.
-3. The model is not in the models file, or it is on another route: `bad_config`.
-4. The route has `key_env`, and that key is empty: `key_missing`.
-5. A model on a route that is not `ollama` has no passing `eval` record of its own id on the prompt version `extract@v2`: `model_not_evaluated`.
-
-The route `openrouter` has no default model. Thus OpenRouter always needs `REFGAP_MODEL`. An OpenRouter model gets 6 s of the 10 s limit of the model step. After a fault, the local default model answers in the rest of the 10 s.
-
-[guide-models.md](guide-models.md) tells how to pick the model and how the fallback works.
+[guide-models.md](guide-models.md) tells how to pick the model, which start checks stop a run and how the fallback works.
 
 ## Environment variables
 
@@ -187,6 +186,8 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | `GET /ready` | 200 with `status: ok` when the start warm-up call passed and the breaker of the model is closed. Else 503 with `model_not_ready`. It calls no model |
 | `GET /docs` | Swagger, only with `REFGAP_API_DOCS=on`. It loads only local files. `GET /openapi.json` gives the schema |
 
+### HTTP status codes
+
 | Status | Body |
 |---:|---|
 | 200 | The result. It can have `degraded: true` |
@@ -197,7 +198,7 @@ TLS is optional: set `REFGAP_TLS_CERT` and `REFGAP_TLS_KEY` to the 2 file paths.
 | 422 | `bad_bundle` with a `reason`: `not_json`, `not_fhir_bundle`, `not_one_service_request`, `not_one_patient` or `no_authored_on` |
 | 429 | `rate_limited`: the caller sent too many requests. The `Retry-After` header gives the seconds to wait. No check runs and no audit line is written |
 | 500 | `error` |
-| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result. From `/ready` only: `model_not_ready`. From `/v1/feedback` only: `feedback_write_failed` |
+| 503 | `audit_unavailable`: the audit line cannot be written, so the API gives no result ([ADR 0017](adr/0017-audit-fail-closed.md)). From `/ready` only: `model_not_ready`. From `/v1/feedback` only: `feedback_write_failed` |
 
 - Each response has the headers `X-Request-ID` and `Server-Timing: check;dur=<ms>`. Use them to find slow requests in a load test.
 - Each request writes one line to `out/audit-<day>.jsonl`, with the same random `request_id` as the `X-Request-ID` header.
