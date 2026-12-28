@@ -37,6 +37,9 @@ describe("presentation Markdown", () => {
         slots: { default: "<p>x</p>" },
       }),
     );
-    expect(html).toMatch(/<div class="prose"><p>x<\/p><\/div>/);
+    expect(html).toMatch(/<div class="prose"><p>x<\/p>\s*<span[^>]*><\/span>/);
+    expect(html).toMatch(
+      /<span (?=[^>]*aria-live="polite")(?=[^>]*data-done="Copied")[^>]*>/,
+    );
   });
 });

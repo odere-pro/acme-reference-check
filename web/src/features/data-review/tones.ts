@@ -12,20 +12,21 @@ export const RESULT_TONES: Record<string, BadgeTone> = {
 
 export const STATUS_TONES: Record<string, BadgeTone> = {
   ...RESULT_TONES,
-  present: "pass",
-  missing: "fail",
-  conflict: "fail",
-  unclear: "warn",
-  stated_absent: "warn",
-  outdated: "warn",
+  Present: "pass",
+  Missing: "fail",
+  Conflict: "fail",
+  Unclear: "warn",
+  "Stated absent": "warn",
+  Outdated: "warn",
 };
+
+export const spaced = (value: string): string => value.replaceAll("_", " ");
+
+export const statusLabel = (status: string): string =>
+  status.charAt(0).toUpperCase() + spaced(status.slice(1));
 
 export function filterLabel(value: string): string {
   if (value === "PASS") return "Pass";
   if (value === "FAIL") return "Fail";
-  return value.replaceAll("_", " ");
-}
-
-export function spacedHead(csv: string): string {
-  return csv.replace(/^[^\n]*/, (head) => head.replaceAll("_", " "));
+  return spaced(value);
 }

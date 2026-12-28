@@ -13,7 +13,9 @@ eachPage((path) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       for (const button of await modeSwitch(page).all()) await button.click();
-      for (const button of await page.locator("button[aria-pressed]").all())
+      for (const button of await page
+        .locator("button[aria-pressed]:visible")
+        .all())
         await button.click();
       expect(found.problems).toEqual([]);
     },

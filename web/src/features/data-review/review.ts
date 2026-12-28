@@ -8,11 +8,12 @@ export type NoteView = {
   text: string;
   medications: string[];
   labs: string[];
+  misses: string[];
   bundle: string;
 };
 export type Facets = { filters: string[] };
 
-export function noteView(id: string, note: Note): NoteView {
+export function noteView(id: string, note: Note, misses = ""): NoteView {
   const medications = note.medications.map((m) => `${m.text} (${m.status})`);
   const labs = note.labs.map((lab) => `${lab.code}, ${lab.effective}`);
   return {
@@ -21,6 +22,7 @@ export function noteView(id: string, note: Note): NoteView {
     text: note.text,
     medications: medications.length > 0 ? medications : ["None"],
     labs: labs.length > 0 ? labs : ["None"],
+    misses: misses.split("; ").filter(Boolean),
     bundle: note.bundle,
   };
 }
@@ -33,7 +35,7 @@ export function reviewNotes(
     const note = notes[row.id];
     if (note === undefined)
       throw new Error(`the review case has no masked note: ${row.id}`);
-    return noteView(row.id, note);
+    return noteView(row.id, note, row.model_misses);
   });
 }
 

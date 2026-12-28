@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { siteData } from "../../data";
-import type { UiNode } from "../../lib/nodes";
+import { textOf, type UiNode } from "../../lib/nodes";
 import { repoRoot } from "../../lib/repo-files";
 import { markWidgets, partText } from "../../lib/segments";
 import { sidecarNodes } from "../architecture/nodes";
@@ -11,9 +11,9 @@ import { markdownNodes, PARTS_BASE } from "./markdown";
 export type HomeSection = { id: string; label: string; nodes: UiNode[] };
 export type HomePart = {
   id: string;
+  source: string;
   number: string;
   label: string;
-  kicker: string;
   title: string;
   lead: string;
   intro: UiNode[];
@@ -24,18 +24,6 @@ const SECTION_WIDGETS: Record<string, () => Promise<UiNode[]>> = {
   faq: faqNodes,
   sidecar: sidecarNodes,
 };
-
-export function textOf(nodes: UiNode[]): string {
-  return nodes
-    .map((node) =>
-      node.type === "text"
-        ? node.value
-        : node.type === "element"
-          ? textOf(node.children)
-          : "",
-    )
-    .join("");
-}
 
 export function unique(text: string, seen: Set<string>): string {
   const base =
@@ -104,6 +92,8 @@ async function expand(nodes: UiNode[]): Promise<UiNode[]> {
   return out;
 }
 
+const LOOKUP = new Set(["docs", "faq", "data"]);
+
 const readPart = (name: string): string =>
   readFileSync(join(repoRoot(), PARTS_BASE, `${name}.md`), "utf8");
 
@@ -117,12 +107,12 @@ export async function homeParts(read = readPart): Promise<HomePart[]> {
     );
     const id = unique(`part ${part.label}`, seen);
     const number = String(at + 1);
-    const minutes = `${part.minutes} min`;
+    const time = LOOKUP.has(part.name) ? "" : ` · ${part.minutes} min`;
     out.push({
       id,
+      source: `${PARTS_BASE}/${part.name}.md`,
       number,
-      label: `${number} ${part.label} · ${minutes}`,
-      kicker: `${number} · ${part.label} · ${minutes}`,
+      label: `${number} ${part.label}${time}`,
       title,
       lead,
       ...sectionsOf(nodes, seen),

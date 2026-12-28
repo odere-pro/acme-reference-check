@@ -11,8 +11,7 @@ const props = latencyProps(
 const bars = latencyBars(props);
 const texts = {
   budget: "Budget for each step",
-  measured: "Model call, measured p95",
-  marked: "measured",
+  measured: bars.measured,
   target: bars.target,
   measuredKey: "Measured",
 };
@@ -27,9 +26,32 @@ const texts = {
     unit={bars.unit}
     texts={texts}
   />
+  <svg class="target" aria-hidden="true" focusable="false">
+    <text x="0" y={bars.targetTop} dy="-0.5em">
+      {bars.target}
+    </text>
+  </svg>
 </div>
 
 <style>
+  .latency {
+    position: relative;
+  }
+  .latency :global(.ui-bar-chart [data-part="number"]) {
+    display: none;
+  }
+  .target {
+    position: absolute;
+    inset: 0 0 auto;
+    inline-size: 100%;
+    block-size: calc(2 * var(--ui-space-9));
+    overflow: visible;
+    pointer-events: none;
+  }
+  .target > text {
+    fill: var(--ui-color-text);
+    font-size: var(--ui-type-small-size);
+  }
   .latency :global(.ui-bar-chart > [data-part="plot"]) {
     aspect-ratio: auto;
     block-size: calc(2 * var(--ui-space-9));

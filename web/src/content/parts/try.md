@@ -42,7 +42,9 @@ Install 5 tools, then check a synthetic referral with the CLI or the API.
    make setup
    ```
 
-4. Put the audit key in `.env`. The check does not run without it. `.env.example` tells the source of each value.
+4. Put the audit key in `.env`. `.env.example` tells the source of each value.
+
+   > **Before you start:** The check does not run without the audit key.
 
    ```bash
    cp .env.example .env
@@ -83,7 +85,7 @@ The architecture part shows what happens when the model fails.
 
 ### Check one referral with the CLI
 
-The `make` target and the CLI do the same check:
+Both commands do the same check:
 
 ```bash
 make run BUNDLE=data/synthetic/bundle-08.json
@@ -94,7 +96,9 @@ Without `BUNDLE`, `make run` checks `bundle-08.json`. The command writes the res
 
 ### Start the API server
 
-The server binds to `127.0.0.1:8000`, uses the local model only and has no login. Do not expose it to a network.
+> **Warning:** Do not expose the server to a network. It has no login.
+
+The server binds to `127.0.0.1:8000` and uses the local model only.
 
 Use the shell where you set the audit key in step 4 of Install:
 
@@ -102,7 +106,7 @@ Use the shell where you set the audit key in step 4 of Install:
 make api
 ```
 
-Keep this shell open. Stop the server with Ctrl + C.
+Keep this shell open. Stop the server with `Ctrl + C`.
 
 ### Send a referral in Swagger
 
@@ -123,4 +127,4 @@ curl -s -X POST 127.0.0.1:8000/v1/check -H 'content-type: application/fhir+json'
 curl -s 127.0.0.1:8000/health
 ```
 
-The first command checks one bundle. The second command tells that the server runs. It calls no model.
+The second command tells that the server runs. It calls no model.

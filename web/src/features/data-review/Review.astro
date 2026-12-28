@@ -3,9 +3,9 @@ import Button from "@odere-pro/ui-components-kit-astro/Button.astro";
 import DataTable from "@odere-pro/ui-components-kit-astro/DataTable.astro";
 import FilterBar from "@odere-pro/ui-components-kit-astro/FilterBar.astro";
 import { siteData } from "../../data";
-import { csvOf } from "../../data/csv";
 import { facets, reviewNotes } from "./review";
-import { filterLabel, spacedHead, STATUS_TONES } from "./tones";
+import { reviewCsv } from "./table";
+import { filterLabel, STATUS_TONES } from "./tones";
 
 const rows = siteData.review;
 const filters = facets(rows).filters.map((value) => ({
@@ -23,7 +23,7 @@ const notes = reviewNotes(rows, siteData.notes);
     filters={filters}
   />
   <DataTable
-    csv={spacedHead(csvOf("review"))}
+    csv={reviewCsv(rows)}
     id="review-cases"
     caption="cases"
     captionHidden
@@ -39,6 +39,16 @@ const notes = reviewNotes(rows, siteData.notes);
         <Button label="Close" data-case-close />
       </header>
       <div>
+        {note.misses.length > 0 && (
+          <>
+            <h4>Model misses</h4>
+            <ul class="ui-list">
+              {note.misses.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          </>
+        )}
         <h4>Referral text, masked</h4>
         <blockquote class="ui-quote">{note.text}</blockquote>
         <h4>Medicines in the record</h4>
@@ -73,12 +83,11 @@ const notes = reviewNotes(rows, siteData.notes);
 </script>
 
 <style>
-  .review :global(#review-cases tr[data-values] > td:not(:nth-child(9))) {
-    white-space: nowrap;
+  .review > :global(.ui-filter-bar) {
+    margin-block-end: var(--ui-space-4);
   }
-  .review :global(#review-cases tr[data-values] > td:nth-child(9):not(:empty)) {
-    min-inline-size: var(--site-cell-long);
-    padding-block: var(--ui-space-2);
+  .review :global(#review-cases tr[data-values] > td) {
+    white-space: nowrap;
   }
   .review :global(#review-cases tbody tr[tabindex]) {
     cursor: pointer;

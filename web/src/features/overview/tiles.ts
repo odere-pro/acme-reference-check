@@ -6,6 +6,7 @@ export type Tile = {
   value: string;
   detail: string;
   note: string;
+  met: boolean;
 };
 
 const TILES = [
@@ -71,6 +72,7 @@ export function tiles(key: EvalRow[], evals: EvalRow[]): Tile[] {
           /\{(\w+)\}/g,
           (_, name: string) => fields[name] ?? "",
         ),
+        met: row.status === "PASS",
         note: `Rules alone: ${base === undefined ? "none" : percent(Number(base))} · ${goal(row.target)}`,
       },
     ];

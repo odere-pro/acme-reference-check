@@ -1,8 +1,8 @@
 ---
 import CopyButton from "@odere-pro/ui-components-kit-astro/CopyButton.astro";
 
-type Props = { name: string };
-const { name } = Astro.props;
+type Props = { name: string; language?: string | undefined };
+const { name, language } = Astro.props;
 ---
 
 <CopyButton
@@ -13,5 +13,6 @@ const { name } = Astro.props;
   errorLabel="Error"
   description={name}
 >
+  {language !== undefined && <span class="code-language">{language}</span>}
   <pre><slot /></pre>
 </CopyButton>

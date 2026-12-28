@@ -24,7 +24,9 @@ The usage guide has the [exit codes](../../../../docs/usage.md#use-the-cli) and 
 
 ## API reference
 
-The API is for tests on this computer only. It binds to 127.0.0.1 and uses the local model only. The usage guide has the [HTTP status codes](../../../../docs/usage.md#http-status-codes), the headers and the access rules.
+> **Warning:** Use the API for tests on this computer only.
+
+The API binds to 127.0.0.1 and uses the local model only. The usage guide has the [HTTP status codes](../../../../docs/usage.md#http-status-codes), the headers and the access rules.
 
 {{openapi}}
 

@@ -16,6 +16,7 @@ const CLASSES: Record<string, string> = {
   comment: "code-comment",
 };
 let highlighter: Promise<ShikiHighlighter> | undefined;
+const warm = new Map<string, Promise<unknown>>();
 
 const text = (value: string): ElementContent => ({ type: "text", value });
 const span = (name: string, value: string): ElementContent => ({
@@ -74,7 +75,10 @@ export async function highlight(
   language: string,
 ): Promise<ElementContent[]> {
   highlighter ??= createShikiHighlighter({ theme: "css-variables" });
-  const tree = await (await highlighter).codeToHast(code, language);
+  const shiki = await highlighter;
+  if (!warm.has(language)) warm.set(language, shiki.codeToHast(code, language));
+  await warm.get(language);
+  const tree = await shiki.codeToHast(code, language);
   const out = coloured(tree, language);
   if (out.map(textOf).join("") !== code)
     throw new Error(`the colours change the text of a code block: ${code}`);

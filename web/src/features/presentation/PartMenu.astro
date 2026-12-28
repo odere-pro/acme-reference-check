@@ -1,0 +1,61 @@
+---
+import type { HomePart } from "./home";
+import { menuOf } from "./part-links";
+
+type Props = { part: HomePart };
+const { part } = Astro.props;
+---
+
+<details class="part-menu">
+  <summary>On this page</summary>
+  <nav aria-label={`On this page: ${part.title}`}>
+    <ul>
+      {menuOf(part).map((item) => (
+        <li>
+          <a class="ui-link" href={`#${item.id}`}>
+            {item.label}
+          </a>
+          {item.items.length > 0 && (
+            <ul>
+              {item.items.map((sub) => (
+                <li>
+                  <a class="ui-link" href={`#${sub.id}`}>
+                    {sub.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+</details>
+
+<style>
+  .part-menu {
+    margin-block-end: var(--ui-space-6);
+    padding: var(--ui-space-3) var(--ui-space-4);
+    border: var(--ui-border-width) solid var(--ui-color-line);
+    border-radius: var(--ui-radius-control);
+  }
+  summary {
+    cursor: pointer;
+  }
+  ul {
+    display: grid;
+    gap: var(--ui-space-2);
+    margin: var(--ui-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  ul ul {
+    margin-block-start: var(--ui-space-2);
+    padding-inline-start: var(--ui-space-4);
+  }
+  @media print {
+    .part-menu {
+      display: none;
+    }
+  }
+</style>

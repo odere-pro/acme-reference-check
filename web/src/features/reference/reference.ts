@@ -51,15 +51,3 @@ export function cliTable(cli: Dataset<"cli">): Table {
     ]),
   };
 }
-
-export function makeTable(make: Dataset<"make">): Table {
-  const head = ["Target", "What it does"];
-  return {
-    head,
-    align: left(head),
-    rows: make.map((row) => [
-      code(`make ${row.target}`),
-      plain(row.help.replaceAll("|", "/")),
-    ]),
-  };
-}

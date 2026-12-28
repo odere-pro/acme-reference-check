@@ -1,22 +1,30 @@
 ---
 import Kicker from "@odere-pro/ui-components-kit-astro/Kicker.astro";
 import ModeSwitch from "@odere-pro/ui-components-kit-astro/ModeSwitch.astro";
-import Part from "@odere-pro/ui-components-kit-astro/Part.astro";
+import PageTitle from "@odere-pro/ui-components-kit-astro/PageTitle.astro";
 import PartNav from "@odere-pro/ui-components-kit-astro/PartNav.astro";
 import ProgressBar from "@odere-pro/ui-components-kit-astro/ProgressBar.astro";
 import Section from "@odere-pro/ui-components-kit-astro/Section.astro";
 import Toc from "@odere-pro/ui-components-kit-astro/Toc.astro";
 import UiFrame from "@odere-pro/ui-components-kit-astro/Frame.astro";
 import "@odere-pro/ui-components-kit-css/components/markdown.css";
+import "@odere-pro/ui-components-kit-css/components/part.css";
 import { siteData } from "../data";
+import Start from "../features/overview/Start.astro";
 import { anchorLabel, homeParts } from "../features/presentation/home";
 import Nodes from "../features/presentation/Nodes.astro";
+import PageFoot from "../features/presentation/PageFoot.astro";
+import PartEnd from "../features/presentation/PartEnd.astro";
+import PartMenu from "../features/presentation/PartMenu.astro";
+import { menuOf } from "../features/presentation/part-links";
 import Prose from "../features/presentation/Prose.astro";
+import Search from "../features/search/Search.astro";
 import Frame from "../layouts/Frame.astro";
 import SideColumns from "../layouts/SideColumns.astro";
+import { buildStamp } from "../lib/build-stamp";
+import { SITE_NAME } from "../lib/site-name";
 
-const TITLE = "Referral completeness check";
-const BRAND = "Referral gap check";
+const { repo, branch } = siteData.author;
 const DATA_LABEL = "Prototype. Synthetic data only.";
 const parts = await homeParts();
 const navParts = parts.map(({ id, number, label }) => ({
@@ -24,16 +32,20 @@ const navParts = parts.map(({ id, number, label }) => ({
   number,
   label: label.replace(`${number} `, ""),
 }));
-const first = parts[0]?.id ?? "";
+const lead = parts[0]?.lead ?? SITE_NAME;
+const TOP = "top";
 ---
 
-<Frame title={TITLE}>
+<Frame title={SITE_NAME} description={lead}>
   <SideColumns sides={["left", "right"]} />
   <UiFrame leftLabel="Parts" rightLabel="Sections of this part">
     <Fragment slot="left">
       <div class="brand">
-        <a href={`#${first}`}>{BRAND}</a>
-        <p class="label">{DATA_LABEL}</p>
+        <div>
+          <a href={`#${TOP}`}>{SITE_NAME}</a>
+          <p class="label">{DATA_LABEL}</p>
+        </div>
+        <Search parts={parts} />
       </div>
       <PartNav label="Parts" parts={navParts} />
       <ProgressBar
@@ -54,24 +66,34 @@ const first = parts[0]?.id ?? "";
           ))}
         </p>
         <ModeSwitch
-          dark="◐ Dark"
-          light="◑ Light"
+          dark="◐ Dark mode"
+          light="◑ Light mode"
           toDark="Switch to dark mode"
           toLight="Switch to light mode"
         />
       </div>
     </Fragment>
     <Prose>
-      <p class="left-closed-label">{DATA_LABEL}</p>
-      {parts.map((part) => (
-        <Part
-          class="ui-markdown"
+      <div class="left-closed-label" data-search-spare>
+        <p>{DATA_LABEL}</p>
+      </div>
+      <div class="landing" id={TOP}>
+        <PageTitle title={SITE_NAME} lead={lead} />
+        <Start />
+      </div>
+      {parts.map((part, index) => (
+        <section
+          class="ui-part ui-markdown"
           id={part.id}
-          number={part.number}
-          kicker={part.kicker}
-          title={part.title}
-          lead={part.lead}
+          tabindex="-1"
+          data-part={part.number}
         >
+          <header>
+            <h1>
+              <span class="number">{`${part.number}.`}</span> {part.title}
+            </h1>
+          </header>
+          <PartMenu part={part} />
           <Nodes nodes={part.intro} />
           {part.sections.map((section, at) => (
             <Section id={section.id} title={section.label}>
@@ -89,20 +111,43 @@ const first = parts[0]?.id ?? "";
               <Nodes nodes={section.nodes} />
             </Section>
           ))}
-        </Part>
+          <PartEnd
+            part={part}
+            before={parts[index - 1]}
+            after={parts[index + 1]}
+            source={`${repo}/blob/${branch}/${part.source}`}
+          />
+        </section>
       ))}
+      <PageFoot label={SITE_NAME} top={TOP} repo={repo} stamp={buildStamp()} />
     </Prose>
     <Fragment slot="right">
       <Kicker text="In this part" aria-hidden="true" />
       {parts.map((part) => (
-        <Toc part={part.number} label="In this part" items={part.sections} />
+        <Toc
+          part={part.number}
+          label="In this part"
+          items={menuOf(part).map(({ id, label }) => ({ id, label }))}
+        />
       ))}
     </Fragment>
   </UiFrame>
 </Frame>
 
 <style>
-  .brand a {
+  .landing + .ui-part {
+    margin-block-start: var(--ui-space-8);
+    padding-block-start: var(--ui-space-7);
+    border-block-start: var(--ui-border-width) solid var(--ui-color-line);
+  }
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3) var(--ui-space-4);
+  }
+  .brand > div > a {
     color: var(--ui-color-text);
     font-weight: var(--ui-type-h4-weight);
     text-decoration: none;

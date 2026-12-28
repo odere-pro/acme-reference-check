@@ -168,7 +168,7 @@ bundle: web-build ## Zip the repo at REF (default HEAD) with the built site of w
 web-setup: ## Install the locked web tools from web/pnpm-lock.yaml
 	pnpm --dir web install --frozen-lockfile
 
-web-data: ## Write the site data as JSON and CSV into web/src/data
+web-data: ## Write the site data as JSON into web/src/data
 	$(UV) python scripts/site_export.py
 
 web-build: web-data ## Build the Astro site into web/dist

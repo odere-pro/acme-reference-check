@@ -1,3 +1,10 @@
+:root {
+  --site-small: calc(0.875 * var(--ui-type-body-size));
+  --ui-type-code-size: var(--site-small);
+  --ui-type-label-size: var(--site-small);
+  --ui-type-small-size: var(--site-small);
+}
+
 .ui-frame {
   --site-bar: calc(var(--ui-space-9) + var(--ui-space-6));
 }
@@ -7,8 +14,27 @@
   border-inline-start: 0;
 }
 
+.ui-frame > [data-slot="left"] > .ui-part-nav .ui-link {
+  letter-spacing: normal;
+}
+
 .ui-part.ui-markdown:focus-visible {
   outline: none;
+}
+
+.ui-frame > main .ui-page-title {
+  z-index: -1;
+  margin-block-start: calc(-1 * var(--ui-space-6));
+  margin-inline: calc(-1 * var(--ui-space-7));
+}
+
+.ui-frame > main {
+  isolation: isolate;
+}
+
+.ui-frame > main .ui-page-title > [data-part="mesh"] {
+  inset-block-end: auto;
+  block-size: calc(9 * var(--ui-space-9));
 }
 
 @container ui-frame (width >= 880px) {
@@ -24,6 +50,20 @@
 
   .ui-frame > [data-slot="left"] > .ui-progress-bar {
     margin-block-start: auto;
+  }
+}
+
+.ui-frame > [data-slot="left"] > .ui-progress-bar > [data-ui-progress-text] {
+  display: none;
+}
+
+.ui-frame .ui-mode-switch > button {
+  white-space: nowrap;
+}
+
+@container ui-frame (width >= 1266px) {
+  .ui-frame > main .part-menu {
+    display: none;
   }
 }
 
@@ -66,7 +106,30 @@
   }
 
   .ui-frame > [data-slot="left"] > .ui-part-nav {
-    overflow-x: auto;
+    flex: none;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .ui-frame > main #make-targets :is(thead, tr > :nth-child(2)) {
+    display: none;
+  }
+
+  .ui-frame
+    > main
+    #make-targets
+    :is(tbody, tr:not([hidden]), td:not(:nth-child(2))) {
+    display: block;
+  }
+
+  .ui-frame > main #make-targets td {
+    block-size: auto;
+    padding-inline-end: 0;
+  }
+
+  .ui-frame > main #make-targets td:first-child {
+    padding-block-end: 0;
+    border-block-end: 0;
   }
 
   .ui-frame > [data-slot="left"] > .ui-part-nav > ol {
@@ -85,7 +148,22 @@
   }
 
   .ui-frame > main {
+    --site-top: var(--site-bar);
+
     margin-block-start: var(--site-bar);
+  }
+
+  .ui-frame > main .ui-page-title {
+    margin-block-start: calc(-1 * var(--ui-space-5));
+    margin-inline: calc(-1 * var(--ui-space-5));
+  }
+
+  .ui-frame > main .diagram-view {
+    overflow-x: auto;
+  }
+
+  .ui-frame > main .diagram-view > svg {
+    min-inline-size: calc(6 * var(--ui-space-9));
   }
 
   .ui-frame > main,
@@ -97,6 +175,14 @@
 @media print {
   .ui-frame > [data-slot] {
     display: none;
+  }
+
+  .ui-frame > main .ui-page-title {
+    margin: 0;
+  }
+
+  .ui-frame > main .diagram-view > svg {
+    min-inline-size: 0;
   }
 
   .ui-frame > main {

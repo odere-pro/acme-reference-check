@@ -28,7 +28,9 @@ async function render(
 describe("architecture widgets", () => {
   it("R-S4 shows a repo diagram in a figure with its title as the caption", async () => {
     const html = await render(Diagram, { arg: "data-flow" });
-    expect(html).toMatch(/^<div class="diagram" id="figure-data-flow">/);
+    expect(html).toMatch(
+      /^<div class="diagram" id="figure-data-flow" data-diagram>/,
+    );
     expect(html).toContain('<marker id="data-flow-a"');
     expect(html).toMatch(
       /<figcaption[^>]*>Data flow: what crosses each line<\/figcaption>/,
@@ -43,7 +45,9 @@ describe("architecture widgets", () => {
     expect(html).toMatch(
       /<figcaption[^>]*>Data flow: a sequence<\/figcaption>/,
     );
-    expect(html).toMatch(/^<div class="diagram" id="figure-doc-data-flow">/);
+    expect(html).toMatch(
+      /^<div class="diagram" id="figure-doc-data-flow" data-diagram>/,
+    );
     expect(html).toContain('<marker id="doc-data-flow-a"');
   });
 
@@ -70,12 +74,12 @@ describe("architecture widgets", () => {
     const html = await render(Latency);
     expect(html).toContain("Latency budget against the target");
     expect(html).toMatch(
-      /Model call, measured p95<\/th>\s*<td>1\.62 s measured<\/td>\s*<td>2 s<\/td>/,
+      /Model call, measured p95, 1\.62 s<\/th>\s*<td>1\.62 s<\/td>\s*<td>2 s<\/td>/,
     );
     expect(html).toContain(
       '<span data-part="label">Mask the text, 0.1 s</span>',
     );
-    expect(html).toContain('<span data-part="number">1.62 s measured</span>');
+    expect(html).toMatch(/<text x="0" y="[\d.]+%"[^>]*>Target 2 s<\/text>/);
     expect(html).toMatch(/<th scope="col">Target 2 s<\/th>/);
     expect(html).toMatch(/Target 2 s\s*<\/(span|li)>/);
     expect(html).not.toContain(".csv");

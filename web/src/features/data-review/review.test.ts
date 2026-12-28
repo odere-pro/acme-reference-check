@@ -38,6 +38,7 @@ describe("data review", () => {
       text: "Referral for [NAME-1], [PNR-1].",
       medications: ["Ramipril 5 mg (active)"],
       labs: ["2345-7, 2026-10-14"],
+      misses: [],
       bundle: "{}",
     });
     expect(
@@ -48,6 +49,10 @@ describe("data review", () => {
         bundle: "{}",
       }),
     ).toMatchObject({ medications: ["None"], labs: ["None"] });
+    expect(noteView("case-03", note, "ecg: a; labs: b").misses).toEqual([
+      "ecg: a",
+      "labs: b",
+    ]);
   });
 
   it("R-S4 gives one masked note for each review row and stops when one is missing", () => {

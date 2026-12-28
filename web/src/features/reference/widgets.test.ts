@@ -70,7 +70,10 @@ describe("reference widgets", () => {
   });
 
   it("R-S4 renders the make targets and the usage text", async () => {
-    expect(await render(Make)).toContain("The gate &lt;all&gt;");
+    const make = await render(Make);
+    expect(make).toContain("The gate &lt;all&gt;");
+    expect(make).toContain('data-table="make-targets"');
+    expect(make).toContain('<tr data-values="test">');
     expect(await render(Tests)).toContain("<th>Needs</th>");
   });
 

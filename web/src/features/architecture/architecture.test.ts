@@ -120,7 +120,9 @@ describe("architecture", () => {
         { label: "Model call, 1.5 s", value: 1.5 },
       ],
       unit: "s",
+      measured: "Model call, measured p95, 2.004 s",
       target: "Target 2 s",
+      targetTop: expect.stringMatching(/^\d+(\.\d+)?%$/),
     });
     expect(() =>
       latencyProps([{ step: "Sign hook", budget_s: "1" }], [p95], 2),

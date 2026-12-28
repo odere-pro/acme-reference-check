@@ -1,8 +1,25 @@
 ---
+import FilterBar from "@odere-pro/ui-components-kit-astro/FilterBar.astro";
+import "@odere-pro/ui-components-kit-css/components/table.css";
 import { siteData } from "../../data";
-import Markdown from "../presentation/Markdown.astro";
-import { tableMarkdown } from "./markdown";
-import { makeTable } from "./reference";
+import Nodes from "../presentation/Nodes.astro";
+import { makeFilters, makeNodes, MAKE_TABLE } from "./make";
 ---
 
-<Markdown markdown={tableMarkdown(makeTable(siteData.make))} />
+<div class="make">
+  <FilterBar
+    table={MAKE_TABLE}
+    label="Group of targets"
+    count="{shown} of {total} {caption}"
+    filters={makeFilters(siteData.make)}
+  />
+  <Nodes nodes={makeNodes(siteData.make)} />
+</div>
+
+<style>
+  .make {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-4);
+  }
+</style>

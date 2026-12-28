@@ -30,7 +30,6 @@ from site_widgets import (
 
 OUT = ROOT / "web" / "src" / "data"
 TABLE_SETS = ("models", "evals", "key", "review", "latency")
-CSV_SETS = ("evals", "review")
 DATASETS = (
     *TABLE_SETS,
     "openapi",
@@ -92,10 +91,6 @@ def export(out: Path, clean: bool = False) -> list[Path]:
         old.unlink()
     csvs = all_csv(ROOT)
     written = []
-    for name in CSV_SETS:
-        path = out / f"{name}.csv"
-        path.write_text(csvs[name], encoding="utf-8")
-        written.append(path)
     for name, value in datasets(csvs).items():
         path = out / f"{name}.json"
         path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -104,7 +99,7 @@ def export(out: Path, clean: bool = False) -> list[Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Write the site data as JSON and CSV for the Astro build.")
+    parser = argparse.ArgumentParser(description="Write the site data as JSON for the Astro build.")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
     written = export(args.out, clean=args.out.resolve() == OUT.resolve())

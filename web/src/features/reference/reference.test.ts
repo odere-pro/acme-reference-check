@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiTable, cliTable, makeTable } from "./reference";
+import { apiTable, cliTable } from "./reference";
 
 const cli = {
   options: [
@@ -57,15 +57,6 @@ describe("reference tables", () => {
         { text: "refgap-api", kind: "code" },
         { text: "host:1", kind: "code" },
         { text: "see `/docs`", kind: "markdown" },
-      ],
-    ]);
-  });
-
-  it("R-S4 maps the make targets", () => {
-    expect(makeTable([{ target: "check", help: "All gates" }]).rows).toEqual([
-      [
-        { text: "make check", kind: "code" },
-        { text: "All gates", kind: "text" },
       ],
     ]);
   });

@@ -1,0 +1,40 @@
+---
+import Card from "@odere-pro/ui-components-kit-astro/Card.astro";
+import Link from "@odere-pro/ui-components-kit-astro/Link.astro";
+import { START } from "./start";
+---
+
+<div class="start">
+  {START.map((card) => (
+    <Card label="Start here" title={card.role} text={card.text}>
+      <ul>
+        {card.links.map((link) => (
+          <li>
+            <Link href={`#${link.id}`} label={link.label} />
+          </li>
+        ))}
+      </ul>
+    </Card>
+  ))}
+</div>
+
+<style>
+  .start {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, calc(1.25 * var(--ui-space-9))), 1fr)
+    );
+    gap: var(--ui-space-4);
+  }
+  .start > :global(.ui-card) {
+    align-content: start;
+  }
+  .start ul {
+    display: grid;
+    gap: var(--ui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

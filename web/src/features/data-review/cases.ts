@@ -42,7 +42,6 @@ export function bindCases(
   holder.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && open) leave(open);
   });
-  table.ownerDocument.defaultView?.addEventListener("resize", fit);
   bar?.addEventListener(
     "click",
     (event) => {
@@ -54,10 +53,19 @@ export function bindCases(
     },
     true,
   );
+  const view = table.ownerDocument.defaultView;
+  const linked = new Map<string, () => void>();
+  const fromLink = (): void =>
+    linked.get(view?.location.hash.slice(1) ?? "")?.();
   for (const row of table.querySelectorAll<HTMLElement>("tbody tr")) {
     const id = row.firstElementChild?.textContent?.trim() ?? "";
     const note = table.ownerDocument.getElementById(`note-${id}`);
     if (!(note instanceof HTMLTemplateElement)) continue;
+    row.id = id;
+    linked.set(id, () => {
+      if (open !== row) show(row, note);
+      row.scrollIntoView();
+    });
     row.tabIndex = 0;
     row.addEventListener("click", () => show(row, note));
     row.addEventListener("keydown", (event) => {
@@ -66,4 +74,7 @@ export function bindCases(
       show(row, note);
     });
   }
+  view?.addEventListener("resize", fit);
+  view?.addEventListener("hashchange", fromLink);
+  fromLink();
 }

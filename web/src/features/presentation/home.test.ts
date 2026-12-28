@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { homeParts, sectionsOf, textOf, unique } from "./home";
+import { textOf } from "../../lib/nodes";
+import { homeParts, sectionsOf, unique } from "./home";
 
 vi.mock(
   "../../data",
@@ -60,11 +61,11 @@ describe("home page parts", () => {
     expect(textOf([{ type: "widget", name: "x", arg: "" }])).toBe("");
   });
 
-  it("R-S4 builds the parts in the data order with the kicker, the lead and the sections", async () => {
+  it("R-S4 builds the parts in the data order with the label, the lead and the sections", async () => {
     const parts = await homeParts((name) => PAGES[name] ?? "");
-    expect(parts.map((p) => [p.id, p.number, p.label, p.kicker])).toEqual([
-      ["part-idea", "1", "1 Idea · 3 min", "1 · Idea · 3 min"],
-      ["part-faq", "2", "2 FAQ · 1 min", "2 · FAQ · 1 min"],
+    expect(parts.map((p) => [p.id, p.number, p.label])).toEqual([
+      ["part-idea", "1", "1 Idea · 3 min"],
+      ["part-faq", "2", "2 FAQ"],
     ]);
     const [idea, faq] = parts;
     expect(idea?.title).toBe("Idea and framing");
