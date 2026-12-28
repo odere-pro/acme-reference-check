@@ -3,6 +3,8 @@ import type { Dataset } from "../../data/schema";
 export type FaqItem = { number: number; question: string; answer: string };
 export type FaqGroup = { role: string; items: FaqItem[] };
 
+export const questionId = (n: number): string => `q${n}`;
+
 export function faqGroups(faq: Dataset<"faq">): FaqGroup[] {
   const groups: FaqGroup[] = [];
   faq.forEach((row, index) => {

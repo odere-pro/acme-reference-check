@@ -1,7 +1,7 @@
 import { siteData } from "../../data";
 import type { UiNode } from "../../lib/nodes";
 import { inlineNodes } from "../presentation/markdown";
-import { faqGroups } from "./faq";
+import { faqGroups, questionId } from "./faq";
 
 const SOURCE = /^([\s\S]*?)\s+(Sources?: [\s\S]+)$/;
 
@@ -11,8 +11,6 @@ const el = (
   attrs: Record<string, string>,
   ...children: UiNode[]
 ): UiNode => ({ type: "element", tag, attrs, children });
-
-export const questionId = (n: number): string => `q${n}`;
 
 export function answerParts(answer: string): {
   body: string;

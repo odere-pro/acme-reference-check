@@ -1,7 +1,7 @@
 import type { SearchDialogProps } from "@odere-pro/ui-components-kit-core";
 import type { Dataset } from "../../data/schema";
 import type { UiNode } from "../../lib/nodes";
-import { questionId } from "../faq/nodes";
+import { questionId } from "../faq/faq";
 import type { HomePart } from "../presentation/home";
 
 export type SearchGroup = SearchDialogProps["groups"][number];
