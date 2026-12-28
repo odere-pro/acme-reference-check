@@ -1,3 +1,10 @@
+:root {
+  --site-small: calc(0.875 * var(--ui-type-body-size));
+  --ui-type-code-size: var(--site-small);
+  --ui-type-label-size: var(--site-small);
+  --ui-type-small-size: var(--site-small);
+}
+
 .ui-frame {
   --site-bar: calc(var(--ui-space-9) + var(--ui-space-6));
 }
@@ -5,6 +12,10 @@
 .ui-frame > [data-slot="left"] > .ui-part-nav .ui-link[aria-current] {
   padding-inline-start: 0;
   border-inline-start: 0;
+}
+
+.ui-frame > [data-slot="left"] > .ui-part-nav .ui-link {
+  letter-spacing: normal;
 }
 
 .ui-part.ui-markdown:focus-visible {
@@ -85,7 +96,17 @@
   }
 
   .ui-frame > main {
+    --site-top: var(--site-bar);
+
     margin-block-start: var(--site-bar);
+  }
+
+  .ui-frame > main .diagram-view {
+    overflow-x: auto;
+  }
+
+  .ui-frame > main .diagram-view > svg {
+    min-inline-size: calc(6 * var(--ui-space-9));
   }
 
   .ui-frame > main,
@@ -97,6 +118,10 @@
 @media print {
   .ui-frame > [data-slot] {
     display: none;
+  }
+
+  .ui-frame > main .diagram-view > svg {
+    min-inline-size: 0;
   }
 
   .ui-frame > main {

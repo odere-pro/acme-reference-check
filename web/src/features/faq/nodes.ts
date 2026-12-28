@@ -12,6 +12,10 @@ const el = (
   ...children: UiNode[]
 ): UiNode => ({ type: "element", tag, attrs, children });
 
+export const ROLES_ARG = "roles";
+
+export const roleKey = (at: number): string => String(at + 1);
+
 export function answerParts(answer: string): {
   body: string;
   source?: string;
@@ -25,25 +29,37 @@ export function answerParts(answer: string): {
 const line = async (kind: string, markdown: string, ...before: UiNode[]) =>
   el("p", { class: kind }, ...before, ...(await inlineNodes(markdown, "docs")));
 
-export async function item(n: number, question: string, answer: string) {
+export async function item(
+  n: number,
+  question: string,
+  answer: string,
+  role = "",
+) {
   const id = questionId(n);
   const { body, source } = answerParts(answer);
   const link = el("a", { href: `#${id}` }, text(`Q${n}`));
   return el(
     "div",
-    { class: "qa", id },
+    { class: "qa", id, ...(role === "" ? {} : { "data-role": role }) },
     await line("q", question, link, text(" ")),
     await line("a", body),
     ...(source === undefined ? [] : [await line("src", source)]),
   );
 }
 
-export async function faqNodes(): Promise<UiNode[]> {
+export async function faqItems(): Promise<UiNode[]> {
   const out: UiNode[] = [];
-  for (const group of faqGroups(siteData.faq)) {
+  for (const [at, group] of faqGroups(siteData.faq).entries()) {
     out.push(el("h2", {}, text(group.role)));
     for (const row of group.items)
-      out.push(await item(row.number, row.question, row.answer));
+      out.push(await item(row.number, row.question, row.answer, roleKey(at)));
   }
   return out;
+}
+
+export async function faqNodes(): Promise<UiNode[]> {
+  return [
+    { type: "widget", name: "faq", arg: ROLES_ARG },
+    ...(await faqItems()),
+  ];
 }

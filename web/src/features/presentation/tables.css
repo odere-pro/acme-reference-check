@@ -19,6 +19,26 @@
   min-inline-size: var(--site-cell-long);
 }
 
+@media (hover: hover) {
+  .ui-table tbody > tr:hover > * {
+    background: var(--ui-color-surface);
+  }
+}
+
+@media screen {
+  .ui-table[data-fits] {
+    overflow: visible;
+  }
+
+  .ui-table[data-fits] thead th {
+    position: sticky;
+    inset-block-start: var(--site-top, 0);
+    z-index: 1;
+    padding-block-start: var(--ui-space-2);
+    background: var(--ui-color-page);
+  }
+}
+
 @media print {
   .ui-table {
     --site-cell-long: 0;

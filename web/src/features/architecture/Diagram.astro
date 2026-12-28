@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import Button from "@odere-pro/ui-components-kit-astro/Button.astro";
 import Figure from "@odere-pro/ui-components-kit-astro/Figure.astro";
 import { repoRoot } from "../../lib/repo-files";
 import Nodes from "../presentation/Nodes.astro";
@@ -18,13 +19,68 @@ const { id, nodes } = found;
 const caption = docCaption ?? found.caption;
 ---
 
-<div class="diagram" id={id}>
+<div class="diagram" id={id} data-diagram>
   <Figure caption={caption}>
-    <Nodes nodes={nodes} />
+    <div
+      class="diagram-view"
+      role="group"
+      aria-label={caption}
+      tabindex="0"
+      data-diagram-view
+    >
+      <Nodes nodes={nodes} />
+    </div>
   </Figure>
+  <Button
+    label="Open large"
+    aria-label={`Open large: ${caption}`}
+    data-diagram-open
+    hidden
+  />
+  <dialog aria-label={caption}>
+    <Button label="Close" data-diagram-close />
+  </dialog>
 </div>
 
+<script>
+  import { bindLargeDiagrams } from "./large-diagram";
+
+  bindLargeDiagrams(document);
+</script>
+
 <style>
+  .diagram > :global([data-diagram-open]) {
+    margin-block-start: var(--ui-space-3);
+  }
+  .diagram-view:focus-visible {
+    outline: var(--ui-focus-width) solid var(--ui-color-focus);
+    outline-offset: var(--ui-focus-offset);
+  }
+  .diagram > dialog {
+    --diagram-bleed: 0%;
+
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(100% - 2 * var(--ui-space-4));
+    max-block-size: calc(100% - 2 * var(--ui-space-4));
+    padding: var(--ui-space-4);
+    overflow: auto;
+    border: var(--ui-border-width) solid var(--ui-color-line);
+    border-radius: var(--ui-radius-dialog);
+    background: var(--ui-color-page);
+    color: var(--ui-color-text);
+  }
+  .diagram > dialog::backdrop {
+    background: var(--ui-color-scrim);
+  }
+  .diagram > dialog > .diagram-view {
+    margin-block-start: var(--ui-space-4);
+  }
+  @media print {
+    .diagram > :global([data-diagram-open]) {
+      display: none;
+    }
+  }
   .diagram :global(svg) {
     display: block;
     width: calc(100% + 2 * var(--diagram-bleed));

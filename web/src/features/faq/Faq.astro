@@ -1,6 +1,11 @@
 ---
 import Nodes from "../presentation/Nodes.astro";
-import { faqNodes } from "./nodes";
+import { faqItems, ROLES_ARG } from "./nodes";
+import Roles from "./Roles.astro";
+
+type Props = { arg?: string | undefined };
+const { arg } = Astro.props;
 ---
 
-<Nodes nodes={await faqNodes()} />
+<Roles />
+{arg !== ROLES_ARG && <Nodes nodes={await faqItems()} />}

@@ -14,7 +14,7 @@ A reader of the site reads for a few minutes. The long docs in `docs/` stay the 
 
 ## How
 
-- **Shape:** a title, one lead sentence, then the sections. Put each "Read more" link in `docs.md`, under the `###` heading of its part, or under "The repo and its rules". Do not write a "Bottom line" label or a talk-point card here.
+- **Shape:** a title, one lead sentence, then the sections. The home page does not show the lead. Put each "Read more" link in `docs.md`, under the `###` heading of its part, or under "The repo and its rules". Do not write a "Bottom line" label or a talk-point card here.
 - **Parts:** a line `{{name}}` becomes one part, with its data from `scripts/site_widgets.py`, for example `{{tiles}}`, `{{latency}}` or `{{diagram: data-flow}}`. In the Astro build, `web/src/lib/segments.ts` reads the title and the lead, and the registry in `web/src/features/presentation/` maps each name to a component.
 - **No folds:** do not hide text in a collapsed part. Use a `###` heading, or link to the full doc.
 - **Links:** write a link to a repo file relative to this folder. The build links it, and each path in code style that names a repo file, to GitHub. A link to a file that does not exist stops the build.

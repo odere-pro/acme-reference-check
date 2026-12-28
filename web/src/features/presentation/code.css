@@ -38,6 +38,20 @@
     padding-inline-end: calc(var(--ui-space-8) + var(--ui-space-5));
   }
 
+  .ui-copy-button.code-block > .code-language {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--ui-space-3);
+    z-index: 1;
+    padding-inline: var(--ui-space-2);
+    background: var(--ui-color-page);
+    color: var(--ui-color-muted);
+    font-size: var(--ui-type-small-size);
+    line-height: 1;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
   .ui-table td > .ui-copy-button.code-block > button {
     inset-block-start: var(--ui-space-1);
     inset-inline-end: var(--ui-space-1);

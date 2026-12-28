@@ -1,23 +1,35 @@
 ---
 import DataTable from "@odere-pro/ui-components-kit-astro/DataTable.astro";
-import { csvOf } from "../../data/csv";
+import { siteData } from "../../data";
+import { evalTables } from "./table";
 import { RESULT_TONES } from "./tones";
 ---
 
-<DataTable
-  class="evals"
-  csv={csvOf("evals")}
-  caption="Eval metrics"
-  captionHidden
-  compact
-  badges={RESULT_TONES}
-/>
+<div class="evals">
+  {evalTables(siteData.evals).map((table) => (
+    <DataTable
+      csv={table.csv}
+      caption={table.caption}
+      compact
+      badges={RESULT_TONES}
+    />
+  ))}
+</div>
 
 <style>
-  :global(.evals tbody td:not(:nth-child(4))) {
+  .evals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-6);
+  }
+  .evals :global(caption) {
+    color: var(--ui-color-text);
+    font-weight: var(--ui-type-h4-weight);
+  }
+  .evals :global(tbody td:not(:nth-child(3))) {
     white-space: nowrap;
   }
-  :global(.evals tbody td:nth-child(4)) {
+  .evals :global(tbody td:nth-child(3)) {
     min-inline-size: var(--site-cell-long);
     padding-block: var(--ui-space-2);
   }

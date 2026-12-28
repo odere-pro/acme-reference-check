@@ -4,18 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { withoutScope } from "../../lib/test-html";
 import Evals from "./Evals.astro";
 import Review from "./Review.astro";
-import { filterLabel, spacedHead } from "./tones";
+import { filterLabel, statusLabel } from "./tones";
 
 vi.mock(
   "../../data",
   async () => import("../../data/tests/fixtures/site-data.fixtures"),
 );
-vi.mock("../../data/csv", () => ({
-  csvOf: (name: string) =>
-    name === "review"
-      ? "id,tags,ecg,result\ncase-01,complete,present,PASS\ncase-02,conflict,stated_absent,FAIL\n"
-      : "metric,status\nrecall_missing,PASS\np95_latency_s,REPORT\n",
-}));
 
 async function render(component: AstroComponentFactory): Promise<string> {
   const container = await AstroContainer.create();
@@ -23,15 +17,16 @@ async function render(component: AstroComponentFactory): Promise<string> {
 }
 
 describe("data widgets", () => {
-  it("R-S4 writes the filter labels and the table head with spaces", () => {
+  it("R-S4 writes the filter labels and the status words with spaces", () => {
     expect(["PASS", "FAIL", "stated_absent"].map(filterLabel)).toEqual([
       "Pass",
       "Fail",
       "stated absent",
     ]);
-    expect(spacedHead("model_misses,a_b\nx_y,1")).toBe(
-      "model misses,a b\nx_y,1",
-    );
+    expect(["present", "stated_absent"].map(statusLabel)).toEqual([
+      "Present",
+      "Stated absent",
+    ]);
   });
 
   it("R-S4 shows the cases with the filters, the status badges and one masked note for each case", async () => {
@@ -42,8 +37,10 @@ describe("data widgets", () => {
     expect(html).toMatch(
       /data-value="stated_absent"[^>]*><span data-part="label">stated absent/,
     );
-    expect(html).toContain('<tr data-values="FAIL conflict">');
-    expect(html).toMatch(/data-tone="warn"[^>]*>.*?<span>stated_absent/);
+    expect(html).toContain('<tr data-values="FAIL stated_absent conflict">');
+    expect(html).toMatch(/data-tone="warn"[^>]*>.*?<span>Stated absent/);
+    expect(html).toContain("<td>stated_absent conflict</td>");
+    expect(html.match(/<h4>Model misses<\/h4>/g)).toHaveLength(1);
     expect(html).toContain('<template id="note-case-01">');
     expect(html).toContain("<h3>case-01</h3>");
     expect(html).toMatch(
@@ -64,6 +61,7 @@ describe("data widgets", () => {
   it("R-S4 shows each eval metric with a badge and no CSV link", async () => {
     const html = await render(Evals);
     expect(html).toMatch(/data-tone="neutral"[^>]*><span>REPORT/);
+    expect(html).toMatch(/<caption[^>]*>\s*All cases\s*<\/caption>/);
     expect(html).not.toContain(".csv");
   });
 });

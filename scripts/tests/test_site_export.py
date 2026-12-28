@@ -34,11 +34,8 @@ def test_the_export_writes_one_json_file_for_each_dataset(out: Path) -> None:
     assert sorted(p.stem for p in out.glob("*.json")) == sorted(DATASETS)
 
 
-def test_only_the_csv_files_that_a_widget_reads_are_written(out: Path) -> None:
-    tables = all_csv(ROOT)
-    assert sorted(p.name for p in out.glob("*.csv")) == ["evals.csv", "review.csv"]
-    for path in out.glob("*.csv"):
-        assert path.read_text(encoding="utf-8") == tables[path.stem]
+def test_the_export_writes_no_csv_file(out: Path) -> None:
+    assert list(out.glob("*.json")) and list(out.glob("*.csv")) == []
 
 
 def test_each_table_is_written_as_json_rows(out: Path) -> None:

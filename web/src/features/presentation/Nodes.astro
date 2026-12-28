@@ -6,14 +6,25 @@ import "@odere-pro/ui-components-kit-css/components/quote.css";
 import "@odere-pro/ui-components-kit-css/components/table.css";
 import { textOf, type UiNode } from "../../lib/nodes";
 import { RESULT_TONES } from "../data-review/tones";
-import { codeName, isCommand } from "./code-name";
+import {
+  codeName,
+  isCommand,
+  isInlineCommand,
+  languageLabel,
+} from "./code-name";
 import CodeBlock from "./CodeBlock.astro";
 import Widget from "./Widget.astro";
 import "./code.css";
 import "./tables.css";
 
-type Props = { nodes: UiNode[] };
-const { nodes } = Astro.props;
+type Props = { nodes: UiNode[]; inBlock?: boolean };
+const { nodes, inBlock = false } = Astro.props;
+const languageOf = (children: UiNode[]): string | undefined => {
+  const [code] = children;
+  return code?.type === "element"
+    ? languageLabel(code.attrs["class"])
+    : undefined;
+};
 const VOID = new Set([
   "area",
   "br",
@@ -54,8 +65,11 @@ const badgeOf = (node: UiNode): string | undefined => {
   const kit = name === undefined ? {} : { class: name };
   if (node.tag === "pre")
     return (
-      <CodeBlock name={codeName(textOf(node.children))}>
-        <Astro.self nodes={node.children} />
+      <CodeBlock
+        name={codeName(textOf(node.children))}
+        language={languageOf(node.children)}
+      >
+        <Astro.self nodes={node.children} inBlock />
       </CodeBlock>
     );
   const [only] = node.children;
@@ -69,21 +83,34 @@ const badgeOf = (node: UiNode): string | undefined => {
     return (
       <td {...{ ...node.attrs, ...kit }}>
         <CodeBlock name={codeName(textOf(only.children))}>
-          <Astro.self nodes={node.children} />
+          <Astro.self nodes={node.children} inBlock />
         </CodeBlock>
       </td>
+    );
+  if (node.tag === "code" && !inBlock && isInlineCommand(textOf(node.children)))
+    return (
+      <button
+        type="button"
+        class="copy-inline"
+        data-copy-inline
+        aria-label={`Copy ${textOf(node.children)}`}
+      >
+        <code>
+          <Astro.self nodes={node.children} />
+        </code>
+      </button>
     );
   if (node.tag === "table")
     return (
       <div class="ui-table" role="group" aria-label="Table" tabindex="0">
         <table {...node.attrs}>
-          <Astro.self nodes={node.children} />
+          <Astro.self nodes={node.children} inBlock={inBlock} />
         </table>
       </div>
     );
   return (
     <Tag {...node.attrs} {...kit}>
-      <Astro.self nodes={node.children} />
+      <Astro.self nodes={node.children} inBlock={inBlock || node.tag === "a"} />
     </Tag>
   );
 })}

@@ -1,6 +1,32 @@
+---
+import "@odere-pro/ui-components-kit-css/components/visually-hidden.css";
+---
+
 <div class="prose">
   <slot />
+  <span
+    class="ui-visually-hidden"
+    aria-live="polite"
+    data-copy-live
+    data-done="Copied"
+  ></span>
 </div>
+
+<script>
+  import { bindInlineCopy } from "./copy-inline";
+  import { bindFit } from "./fit-tables";
+
+  bindInlineCopy(
+    document,
+    navigator.clipboard,
+    document.querySelector<HTMLElement>("[data-copy-live]"),
+  );
+  bindFit(document, (table, change) => {
+    const watch = new ResizeObserver(change);
+    watch.observe(table);
+    if (table.firstElementChild) watch.observe(table.firstElementChild);
+  });
+</script>
 
 <style>
   @layer reset, tokens, base, components;
@@ -38,6 +64,22 @@
     font-style: italic;
     font-weight: inherit;
     line-height: inherit;
+  }
+  .prose :global(.copy-inline) {
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline dotted;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: copy;
+  }
+  .prose :global(.copy-inline[data-state="done"]::after) {
+    content: " \2713" / "";
   }
   .prose :global(.anchor) {
     margin-inline-start: var(--ui-space-2);

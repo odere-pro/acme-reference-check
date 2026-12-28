@@ -42,8 +42,37 @@ describe("Nodes.astro", () => {
     expect(html).toMatch(/ui-visually-hidden[^>]*>\s*make api\s*</);
     expect(html).toMatch(/ui-visually-hidden[^>]*>\s*make check\s*</);
     expect(html).toContain(
-      '<pre><code class="language-bash">make api\n</code></pre>',
+      '<span class="code-language">shell</span><pre><code class="language-bash">make api\n</code></pre>',
     );
+    expect(
+      await render([el("pre", {}, el("code", {}, text("x")))]),
+    ).not.toContain("code-language");
+  });
+
+  it("R-S4 makes a command in a sentence a button that copies it", async () => {
+    const code = (value: string): UiNode => el("code", {}, text(value));
+    const html = await render([
+      el(
+        "p",
+        {},
+        text("Run "),
+        code("make eval"),
+        text(" with "),
+        code("make"),
+      ),
+      el("p", {}, code("xcode-select --install"), code("eval/cases.yaml")),
+    ]);
+    expect(html.match(/data-copy-inline/g)).toHaveLength(2);
+    expect(html).toMatch(
+      /<button type="button" class="copy-inline" data-copy-inline aria-label="Copy make eval">\s*<code>make eval<\/code>\s*<\/button>/,
+    );
+    expect(html).toContain('aria-label="Copy xcode-select --install"');
+    expect(html).toContain("<code>make</code>");
+    expect(html).toContain("<code>eval/cases.yaml</code>");
+    const linked = await render([
+      el("p", {}, el("a", { href: "#x" }, el("em", {}, code("make eval")))),
+    ]);
+    expect(linked).not.toContain("data-copy-inline");
   });
 
   it("R-S4 gives a table cell that holds only a command a Copy button", async () => {
@@ -68,7 +97,7 @@ describe("Nodes.astro", () => {
     expect(html).not.toMatch(/class="[^"]*" class=/);
     expect(html.match(/<td class="nowrap"/g)).toHaveLength(3);
     expect(html).toContain('<td class="nowrap"><code>models.yaml</code></td>');
-    expect(html).toContain("Run <code>make eval</code>");
+    expect(html).toContain('Run <button type="button" class="copy-inline"');
   });
 
   it("R-S4 escapes the text of a node", async () => {

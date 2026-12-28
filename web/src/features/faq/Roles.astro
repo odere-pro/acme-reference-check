@@ -1,0 +1,38 @@
+---
+import Button from "@odere-pro/ui-components-kit-astro/Button.astro";
+import "@odere-pro/ui-components-kit-css/components/filter-bar.css";
+import { siteData } from "../../data";
+import { faqGroups } from "./faq";
+import { roleKey } from "./nodes";
+
+const TEMPLATE = "{shown} of {total} questions";
+const groups = faqGroups(siteData.faq);
+const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+const all = TEMPLATE.replace("{shown}", String(total)).replace(
+  "{total}",
+  String(total),
+);
+---
+
+<div class="ui-filter-bar" data-faq-roles hidden>
+  <div role="group" aria-label="Role">
+    <Button variant="chip" label="All" pressed data-role="" />
+    {groups.map((group, at) => (
+      <Button
+        variant="chip"
+        label={group.role}
+        pressed={false}
+        data-role={roleKey(at)}
+      />
+    ))}
+  </div>
+  <p role="status" data-template={TEMPLATE}>
+    {all}
+  </p>
+</div>
+
+<script>
+  import { bindRoles } from "./roles";
+
+  bindRoles(document);
+</script>

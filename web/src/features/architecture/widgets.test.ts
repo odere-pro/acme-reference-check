@@ -28,7 +28,9 @@ async function render(
 describe("architecture widgets", () => {
   it("R-S4 shows a repo diagram in a figure with its title as the caption", async () => {
     const html = await render(Diagram, { arg: "data-flow" });
-    expect(html).toMatch(/^<div class="diagram" id="figure-data-flow">/);
+    expect(html).toMatch(
+      /^<div class="diagram" id="figure-data-flow" data-diagram>/,
+    );
     expect(html).toContain('<marker id="data-flow-a"');
     expect(html).toMatch(
       /<figcaption[^>]*>Data flow: what crosses each line<\/figcaption>/,
@@ -43,7 +45,9 @@ describe("architecture widgets", () => {
     expect(html).toMatch(
       /<figcaption[^>]*>Data flow: a sequence<\/figcaption>/,
     );
-    expect(html).toMatch(/^<div class="diagram" id="figure-doc-data-flow">/);
+    expect(html).toMatch(
+      /^<div class="diagram" id="figure-doc-data-flow" data-diagram>/,
+    );
     expect(html).toContain('<marker id="doc-data-flow-a"');
   });
 

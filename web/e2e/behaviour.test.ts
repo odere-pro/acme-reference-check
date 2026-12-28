@@ -251,7 +251,9 @@ test(
 );
 
 const copyButtons = (page: Page): Locator =>
-  page.getByRole("button", { name: /Copy|Copied|Select the text/ });
+  page
+    .locator(".code-block")
+    .getByRole("button", { name: /Copy|Copied|Select the text/ });
 
 const blockOf = (button: Locator): Locator =>
   button.locator("xpath=ancestor::*[.//pre][1]//pre");
@@ -755,5 +757,195 @@ test(
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect(bar).toHaveCSS("backdrop-filter", "none");
+  },
+);
+
+test(
+  "R-S4 a command in a sentence is a button that copies the command",
+  home,
+  async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("");
+    const commands = page.locator("main [data-copy-inline]");
+    expect(await commands.count()).toBeGreaterThan(0);
+    expect(await page.locator("main pre [data-copy-inline]").count()).toBe(0);
+    expect(await page.locator("main a [data-copy-inline]").count()).toBe(0);
+    const command = commands.first();
+    const text = ((await command.textContent()) ?? "").trim();
+    await expect(command).toHaveAccessibleName(`Copy ${text}`);
+    await command.focus();
+    await page.keyboard.press("Enter");
+    await expect(command).toHaveAttribute("data-state", "done");
+    await expect(page.locator("[data-copy-live]")).toHaveText(`Copied ${text}`);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      text,
+    );
+  },
+);
+
+test(
+  "R-S4 a code block names its language on its top border",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const labels = page.locator("main .code-language:visible");
+    expect(await labels.allTextContents()).toContain("shell");
+    const wrong = await labels.evaluateAll(
+      (found) =>
+        found.filter((label) => {
+          const block = label.parentElement?.getBoundingClientRect();
+          const button = label.parentElement
+            ?.querySelector("button")
+            ?.getBoundingClientRect();
+          const own = label.getBoundingClientRect();
+          return !(
+            block &&
+            button &&
+            own.top < block.top &&
+            own.bottom > block.top &&
+            own.left >= block.left &&
+            own.right <= button.left
+          );
+        }).length,
+    );
+    expect(wrong).toBe(0);
+  },
+);
+
+test(
+  "R-S4 the role chips of the FAQ show one role, and a link to a hidden question shows all roles",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const bar = page.locator("[data-faq-roles]");
+    const chips = bar.getByRole("button");
+    const questions = page.locator("main .qa");
+    const total = await questions.count();
+    expect(await chips.count()).toBeGreaterThan(2);
+    await expect(bar.getByRole("status")).toHaveText(
+      `${total} of ${total} questions`,
+    );
+    await chips.last().click();
+    await expect(chips.last()).toHaveAttribute("aria-pressed", "true");
+    await expect(chips.first()).toHaveAttribute("aria-pressed", "false");
+    const shown = await page.locator("main .qa:visible").count();
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(total);
+    await expect(bar.getByRole("status")).toHaveText(
+      `${shown} of ${total} questions`,
+    );
+    await expect(page.locator("#q1")).toBeHidden();
+    await page.evaluate(() => {
+      location.hash = "#q1";
+    });
+    await expect(page.locator("#q1")).toBeInViewport();
+    await expect(chips.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("main .qa:visible")).toHaveCount(total);
+  },
+);
+
+test("R-S4 a part title has no lead line below it", home, async ({ page }) => {
+  await page.goto("");
+  expect(await page.locator("main h1").count()).toBeGreaterThan(1);
+  await expect(page.locator("main h1 + *")).toHaveCount(0);
+});
+
+test(
+  "R-S4 the head of a table that fits stays at the top of the window",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto("");
+    const table = page.locator("main .ui-table:has(#make-targets)");
+    await expect(table).toHaveAttribute("data-fits", "");
+    await table.locator("tbody tr").nth(30).scrollIntoViewIfNeeded();
+    const head = table.locator("thead th").first();
+    await expect(head).toBeInViewport();
+    const box = await head.boundingBox();
+    expect(Math.round(box?.y ?? -1)).toBeLessThan(200);
+  },
+);
+
+test(
+  "R-S4 a group chip shows only the make targets of its group and counts them",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const rows = page.locator("#make-targets tbody tr");
+    const total = await rows.count();
+    const group = page.getByRole("group", { name: "Group of targets" });
+    await group.getByRole("button", { name: "Website" }).click();
+    const shown = page.locator("#make-targets tbody tr:visible");
+    const names = await shown.locator("td pre").allTextContents();
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((name) => name.trim().startsWith("make web-"))).toBe(
+      true,
+    );
+    await expect(
+      page.getByText(`${names.length} of ${total} make targets`, {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(group.getByRole("button", { name: "Other" })).toHaveCount(0);
+  },
+);
+
+test(
+  "R-S4 a diagram opens large, and Close and Escape put it back",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const box = page.locator("[data-diagram]").first();
+    const open = box.getByRole("button", { name: /^Open large/ });
+    const svg = box.locator("svg[viewBox]").and(box.locator("[role=img]"));
+    const before = (await svg.boundingBox())?.width ?? 0;
+    for (const leave of ["close", "escape"]) {
+      await open.click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.locator("svg[role=img]")).toBeVisible();
+      expect((await svg.boundingBox())?.width ?? 0).toBeGreaterThan(before);
+      if (leave === "close")
+        await dialog.getByRole("button", { name: "Close" }).click();
+      else await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(box.locator("figure svg[role=img]")).toBeVisible();
+      await expect(open).toBeFocused();
+    }
+  },
+);
+
+test(
+  "R-S4 a diagram on a phone keeps a readable width and scrolls in its own box",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("");
+    const view = page.locator("[data-diagram-view]").first();
+    const size = await view.evaluate((box) => [
+      box.scrollWidth,
+      box.clientWidth,
+      document.documentElement.scrollWidth - window.innerWidth,
+    ]);
+    expect(size[0]).toBeGreaterThan(800);
+    expect(size[1]).toBeLessThan(390);
+    expect(size[2]).toBeLessThanOrEqual(0);
+  },
+);
+
+test(
+  "R-S6 code, labels and small text are 14 px or more",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const small = await page.evaluate(
+      () =>
+        [
+          ...document.querySelectorAll(
+            "main pre code, main th, main figcaption, .ui-part-nav a, .ui-toc a, .code-language",
+          ),
+        ].filter((node) => parseFloat(getComputedStyle(node).fontSize) < 14)
+          .length,
+    );
+    expect(small).toBe(0);
   },
 );
