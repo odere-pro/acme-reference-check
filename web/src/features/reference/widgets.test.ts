@@ -4,6 +4,8 @@ import Cli from "./Cli.astro";
 import Make from "./Make.astro";
 import { tableMarkdown } from "./markdown";
 import { GET as schemaFile } from "../../pages/openapi.json";
+import ApiExample from "./ApiExample.astro";
+import ApiStatuses from "./ApiStatuses.astro";
 import Openapi from "./Openapi.astro";
 import Tests from "./Tests.astro";
 
@@ -51,11 +53,21 @@ describe("reference widgets", () => {
 
   it("R-S4 renders the OpenAPI table and links the schema", async () => {
     const html = await render(Openapi);
-    expect(html).toContain('<td class="nowrap">POST</td>');
+    expect(html).toContain("POST /check");
+    expect(html).toContain("Check one bundle");
+    expect(html).not.toContain("text/plain");
     expect(html).toContain("<code>application/fhir+json</code>");
-    expect(html).toContain("200, 422");
+    expect(html).toContain("<code>200</code> <code>422</code>");
     expect(html).toContain("OpenAPI 3.1.0 schema");
     expect(html).toMatch(/href="\/[^"]*openapi\.json"/);
+  });
+
+  it("R-S4 renders the example call, its result and the status codes", async () => {
+    const example = await render(ApiExample);
+    expect(example).toContain("curl");
+    expect(example).toContain("degraded");
+    expect(example.match(/data-ui-copy(?=[ =>])/g)).toHaveLength(2);
+    expect(await render(ApiStatuses)).toContain("<code>unauthorized</code>");
   });
 
   it("R-S4 renders the CLI options and no exit codes", async () => {

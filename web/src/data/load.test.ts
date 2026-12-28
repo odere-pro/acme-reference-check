@@ -59,7 +59,9 @@ const good: Record<string, unknown> = {
   openapi: {
     openapi: "3.1.0",
     info: {},
-    paths: { "/v1/check": { post: { responses: { "200": {} } } } },
+    paths: {
+      "/v1/check": { post: { summary: "Check", responses: { "200": {} } } },
+    },
   },
   make: [{ target: "check", help: "The one gate" }],
   cli: {
@@ -79,7 +81,12 @@ const good: Record<string, unknown> = {
     sidecar: "The sidecar runs in the app process.",
   },
   data_review: { statuses: ["present"] },
-  usage: { tests: "Run `make test`." },
+  usage: {
+    tests: "Run `make test`.",
+    api_statuses: "| Status | Body |",
+    api_call: "curl",
+    api_result: "{}",
+  },
   author: {
     repo: "https://github.com/o/r",
     branch: "main",

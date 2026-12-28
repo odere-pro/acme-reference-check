@@ -21,3 +21,6 @@ export function tableMarkdown(table: Table): string {
     ...table.rows.map((row) => line(row.map(cellText))),
   ].join("\n");
 }
+
+export const fenced = (language: "bash" | "json", text: string): string =>
+  `\`\`\`${language}\n${text}\n\`\`\``;

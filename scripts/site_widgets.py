@@ -118,8 +118,7 @@ def faq_items() -> list[dict[str, Any]]:
 
 
 def patterns_md() -> str:
-    part = part_of(read("docs/patterns.md"), "Patterns on the diagrams")
-    return "\n".join(line for line in part.splitlines() if line.startswith("|"))
+    return table_of(part_of(read("docs/patterns.md"), "Patterns on the diagrams"))
 
 
 def pattern_why_md() -> str:
@@ -135,4 +134,27 @@ def sidecar_md() -> str:
 
 
 def usage_parts() -> dict[str, str]:
-    return {"tests": after_heading(part_of(read("docs/usage.md"), "Test it"))}
+    return {
+        "tests": after_heading(part_of(read("docs/usage.md"), "Test it")),
+        "api_statuses": table_of(part_of(read("docs/usage.md"), "HTTP status codes", "###").split("\n## ")[0]),
+        "api_call": api_call(),
+        "api_result": saved_result(),
+    }
+
+
+def table_of(part: str) -> str:
+    return "\n".join(line for line in part.splitlines() if line.startswith("|"))
+
+
+def api_call() -> str:
+    part = part_of(read("docs/usage.md"), "Use the API")
+    found = re.search(r"^\s*(curl .*/v1/check.*)$", part, re.M)
+    if found is None:
+        raise ValueError("docs/usage.md: the API part has no curl call")
+    return found.group(1)
+
+
+def saved_result() -> str:
+    _, saved = read("site/demo/step-1.txt").split("\n", 1)
+    result, _ = json.JSONDecoder().raw_decode(saved)
+    return json.dumps(result, indent=2, ensure_ascii=False)

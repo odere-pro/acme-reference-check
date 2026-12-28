@@ -11,6 +11,7 @@ from site_export import DATASETS, export, main
 from site_source import PAGES, PARTS
 
 from bundle.adapter import load_bundle
+from pipeline import Output
 from privacy.mask import mask
 
 pytestmark = pytest.mark.req("R-S4")
@@ -48,6 +49,17 @@ def test_the_openapi_file_has_the_check_path_and_no_example_body(out: Path) -> N
     assert isinstance(schema, dict)
     assert "/v1/check" in schema["paths"]
     assert '"examples"' not in json.dumps(schema)
+
+
+def test_the_api_example_is_the_saved_result_of_the_bundle_that_the_call_sends(out: Path) -> None:
+    usage = load(out, "usage")
+    assert isinstance(usage, dict)
+    sent = re.search(r"@(\S+)", usage["api_call"])
+    assert sent is not None
+    assert f"refgap check {sent.group(1)}" in (ROOT / "site" / "demo" / "step-1.txt").read_text(encoding="utf-8")
+    assert Output.model_validate_json(usage["api_result"]).findings
+    assert usage["api_statuses"].startswith("| Status | Body |")
+    assert "| 503 |" in usage["api_statuses"]
 
 
 def test_the_make_rows_are_the_targets_of_the_makefile(out: Path) -> None:
@@ -151,8 +163,9 @@ def test_the_data_review_holds_the_statuses(out: Path) -> None:
 def test_the_usage_parts_come_from_the_usage_doc(out: Path) -> None:
     usage = load(out, "usage")
     text = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
-    assert isinstance(usage, dict) and set(usage) == {"tests"}
-    assert all(part.strip() and part.strip() in text for part in usage.values())
+    assert isinstance(usage, dict) and set(usage) == {"tests", "api_statuses", "api_call", "api_result"}
+    copied = [part for name, part in usage.items() if name != "api_result"]
+    assert all(part.strip() and part.strip() in text for part in copied)
 
 
 def test_no_export_file_names_a_team_member(out: Path) -> None:

@@ -1542,3 +1542,50 @@ for (const width of [1440, 390])
       expect(spare).toBeGreaterThanOrEqual(0);
     },
   );
+
+test(
+  "R-S4 the API reference shows each status code with no scroll, an example call and its result",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    for (const width of [1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const row = page.getByRole("row", { name: /POST \/v1\/check/ });
+      await expect(row).toContainText("200 401 403 413 415 422 429 500 503");
+      await expect(row).not.toContainText("text/plain");
+      const cut = await row.evaluate((node) => {
+        const table = node.closest("table");
+        const box = table?.parentElement;
+        return Math.max(
+          (table?.scrollWidth ?? 0) - (table?.clientWidth ?? 0),
+          (box?.scrollWidth ?? 0) - (box?.clientWidth ?? 0),
+        );
+      });
+      expect(cut, `${width} px`).toBeLessThanOrEqual(1);
+    }
+    const codes = page.getByRole("row").filter({ hasText: "rate_limited" });
+    await expect(codes).toContainText("429");
+    const call = page.getByRole("button", { name: /Copy.*\/v1\/check/ });
+    await expect(call.first()).toBeVisible();
+    const result = page.getByText('"request_id": "sr-008"').first();
+    await expect(result).toBeVisible();
+  },
+);
+
+test(
+  "R-S4 the MCP part says that no server exists and links the CLI and the API",
+  home,
+  async ({ page }) => {
+    await page.goto("#mcp");
+    await expect(
+      page.getByText("no Model Context Protocol (MCP) server"),
+    ).toBeInViewport();
+    for (const [way, id] of [
+      ["CLI", "cli-reference"],
+      ["HTTP API", "api-reference"],
+    ] as const) {
+      const row = page.getByRole("row", { name: new RegExp(`^${way} `) });
+      await expect(row.getByRole("link")).toHaveAttribute("href", `#${id}`);
+    }
+  },
+);

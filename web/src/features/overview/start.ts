@@ -19,6 +19,7 @@ export const START: StartCard[] = [
     links: [
       { label: "Data flow", id: "data-flow" },
       { label: "Eval metrics", id: "each-eval-metric" },
+      { label: "API reference", id: "api-reference" },
     ],
   },
   {
@@ -27,6 +28,7 @@ export const START: StartCard[] = [
     links: [
       { label: "The key decision", id: "the-key-decision" },
       { label: "Install and run", id: "install" },
+      { label: "API reference", id: "api-reference" },
     ],
   },
 ];

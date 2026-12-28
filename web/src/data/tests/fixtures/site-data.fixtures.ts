@@ -55,6 +55,9 @@ export const siteData: Partial<SiteData> = {
   pulls: { primary: "model-a:4b", others: ["model-c:2b", "model-d:1b"] },
   usage: {
     tests: "| Command | Needs |\n|---|---|\n| `make check` | Nothing more |",
+    api_statuses: "| Status | Body |\n|---:|---|\n| 401 | `unauthorized` |",
+    api_call: "curl -X POST 127.0.0.1:8000/v1/check",
+    api_result: '{\n  "degraded": false\n}',
   },
   cli: {
     options: [
@@ -149,7 +152,13 @@ export const siteData: Partial<SiteData> = {
     paths: {
       "/check": {
         post: {
-          requestBody: { content: { "application/fhir+json": {} } },
+          summary: "Check one bundle",
+          requestBody: {
+            content: {
+              "application/fhir+json": {},
+              "text/plain": { "x-refused": true },
+            },
+          },
           responses: { "200": {}, "422": {} },
         },
       },

@@ -91,8 +91,16 @@ export const schemas = {
       z.record(
         text,
         z.looseObject({
+          summary: text.min(1),
           requestBody: z
-            .looseObject({ content: z.record(text, z.unknown()).optional() })
+            .looseObject({
+              content: z
+                .record(
+                  text,
+                  z.looseObject({ "x-refused": z.boolean().optional() }),
+                )
+                .optional(),
+            })
             .optional(),
           responses: z.record(text, z.unknown()).optional(),
         }),
@@ -156,7 +164,12 @@ export const schemas = {
   data_review: z.strictObject({
     statuses: z.array(status).min(1),
   }),
-  usage: z.strictObject({ tests: masked.min(1) }),
+  usage: z.strictObject({
+    tests: masked.min(1),
+    api_statuses: masked.min(1),
+    api_call: masked.min(1),
+    api_result: masked.min(1),
+  }),
   author: z.strictObject({
     repo: z.url(),
     branch: text.min(1),
