@@ -101,7 +101,12 @@ function bindSide(win: Window, side: Side): void {
     showClosed();
   });
 
+  handle.addEventListener("blur", () => {
+    handle.removeAttribute("data-pointer");
+  });
+
   handle.addEventListener("keydown", (event) => {
+    handle.removeAttribute("data-pointer");
     const value = keyValue(side, event.key, read());
     if (value === undefined) return;
     event.preventDefault();
@@ -111,6 +116,7 @@ function bindSide(win: Window, side: Side): void {
   handle.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     event.preventDefault();
+    handle.setAttribute("data-pointer", "");
     handle.focus();
     handle.setPointerCapture(event.pointerId);
     const drag = new AbortController();

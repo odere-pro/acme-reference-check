@@ -442,7 +442,7 @@ test(
       name: "Width of the left column",
     });
     const first = await width();
-    expect(first / 1700).toBeGreaterThan(0.7);
+    expect(first / 1700).toBeGreaterThan(0.6);
 
     const box = await edge.boundingBox();
     if (!box) throw new Error("the edge has no box");
@@ -478,6 +478,101 @@ test(
     await page.getByRole("button", { name: "Show the left column" }).click();
     await page.getByRole("button", { name: "Show the right column" }).click();
     expect(await width()).toBe(wide);
+  },
+);
+
+const cutItems = (list: Locator): Promise<string[]> =>
+  list.evaluateAll((nodes) =>
+    nodes
+      .filter((node) => node.getClientRects().length > 0)
+      .filter((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const row = node.closest("li, p") ?? node;
+        const { height, right } = range.getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(node).lineHeight);
+        return height > 1.5 * line || right > row.getBoundingClientRect().right;
+      })
+      .map((node) => node.textContent.trim()),
+  );
+
+test(
+  "R-S6 each item of the side columns fits on one line at the first width",
+  home,
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [1280, 1440, 1700]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("");
+      const links = partLinks(page);
+      expect(await cutItems(links)).toEqual([]);
+      const label = page.getByText("Prototype. Synthetic data only.");
+      expect(await cutItems(label.filter({ visible: true }))).toEqual([]);
+      for (let part = 0; part < (await links.count()); part += 1) {
+        await links.nth(part).click();
+        await expect(current(page, links)).toHaveText(
+          await links.nth(part).innerText(),
+          { ignoreCase: true },
+        );
+        const items = contents(page).getByRole("link");
+        expect(await cutItems(items), `part ${part + 1}`).toEqual([]);
+      }
+    }
+  },
+);
+
+test(
+  "R-S6 a long title in the list of docs stays on one line, shows in full on hover and has a full focus frame",
+  { tag: tagsFor("docs/architecture/") },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("docs/architecture/");
+    const links = page
+      .getByRole("navigation", { name: "Docs" })
+      .getByRole("link");
+    const rows = await links.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const style = getComputedStyle(node);
+        const row = node.closest("li");
+        return {
+          lines: Math.floor(node.clientHeight / parseFloat(style.lineHeight)),
+          cut: node.scrollWidth > node.clientWidth,
+          dots: style.textOverflow,
+          same: node.getAttribute("title") === node.textContent.trim(),
+          frame: row ? getComputedStyle(row).overflow : "",
+        };
+      }),
+    );
+    expect(rows.some(({ cut }) => cut)).toBe(true);
+    for (const { lines, dots, same, frame } of rows) {
+      expect(lines).toBe(1);
+      expect(dots).toBe("ellipsis");
+      expect(same).toBe(true);
+      expect(frame).toBe("visible");
+    }
+  },
+);
+
+test(
+  "R-S6 the edge of a side column has a focus frame for the keyboard, not for the mouse",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("");
+    const edge = page.getByRole("separator", {
+      name: "Width of the right column",
+    });
+    const box = await edge.boundingBox();
+    if (!box) throw new Error("the edge has no box");
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, 500);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, 500, { steps: 4 });
+    await page.mouse.up();
+    await expect(edge).toBeFocused();
+    await expect(edge).toHaveCSS("outline-style", "none");
+    await edge.press("ArrowLeft");
+    await expect(edge).toHaveCSS("outline-style", "solid");
   },
 );
 

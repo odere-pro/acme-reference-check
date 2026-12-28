@@ -1,6 +1,6 @@
 :root {
-  --site-left-share: 0.4;
-  --site-right-share: 0.1;
+  --site-left-share: 0.5;
+  --site-right-share: 0.65;
   --site-column-min: calc(var(--ui-space-9) + var(--ui-space-6));
   --site-column-range: calc(var(--ui-space-9) + var(--ui-space-7));
   --site-left: calc(
@@ -78,7 +78,11 @@
   background: var(--ui-color-text);
 }
 
-.site-columns > :focus-visible {
+.site-columns > [data-pointer]:focus-visible {
+  outline: none;
+}
+
+.site-columns > :focus-visible:not([data-pointer]) {
   outline: var(--ui-focus-width) solid var(--ui-color-focus);
   outline-offset: calc(-1 * var(--ui-focus-width));
 }
