@@ -8,8 +8,6 @@ timestamp: 2026-12-10T15:00:00Z
 
 A check in the referral form of the GP. It lists the missing information before the GP sends the referral.
 
-{{start}}
-
 ## The idea
 
 - **Business problem:** about 1 in 5 referrals comes back, because information is missing (source: the case brief). Each return costs the GP a second send and adds weeks before care.

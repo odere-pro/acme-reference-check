@@ -18,7 +18,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 |---|---|
 | `tiles.ts` | `tiles` gives one tile for each key metric: the label, the value, the detail, the note and if the goal is met. The number of runs comes from the all-runs row of the eval data |
 | `Tiles.astro` | The `{{tiles}}` widget: the tiles of `tiles.ts` with the style of StatTiles, and a Badge that tells if the goal is met. StatTiles has no place for a Badge, so this file writes the list |
-| `start.ts`, `Start.astro` | The `{{start}}` widget: one card for each role with 2 links into the page |
+| `start.ts`, `Start.astro` | The start cards of the landing area: one card for each role with 2 links into the page. `web/src/pages/index.astro` shows them |
 | `widget.test.ts` | Renders the widget with the Astro Container API and the synthetic site data |
 | `tiles.test.ts` | The order, the words and the percent of each tile |
 

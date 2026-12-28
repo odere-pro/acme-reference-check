@@ -13,7 +13,7 @@ describe("home page", () => {
     const container = await AstroContainer.create();
     const html = withoutScope(await container.renderToString(Index));
     expect(html).toContain("<title>Referral gap check</title>");
-    expect(html).toContain('<a href="#part-idea">Referral gap check</a>');
+    expect(html).toContain('<a href="#top">Referral gap check</a>');
     expect(html).toContain('data-part-link="2"');
     expect(html).toContain('data-text="Part {part} of {total}"');
     expect(html).toMatch(
@@ -27,6 +27,7 @@ describe("home page", () => {
     );
     expect(html).toContain('href="#for-reviewers"');
     expect(html).toContain("data-ui-mode");
+    expect(html).toMatch(/<h1 data-part="title">Referral gap check<\/h1>/);
     expect(html).toContain('href="https://example.org/blog"');
     expect(html).toMatch(
       /<h1>\s*<span class="number">1\.<\/span> Idea and technical framing\s*<\/h1>/,

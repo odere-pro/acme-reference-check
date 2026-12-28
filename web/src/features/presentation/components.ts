@@ -8,7 +8,6 @@ import Sidecar from "../architecture/Sidecar.astro";
 import Evals from "../data-review/Evals.astro";
 import Review from "../data-review/Review.astro";
 import Faq from "../faq/Faq.astro";
-import Start from "../overview/Start.astro";
 import Tiles from "../overview/Tiles.astro";
 import Cli from "../reference/Cli.astro";
 import Make from "../reference/Make.astro";
@@ -21,7 +20,6 @@ import type { WidgetName } from "./registry";
 export const widgetComponents: Partial<
   Record<WidgetName, AstroComponentFactory>
 > = {
-  start: Start,
   tiles: Tiles,
   pulls: Pulls,
   models: Models,

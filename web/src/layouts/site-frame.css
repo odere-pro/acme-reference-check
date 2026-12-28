@@ -23,8 +23,18 @@
 }
 
 .ui-frame > main .ui-page-title {
+  z-index: -1;
   margin-block-start: calc(-1 * var(--ui-space-6));
   margin-inline: calc(-1 * var(--ui-space-7));
+}
+
+.ui-frame > main {
+  isolation: isolate;
+}
+
+.ui-frame > main .ui-page-title > [data-part="mesh"] {
+  inset-block-end: auto;
+  block-size: calc(9 * var(--ui-space-9));
 }
 
 @container ui-frame (width >= 880px) {

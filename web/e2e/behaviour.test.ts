@@ -366,6 +366,7 @@ for (const width of [1280, 700]) {
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("");
+      await partLinks(page).first().click();
       const links = partLinks(page);
       await expect(current(page, links)).toHaveCount(1);
       const looks = await links.evaluateAll((nodes) =>
@@ -849,14 +850,14 @@ test(
   home,
   async ({ page }) => {
     await page.goto("");
-    const titles = page.locator("main h1");
+    const titles = page.locator("main section > header > h1");
     const texts = (await titles.allTextContents()).map((text) => text.trim());
     expect(texts.length).toBeGreaterThan(1);
     texts.forEach((text, at) =>
       expect(text).toMatch(new RegExp(`^${at + 1}\\.\\s+\\S`)),
     );
     await expect(
-      page.locator("main header:has(> h1) > :not([aria-hidden])"),
+      page.locator("main section > header:has(> h1) > *"),
     ).toHaveCount(texts.length);
   },
 );
@@ -986,7 +987,7 @@ test(
   async ({ page }) => {
     await page.goto("");
     const ends = page.getByRole("navigation", { name: /^After: / });
-    const total = await page.locator("main h1").count();
+    const total = await page.locator("main section > header > h1").count();
     await expect(ends).toHaveCount(total);
     await expect(ends.getByRole("link", { name: /^Next: / })).toHaveCount(
       total - 1,
@@ -1002,7 +1003,9 @@ test(
       /Built from commit [0-9a-f]{7,} of \d{4}-\d{2}-\d{2}/,
     );
     await foot.getByRole("link", { name: "Back to top" }).click();
-    await expect(page.locator("main h1").first()).toBeInViewport();
+    await expect(
+      page.getByRole("main").getByRole("heading", { level: 1 }).first(),
+    ).toBeInViewport();
   },
 );
 
@@ -1112,7 +1115,7 @@ test(
 
 for (const width of [1700, 1200, 390]) {
   test(
-    `R-S6 a glow fills the main column behind the first title only, at ${width} px`,
+    `R-S6 the page starts with the site name, a lead and a glow over the full main column, at ${width} px`,
     home,
     async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -1127,11 +1130,33 @@ for (const width of [1700, 1200, 390]) {
       expect(Math.abs(box.x - main.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(box.y - main.y)).toBeLessThanOrEqual(1);
       expect(Math.abs(box.width - main.width)).toBeLessThanOrEqual(1);
-      const lefts = await page
-        .locator("main h1")
-        .evaluateAll((nodes) =>
-          nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
+      expect(box.height).toBeGreaterThanOrEqual(900);
+      const card = page.getByRole("main").getByText("Start here").first();
+      const front = await card.evaluate((node) => {
+        node.scrollIntoView({ block: "center", behavior: "instant" });
+        const at = node.getBoundingClientRect();
+        return node.contains(
+          document.elementFromPoint(at.left + 4, at.top + at.height / 2),
         );
+      });
+      expect(front).toBe(true);
+      await scrollTo(page, 0);
+      const title = page.getByRole("main").getByRole("heading", { level: 1 });
+      await expect(title.first()).toHaveText(await page.title());
+      await expect(title.first()).toBeInViewport();
+      const lead = await page
+        .locator('meta[name="description"]')
+        .getAttribute("content");
+      await expect(
+        page.getByRole("main").getByText(lead ?? "", { exact: true }),
+      ).toBeInViewport();
+      const sizes = await title.evaluateAll((nodes) =>
+        nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)),
+      );
+      expect(sizes[0]).toBeGreaterThanOrEqual(sizes[1] ?? 999);
+      const lefts = await title.evaluateAll((nodes) =>
+        nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
+      );
       expect(new Set(lefts).size).toBe(1);
       const over = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,

@@ -1,5 +1,4 @@
 export const widgetNames = [
-  "start",
   "tiles",
   "pulls",
   "models",
