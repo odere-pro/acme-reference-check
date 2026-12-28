@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { UiNode } from "../../lib/nodes";
 import type { HomePart } from "../presentation/home";
-import { FILTERS, searchGroups, type SearchData } from "./search";
+import { FILTERS, ICONS, searchGroups, type SearchData } from "./search";
 
 const text = (value: string): UiNode => ({ type: "text", value });
 const el = (
@@ -67,18 +67,21 @@ describe("search results", () => {
           href: "#part-docs",
           context: "Part 4",
           filter: "section",
+          icon: ICONS.section,
         },
         {
           label: "Reference",
           href: "#reference",
           context: "The docs",
           filter: "section",
+          icon: ICONS.section,
         },
         {
           label: "Each make target",
           href: "#each-make-target",
           context: "Reference",
           filter: "section",
+          icon: ICONS.section,
         },
       ],
     });
@@ -92,6 +95,7 @@ describe("search results", () => {
         href: "#each-make-target",
         context: "The gate",
         filter: "target",
+        icon: ICONS.target,
       },
     ]);
     const bare = searchGroups([{ ...PART, sections: [] }], DATA);
@@ -107,6 +111,7 @@ describe("search results", () => {
         context: "GP",
         endText: "Q7",
         filter: "question",
+        icon: ICONS.question,
       },
     ]);
     expect(groups[3]?.items).toEqual([
@@ -116,6 +121,7 @@ describe("search results", () => {
         context: "dev, negation",
         endText: "FAIL",
         filter: "case",
+        icon: ICONS.case,
       },
     ]);
   });

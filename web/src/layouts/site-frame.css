@@ -22,6 +22,11 @@
   outline: none;
 }
 
+.ui-frame > main .ui-page-title {
+  margin-block-start: calc(-1 * var(--ui-space-6));
+  margin-inline: calc(-1 * var(--ui-space-7));
+}
+
 @container ui-frame (width >= 880px) {
   .ui-frame > [data-slot="left"] {
     display: flex;
@@ -138,6 +143,11 @@
     margin-block-start: var(--site-bar);
   }
 
+  .ui-frame > main .ui-page-title {
+    margin-block-start: calc(-1 * var(--ui-space-5));
+    margin-inline: calc(-1 * var(--ui-space-5));
+  }
+
   .ui-frame > main .diagram-view {
     overflow-x: auto;
   }
@@ -155,6 +165,10 @@
 @media print {
   .ui-frame > [data-slot] {
     display: none;
+  }
+
+  .ui-frame > main .ui-page-title {
+    margin: 0;
   }
 
   .ui-frame > main .diagram-view > svg {

@@ -20,6 +20,12 @@ export const FILTERS = [
   { value: "question", label: "Questions" },
   { value: "case", label: "Cases" },
 ];
+export const ICONS = {
+  section: "text_align_left",
+  target: "window_console",
+  question: "question_circle",
+  case: "document",
+};
 const MAKE_WIDGET = "make";
 
 const textOf = (nodes: UiNode[]): string =>
@@ -63,6 +69,7 @@ export function searchGroups(
     href: `#${mark.id}`,
     context,
     filter: "section",
+    icon: ICONS.section,
   });
   const sections = parts.flatMap((part) => [
     link({ id: part.id, label: part.title }, `Part ${part.number}`),
@@ -79,6 +86,7 @@ export function searchGroups(
     ...(home === undefined ? {} : { href: `#${home.id}` }),
     context: row.help,
     filter: "target",
+    icon: ICONS.target,
   }));
   const questions = data.faq.map((row): Item => ({
     label: row.question.replaceAll("`", ""),
@@ -86,6 +94,7 @@ export function searchGroups(
     context: row.role,
     endText: `Q${row.number}`,
     filter: "question",
+    icon: ICONS.question,
   }));
   const cases = data.review.map((row): Item => ({
     label: row.id,
@@ -93,6 +102,7 @@ export function searchGroups(
     context: [row.split, row.tags].filter(Boolean).join(", "),
     endText: row.result,
     filter: "case",
+    icon: ICONS.case,
   }));
   return [
     { label: "Sections", items: sections },

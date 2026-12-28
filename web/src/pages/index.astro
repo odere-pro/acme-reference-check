@@ -16,6 +16,7 @@ import PartEnd from "../features/presentation/PartEnd.astro";
 import PartMenu from "../features/presentation/PartMenu.astro";
 import { menuOf } from "../features/presentation/part-links";
 import Prose from "../features/presentation/Prose.astro";
+import TitleGlow from "../features/presentation/TitleGlow.astro";
 import Search from "../features/search/Search.astro";
 import Frame from "../layouts/Frame.astro";
 import SideColumns from "../layouts/SideColumns.astro";
@@ -71,7 +72,9 @@ const first = parts[0]?.id ?? "";
       </div>
     </Fragment>
     <Prose>
-      <p class="left-closed-label">{DATA_LABEL}</p>
+      <div class="left-closed-label" data-search-spare>
+        <p>{DATA_LABEL}</p>
+      </div>
       {parts.map((part, index) => (
         <section
           class="ui-part ui-markdown"
@@ -79,7 +82,8 @@ const first = parts[0]?.id ?? "";
           tabindex="-1"
           data-part={part.number}
         >
-          <header>
+          <header class:list={{ "ui-page-title": index === 0 }}>
+            {index === 0 && <TitleGlow />}
             <h1>
               <span class="number">{`${part.number}.`}</span> {part.title}
             </h1>

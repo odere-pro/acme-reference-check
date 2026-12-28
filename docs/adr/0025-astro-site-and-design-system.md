@@ -34,7 +34,7 @@ Option 3. The site will obey these rules:
 - **Tokens:** one W3C Design Tokens Community Group (DTCG) file, `tokens.json`, is the source. A build step writes `tokens.css` with the `--ui-` prefix. A component uses only these variables.
 - **Components:** one folder for each component, with the component, its types, its fixtures, its test and its `AGENTS.md`. The logic is in headless `behaviours/*.ts` modules. A component gets its data through props and slots only.
 - **No UI framework:** the interactive code is plain TypeScript in Astro `<script>` modules. Astro bundles each one into an external file.
-- **Data:** Python keeps the data. `scripts/site_export.py` writes JSON and CSV into `web/src/data/`. Zod schemas check each file at build time.
+- **Data:** Python keeps the data. `scripts/site_export.py` writes JSON into `web/src/data/`. Zod schemas check each file at build time.
 - **Content:** the part pages stay Markdown with `{{name: arg}}` lines, so `lint-style` checks them. The docs pages read `docs/**/*.md` directly.
 - **CSP:** each page has this meta tag: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'`. The build writes no inline script, no inline style and no `style` attribute.
 

@@ -15,6 +15,9 @@ describe("search widget", () => {
     });
     expect(html).toContain("data-ui-search-dialog");
     expect(html).toMatch(/data-shortcut="k"/);
+    expect(html.match(/role="option"[^>]*>\s*<svg/g)?.length).toBe(
+      html.match(/role="option"/g)?.length,
+    );
     expect(html.match(/role="option"/g)?.length).toBeGreaterThan(2);
     expect(html).toMatch(/href="#q1"[^>]*data-filter="question"/);
     expect(html).toMatch(/href="#case-01"[^>]*data-filter="case"/);

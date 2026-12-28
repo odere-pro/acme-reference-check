@@ -855,9 +855,9 @@ test(
     texts.forEach((text, at) =>
       expect(text).toMatch(new RegExp(`^${at + 1}\\.\\s+\\S`)),
     );
-    await expect(page.locator("main header:has(> h1) > *")).toHaveCount(
-      texts.length,
-    );
+    await expect(
+      page.locator("main header:has(> h1) > :not([aria-hidden])"),
+    ).toHaveCount(texts.length);
   },
 );
 
@@ -1109,3 +1109,316 @@ test(
     expect(new Set(looks)).toEqual(new Set([code]));
   },
 );
+
+for (const width of [1700, 1200, 390]) {
+  test(
+    `R-S6 a glow fills the main column behind the first title only, at ${width} px`,
+    home,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("");
+      const glow = page.locator("main header:has(> h1) > [aria-hidden]");
+      await expect(glow).toHaveCount(1);
+      await expect(glow).toHaveCSS("background-image", /radial-gradient/);
+      await expect(glow).toHaveCSS("pointer-events", "none");
+      const main = await page.getByRole("main").boundingBox();
+      const box = await glow.boundingBox();
+      if (!main || !box) throw new Error("no box");
+      expect(Math.abs(box.x - main.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.y - main.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.width - main.width)).toBeLessThanOrEqual(1);
+      const lefts = await page
+        .locator("main h1")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
+        );
+      expect(new Set(lefts).size).toBe(1);
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(over).toBeLessThanOrEqual(0);
+      await page.emulateMedia({ media: "print" });
+      await expect(glow).toBeHidden();
+    },
+  );
+}
+
+test(
+  "R-S4 each start card names one role and takes the reader to its 2 sections",
+  home,
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const [role, targets] of [
+      ["General practitioner", ["The idea", "General practitioner"]],
+      ["AI engineer", ["Data flow", "Each eval metric"]],
+      ["Tech lead", ["The key decision", "Install"]],
+    ] as const)
+      for (const [at, target] of targets.entries()) {
+        await page.goto("");
+        const card = page
+          .locator(".ui-card")
+          .filter({ hasText: "Start here" })
+          .filter({ hasText: role });
+        await card.getByRole("link").nth(at).click();
+        await expect(
+          page
+            .getByRole("main")
+            .getByRole("heading", { level: 2 })
+            .filter({ hasText: target })
+            .first(),
+        ).toBeInViewport();
+      }
+  },
+);
+
+test("R-S4 each key result says if its goal is met", home, async ({ page }) => {
+  await page.goto("");
+  const tiles = page
+    .getByRole("main")
+    .locator("dl > div")
+    .filter({ hasText: "Goal:" });
+  const total = await tiles.count();
+  expect(total).toBeGreaterThan(2);
+  await expect(tiles.getByText(/^Goal (not )?met$/)).toHaveCount(total);
+});
+
+test(
+  "R-S4 the latency chart names the target line with its value and shows the time of each step",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const chart = page.locator(".latency");
+    const line = await chart.locator('line[data-part="target"]').boundingBox();
+    const name = await chart
+      .locator("svg text", { hasText: /^Target \d+(\.\d+)? s$/ })
+      .boundingBox();
+    if (!line || !name) throw new Error("no box");
+    const gap = line.y - (name.y + name.height);
+    expect(gap).toBeGreaterThanOrEqual(-2);
+    expect(gap).toBeLessThan(16);
+    await expect(
+      chart.getByText(/measured$/).and(chart.locator(":visible")),
+    ).toHaveCount(0);
+    const labels = await chart.locator('[data-part="label"]').allTextContents();
+    expect(labels.length).toBeGreaterThan(5);
+    expect(labels.filter((text) => !/, \d+(\.\d+)? s$/.test(text))).toEqual([]);
+    expect((await chart.boundingBox())?.height ?? 999).toBeLessThan(600);
+  },
+);
+
+test(
+  "R-S4 the home page shows each diagram one time",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const names = await page
+      .locator("main [data-diagram] svg[role=img] > title")
+      .allTextContents();
+    expect(names.length).toBeGreaterThan(5);
+    expect(new Set(names).size).toBe(names.length);
+  },
+);
+
+test(
+  "R-S4 a FAQ answer has the text colour and its source line is muted",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const item = page.locator("#q1");
+    const colour = (node: Element) => getComputedStyle(node).color;
+    const body = await page.locator("main li").first().evaluate(colour);
+    expect(await item.locator(".a").first().evaluate(colour)).toBe(body);
+    expect(await item.locator(".src").first().evaluate(colour)).not.toBe(body);
+  },
+);
+
+test(
+  "R-S4 no command that the reader can copy has a placeholder",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const commands = await page.locator("main pre > code").allTextContents();
+    expect(commands.length).toBeGreaterThan(10);
+    expect(commands.filter((text) => /<repo|<url|TODO/i.test(text))).toEqual(
+      [],
+    );
+  },
+);
+
+test(
+  "R-S4 the eval metrics have one table for each split",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    for (const name of ["All cases", "Dev split", "Test split"]) {
+      const table = page.getByRole("table", { name });
+      await expect(table).toHaveCount(1);
+      await expect(
+        table.getByRole("rowheader", { name: "recall_missing" }),
+      ).toHaveCount(1);
+      await expect(
+        table.getByRole("columnheader", { name: "split" }),
+      ).toHaveCount(0);
+    }
+  },
+);
+
+test(
+  "R-S4 a link that opens a new tab has a mark, and a link in the page has none",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const marks = (selector: string) =>
+      page
+        .locator(selector)
+        .evaluateAll((nodes) =>
+          nodes.map((node) =>
+            getComputedStyle(node, "::after").content.includes("\u2197"),
+          ),
+        );
+    const out = await marks('main a[target="_blank"]');
+    expect(out.length).toBeGreaterThan(20);
+    expect(out.every(Boolean)).toBe(true);
+    const inside = await marks('main a[href^="#"]');
+    expect(inside.length).toBeGreaterThan(20);
+    expect(inside.some(Boolean)).toBe(false);
+  },
+);
+
+test(
+  "R-S4 a warning and a precondition are callouts, and a key looks like a key",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const callouts = page.locator("main .ui-callout");
+    for (const text of [
+      "Do not expose the server to a network",
+      "Use the API for tests on this computer only",
+      "The check does not run without the audit key",
+    ])
+      await expect(callouts.filter({ hasText: text })).toHaveCount(1);
+    await expect(page.locator("main")).not.toContainText("Warning: ");
+    await expect(page.locator("main kbd")).toHaveText(["Ctrl + C"]);
+  },
+);
+
+test(
+  "R-S4 the tab, the brand link and the footer show one site name",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const name = await page.title();
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      name,
+    );
+    await expect(
+      page.getByRole("link", { name, exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.locator("main footer")).toContainText(name);
+  },
+);
+
+for (const mode of MODES)
+  test(
+    `R-S6 the mode button keeps one line in ${mode} mode and the progress shows no percent`,
+    home,
+    async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto("");
+      const lines = await modeSwitch(page).evaluate((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const tops = [...range.getClientRects()].map((r) => Math.round(r.top));
+        return Math.max(...tops) - Math.min(...tops);
+      });
+      expect(lines).toBeLessThan(12);
+      await expect(
+        page.getByText(/^\d+%$/).and(page.locator("aside *")),
+      ).toBeHidden();
+    },
+  );
+
+test(
+  "R-S4 the search opens with its keys and its button while the left column is closed",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("");
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    const button = page.getByRole("button", { name: /^Search/ });
+    await columnToggle(page, "left").click();
+    await expect(
+      page.getByRole("main").and(page.locator(":has(button)")),
+    ).toBeVisible();
+    await expect(button).toBeVisible();
+    const edges = await page.evaluate(() => {
+      const box = (selector: string) => {
+        const found = document.querySelector(selector)?.getBoundingClientRect();
+        return found && [found.left, found.right, found.top, found.bottom];
+      };
+      return {
+        bar: box(".left-closed-label"),
+        glow: box("main header > [aria-hidden]"),
+        main: box("main"),
+      };
+    });
+    expect(edges.bar?.slice(0, 3)).toEqual(edges.main?.slice(0, 3));
+    expect(edges.glow?.[2]).toBe(edges.bar?.[3]);
+    const covered = await columnToggle(page, "left").evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return [box.top + 3, box.bottom - 3].some((y) => {
+        const top = document.elementFromPoint(box.left + box.width / 2, y);
+        return !node.contains(top);
+      });
+    });
+    expect(covered).toBe(false);
+    for (const key of ["ControlOrMeta+k", "/"]) {
+      await page.locator("body").press(key);
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+    await button.click();
+    await dialog.getByRole("combobox").fill("latency budget");
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("#latency-budget > h2")).toBeInViewport();
+    await columnToggle(page, "left").click();
+    await expect(
+      page
+        .getByRole("complementary", { name: "Parts" })
+        .and(page.locator(":has([data-ui-search-dialog])")),
+    ).toBeVisible();
+    await page.reload();
+    await page.locator("body").press("ControlOrMeta+k");
+    await expect(dialog).toBeVisible();
+  },
+);
+
+for (const width of [1440, 390])
+  test(
+    `R-S4 the search shows an icon for each result and its full hint, at ${width} px`,
+    home,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("");
+      await page.getByRole("button", { name: /^Search/ }).click();
+      const dialog = page.getByRole("dialog", { name: "Search" });
+      const all = await dialog.getByRole("option").count();
+      expect(all).toBeGreaterThan(100);
+      await expect(
+        dialog.getByRole("option").filter({ has: page.locator("svg") }),
+      ).toHaveCount(all);
+      const spare = await dialog.getByRole("combobox").evaluate((node) => {
+        if (!(node instanceof HTMLInputElement)) return -1;
+        const pen = document.createElement("canvas").getContext("2d");
+        if (!pen) return -1;
+        const style = getComputedStyle(node);
+        pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        return node.clientWidth - pen.measureText(node.placeholder).width;
+      });
+      expect(spare).toBeGreaterThanOrEqual(0);
+    },
+  );

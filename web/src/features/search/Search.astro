@@ -10,7 +10,7 @@ const { parts } = Astro.props;
 
 <SearchDialog
   label="Search"
-  fieldLabel="Search the sections, the make targets, the questions and the cases"
+  fieldLabel="Search this page"
   closeLabel="Close the search"
   resultsLabel="Results"
   count="{shown} of {total} results"
@@ -23,8 +23,11 @@ const { parts } = Astro.props;
 
 <script>
   import { searchWindow } from "@odere-pro/ui-components-kit-core";
+  import { bindDock } from "./dock";
   import { bindSlash } from "./slash";
 
   const root = document.querySelector<HTMLElement>("[data-ui-search-dialog]");
+  const spare = document.querySelector<HTMLElement>("[data-search-spare]");
   if (root) bindSlash(document, () => searchWindow.openSearch(root));
+  if (root && spare) bindDock(window, root, spare);
 </script>

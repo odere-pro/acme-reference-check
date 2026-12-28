@@ -22,6 +22,7 @@ The part pages in `web/src/content/parts/` keep their `{{name: arg}}` lines, so 
 | `callout.ts` | `calloutOf` finds a quote that starts with `Warning:` or `Before you start:`, and gives the label, the icon and the text of the callout |
 | `part-links.ts` | `menuOf` gives the numbered sections and the `h3` titles of a part, for the menu and for the Toc. `nameOf` gives the name of a part with no number and no reading time |
 | `PartMenu.astro` | The menu "On this page" at the top of a part. It shows only when the contents column is hidden |
+| `TitleGlow.astro` | The glow and the grain behind the first part title, with the style of the PageTitle of the kit. The PageTitle takes only text as its title, so the page writes the header with this layer in it. Print and forced colours hide it |
 | `PartEnd.astro` | The links at the end of a part: the part before, the part after and the source file |
 | `PageFoot.astro` | The footer: the site name, the commit of the build and a link to the top |
 | `CodeBlock.astro` | A code block with the CopyButton of `ui-components-kit`. The button is inside the block, at the top right, and the code keeps space for it. A long line wraps, so the block does not scroll. Use it for each code block that a reader can copy. The `name` tells a screen reader which code the button copies. The `language` shows as a small label on the top border of the block |
