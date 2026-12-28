@@ -1,5 +1,5 @@
-import type { UiNode } from "../../lib/nodes";
-import { type HomePart, textOf } from "./home";
+import { textOf, type UiNode } from "../../lib/nodes";
+import { type HomePart } from "./home";
 
 export type MenuItem = { id: string; label: string };
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { siteData } from "../../data";
-import type { UiNode } from "../../lib/nodes";
+import { textOf, type UiNode } from "../../lib/nodes";
 import { repoRoot } from "../../lib/repo-files";
 import { markWidgets, partText } from "../../lib/segments";
 import { sidecarNodes } from "../architecture/nodes";
@@ -25,18 +25,6 @@ const SECTION_WIDGETS: Record<string, () => Promise<UiNode[]>> = {
   faq: faqNodes,
   sidecar: sidecarNodes,
 };
-
-export function textOf(nodes: UiNode[]): string {
-  return nodes
-    .map((node) =>
-      node.type === "text"
-        ? node.value
-        : node.type === "element"
-          ? textOf(node.children)
-          : "",
-    )
-    .join("");
-}
 
 export function unique(text: string, seen: Set<string>): string {
   const base =

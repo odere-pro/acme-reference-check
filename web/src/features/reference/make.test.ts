@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { textOf } from "../presentation/home";
+import { describe, expect, it } from "vitest";
+import { textOf } from "../../lib/nodes";
 import { groupOf, makeFilters, makeNodes } from "./make";
 
 const MAKE = [
@@ -9,11 +9,6 @@ const MAKE = [
   { target: "web-test", help: "Vitest" },
   { target: "new-thing", help: "New" },
 ];
-
-vi.mock(
-  "../../data",
-  async () => import("../../data/tests/fixtures/site-data.fixtures"),
-);
 
 describe("make targets", () => {
   it("R-S4 puts each target in one group, and an unknown target in Other", () => {

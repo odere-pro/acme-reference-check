@@ -91,7 +91,30 @@
   }
 
   .ui-frame > [data-slot="left"] > .ui-part-nav {
-    overflow-x: auto;
+    flex: none;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .ui-frame > main #make-targets :is(thead, tr > :nth-child(2)) {
+    display: none;
+  }
+
+  .ui-frame
+    > main
+    #make-targets
+    :is(tbody, tr:not([hidden]), td:not(:nth-child(2))) {
+    display: block;
+  }
+
+  .ui-frame > main #make-targets td {
+    block-size: auto;
+    padding-inline-end: 0;
+  }
+
+  .ui-frame > main #make-targets td:first-child {
+    padding-block-end: 0;
+    border-block-end: 0;
   }
 
   .ui-frame > [data-slot="left"] > .ui-part-nav > ol {

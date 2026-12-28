@@ -1038,3 +1038,19 @@ test(
     );
   },
 );
+
+test(
+  "R-S4 a phone shows what each make target does with no scroll to the side",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("");
+    const text = page.locator("#make-targets tbody tr").first().locator("td");
+    await expect(text.nth(1)).toBeHidden();
+    await expect(text.nth(2)).toBeVisible();
+    const wider = await page
+      .locator("main .ui-table:has(#make-targets)")
+      .evaluate((table) => table.scrollWidth - table.clientWidth);
+    expect(wider).toBeLessThanOrEqual(0);
+  },
+);

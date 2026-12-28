@@ -21,7 +21,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 | `Openapi.astro` | The `{{openapi}}` widget: the table of the API paths and the link to the `openapi.json` file of the site |
 | `Cli.astro` | The `{{cli}}` widget: the table of the CLI options. The exit codes are only in `docs/usage.md` |
 | `make.ts` | `groupOf` puts each make target in one group by its name. A new target with an unknown name goes to "Other". `makeFilters` gives the filter chips, and `makeNodes` gives the table in the order of the groups |
-| `Make.astro` | The `{{make}}` widget: the FilterBar with one chip for each group, and the table of the make targets |
+| `Make.astro` | The `{{make}}` widget: the FilterBar with one chip for each group, and the table of the make targets. On a narrow page, `web/src/layouts/site-frame.css` hides the group column and puts the text of each target below its command |
 | `make.test.ts` | The groups, the chips and the rows of the make targets |
 | `Tests.astro` | The `{{tests}}` widget: the "Test it" part of `docs/usage.md` |
 | `reference.test.ts` | The map of each table |

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { homeParts, sectionsOf, textOf, unique } from "./home";
+import { textOf } from "../../lib/nodes";
+import { homeParts, sectionsOf, unique } from "./home";
 
 vi.mock(
   "../../data",

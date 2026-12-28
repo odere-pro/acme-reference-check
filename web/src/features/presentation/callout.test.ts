@@ -1,11 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { UiNode } from "../../lib/nodes";
 import { calloutOf } from "./callout";
-
-vi.mock(
-  "../../data",
-  async () => import("../../data/tests/fixtures/site-data.fixtures"),
-);
 
 const text = (value: string): UiNode => ({ type: "text", value });
 const el = (tag: string, ...children: UiNode[]): UiNode => ({

@@ -1,5 +1,4 @@
-import type { UiNode } from "../../lib/nodes";
-import { textOf } from "./home";
+import { textOf, type UiNode } from "../../lib/nodes";
 
 export type CalloutView = {
   label: string;
