@@ -47,8 +47,9 @@ def _fhir_examples(folder: Path) -> dict[str, Any]:
 
 def request_body(folder: Path = EXAMPLES_DIR) -> dict[str, Any]:
     fhir = {"schema": {"type": "object"}, "examples": _fhir_examples(folder)}
-    content = {media: fhir for media in sorted(MEDIA_TYPES)}
+    content: dict[str, Any] = {media: fhir for media in sorted(MEDIA_TYPES)}
     content["text/plain"] = {
+        "x-refused": True,
         "schema": {"type": "string"},
         "examples": {"hl7-v2": {"summary": "Refused: HL7 v2 text", "value": HL7_V2}},
     }

@@ -18,10 +18,17 @@ describe("reference tables", () => {
     const table = apiTable({
       openapi: "3.1.0",
       paths: {
-        "/health": { get: { responses: { "200": {} } } },
+        "/health": { get: { summary: "It runs", responses: { "200": {} } } },
         "/v1/check": {
           post: {
-            requestBody: { content: { "text/plain": {}, "a/json": {} } },
+            summary: "Check it",
+            requestBody: {
+              content: {
+                "a/fhir": {},
+                "a/json": {},
+                "text/plain": { "x-refused": true },
+              },
+            },
             responses: { "200": {}, "422": {} },
           },
         },
@@ -29,19 +36,17 @@ describe("reference tables", () => {
     });
     expect(table.openapi).toBe("3.1.0");
     expect(table.source).toBe("openapi.json");
-    expect(table.align).toEqual(["left", "left", "left", "left"]);
+    expect(table.align).toEqual(["left", "left", "left"]);
     expect(table.rows).toEqual([
       [
-        { text: "GET", kind: "text" },
-        { text: "/health", kind: "code" },
-        { text: "none", kind: "text" },
-        { text: "200", kind: "text" },
+        { text: "GET /health", kind: "code" },
+        { text: "It runs", kind: "markdown" },
+        { text: "`200`", kind: "markdown" },
       ],
       [
-        { text: "POST", kind: "text" },
-        { text: "/v1/check", kind: "code" },
-        { text: "`text/plain`, `a/json`", kind: "markdown" },
-        { text: "200, 422", kind: "text" },
+        { text: "POST /v1/check", kind: "code" },
+        { text: "Check it. Body: `a/fhir` or `a/json`", kind: "markdown" },
+        { text: "`200` `422`", kind: "markdown" },
       ],
     ]);
   });

@@ -1,0 +1,11 @@
+---
+import { siteData } from "../../data";
+import Markdown from "../presentation/Markdown.astro";
+import { fenced } from "./markdown";
+
+const { api_call: call, api_result: result } = siteData.usage;
+---
+
+<Markdown markdown={fenced("bash", call)} />
+<p>The API answers with status 200 and one finding for each element:</p>
+<Markdown markdown={fenced("json", result)} />

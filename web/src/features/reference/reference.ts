@@ -14,17 +14,21 @@ const markdown = (text: string): Cell => ({ text, kind: "markdown" });
 const left = (head: string[]): Table["align"] => head.map(() => "left");
 
 export function apiTable(schema: Dataset<"openapi">): ApiTable {
-  const head = ["Method", "Path", "Body media types", "Status codes"];
+  const head = ["Endpoint", "What it does", "Status codes"];
   const rows = Object.entries(schema.paths).flatMap(([path, methods]) =>
     Object.entries(methods).map(([method, op]) => {
-      const media = Object.keys(op.requestBody?.content ?? {});
+      const media = Object.entries(op.requestBody?.content ?? {})
+        .filter(([, body]) => body["x-refused"] !== true)
+        .map(([name]) => `\`${name}\``);
+      const body = media.length > 0 ? `. Body: ${media.join(" or ")}` : "";
       return [
-        plain(method.toUpperCase()),
-        code(path),
-        media.length > 0
-          ? markdown(media.map((m) => `\`${m}\``).join(", "))
-          : plain("none"),
-        plain(Object.keys(op.responses ?? {}).join(", ")),
+        code(`${method.toUpperCase()} ${path}`),
+        markdown(`${op.summary}${body}`),
+        markdown(
+          Object.keys(op.responses ?? {})
+            .map((status) => `\`${status}\``)
+            .join(" "),
+        ),
       ];
     }),
   );

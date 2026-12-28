@@ -9,6 +9,8 @@ import Evals from "../data-review/Evals.astro";
 import Review from "../data-review/Review.astro";
 import Faq from "../faq/Faq.astro";
 import Tiles from "../overview/Tiles.astro";
+import ApiExample from "../reference/ApiExample.astro";
+import ApiStatuses from "../reference/ApiStatuses.astro";
 import Cli from "../reference/Cli.astro";
 import Make from "../reference/Make.astro";
 import Openapi from "../reference/Openapi.astro";
@@ -27,6 +29,8 @@ export const widgetComponents: Partial<
   cli: Cli,
   make: Make,
   openapi: Openapi,
+  api_example: ApiExample,
+  api_statuses: ApiStatuses,
   diagram: Diagram,
   nfr: Nfr,
   patterns: Patterns,

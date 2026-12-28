@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from api.care import CARE_PATH, CareTable, load_care
+from api.contract import CHECK_ANSWERS, FEEDBACK_ANSWERS, READY_ANSWERS, FhirResponse
 from api.docs import DOCS_PREFIXES, docs_on, mount_docs, openapi_url
 from api.examples import EXAMPLES_DIR, request_body
 from api.feedback import FEEDBACK_PATH, FeedbackIn, FileFeedbackSink, record_feedback
@@ -54,7 +55,6 @@ READY_PATH = "/ready"
 OPEN_PATHS = frozenset({HEALTH_PATH, READY_PATH})
 INTERNAL_ERROR = Code.INTERNAL_ERROR
 AUDIT_UNAVAILABLE = Code.AUDIT_UNAVAILABLE
-FHIR_JSON = "application/fhir+json"
 HTTP_CODES = {404: Code.NOT_FOUND, 405: Code.METHOD_NOT_ALLOWED}
 TITLE = "refgap: referral check (local test API)"
 SUMMARY = "Lists what a draft GP referral misses, with evidence. Synthetic data only. Local model only."
@@ -109,7 +109,7 @@ def _any_patient(patient_ref: str) -> None:
 def _response(outcome: Outcome) -> Response:
     headers = _headers(outcome.line)
     if isinstance(outcome.result, CheckState):
-        return Response(outcome.text, media_type=FHIR_JSON, headers=headers)
+        return FhirResponse(outcome.text, headers=headers)
     public = AUDIT_UNAVAILABLE if outcome.result is Code.AUDIT_WRITE_FAILED else outcome.result
     body = {**outcome.body(), "error_code": str(public)}
     return JSONResponse(body, status_code=HTTP_STATUS[outcome.result], headers=headers)
@@ -241,22 +241,34 @@ def create_app(
     _guard(app, auth, clock)
     app.add_middleware(SecurityHeadersMiddleware, docs_prefixes=DOCS_PREFIXES)
 
-    @app.get(HEALTH_PATH)
+    @app.get(HEALTH_PATH, summary="Tell that the server runs")
     def health() -> dict[str, str]:
         return {"status": Code.OK}
 
-    @app.get(READY_PATH, response_model=None)
+    @app.get(READY_PATH, response_model=None, summary="Tell that the model can answer a check", responses=READY_ANSWERS)
     def ready() -> Response:
         if readiness():
             return JSONResponse({"status": Code.OK})
         status = HTTP_STATUS[Code.MODEL_NOT_READY]
         return JSONResponse({"error_code": Code.MODEL_NOT_READY}, status_code=status)
 
-    @app.post("/v1/check", response_model=None, openapi_extra=request_body(examples))
+    @app.post(
+        "/v1/check",
+        response_model=None,
+        response_class=FhirResponse,
+        summary="Check one FHIR R4 Bundle and list the gaps",
+        responses=CHECK_ANSWERS,
+        openapi_extra=request_body(examples),
+    )
     async def check_referral(request: Request) -> Response:
         return await checker(request)
 
-    @app.post("/v1/feedback", response_model=None)
+    @app.post(
+        "/v1/feedback",
+        response_model=None,
+        summary="Save one action of the GP on one finding",
+        responses=FEEDBACK_ANSWERS,
+    )
     def give_feedback(body: FeedbackIn, request: Request) -> Response:
         result = record_feedback(body, names, _user(request), clock.now(), feedback_sink)
         if result is Code.OK:
