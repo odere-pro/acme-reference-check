@@ -844,11 +844,41 @@ test(
   },
 );
 
-test("R-S4 a part title has no lead line below it", home, async ({ page }) => {
-  await page.goto("");
-  expect(await page.locator("main h1").count()).toBeGreaterThan(1);
-  await expect(page.locator("main h1 + *")).toHaveCount(0);
-});
+test(
+  "R-S4 a part title starts with its number and has no line above or below it",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const titles = page.locator("main h1");
+    const texts = (await titles.allTextContents()).map((text) => text.trim());
+    expect(texts.length).toBeGreaterThan(1);
+    texts.forEach((text, at) =>
+      expect(text).toMatch(new RegExp(`^${at + 1}\\.\\s+\\S`)),
+    );
+    await expect(page.locator("main header:has(> h1) > *")).toHaveCount(
+      texts.length,
+    );
+  },
+);
+
+test(
+  "R-S4 the contents list shows the same section numbers as the text",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 900 });
+    await page.goto("");
+    await partLinks(page).nth(2).click();
+    const links = contents(page).getByRole("link");
+    await expect(links.first()).toHaveText(/^\s*3\.1 /);
+    for (const link of await links.all()) {
+      const number = (await link.textContent())?.trim().split(" ")[0] ?? "";
+      const href = (await link.getAttribute("href")) ?? "";
+      await expect(
+        page.locator(`[id="${href.slice(1)}"] > h2 > .number`),
+      ).toHaveText(number);
+    }
+  },
+);
 
 test(
   "R-S4 the head of a table that fits stays at the top of the window",
@@ -1052,5 +1082,30 @@ test(
       .locator("main .ui-table:has(#make-targets)")
       .evaluate((table) => table.scrollWidth - table.clientWidth);
     expect(wider).toBeLessThanOrEqual(0);
+  },
+);
+
+test(
+  "R-S6 each metric name of the eval tables looks like code in the text",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const look = (node: Element) => {
+      const style = getComputedStyle(node);
+      return `${style.color} ${style.fontStyle}`;
+    };
+    const code = await page.locator("main p > code").first().evaluate(look);
+    const names = page
+      .getByRole("table")
+      .filter({ hasText: "recall_missing" })
+      .getByRole("rowheader");
+    const looks = await names.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const style = getComputedStyle(node);
+        return `${style.color} ${style.fontStyle}`;
+      }),
+    );
+    expect(looks.length).toBeGreaterThan(8);
+    expect(new Set(looks)).toEqual(new Set([code]));
   },
 );

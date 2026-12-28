@@ -28,7 +28,9 @@ describe("home page", () => {
     expect(html).toContain('href="#for-reviewers"');
     expect(html).toContain("data-ui-mode");
     expect(html).toContain('href="https://example.org/blog"');
-    expect(html).toContain("<h1>Idea and technical framing</h1>");
+    expect(html).toMatch(
+      /<h1>\s*<span class="number">1\.<\/span> Idea and technical framing\s*<\/h1>/,
+    );
     expect(html).not.toMatch(/\{\{|style="/);
   });
 });

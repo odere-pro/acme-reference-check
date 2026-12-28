@@ -14,7 +14,6 @@ export type HomePart = {
   source: string;
   number: string;
   label: string;
-  kicker: string;
   title: string;
   lead: string;
   intro: UiNode[];
@@ -114,7 +113,6 @@ export async function homeParts(read = readPart): Promise<HomePart[]> {
       source: `${PARTS_BASE}/${part.name}.md`,
       number,
       label: `${number} ${part.label}${time}`,
-      kicker: `${number} · ${part.label}${time}`,
       title,
       lead,
       ...sectionsOf(nodes, seen),

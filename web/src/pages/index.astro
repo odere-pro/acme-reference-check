@@ -1,19 +1,20 @@
 ---
 import Kicker from "@odere-pro/ui-components-kit-astro/Kicker.astro";
 import ModeSwitch from "@odere-pro/ui-components-kit-astro/ModeSwitch.astro";
-import Part from "@odere-pro/ui-components-kit-astro/Part.astro";
 import PartNav from "@odere-pro/ui-components-kit-astro/PartNav.astro";
 import ProgressBar from "@odere-pro/ui-components-kit-astro/ProgressBar.astro";
 import Section from "@odere-pro/ui-components-kit-astro/Section.astro";
 import Toc from "@odere-pro/ui-components-kit-astro/Toc.astro";
 import UiFrame from "@odere-pro/ui-components-kit-astro/Frame.astro";
 import "@odere-pro/ui-components-kit-css/components/markdown.css";
+import "@odere-pro/ui-components-kit-css/components/part.css";
 import { siteData } from "../data";
 import { anchorLabel, homeParts } from "../features/presentation/home";
 import Nodes from "../features/presentation/Nodes.astro";
 import PageFoot from "../features/presentation/PageFoot.astro";
 import PartEnd from "../features/presentation/PartEnd.astro";
 import PartMenu from "../features/presentation/PartMenu.astro";
+import { menuOf } from "../features/presentation/part-links";
 import Prose from "../features/presentation/Prose.astro";
 import Search from "../features/search/Search.astro";
 import Frame from "../layouts/Frame.astro";
@@ -72,13 +73,17 @@ const first = parts[0]?.id ?? "";
     <Prose>
       <p class="left-closed-label">{DATA_LABEL}</p>
       {parts.map((part, index) => (
-        <Part
-          class="ui-markdown"
+        <section
+          class="ui-part ui-markdown"
           id={part.id}
-          number={part.number}
-          kicker={part.kicker}
-          title={part.title}
+          tabindex="-1"
+          data-part={part.number}
         >
+          <header>
+            <h1>
+              <span class="number">{`${part.number}.`}</span> {part.title}
+            </h1>
+          </header>
           <PartMenu part={part} />
           <Nodes nodes={part.intro} />
           {part.sections.map((section, at) => (
@@ -103,7 +108,7 @@ const first = parts[0]?.id ?? "";
             after={parts[index + 1]}
             source={`${repo}/blob/${branch}/${part.source}`}
           />
-        </Part>
+        </section>
       ))}
       <PageFoot
         label={SITE_NAME}
@@ -115,7 +120,11 @@ const first = parts[0]?.id ?? "";
     <Fragment slot="right">
       <Kicker text="In this part" aria-hidden="true" />
       {parts.map((part) => (
-        <Toc part={part.number} label="In this part" items={part.sections} />
+        <Toc
+          part={part.number}
+          label="In this part"
+          items={menuOf(part).map(({ id, label }) => ({ id, label }))}
+        />
       ))}
     </Fragment>
   </UiFrame>
