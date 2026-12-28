@@ -49,14 +49,12 @@ describe("reference tables", () => {
   it("R-S4 marks the CLI options and defaults as code, but not none", () => {
     expect(cliTable(cli).rows).toEqual([
       [
-        { text: "refgap check", kind: "code" },
-        { text: "bundle", kind: "code" },
+        { text: "refgap check <bundle>", kind: "code" },
         { text: "", kind: "text" },
         { text: "file", kind: "markdown" },
       ],
       [
         { text: "refgap-api", kind: "code" },
-        { text: "none", kind: "text" },
         { text: "host:1", kind: "code" },
         { text: "see `/docs`", kind: "markdown" },
       ],

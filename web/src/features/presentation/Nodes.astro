@@ -6,7 +6,7 @@ import "@odere-pro/ui-components-kit-css/components/quote.css";
 import "@odere-pro/ui-components-kit-css/components/table.css";
 import { textOf, type UiNode } from "../../lib/nodes";
 import { RESULT_TONES } from "../data-review/tones";
-import { codeName } from "./code-name";
+import { codeName, isCommand } from "./code-name";
 import CodeBlock from "./CodeBlock.astro";
 import Widget from "./Widget.astro";
 import "./code.css";
@@ -57,6 +57,21 @@ const badgeOf = (node: UiNode): string | undefined => {
       <CodeBlock name={codeName(textOf(node.children))}>
         <Astro.self nodes={node.children} />
       </CodeBlock>
+    );
+  const [only] = node.children;
+  if (
+    node.tag === "td" &&
+    node.children.length === 1 &&
+    only?.type === "element" &&
+    only.tag === "code" &&
+    isCommand(textOf(only.children))
+  )
+    return (
+      <td {...{ ...node.attrs, ...kit }}>
+        <CodeBlock name={codeName(textOf(only.children))}>
+          <Astro.self nodes={node.children} />
+        </CodeBlock>
+      </td>
     );
   if (node.tag === "table")
     return (

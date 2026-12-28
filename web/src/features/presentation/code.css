@@ -28,6 +28,31 @@
 }
 
 @layer components {
+  .ui-copy-button.code-block > button {
+    position: absolute;
+    inset-block-start: var(--ui-space-2);
+    inset-inline-end: var(--ui-space-2);
+  }
+
+  .ui-copy-button.code-block > pre {
+    padding-inline-end: calc(var(--ui-space-8) + var(--ui-space-5));
+  }
+
+  .ui-table td > .ui-copy-button.code-block > button {
+    inset-block-start: var(--ui-space-1);
+    inset-inline-end: var(--ui-space-1);
+  }
+
+  .ui-table td > .ui-copy-button.code-block [data-ui-copy-label] {
+    font-size: 0;
+  }
+
+  .ui-table td > .ui-copy-button.code-block > pre {
+    padding-block: calc(var(--ui-space-3) - var(--ui-border-width));
+    padding-inline: var(--ui-space-3) var(--ui-space-7);
+    white-space: pre;
+  }
+
   .code-command {
     color: var(--ui-color-seal);
   }

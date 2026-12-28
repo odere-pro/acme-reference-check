@@ -16,7 +16,7 @@ Architecture decision record (ADR) [0025](../../../../docs/adr/0025-astro-site-a
 
 | File | What it holds |
 |---|---|
-| `reference.ts` | `apiTable`, `cliTable` and `makeTable` give the head, the alignment and the cells of each table. A cell shows as text, as code or as inline Markdown. `apiTable` also gives the OpenAPI version and the schema file for the note under the table |
+| `reference.ts` | `apiTable`, `cliTable` and `makeTable` give the head, the alignment and the cells of each table. A cell shows as text, as code or as inline Markdown. `cliTable` joins the command and its option in one cell, so a reader can copy the full command. `apiTable` also gives the OpenAPI version and the schema file for the note under the table |
 | `markdown.ts` | `tableMarkdown` writes a table of `reference.ts` as a Markdown table. It escapes each text cell, and the `<` of a Markdown cell, so the Markdown renderer shows the text as it is |
 | `Openapi.astro` | The `{{openapi}}` widget: the table of the API paths and the link to the `openapi.json` file of the site |
 | `Cli.astro` | The `{{cli}}` widget: the table of the CLI options. The exit codes are only in `docs/usage.md` |

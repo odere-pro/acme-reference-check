@@ -18,9 +18,40 @@
     .prose :global(.qa p) {
       margin: 0;
     }
-    .prose :global(.qa .a) {
+    .prose :global(.qa .q) {
+      font-weight: var(--ui-type-h4-weight);
+    }
+    .prose :global(.qa :is(.a, .src)) {
       margin-top: var(--ui-space-2);
+    }
+    .prose :global(.qa .src) {
       color: var(--ui-color-muted);
+      font-size: var(--ui-type-small-size);
+      line-height: var(--ui-type-small-line-height);
+    }
+  }
+
+  .prose :global(:not(pre) > code) {
+    color: var(--code-option);
+    font-family: inherit;
+    font-size: inherit;
+    font-style: italic;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+  .prose :global(.anchor) {
+    margin-inline-start: var(--ui-space-2);
+    color: var(--ui-color-muted);
+    text-decoration: none;
+    opacity: 0;
+  }
+  .prose :global(:is(h2, h3):hover > .anchor),
+  .prose :global(.anchor:focus-visible) {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .prose :global(.anchor) {
+      opacity: 1;
     }
   }
 </style>
