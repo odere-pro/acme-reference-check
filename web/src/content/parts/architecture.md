@@ -10,7 +10,15 @@ The EHR calls a check service when the GP signs. Only masked text leaves the ser
 
 {{diagram: target-architecture}}
 
-The boxes of the diagram: [Mask and Validate](#data-flow), [AI Gateway and Model](#model-call), [Merge](#the-key-decision), [FHIR R4 API and Sign hook](#integration), [Rules-only result](#when-the-ai-is-unavailable), [Audit line](#audit-line), [Monitoring](#monitor).
+| Box of the diagram | Read more in |
+|---|---|
+| Mask and Validate | [Data flow](#data-flow) |
+| AI Gateway and Model | [Model call](#model-call) |
+| Merge | [The key decision](#the-key-decision) |
+| FHIR R4 API and Sign hook | [Integration](#integration) |
+| Rules-only result | [When the AI is unavailable](#when-the-ai-is-unavailable) |
+| Audit line | [Audit line](#audit-line) |
+| Monitoring | [Monitor](#monitor) |
 
 ## Data flow
 
