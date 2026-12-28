@@ -48,6 +48,19 @@
     scroll-margin-block-start: var(--ui-space-5);
   }
 
+  .ui-frame > [data-slot] > :is(.ui-toc, .docs) .ui-link {
+    display: inline-block;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin-block: calc(
+      (var(--ui-type-body-size) - var(--ui-type-body-line-height)) / 2
+    );
+    overflow: hidden;
+    vertical-align: top;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .ui-frame > [data-slot="left"] > .ui-progress-bar {
     margin-block-start: auto;
   }
