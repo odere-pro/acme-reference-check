@@ -11,6 +11,7 @@ import { markdownNodes, PARTS_BASE } from "./markdown";
 export type HomeSection = { id: string; label: string; nodes: UiNode[] };
 export type HomePart = {
   id: string;
+  source: string;
   number: string;
   label: string;
   kicker: string;
@@ -104,6 +105,8 @@ async function expand(nodes: UiNode[]): Promise<UiNode[]> {
   return out;
 }
 
+const LOOKUP = new Set(["docs", "faq", "data"]);
+
 const readPart = (name: string): string =>
   readFileSync(join(repoRoot(), PARTS_BASE, `${name}.md`), "utf8");
 
@@ -117,12 +120,13 @@ export async function homeParts(read = readPart): Promise<HomePart[]> {
     );
     const id = unique(`part ${part.label}`, seen);
     const number = String(at + 1);
-    const minutes = `${part.minutes} min`;
+    const time = LOOKUP.has(part.name) ? "" : ` · ${part.minutes} min`;
     out.push({
       id,
+      source: `${PARTS_BASE}/${part.name}.md`,
       number,
-      label: `${number} ${part.label} · ${minutes}`,
-      kicker: `${number} · ${part.label} · ${minutes}`,
+      label: `${number} ${part.label}${time}`,
+      kicker: `${number} · ${part.label}${time}`,
       title,
       lead,
       ...sectionsOf(nodes, seen),

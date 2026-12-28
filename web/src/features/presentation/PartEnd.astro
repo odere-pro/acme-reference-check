@@ -1,0 +1,44 @@
+---
+import type { HomePart } from "./home";
+import { nameOf } from "./part-links";
+
+type Props = {
+  part: HomePart;
+  before?: HomePart | undefined;
+  after?: HomePart | undefined;
+  source: string;
+};
+const { part, before, after, source } = Astro.props;
+---
+
+<nav class="part-end" aria-label={`After: ${part.title}`}>
+  {before && (
+    <a
+      class="ui-link"
+      href={`#${before.id}`}
+    >{`← Previous: ${nameOf(before)}`}</a>
+  )}
+  {after && (
+    <a class="ui-link" href={`#${after.id}`}>{`Next: ${nameOf(after)} →`}</a>
+  )}
+  <a class="ui-link source" href={source} target="_blank" rel="noopener">
+    View source
+  </a>
+</nav>
+
+<style>
+  .part-end {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-3) var(--ui-space-5);
+    margin-block-start: var(--ui-space-7);
+  }
+  .source {
+    margin-inline-start: auto;
+  }
+  @media print {
+    .part-end {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import type { Stamp } from "../../lib/build-stamp";
+
+type Props = {
+  label: string;
+  top: string;
+  repo: string;
+  stamp?: Stamp | undefined;
+};
+const { label, top, repo, stamp } = Astro.props;
+---
+
+<footer>
+  <span>{label}</span>
+  {stamp && (
+    <span>
+      Built from commit{" "}
+      <a
+        class="ui-link"
+        href={`${repo}/commit/${stamp.commit}`}
+        target="_blank"
+        rel="noopener"
+      >
+        {stamp.commit}
+      </a>{" "}
+      of <time datetime={stamp.date}>{stamp.date}</time>
+    </span>
+  )}
+  <a class="ui-link" href={`#${top}`}>
+    Back to top
+  </a>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ui-space-3) var(--ui-space-5);
+    margin-block-start: var(--ui-space-8);
+    padding-block: var(--ui-space-5);
+    border-block-start: var(--ui-border-width) solid var(--ui-color-line);
+    color: var(--ui-color-muted);
+    font-size: var(--ui-type-small-size);
+    line-height: var(--ui-type-small-line-height);
+  }
+  footer a {
+    font-size: inherit;
+  }
+  @media print {
+    footer {
+      display: none;
+    }
+  }
+</style>

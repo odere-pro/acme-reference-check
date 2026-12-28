@@ -64,7 +64,7 @@ describe("home page parts", () => {
     const parts = await homeParts((name) => PAGES[name] ?? "");
     expect(parts.map((p) => [p.id, p.number, p.label, p.kicker])).toEqual([
       ["part-idea", "1", "1 Idea · 3 min", "1 · Idea · 3 min"],
-      ["part-faq", "2", "2 FAQ · 1 min", "2 · FAQ · 1 min"],
+      ["part-faq", "2", "2 FAQ", "2 · FAQ"],
     ]);
     const [idea, faq] = parts;
     expect(idea?.title).toBe("Idea and framing");

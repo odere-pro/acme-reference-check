@@ -9,7 +9,7 @@ test(
     const found = await watch(page);
     const response = await page.goto("");
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle("Referral completeness check");
+    await expect(page).toHaveTitle("Referral gap check");
     await expect(
       page.locator('head meta[http-equiv="Content-Security-Policy"]'),
     ).toHaveAttribute("content", /require-trusted-types-for 'script'/);

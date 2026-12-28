@@ -56,12 +56,14 @@ describe("overview tiles", () => {
         value: "100%",
         detail: "40 of 40 missing elements, over the 5 runs",
         note: "Rules alone: 48% · Goal: 90% or more",
+        met: true,
       },
       {
         label: "Same right answer each time",
         value: "90%",
         detail: "Chance that a case is right in all 5 runs",
         note: "Rules alone: none · Goal: 90% or more",
+        met: true,
       },
     ]);
   });

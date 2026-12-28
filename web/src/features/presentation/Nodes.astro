@@ -10,8 +10,11 @@ import {
   codeName,
   isCommand,
   isInlineCommand,
+  isKeys,
   languageLabel,
 } from "./code-name";
+import Callout from "@odere-pro/ui-components-kit-astro/Callout.astro";
+import { calloutOf } from "./callout";
 import CodeBlock from "./CodeBlock.astro";
 import Widget from "./Widget.astro";
 import "./code.css";
@@ -59,6 +62,15 @@ const badgeOf = (node: UiNode): string | undefined => {
   const badge = badgeOf(node);
   if (badge !== undefined)
     return <Badge label={badge} tone={RESULT_TONES[badge] ?? "neutral"} />;
+  const callout = calloutOf(node);
+  if (callout !== undefined)
+    return (
+      <Callout label={callout.label} icon={callout.icon}>
+        <Astro.self nodes={callout.nodes} />
+      </Callout>
+    );
+  if (node.tag === "code" && !inBlock && isKeys(textOf(node.children)))
+    return <kbd>{textOf(node.children)}</kbd>;
   const Tag = node.tag;
   if (VOID.has(node.tag)) return <Tag {...node.attrs} />;
   const name = classOf(node.tag, node.attrs["class"]);

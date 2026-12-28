@@ -18,7 +18,7 @@ export const expectMode = (page: Page, mode: Mode): Promise<void> =>
   expect(page.locator("html")).toHaveAttribute(ATTRIBUTE, mode);
 
 export const modeSwitch = (page: Page): Locator =>
-  page.getByRole("button", { name: /(Dark|Light): / });
+  page.getByRole("button", { name: /(Dark|Light) mode: / });
 
 export const pressModeKey = (page: Page): Promise<void> =>
   modeSwitch(page).press(KEY);

@@ -65,6 +65,15 @@ import "@odere-pro/ui-components-kit-css/components/visually-hidden.css";
     font-weight: inherit;
     line-height: inherit;
   }
+  .prose :global(a[target="_blank"]::after) {
+    content: "\00a0\2197" / "";
+  }
+  .prose :global(p kbd) {
+    padding: 0 var(--ui-space-2);
+    border: var(--ui-border-width) solid var(--ui-color-line);
+    border-radius: var(--ui-radius-control);
+    white-space: nowrap;
+  }
   .prose :global(.copy-inline) {
     max-inline-size: 100%;
     padding: 0;

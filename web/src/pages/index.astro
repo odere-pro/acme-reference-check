@@ -11,13 +11,17 @@ import "@odere-pro/ui-components-kit-css/components/markdown.css";
 import { siteData } from "../data";
 import { anchorLabel, homeParts } from "../features/presentation/home";
 import Nodes from "../features/presentation/Nodes.astro";
+import PageFoot from "../features/presentation/PageFoot.astro";
+import PartEnd from "../features/presentation/PartEnd.astro";
+import PartMenu from "../features/presentation/PartMenu.astro";
 import Prose from "../features/presentation/Prose.astro";
 import Search from "../features/search/Search.astro";
 import Frame from "../layouts/Frame.astro";
 import SideColumns from "../layouts/SideColumns.astro";
+import { buildStamp } from "../lib/build-stamp";
+import { SITE_NAME } from "../lib/site-name";
 
-const TITLE = "Referral completeness check";
-const BRAND = "Referral gap check";
+const { repo, branch } = siteData.author;
 const DATA_LABEL = "Prototype. Synthetic data only.";
 const parts = await homeParts();
 const navParts = parts.map(({ id, number, label }) => ({
@@ -28,13 +32,13 @@ const navParts = parts.map(({ id, number, label }) => ({
 const first = parts[0]?.id ?? "";
 ---
 
-<Frame title={TITLE}>
+<Frame title={SITE_NAME} description={parts[0]?.lead ?? SITE_NAME}>
   <SideColumns sides={["left", "right"]} />
   <UiFrame leftLabel="Parts" rightLabel="Sections of this part">
     <Fragment slot="left">
       <div class="brand">
         <div>
-          <a href={`#${first}`}>{BRAND}</a>
+          <a href={`#${first}`}>{SITE_NAME}</a>
           <p class="label">{DATA_LABEL}</p>
         </div>
         <Search parts={parts} />
@@ -58,8 +62,8 @@ const first = parts[0]?.id ?? "";
           ))}
         </p>
         <ModeSwitch
-          dark="◐ Dark"
-          light="◑ Light"
+          dark="◐ Dark mode"
+          light="◑ Light mode"
           toDark="Switch to dark mode"
           toLight="Switch to light mode"
         />
@@ -67,7 +71,7 @@ const first = parts[0]?.id ?? "";
     </Fragment>
     <Prose>
       <p class="left-closed-label">{DATA_LABEL}</p>
-      {parts.map((part) => (
+      {parts.map((part, index) => (
         <Part
           class="ui-markdown"
           id={part.id}
@@ -75,6 +79,7 @@ const first = parts[0]?.id ?? "";
           kicker={part.kicker}
           title={part.title}
         >
+          <PartMenu part={part} />
           <Nodes nodes={part.intro} />
           {part.sections.map((section, at) => (
             <Section id={section.id} title={section.label}>
@@ -92,8 +97,20 @@ const first = parts[0]?.id ?? "";
               <Nodes nodes={section.nodes} />
             </Section>
           ))}
+          <PartEnd
+            part={part}
+            before={parts[index - 1]}
+            after={parts[index + 1]}
+            source={`${repo}/blob/${branch}/${part.source}`}
+          />
         </Part>
       ))}
+      <PageFoot
+        label={SITE_NAME}
+        top={first}
+        repo={repo}
+        stamp={buildStamp()}
+      />
     </Prose>
     <Fragment slot="right">
       <Kicker text="In this part" aria-hidden="true" />

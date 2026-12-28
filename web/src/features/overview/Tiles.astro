@@ -1,14 +1,29 @@
 ---
-import StatTiles from "@odere-pro/ui-components-kit-astro/StatTiles.astro";
+import Badge from "@odere-pro/ui-components-kit-astro/Badge.astro";
+import "@odere-pro/ui-components-kit-css/components/stat-tiles.css";
 import { siteData } from "../../data";
 import { tiles } from "./tiles";
-
-const shown = tiles(siteData.key, siteData.evals).map((tile) => ({
-  name: tile.label,
-  value: tile.value,
-  detail: tile.detail,
-  base: tile.note,
-}));
 ---
 
-<StatTiles tiles={shown} />
+<dl class="ui-stat-tiles">
+  {tiles(siteData.key, siteData.evals).map((tile) => (
+    <div data-part="tile">
+      <dt data-part="name">{tile.label}</dt>
+      <dd data-part="value">{tile.value}</dd>
+      <dd class="goal">
+        <Badge
+          label={tile.met ? "Goal met" : "Goal not met"}
+          tone={tile.met ? "pass" : "fail"}
+        />
+      </dd>
+      <dd data-part="detail">{tile.detail}</dd>
+      <dd data-part="base">{tile.note}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .goal {
+    margin-block-start: var(--ui-space-3);
+  }
+</style>

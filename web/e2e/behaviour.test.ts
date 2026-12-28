@@ -949,3 +949,92 @@ test(
     expect(small).toBe(0);
   },
 );
+
+test(
+  "R-S4 each part ends with links to the part before and after it and to its source",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const ends = page.getByRole("navigation", { name: /^After: / });
+    const total = await page.locator("main h1").count();
+    await expect(ends).toHaveCount(total);
+    await expect(ends.getByRole("link", { name: /^Next: / })).toHaveCount(
+      total - 1,
+    );
+    await expect(ends.getByRole("link", { name: /^← Previous: / })).toHaveCount(
+      total - 1,
+    );
+    await expect(ends.getByRole("link", { name: "View source" })).toHaveCount(
+      total,
+    );
+    const foot = page.locator("main footer");
+    await expect(foot).toContainText(
+      /Built from commit [0-9a-f]{7,} of \d{4}-\d{2}-\d{2}/,
+    );
+    await foot.getByRole("link", { name: "Back to top" }).click();
+    await expect(page.locator("main h1").first()).toBeInViewport();
+  },
+);
+
+test(
+  "R-S4 each link into the home page has its target",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    const lost = await page.evaluate(() =>
+      [...document.querySelectorAll('main a[href^="#"]')]
+        .map((link) => link.getAttribute("href") ?? "")
+        .filter((href) => document.getElementById(href.slice(1)) === null),
+    );
+    expect(lost).toEqual([]);
+  },
+);
+
+test(
+  "R-S4 a page with no contents column has a menu of the part with its sections",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto("");
+    const menu = page.locator(".part-menu").nth(2);
+    await expect(menu).toBeHidden();
+    await page.setViewportSize({ width: 800, height: 800 });
+    await expect(menu).toBeVisible();
+    const link = menu.getByRole("link", { name: /Data flow$/ });
+    await expect(link).toBeHidden();
+    await menu.locator("summary").click();
+    await link.click();
+    await expect(page.locator("#data-flow h2")).toBeInViewport();
+  },
+);
+
+test(
+  "R-S6 the skip link is the first stop of the Tab key and goes to the text",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to the text" });
+    await expect(skip).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main")).toBeFocused();
+  },
+);
+
+test(
+  "R-S4 the page has a description and the tags of a shared link",
+  home,
+  async ({ page }) => {
+    await page.goto("");
+    for (const tag of [
+      'meta[name="description"]',
+      'meta[property="og:description"]',
+      'meta[property="og:title"]',
+    ])
+      await expect(page.locator(tag)).toHaveAttribute("content", /\S{3,}/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      /^https:\/\/.+\/acme-reference-check\/$/,
+    );
+  },
+);

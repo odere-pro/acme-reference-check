@@ -9,6 +9,10 @@ const LANGUAGES: Record<string, string> = {
   python: "Python",
 };
 
+const KEYS = /^(Ctrl|Cmd|Alt|Shift) \+ \S+$/;
+
+export const isKeys = (code: string): boolean => KEYS.test(code);
+
 export const isCommand = (code: string): boolean => COMMAND.test(code);
 
 export const isInlineCommand = (code: string): boolean =>

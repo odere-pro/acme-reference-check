@@ -12,6 +12,7 @@ const el = (
 
 const PART: HomePart = {
   id: "part-docs",
+  source: "web/src/content/parts/docs.md",
   number: "4",
   label: "4 Docs · 2 min",
   kicker: "4 · Docs · 2 min",

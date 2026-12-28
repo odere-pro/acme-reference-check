@@ -100,6 +100,20 @@ describe("Nodes.astro", () => {
     expect(html).toContain('Run <button type="button" class="copy-inline"');
   });
 
+  it("R-S4 shows a warning as a callout and a key as a key", async () => {
+    const html = await render([
+      el(
+        "blockquote",
+        {},
+        el("p", {}, el("strong", {}, text("Warning:")), text(" Do not.")),
+      ),
+      el("p", {}, el("code", {}, text("Ctrl + C"))),
+    ]);
+    expect(html).toContain('role="note"');
+    expect(html).not.toContain("<blockquote");
+    expect(html).toContain("<kbd>Ctrl + C</kbd>");
+  });
+
   it("R-S4 escapes the text of a node", async () => {
     expect(
       await render([el("p", {}, text("<script>x</script> & y"))]),
