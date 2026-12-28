@@ -1,0 +1,30 @@
+---
+import SearchDialog from "@odere-pro/ui-components-kit-astro/SearchDialog.astro";
+import { siteData } from "../../data";
+import type { HomePart } from "../presentation/home";
+import { FILTERS, searchGroups } from "./search";
+
+type Props = { parts: HomePart[] };
+const { parts } = Astro.props;
+---
+
+<SearchDialog
+  label="Search"
+  fieldLabel="Search the sections, the make targets, the questions and the cases"
+  closeLabel="Close the search"
+  resultsLabel="Results"
+  count="{shown} of {total} results"
+  emptyText="No result. Try the name of a section, a make target or a case ID."
+  controlKey="Ctrl"
+  filtersLabel="Type of result"
+  filters={FILTERS}
+  groups={searchGroups(parts, siteData)}
+/>
+
+<script>
+  import { searchWindow } from "@odere-pro/ui-components-kit-core";
+  import { bindSlash } from "./slash";
+
+  const root = document.querySelector<HTMLElement>("[data-ui-search-dialog]");
+  if (root) bindSlash(document, () => searchWindow.openSearch(root));
+</script>

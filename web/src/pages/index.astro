@@ -12,6 +12,7 @@ import { siteData } from "../data";
 import { anchorLabel, homeParts } from "../features/presentation/home";
 import Nodes from "../features/presentation/Nodes.astro";
 import Prose from "../features/presentation/Prose.astro";
+import Search from "../features/search/Search.astro";
 import Frame from "../layouts/Frame.astro";
 import SideColumns from "../layouts/SideColumns.astro";
 
@@ -32,8 +33,11 @@ const first = parts[0]?.id ?? "";
   <UiFrame leftLabel="Parts" rightLabel="Sections of this part">
     <Fragment slot="left">
       <div class="brand">
-        <a href={`#${first}`}>{BRAND}</a>
-        <p class="label">{DATA_LABEL}</p>
+        <div>
+          <a href={`#${first}`}>{BRAND}</a>
+          <p class="label">{DATA_LABEL}</p>
+        </div>
+        <Search parts={parts} />
       </div>
       <PartNav label="Parts" parts={navParts} />
       <ProgressBar
@@ -102,7 +106,14 @@ const first = parts[0]?.id ?? "";
 </Frame>
 
 <style>
-  .brand a {
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3) var(--ui-space-4);
+  }
+  .brand > div > a {
     color: var(--ui-color-text);
     font-weight: var(--ui-type-h4-weight);
     text-decoration: none;

@@ -651,6 +651,39 @@ test(
 );
 
 test(
+  "R-S4 the search opens with its keys, finds a case and opens the note of the case",
+  home,
+  async ({ page }) => {
+    const found = await watch(page);
+    await page.goto("");
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    await expect(dialog).toBeHidden();
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Questions" }).click();
+    await expect(dialog.getByRole("option", { name: /^make / })).toHaveCount(0);
+    await dialog.getByRole("button", { name: "All" }).click();
+    await dialog.getByRole("combobox").fill("case-10");
+    const result = dialog.getByRole("option", { name: /case-10/ });
+    await expect(result).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/#case-10$/);
+    await expect(
+      page.getByRole("heading", { name: "case-10", exact: true }),
+    ).toBeInViewport();
+    await page.getByRole("button", { name: /^Search/ }).click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await page.locator("body").press("/");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("combobox")).toHaveValue("case-10");
+    expect(found.problems).toEqual([]);
+  },
+);
+
+test(
   "R-S4 each section title has its number and a link to itself, and each question has its ID",
   home,
   async ({ page }) => {

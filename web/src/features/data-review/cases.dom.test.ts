@@ -130,4 +130,18 @@ describe("case notes", () => {
     expect(counted).toBe(3);
     expect(panel.hidden).toBe(true);
   });
+
+  it("R-S4 gives each case its ID, and a link to a case opens its note", () => {
+    window.location.hash = "#case-02";
+    const { panel, rows } = page();
+    const [one, two, none] = rows;
+    expect([one?.id, two?.id, none?.id]).toEqual(["case-01", "case-02", ""]);
+    expect(panel.textContent).toBe("Note two");
+    window.location.hash = "#case-01";
+    window.dispatchEvent(new Event("hashchange"));
+    expect(panel.textContent).toBe("Note one");
+    window.dispatchEvent(new Event("hashchange"));
+    expect(one?.hasAttribute("data-open")).toBe(true);
+    window.location.hash = "";
+  });
 });
