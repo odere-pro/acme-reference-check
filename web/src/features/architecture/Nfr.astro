@@ -1,14 +1,48 @@
 ---
+import Kicker from "@odere-pro/ui-components-kit-astro/Kicker.astro";
 import { siteData } from "../../data";
-import { markdownNodes } from "../presentation/markdown";
-import Markdown from "../presentation/Markdown.astro";
+import { inlineNodes, markdownNodes } from "../presentation/markdown";
 import Nodes from "../presentation/Nodes.astro";
 import { markNfr } from "./nfr";
 
+const SOURCES = "Sources";
 const { table, sources } = siteData.architecture.nfr;
 const nodes = markNfr(await markdownNodes(table, "docs"));
-const files = sources.map((path) => `\`${path}\``).join(", ");
+const files = await Promise.all(
+  sources.map((path) => inlineNodes(`\`${path}\``, "docs")),
+);
 ---
 
 <Nodes nodes={nodes} />
-<Markdown markdown={`Sources: ${files}.`} base="docs" />
+<div class="sources">
+  <Kicker text={SOURCES} aria-hidden="true" />
+  <ol class="ui-list" aria-label={SOURCES}>
+    {files.map((file) => (
+      <li>
+        <Nodes nodes={file} />
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .sources {
+    margin-block-start: var(--ui-space-5);
+    color: var(--ui-color-muted);
+    font-size: var(--ui-type-small-size);
+    line-height: var(--ui-type-small-line-height);
+  }
+  .sources > ol {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, calc(2.5 * var(--ui-space-9))), 1fr)
+    );
+    gap: var(--ui-space-2) var(--ui-space-6);
+    margin-block: var(--ui-space-3) 0;
+    overflow-wrap: anywhere;
+  }
+  .sources > ol > li {
+    margin: 0;
+  }
+</style>

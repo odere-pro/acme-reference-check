@@ -37,7 +37,7 @@ Install 5 tools, then check a synthetic referral with the CLI or the API.
 3. Get the repo and install the locked packages.
 
    ```bash
-   git clone <repo URL> acme-reference-check
+   git clone https://github.com/odere-pro/acme-reference-check.git
    cd acme-reference-check
    make setup
    ```

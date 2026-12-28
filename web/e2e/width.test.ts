@@ -49,8 +49,9 @@ eachPage((path) => {
             cells
               .filter((cell) => {
                 const range = document.createRange();
-                range.selectNodeContents(cell);
-                const line = parseFloat(getComputedStyle(cell).lineHeight);
+                const text = cell.querySelector("pre > code") ?? cell;
+                range.selectNodeContents(text);
+                const line = parseFloat(getComputedStyle(text).lineHeight);
                 const size = (cell.textContent ?? "").trim().length;
                 const height = range.getBoundingClientRect().height;
                 return size > 0 && size <= 32 && height > 1.6 * line;

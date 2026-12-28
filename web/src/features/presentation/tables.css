@@ -2,8 +2,13 @@
   white-space: nowrap;
 }
 
+.ui-table thead th,
 .ui-table tbody > tr > th {
   white-space: nowrap;
+}
+
+.ui-table tbody :is(td, th) {
+  vertical-align: baseline;
 }
 
 .ui-table {
