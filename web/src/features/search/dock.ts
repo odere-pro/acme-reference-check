@@ -10,7 +10,7 @@ export function bindDock(
     if (search.parentElement !== box) box.append(search);
   };
   new MutationObserver(place).observe(win.document.documentElement, {
-    attributeFilter: ["data-left-closed"],
+    attributeFilter: ["data-left-collapsed"],
   });
   win.addEventListener("resize", place);
   place();

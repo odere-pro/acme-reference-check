@@ -116,11 +116,11 @@ describe("architecture", () => {
     });
     expect(latencyBars(latencyProps(rows, [p95], 2))).toEqual({
       steps: [
-        { label: "Sign hook, 0.05 s", value: 0.05 },
-        { label: "Model call, 1.5 s", value: 1.5 },
+        { label: "Sign hook", value: 0.05 },
+        { label: "Model call", value: 1.5 },
       ],
       unit: "s",
-      measured: "Model call, measured p95, 2.004 s",
+      measured: "Model call, measured p95",
       target: "Target 2 s",
       targetTop: expect.stringMatching(/^\d+(\.\d+)?%$/),
     });

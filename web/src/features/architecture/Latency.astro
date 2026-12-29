@@ -12,7 +12,7 @@ const bars = latencyBars(props);
 const texts = {
   budget: "Budget for each step",
   measured: bars.measured,
-  target: bars.target,
+  target: "Target",
   measuredKey: "Measured",
 };
 ---
@@ -36,9 +36,6 @@ const texts = {
 <style>
   .latency {
     position: relative;
-  }
-  .latency :global(.ui-bar-chart [data-part="number"]) {
-    display: none;
   }
   .target {
     position: absolute;

@@ -42,11 +42,11 @@ describe("Nodes.astro", () => {
     expect(html).toMatch(/ui-visually-hidden[^>]*>\s*make api\s*</);
     expect(html).toMatch(/ui-visually-hidden[^>]*>\s*make check\s*</);
     expect(html).toContain(
-      '<span class="code-language">shell</span><pre><code class="language-bash">make api\n</code></pre>',
+      '<span data-part="language">shell</span><pre><code class="language-bash">make api\n</code></pre>',
     );
     expect(
       await render([el("pre", {}, el("code", {}, text("x")))]),
-    ).not.toContain("code-language");
+    ).not.toContain('data-part="language"');
   });
 
   it("R-S4 makes a command in a sentence a button that copies it", async () => {
@@ -96,7 +96,9 @@ describe("Nodes.astro", () => {
     expect(html).toContain("<pre><code>make check</code></pre>");
     expect(html).not.toMatch(/class="[^"]*" class=/);
     expect(html.match(/<td class="nowrap"/g)).toHaveLength(3);
-    expect(html).toContain('<td class="nowrap"><code>models.yaml</code></td>');
+    expect(html).toContain(
+      '<td class="nowrap" data-short><code>models.yaml</code></td>',
+    );
     expect(html).toContain('Run <button type="button" class="copy-inline"');
   });
 

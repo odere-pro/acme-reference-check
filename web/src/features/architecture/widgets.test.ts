@@ -74,13 +74,12 @@ describe("architecture widgets", () => {
     const html = await render(Latency);
     expect(html).toContain("Latency budget against the target");
     expect(html).toMatch(
-      /Model call, measured p95, 1\.62 s<\/th>\s*<td>1\.62 s<\/td>\s*<td>2 s<\/td>/,
+      /Model call, measured p95<\/th>\s*<td>1\.62 s<\/td>\s*<td>2 s<\/td>/,
     );
-    expect(html).toContain(
-      '<span data-part="label">Mask the text, 0.1 s</span>',
-    );
+    expect(html).toContain('<span data-part="label">Mask the text</span>');
+    expect(html.match(/<span data-part="number">/g)).toHaveLength(3);
     expect(html).toMatch(/<text x="0" y="[\d.]+%"[^>]*>Target 2 s<\/text>/);
-    expect(html).toMatch(/<th scope="col">Target 2 s<\/th>/);
+    expect(html).toMatch(/<th scope="col">Target<\/th>/);
     expect(html).toMatch(/Target 2 s\s*<\/(span|li)>/);
     expect(html).not.toContain(".csv");
   });
@@ -88,10 +87,10 @@ describe("architecture widgets", () => {
   it("R-S4 renders the pattern tables and the sidecar text with their headings", async () => {
     const patterns = await render(Patterns);
     expect(patterns).not.toContain("<h3>");
-    expect(patterns).toContain('<td class="nowrap">Gateway</td>');
+    expect(patterns).toContain('<td class="nowrap" data-short>Gateway</td>');
     const why = await render(PatternWhy);
     expect(why).toContain('<h3 id="why-each-pattern">Why each pattern</h3>');
-    expect(why).toContain('<td class="nowrap">One door</td>');
+    expect(why).toContain('<td class="nowrap" data-short>One door</td>');
     const sidecar = await render(Sidecar);
     expect(sidecar).toContain("<h3>The sidecar and the kernel</h3>");
     expect(sidecar).toContain("<p>The kernel runs in the same process.</p>");

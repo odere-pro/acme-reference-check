@@ -16,7 +16,7 @@ describe("place of the search", () => {
     bindDock(window, search, spare);
     expect(search.parentElement).toBe(home);
     visible = false;
-    root.setAttribute("data-left-closed", "");
+    root.setAttribute("data-left-collapsed", "");
     await Promise.resolve();
     expect(search.parentElement).toBe(spare);
     visible = true;
