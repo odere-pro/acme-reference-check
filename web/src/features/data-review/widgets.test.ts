@@ -39,7 +39,7 @@ describe("data widgets", () => {
     );
     expect(html).toContain('<tr data-values="FAIL stated_absent conflict">');
     expect(html).toMatch(/data-tone="warn"[^>]*>.*?<span>Stated absent/);
-    expect(html).toContain("<td>stated_absent conflict</td>");
+    expect(html).toContain("<td data-short>stated_absent conflict</td>");
     expect(html.match(/<h4>Model misses<\/h4>/g)).toHaveLength(1);
     expect(html).toContain('<template id="note-case-01">');
     expect(html).toContain("<h3>case-01</h3>");

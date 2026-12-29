@@ -56,7 +56,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "agentic-dev-kit", git = "https://github.com/odere-pro/agentic-dev-kit?rev=7961adfac7ab79b974cad05abfdb45c6f01a56eb" },
+    { name = "agentic-dev-kit", git = "https://github.com/odere-pro/agentic-dev-kit?rev=26629179aa2fb3469ef67866c217beeb2713dc02" },
     { name = "diff-cover", specifier = ">=12.0.0" },
     { name = "httpx", specifier = "==0.29.0" },
     { name = "import-linter", specifier = ">=2.1" },
@@ -76,7 +76,7 @@ dev = [
 [[package]]
 name = "agentic-dev-kit"
 version = "0.4.0"
-source = { git = "https://github.com/odere-pro/agentic-dev-kit?rev=7961adfac7ab79b974cad05abfdb45c6f01a56eb#7961adfac7ab79b974cad05abfdb45c6f01a56eb" }
+source = { git = "https://github.com/odere-pro/agentic-dev-kit?rev=26629179aa2fb3469ef67866c217beeb2713dc02#26629179aa2fb3469ef67866c217beeb2713dc02" }
 
 [[package]]
 name = "annotated-doc"

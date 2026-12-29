@@ -84,20 +84,35 @@ describe("theme-init", () => {
 
   it("R-S6 applies the saved width and state of each side column", () => {
     const root = run({
-      "site-left-share": "55",
-      "site-right-share": "100",
-      "site-left-closed": "false",
-      "site-right-closed": "true",
+      "odere-pro-left-width": "55",
+      "odere-pro-right-width": "100",
+      "odere-pro-left-collapsed": "false",
+      "odere-pro-right-collapsed": "true",
     });
     expect(root.styles).toEqual({
-      "--site-left-share": "0.55",
-      "--site-right-share": "1",
+      "--ui-side-now-left": "0.55",
+      "--ui-side-now-right": "1",
     });
-    expect(root.dataset).toEqual({ rightClosed: "" });
+    expect(root.dataset).toEqual({ rightCollapsed: "" });
+  });
+
+  it("R-S6 moves the width and state that the old side columns saved to the keys of the kit, one time", () => {
+    const stored: Record<string, string> = {
+      "site-left-share": "55",
+      "site-right-share": "wide",
+      "site-right-closed": "true",
+    };
+    const root = run(stored);
+    expect(root.styles).toEqual({ "--ui-side-now-left": "0.55" });
+    expect(root.dataset).toEqual({ rightCollapsed: "" });
+    expect(stored).toEqual({
+      "odere-pro-left-width": "55",
+      "odere-pro-right-collapsed": "true",
+    });
   });
 
   it("R-S6 ignores a saved width that is not a number from 0 to 100", () => {
     for (const share of ["", "-1", "101", "1e2", "wide"])
-      expect(run({ "site-left-share": share }).styles).toEqual({});
+      expect(run({ "odere-pro-left-width": share }).styles).toEqual({});
   });
 });

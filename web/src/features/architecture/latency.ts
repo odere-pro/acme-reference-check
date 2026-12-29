@@ -47,12 +47,9 @@ export function latencyBars(props: LatencyProps): LatencyBars {
   const values = [...props.steps.map((step) => step.seconds), props.measured];
   const layout = charts.barLayout(values, props.steps.length, props.target);
   return {
-    steps: props.steps.map((step) => ({
-      label: `${step.label}, ${charts.withUnit(step.seconds, UNIT)}`,
-      value: step.seconds,
-    })),
+    steps: props.steps.map(({ label, seconds }) => ({ label, value: seconds })),
     unit: UNIT,
-    measured: `Model call, measured p95, ${charts.withUnit(props.measured, UNIT)}`,
+    measured: "Model call, measured p95",
     target: `Target ${charts.withUnit(props.target, UNIT)}`,
     targetTop: `${100 - (layout.target ?? 0)}%`,
   };

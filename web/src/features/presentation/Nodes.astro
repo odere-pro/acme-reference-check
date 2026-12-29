@@ -94,7 +94,7 @@ const badgeOf = (node: UiNode): string | undefined => {
   )
     return (
       <td {...{ ...node.attrs, ...kit }}>
-        <CodeBlock name={codeName(textOf(only.children))}>
+        <CodeBlock name={codeName(textOf(only.children))} cell>
           <Astro.self nodes={node.children} inBlock />
         </CodeBlock>
       </td>

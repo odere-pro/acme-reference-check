@@ -23,7 +23,7 @@ refgap-api = "api.main:main"
 
 [dependency-groups]
 dev = [
-    "agentic-dev-kit @ git+https://github.com/odere-pro/agentic-dev-kit@7961adfac7ab79b974cad05abfdb45c6f01a56eb",
+    "agentic-dev-kit @ git+https://github.com/odere-pro/agentic-dev-kit@26629179aa2fb3469ef67866c217beeb2713dc02",
     "ruff>=0.17",
     "mypy>=2.0",
     "pytest>=9.2",

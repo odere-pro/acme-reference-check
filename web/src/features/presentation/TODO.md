@@ -10,5 +10,5 @@ timestamp: 2026-12-15T01:03:20Z
 
 | Item | Why it is open | Who decides |
 |---|---|---|
-| Colour the shell code blocks | The old page coloured each shell block. The new page shows the code in one colour, and `ui-components-kit` 0.5.0 has no colours for code | developer |
+| Use the PartMenu, the PartEnd, the PageFoot, the InlineCommand and the code colours of the kit | `ui-components-kit` 1.0.0 has these parts. `PartMenu.astro`, `PartEnd.astro`, `PageFoot.astro`, `copy-inline.ts` and `code.css` do the same work here | developer |
 | Give an id to each heading that a widget component renders | `home.ts` gives an id to each `h3` and `h4` of the part text and of the node widgets. The old page also gave ids to the headings of the component widgets, such as "Models that do not pass" | developer |

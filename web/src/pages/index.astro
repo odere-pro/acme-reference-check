@@ -20,7 +20,6 @@ import { menuOf } from "../features/presentation/part-links";
 import Prose from "../features/presentation/Prose.astro";
 import Search from "../features/search/Search.astro";
 import Frame from "../layouts/Frame.astro";
-import SideColumns from "../layouts/SideColumns.astro";
 import { buildStamp } from "../lib/build-stamp";
 import { SITE_NAME } from "../lib/site-name";
 
@@ -37,8 +36,12 @@ const TOP = "top";
 ---
 
 <Frame title={SITE_NAME} description={lead}>
-  <SideColumns sides={["left", "right"]} />
-  <UiFrame leftLabel="Parts" rightLabel="Sections of this part">
+  <UiFrame
+    leftLabel="Parts"
+    rightLabel="Sections of this part"
+    sideControls
+    rightWideOnly
+  >
     <Fragment slot="left">
       <div class="brand">
         <div>
@@ -65,16 +68,11 @@ const TOP = "top";
             </a>
           ))}
         </p>
-        <ModeSwitch
-          dark="◐ Dark mode"
-          light="◑ Light mode"
-          toDark="Switch to dark mode"
-          toLight="Switch to light mode"
-        />
+        <ModeSwitch label="Dark mode" />
       </div>
     </Fragment>
     <Prose>
-      <div class="left-closed-label" data-search-spare>
+      <div class="left-collapsed-label" data-search-spare>
         <p>{DATA_LABEL}</p>
       </div>
       <div class="landing" id={TOP}>

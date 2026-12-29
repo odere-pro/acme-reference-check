@@ -1,9 +1,9 @@
 const root = document.documentElement;
 root.classList.add("js");
 
-const MODE_KEY = "odere-pro-mode";
-const OLD_KEY = "theme";
 const isMode = (value) => value === "dark" || value === "light";
+const isWidth = (value) => /^(\d{1,2}|100)$/.test(value);
+const isState = (value) => value === "true" || value === "false";
 
 const attempt = (action) => {
   try {
@@ -14,20 +14,26 @@ const attempt = (action) => {
 };
 const read = (key) => attempt(() => localStorage.getItem(key));
 
-const old = read(OLD_KEY);
-const saved = read(MODE_KEY);
-const mode = saved ?? old;
-if (isMode(mode)) root.dataset.mode = mode;
-if (old !== null)
-  attempt(() => {
-    if (saved === null && isMode(old)) localStorage.setItem(MODE_KEY, old);
-    localStorage.removeItem(OLD_KEY);
-  });
+const moved = (from, to, isValid) => {
+  const old = read(from);
+  const saved = read(to);
+  if (old !== null)
+    attempt(() => {
+      if (saved === null && isValid(old)) localStorage.setItem(to, old);
+      localStorage.removeItem(from);
+    });
+  const value = saved ?? old;
+  return value !== null && isValid(value) ? value : null;
+};
+
+const mode = moved("theme", "odere-pro-mode", isMode);
+if (mode !== null) root.dataset.mode = mode;
 
 for (const side of ["left", "right"]) {
-  const share = read(`site-${side}-share`);
-  if (share !== null && /^(\d{1,2}|100)$/.test(share))
-    root.style.setProperty(`--site-${side}-share`, String(share / 100));
-  if (read(`site-${side}-closed`) === "true")
-    root.dataset[`${side}Closed`] = "";
+  const kit = `odere-pro-${side}`;
+  const width = moved(`site-${side}-share`, `${kit}-width`, isWidth);
+  if (width !== null)
+    root.style.setProperty(`--ui-side-now-${side}`, String(width / 100));
+  if (moved(`site-${side}-closed`, `${kit}-collapsed`, isState) === "true")
+    root.dataset[`${side}Collapsed`] = "";
 }
