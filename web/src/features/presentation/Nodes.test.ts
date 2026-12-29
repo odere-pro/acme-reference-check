@@ -96,7 +96,9 @@ describe("Nodes.astro", () => {
     expect(html).toContain("<pre><code>make check</code></pre>");
     expect(html).not.toMatch(/class="[^"]*" class=/);
     expect(html.match(/<td class="nowrap"/g)).toHaveLength(3);
-    expect(html).toContain('<td class="nowrap"><code>models.yaml</code></td>');
+    expect(html).toContain(
+      '<td class="nowrap" data-short><code>models.yaml</code></td>',
+    );
     expect(html).toContain('Run <button type="button" class="copy-inline"');
   });
 

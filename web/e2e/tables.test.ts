@@ -26,3 +26,14 @@ eachPage((path) => {
     },
   );
 });
+
+test(
+  "R-S4 a column of short cells takes only the width of its text",
+  { tag: tagsFor("docs/system-design/") },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("docs/system-design/");
+    const field = page.getByRole("columnheader", { name: "Field" }).first();
+    expect((await field.boundingBox())?.width).toBeLessThan(120);
+  },
+);

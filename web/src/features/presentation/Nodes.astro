@@ -74,7 +74,11 @@ const badgeOf = (node: UiNode): string | undefined => {
   const Tag = node.tag;
   if (VOID.has(node.tag)) return <Tag {...node.attrs} />;
   const name = classOf(node.tag, node.attrs["class"]);
-  const kit = name === undefined ? {} : { class: name };
+  const isShort = node.tag === "td" && node.attrs["class"] === "nowrap";
+  const kit = {
+    ...(name === undefined ? {} : { class: name }),
+    ...(isShort ? { "data-short": "" } : {}),
+  };
   if (node.tag === "pre")
     return (
       <CodeBlock

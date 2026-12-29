@@ -87,10 +87,10 @@ describe("architecture widgets", () => {
   it("R-S4 renders the pattern tables and the sidecar text with their headings", async () => {
     const patterns = await render(Patterns);
     expect(patterns).not.toContain("<h3>");
-    expect(patterns).toContain('<td class="nowrap">Gateway</td>');
+    expect(patterns).toContain('<td class="nowrap" data-short>Gateway</td>');
     const why = await render(PatternWhy);
     expect(why).toContain('<h3 id="why-each-pattern">Why each pattern</h3>');
-    expect(why).toContain('<td class="nowrap">One door</td>');
+    expect(why).toContain('<td class="nowrap" data-short>One door</td>');
     const sidecar = await render(Sidecar);
     expect(sidecar).toContain("<h3>The sidecar and the kernel</h3>");
     expect(sidecar).toContain("<p>The kernel runs in the same process.</p>");
