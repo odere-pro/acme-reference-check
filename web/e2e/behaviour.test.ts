@@ -435,6 +435,13 @@ const COLUMNS = { left: "Parts", right: "Sections of this part" };
 const columnToggle = (page: Page, side: keyof typeof COLUMNS): Locator =>
   page.getByRole("button", { name: COLUMNS[side], exact: true });
 
+const textRight = (line: Locator): Promise<number> =>
+  line.evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect().right;
+  });
+
 const columnEdge = (page: Page, side: keyof typeof COLUMNS): Locator =>
   page.getByRole("separator", { name: COLUMNS[side], exact: true });
 
@@ -614,6 +621,86 @@ test(
 );
 
 test(
+  "R-S4 the print view shows the full title while the left column is closed",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("");
+    const label = page
+      .getByRole("main")
+      .getByText("Prototype. Synthetic data only.", { exact: true });
+    await columnToggle(page, "left").click();
+    await expect(label).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    await expect(label).toBeHidden();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Referral gap check" }),
+    ).toBeInViewport({ ratio: 1 });
+  },
+);
+
+test(
+  "R-S6 the button of each side column is a quiet icon beside the first line of the column",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("");
+    const quiet = "rgba(0, 0, 0, 0)";
+    for (const [side, line] of [
+      ["left", page.getByRole("link", { name: "Referral gap check" })],
+      ["right", page.getByText("In this part", { exact: true })],
+    ] as const) {
+      const toggle = columnToggle(page, side);
+      await expect(toggle).toHaveCSS("background-color", quiet);
+      const button = await toggle.boundingBox();
+      const text = await line.boundingBox();
+      const column = await page
+        .getByRole("complementary", { name: COLUMNS[side], exact: true })
+        .boundingBox();
+      if (!button || !text || !column) throw new Error(`no ${side} column`);
+      const middle = (box: { y: number; height: number }) =>
+        box.y + box.height / 2;
+      expect(Math.abs(middle(button) - middle(text))).toBeLessThan(6);
+      expect(button.x).toBeGreaterThanOrEqual(await textRight(line));
+      expect(button.x + button.width).toBeLessThanOrEqual(
+        column.x + column.width,
+      );
+      const panel = toggle.locator("svg");
+      await expect(panel).not.toHaveCSS("background-image", "none");
+      await toggle.click();
+      await expect(panel).toHaveCSS("background-image", "none");
+      await expect(toggle).toHaveCSS("background-color", quiet);
+      await toggle.click();
+    }
+  },
+);
+
+test(
+  "R-S4 the mode button has a half circle that turns with the mode and no solid fill",
+  home,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await saveMode(page, "light");
+    await page.goto("");
+    const look = () =>
+      modeSwitch(page).evaluate((button) => ({
+        fill: getComputedStyle(button).backgroundColor,
+        text: getComputedStyle(document.body).color,
+        icon: getComputedStyle(button, "::before").background,
+      }));
+    const light = await look();
+    await modeSwitch(page).click();
+    await expectMode(page, "dark");
+    await expect.poll(async () => (await look()).icon).not.toBe(light.icon);
+    const dark = await look();
+    for (const { fill, text, icon } of [light, dark]) {
+      expect(icon).toContain("linear-gradient");
+      expect(fill).not.toBe(text);
+    }
+  },
+);
+
+test(
   "R-S6 the button of the narrowest left column does not cover the name of the site",
   home,
   async ({ page }) => {
@@ -621,11 +708,10 @@ test(
     await page.goto("");
     await columnEdge(page, "left").press("Home");
     const button = await columnToggle(page, "left").boundingBox();
-    const name = await page
-      .getByRole("link", { name: "Referral gap check" })
-      .boundingBox();
-    if (!button || !name) throw new Error("no box");
-    expect(name.y).toBeGreaterThanOrEqual(button.y + button.height);
+    const right = await textRight(
+      page.getByRole("link", { name: "Referral gap check" }),
+    );
+    expect(right).toBeLessThanOrEqual(button?.x ?? 0);
   },
 );
 
