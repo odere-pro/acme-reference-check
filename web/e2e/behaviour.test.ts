@@ -720,17 +720,29 @@ test(
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("docs/system-design/");
     const clip = await page
-      .locator("[data-part='left-toggle'] svg")
+      .getByRole("button", { name: "Docs", exact: true })
+      .locator("svg")
       .boundingBox();
     if (!clip) throw new Error("no button");
     const before = await page.screenshot({ clip });
-    await page
-      .getByRole("link", { name: /^ADR 0010/ })
+    const covered = await page
+      .getByRole("link", { name: /^ADR 0006/ })
       .first()
-      .evaluate((link, top) => {
+      .evaluate((link, icon) => {
         const column = link.closest("aside");
-        if (column) column.scrollTop += link.getBoundingClientRect().top - top;
-      }, clip.y);
+        if (!column) throw new Error("no column");
+        column.scrollTop += link.getBoundingClientRect().top - icon.y;
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        return [...range.getClientRects()].some(
+          (line) =>
+            line.left < icon.x + icon.width &&
+            line.right > icon.x &&
+            line.top < icon.y + icon.height &&
+            line.bottom > icon.y,
+        );
+      }, clip);
+    expect(covered).toBe(true);
     expect((await page.screenshot({ clip })).equals(before)).toBe(true);
   },
 );
