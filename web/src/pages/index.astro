@@ -1,6 +1,5 @@
 ---
 import Kicker from "@odere-pro/ui-components-kit-astro/Kicker.astro";
-import ModeSwitch from "@odere-pro/ui-components-kit-astro/ModeSwitch.astro";
 import PageTitle from "@odere-pro/ui-components-kit-astro/PageTitle.astro";
 import PartNav from "@odere-pro/ui-components-kit-astro/PartNav.astro";
 import ProgressBar from "@odere-pro/ui-components-kit-astro/ProgressBar.astro";
@@ -20,6 +19,7 @@ import { menuOf } from "../features/presentation/part-links";
 import Prose from "../features/presentation/Prose.astro";
 import Search from "../features/search/Search.astro";
 import Frame from "../layouts/Frame.astro";
+import ModeButton from "../layouts/ModeButton.astro";
 import { buildStamp } from "../lib/build-stamp";
 import { SITE_NAME } from "../lib/site-name";
 
@@ -68,7 +68,7 @@ const TOP = "top";
             </a>
           ))}
         </p>
-        <ModeSwitch label="Dark mode" />
+        <ModeButton />
       </div>
     </Fragment>
     <Prose>
@@ -171,5 +171,10 @@ const TOP = "top";
     flex-wrap: wrap;
     gap: var(--ui-space-2) var(--ui-space-4);
     margin: 0;
+  }
+  @container ui-frame (width >= 880px) {
+    .author {
+      flex-basis: 100%;
+    }
   }
 </style>

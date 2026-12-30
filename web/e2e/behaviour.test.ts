@@ -675,28 +675,75 @@ test(
   },
 );
 
+for (const [mode, icon, other] of [
+  ["dark", "sun", "moon"],
+  ["light", "moon", "sun"],
+] as const)
+  test(
+    `R-S4 the mode button shows only a ${icon} in the ${mode} mode`,
+    home,
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await saveMode(page, mode);
+      await page.goto("");
+      const button = modeSwitch(page);
+      const box = await button.boundingBox();
+      expect(box?.width).toBe(box?.height);
+      const icons = page.getByRole("complementary", { name: COLUMNS.left });
+      await expect(icons.locator(`[data-icon="${icon}"]`)).toBeVisible();
+      await expect(icons.locator(`[data-icon="${other}"]`)).toBeHidden();
+      const text = await textRight(button);
+      const start = await button.evaluate((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().left;
+      });
+      expect(text).toBeGreaterThan(start);
+      expect(start).toBeGreaterThanOrEqual(
+        (box?.x ?? 0) + (box?.width ?? 0) - 1,
+      );
+      const colours = await button.evaluate((node) => [
+        getComputedStyle(node).backgroundColor,
+        getComputedStyle(document.body).color,
+      ]);
+      expect(colours[0]).not.toBe(colours[1]);
+      await button.click();
+      await expect(icons.locator(`[data-icon="${other}"]`)).toBeVisible();
+      await expect(icons.locator(`[data-icon="${icon}"]`)).toBeHidden();
+    },
+  );
+
 test(
-  "R-S4 the mode button has a half circle that turns with the mode and no solid fill",
-  home,
+  "R-S6 a scrolled list item does not show through the button of the left column",
+  { tag: tagsFor("docs/system-design/") },
   async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await saveMode(page, "light");
-    await page.goto("");
-    const look = () =>
-      modeSwitch(page).evaluate((button) => ({
-        fill: getComputedStyle(button).backgroundColor,
-        text: getComputedStyle(document.body).color,
-        icon: getComputedStyle(button, "::before").background,
-      }));
-    const light = await look();
-    await modeSwitch(page).click();
-    await expectMode(page, "dark");
-    await expect.poll(async () => (await look()).icon).not.toBe(light.icon);
-    const dark = await look();
-    for (const { fill, text, icon } of [light, dark]) {
-      expect(icon).toContain("linear-gradient");
-      expect(fill).not.toBe(text);
-    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("docs/system-design/");
+    const clip = await page
+      .getByRole("button", { name: "Docs", exact: true })
+      .locator("svg")
+      .boundingBox();
+    if (!clip) throw new Error("no button");
+    const before = await page.screenshot({ clip });
+    const covered = await page
+      .getByRole("link", { name: /^ADR 0006/ })
+      .first()
+      .evaluate((link, icon) => {
+        const column = link.closest("aside");
+        if (!column) throw new Error("no column");
+        column.scrollTop += link.getBoundingClientRect().top - icon.y;
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        return [...range.getClientRects()].some(
+          (line) =>
+            line.left < icon.x + icon.width &&
+            line.right > icon.x &&
+            line.top < icon.y + icon.height &&
+            line.bottom > icon.y,
+        );
+      }, clip);
+    expect(covered).toBe(true);
+    expect((await page.screenshot({ clip })).equals(before)).toBe(true);
   },
 );
 

@@ -31,9 +31,9 @@ Option 3. The site will obey these rules:
 
 - **Package:** `web/package.json` names an exact version of each `@odere-pro/ui-components-kit-*` package that the site imports.
 - **Look:** a style of the site uses the tokens of the package. `web/src/layouts/site-frame.css` holds the few layout rules that the site adds to the Frame.
-- **Side columns:** the Frame of the package has the side controls (`sideControls`). A reader can change the width of each column and collapse it. Until version 1.0.0 of the package, the site had its own code for this. The site keeps its own look for these buttons and for the mode button, as styles in `site-frame.css`. `web/public/theme-init.js` moves a width and a collapsed state that the old site saved, one time. The new storage keys are `odere-pro-<side>-width` and `odere-pro-<side>-collapsed`.
+- **Side columns:** the Frame of the package has the side controls (`sideControls`). A reader can change the width of each column and collapse it. Until version 1.0.0 of the package, the site had its own code for this. The site keeps its own look for these buttons, as styles in `site-frame.css`. `web/public/theme-init.js` moves a width and a collapsed state that the old site saved, one time. The new storage keys are `odere-pro-<side>-width` and `odere-pro-<side>-collapsed`.
 - **Diagrams:** `web/src/features/architecture/Diagram.astro` draws each SVG file inline. `diagram-colours.css` holds the colours of the diagrams for the dark mode, the light mode and print. They are the colours of the old site.
-- **Mode:** the attribute on `html` is `data-mode` and the storage key is `odere-pro-mode`. `web/public/theme-init.js` moves a mode that the old site saved, one time.
+- **Mode:** the attribute on `html` is `data-mode` and the storage key is `odere-pro-mode`. `web/public/theme-init.js` moves a mode that the old site saved, one time. `web/src/layouts/ModeButton.astro` gives the mode button a sun and a moon.
 - **Content Security Policy (CSP):** the policy of ADR 0025 does not change.
 
 ## Consequences

@@ -41,7 +41,7 @@
   inset-block-start: var(--site-toggle-top);
   margin-block: var(--site-toggle-top) 0;
   margin-inline: var(--ui-space-2);
-  background: transparent;
+  background: var(--ui-color-side);
 }
 
 .ui-frame > [data-part="left-toggle"] {
@@ -67,30 +67,15 @@
   background-image: none;
 }
 
+:root[data-left-collapsed] .ui-frame > [data-part="left-toggle"],
+:root[data-right-collapsed] .ui-frame > [data-part="right-toggle"] {
+  background: transparent;
+}
+
 :root[data-left-collapsed] .ui-frame > [data-part="left-toggle"] {
   inset-block-start: var(--ui-space-3);
   margin-block-start: var(--ui-space-3);
   margin-inline-start: var(--ui-space-2);
-}
-
-.ui-mode-switch > .ui-button:not([hidden]) {
-  grid-template-columns: auto minmax(0, auto);
-  gap: var(--ui-space-3);
-}
-
-.ui-mode-switch > .ui-button::before {
-  content: "";
-  box-sizing: border-box;
-  inline-size: var(--ui-space-4);
-  block-size: var(--ui-space-4);
-  border: var(--ui-border-width) solid currentcolor;
-  border-radius: 50%;
-  background: linear-gradient(currentcolor, currentcolor) 100% 0 / 50% 100%
-    no-repeat;
-}
-
-.ui-mode-switch > .ui-button[aria-pressed="true"]::before {
-  background-position-x: 0;
 }
 
 @media (forced-colors: none) {
@@ -105,15 +90,6 @@
 
   .ui-frame > [data-part$="-toggle"] > .ui-button[aria-expanded] > svg {
     color: inherit;
-  }
-
-  .ui-mode-switch > .ui-button[aria-pressed="true"] {
-    background: var(--ui-color-fill-quiet);
-    color: var(--ui-color-text);
-  }
-
-  .ui-mode-switch > .ui-button[aria-pressed="true"]:hover {
-    background: var(--ui-color-fill-quiet-hover);
   }
 }
 
