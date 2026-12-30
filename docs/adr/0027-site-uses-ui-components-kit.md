@@ -17,7 +17,7 @@ timestamp: 2026-12-26T10:16:59Z
 
 ## Context
 
-Architecture decision record (ADR) 0025 made the design system package `odere_ds` in `web/packages/ui`. ADR 0026 added a workbench, a theme panel and the `ds` command. The design system now has its own repo and its own releases on npm. Two copies of one design system can drift. The copy in this repo also hides the case study from a reader.
+Architecture decision record (ADR) 0025 made the design system package `odere_ds` in a folder of `web/`. This decision removed that folder. ADR 0026 added a workbench, a theme panel and the `ds` command. The design system now has its own repo and its own releases on npm. Two copies of one design system can drift. The copy in this repo also hides the case study from a reader.
 
 ## Options
 

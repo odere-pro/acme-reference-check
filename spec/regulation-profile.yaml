@@ -7,11 +7,11 @@ app: acme-reference-check
 fields:
   personal_data: {value: true, evidence: "spec/regulations.yaml:18"}
   health_data: {value: true, evidence: "spec/regulations.yaml:18"}
-  sweden: {value: true, evidence: "spec/01-requirements.md:140"}
+  sweden: {value: true, evidence: "spec/01-requirements.md:126"}
   medical_purpose: {value: false, evidence: "spec/regulations.yaml:10"}
-  uses_model: {value: true, evidence: "spec/02-compiled-spec.md:83"}
-  model_route: {value: cloud_fallback, evidence: "models.yaml:186"}
-  user_type: {value: clinician, evidence: "spec/02-compiled-spec.md:38"}
+  uses_model: {value: true, evidence: "spec/02-compiled-spec.md:81"}
+  model_route: {value: cloud_fallback, evidence: "models.yaml:23"}
+  user_type: {value: clinician, evidence: "spec/02-compiled-spec.md:36"}
   inside_ehr: {value: true, evidence: "spec/regulations.yaml:34"}
   essential_supplier: {value: true, evidence: "spec/regulations.yaml:38"}
   incident_signal: {value: false, evidence: "spec/03-regulations.md:50"}
