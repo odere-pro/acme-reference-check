@@ -111,6 +111,10 @@
     padding-inline-end: var(--ui-height-control);
   }
 
+  .ui-frame > [data-slot="left"] .author {
+    flex-basis: 100%;
+  }
+
   .ui-frame > main * {
     scroll-margin-block-start: var(--ui-space-5);
   }
